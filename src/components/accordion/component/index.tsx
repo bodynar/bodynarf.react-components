@@ -29,6 +29,18 @@ const Accordion: FC<AccordionProps> = ({
         [isExpanded]
     );
 
+    const onHeaderKeyDown = useCallback(
+        (event: React.KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== "Enter" && event.key !== " ") {
+                return;
+            }
+
+            event.preventDefault();
+            toggleCollapse();
+        },
+        [toggleCollapse]
+    );
+
     useEffect(() => {
         if (defaultExpanded && isNotNullish(expandablePanelRef.current)) {
             setMaxHeight(expandablePanelRef.current.scrollHeight);
@@ -64,7 +76,11 @@ const Accordion: FC<AccordionProps> = ({
             aria-expanded={isExpanded}
         >
             <div
+                tabIndex={0}
+                role="button"
                 onClick={toggleCollapse}
+                aria-expanded={isExpanded}
+                onKeyDown={onHeaderKeyDown}
                 className="message-header is-unselectable"
             >
                 <span title={title}>
