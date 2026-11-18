@@ -69,7 +69,6 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
     const className = getClassName([
         "bbr-dropdown-item",
         "dropdown-item",
-        selected ? "is-active" : "",
         "is-flex",
     ]);
 
@@ -107,7 +106,6 @@ const MultiselectItemWithIcon: FC<MultiselectItemProps> = ({
         "bbr-dropdown-item",
         "dropdown-item",
         "bbr-dropdown-item--with-icon",
-        selected ? "is-active" : "",
         "is-flex",
         "is-align-items-center",
     ]);
