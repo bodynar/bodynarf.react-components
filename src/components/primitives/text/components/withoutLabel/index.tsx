@@ -10,7 +10,7 @@ import { TextProps } from "../..";
 
 /** Textual input without describing label */
 const TextWithoutLabel: FC<TextProps> = ({
-    onValueChange = emptyFn, defaultValue, validationState,
+    onValueChange = emptyFn, defaultValue, value, validationState,
     readonly = false, disabled = false,
     name = generateGuid(),
     size = ElementSize.Normal, style,
@@ -28,6 +28,8 @@ const TextWithoutLabel: FC<TextProps> = ({
         (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.value),
         [onValueChange]
     );
+
+    const isControlled = isNotNullish(value);
 
     const elClassName = getClassName([
         className,
@@ -70,7 +72,8 @@ const TextWithoutLabel: FC<TextProps> = ({
                         autoFocus={autoFocus}
                         className={elClassName}
                         placeholder={placeholder}
-                        defaultValue={defaultValue}
+                        value={isNotNullish(value) ? value : undefined}
+                        defaultValue={isControlled ? undefined : defaultValue}
                     />
                 </div>,
                 addonLeft,

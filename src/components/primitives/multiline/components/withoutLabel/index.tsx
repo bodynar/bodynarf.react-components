@@ -10,7 +10,7 @@ import { MultilineProps } from "../..";
 
 /** Multiline textual input component without describing label*/
 const MultilineWithoutLabel: FC<MultilineProps> = ({
-    defaultValue, onValueChange = emptyFn, validationState,
+    defaultValue, onValueChange = emptyFn, value, validationState,
     name = generateGuid(),
     size = ElementSize.Normal, style,
     placeholder,
@@ -29,6 +29,8 @@ const MultilineWithoutLabel: FC<MultilineProps> = ({
         (event: ChangeEvent<HTMLTextAreaElement>) => onValueChange(event.target.value),
         [onValueChange]
     );
+
+    const isControlled = isNotNullish(value);
 
     const elClassName = getClassName([
         className,
@@ -72,7 +74,8 @@ const MultilineWithoutLabel: FC<MultilineProps> = ({
                         onKeyDown={onKeyDown}
                         className={elClassName}
                         placeholder={placeholder}
-                        defaultValue={defaultValue}
+                        value={isNotNullish(value) ? value : undefined}
+                        defaultValue={isControlled ? undefined : defaultValue}
                     />
                 </div>,
                 addonLeft,

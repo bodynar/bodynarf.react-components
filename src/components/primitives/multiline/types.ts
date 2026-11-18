@@ -11,4 +11,15 @@ export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rou
         /** Number of initial rows count */
         rows?: number;
     }
-    & ElementWithAddons;
+    & ElementWithAddons
+    & {
+        /**
+         * Current value of the field. Makes the component controlled: the
+         * displayed text is driven by this prop and updates only when it
+         * changes; edits are reported via `onValueChange`.
+         *
+         * When omitted — component works in uncontrolled mode
+         * (`defaultValue` is read once on mount).
+         */
+        value?: string;
+    };
