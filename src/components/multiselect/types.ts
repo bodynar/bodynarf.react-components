@@ -33,6 +33,13 @@ export type MultiselectProps = Omit<
         | "rounded"
     >;
 
+    /**
+     * Placeholder for search input
+     * @default "Search..."
+     * @description If `searchable` is set to `false` - this property will be ignored
+     */
+    searchPlaceholder?: string;
+
     /** Configuration for result display mode */
     resultDisplayConfig?: MultiselectResultDisplayConfig;
 

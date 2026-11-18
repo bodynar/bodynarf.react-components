@@ -218,7 +218,9 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
 export default MultiselectWithoutLabel;
 
 type DropdownContentProps = Pick<MultiselectProps,
-    "items" | "noDataText" | "listMaxHeight" | "noDataByQuery" | "checkboxConfig" | "searchable"
+    | "items" | "noDataText" | "listMaxHeight"
+    | "noDataByQuery" | "checkboxConfig" | "searchable"
+    | "searchPlaceholder"
 > & {
     /** Component root container identifier */
     id: string;
@@ -245,7 +247,7 @@ const DropdownContent: FC<DropdownContentProps> = ({
     items, selectedItems,
 
     onItemClick, onItemSelectChange, searchable = true,
-    checkboxConfig,
+    checkboxConfig, searchPlaceholder = "Search..."
 }) => {
     const [search, setSearch] = useState("");
 
@@ -270,10 +272,10 @@ const DropdownContent: FC<DropdownContentProps> = ({
             >
                 <div className="mx-2 my-1">
                     <Search
-                        caption="search"
                         onSearch={setSearch}
                         searchType="byTyping"
                         size={ElementSize.Small}
+                        caption={searchPlaceholder}
                     />
                 </div>
                 <span className="dropdown-item is-italic has-text-grey">
@@ -291,10 +293,10 @@ const DropdownContent: FC<DropdownContentProps> = ({
             {!!searchable &&
                 <div className="mx-2 my-1">
                     <Search
-                        caption="search"
                         onSearch={setSearch}
                         searchType="byTyping"
                         size={ElementSize.Small}
+                        caption={searchPlaceholder}
                     />
                 </div>
             }
