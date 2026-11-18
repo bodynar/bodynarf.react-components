@@ -18,6 +18,18 @@ export type MultiselectProps = Omit<
     items: Array<MultiselectItem>;
 
     /**
+     * Identifiers of selected items. Makes the component controlled: the
+     * selection state is driven by this prop and `items[].selected` is
+     * not synced by the component anymore. Selection updates are reported
+     * via `onChange` / `onClear`.
+     *
+     * When omitted — component works in uncontrolled mode: state is
+     * initialized from `items[].selected` and maintained internally.
+     * @example value: ["item-1", "item-2"]
+     */
+    value?: Array<string>;
+
+    /**
      * Caption for label when some items are selected
      * @example selectionCaption: "selected: {0}"
      * @description Supports only 1 string parameter for number of selected items. Default is `{0} items selected`
@@ -45,7 +57,7 @@ export type MultiselectProps = Omit<
 
     /**
      * Handler of changing select state of item
-     * @description `item.selected` will be set by component
+     * @description `item.selected` will be set by component in uncontrolled mode only
      * @param item Item that triggered event
      * @param selected New select flag value
      */

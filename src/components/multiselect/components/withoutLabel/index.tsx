@@ -21,6 +21,7 @@ type MultiselectWithoutLabelProps = MultiselectProps & {
 
 const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
     items, onChange, onClear,
+    value,
     hideOnOuterClick = true, listMaxHeight,
     placeholder = "",
     noDataText = "No items found", selectionCaption = "{0} items selected", noDataByQuery = "No items found by specified search",
@@ -51,34 +52,39 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
 
     const onItemClick = useCallback(
         (item: MultiselectItemModel) => {
-            const isItemSelected = selectedItems.includes(item.id);
+            const currentSelection = isNotNullish(value) ? value : selectedItems;
+            const isItemSelected = currentSelection.includes(item.id);
 
-            setSelectedItems(x =>
-                isItemSelected
-                    ? x.filter(x => x !== item.id)
-                    : [...x, item.id]
-            );
+            if (!isNotNullish(value)) {
+                setSelectedItems(x =>
+                    isItemSelected
+                        ? x.filter(x => x !== item.id)
+                        : [...x, item.id]
+                );
 
-            item.selected = !isItemSelected;
+                item.selected = !isItemSelected;
+            }
 
             onChange(item, !isItemSelected);
         },
-        [onChange, selectedItems]
+        [onChange, selectedItems, value]
     );
 
     const onItemSelectChange = useCallback(
         (item: MultiselectItemModel, selected: boolean) => {
-            setSelectedItems(x =>
-                selected
-                    ? [...x, item.id]
-                    : x.filter(x => x !== item.id)
-            );
+            if (!isNotNullish(value)) {
+                setSelectedItems(x =>
+                    selected
+                        ? [...x, item.id]
+                        : x.filter(x => x !== item.id)
+                );
 
-            item.selected = selected;
+                item.selected = selected;
+            }
 
             onChange(item, selected);
         },
-        [onChange]
+        [onChange, value]
     );
 
     const onLabelClick = useCallback(
@@ -94,7 +100,10 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
             }
 
             if (target.classList.contains("bi-plus-lg")) {
-                setSelectedItems([]);
+                if (!isNotNullish(value)) {
+                    setSelectedItems([]);
+                }
+
                 onClear?.();
             } else {
                 // Check if we should open upward
@@ -105,17 +114,19 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
 
                 setListVisible(state => !state);
             }
-        }, [onClear, setListVisible, disabled, items.length]);
+        }, [onClear, setListVisible, disabled, items.length, value]);
 
     const onTagRemove = useCallback(
         (item: MultiselectItemModel) => {
-            setSelectedItems(x => x.filter(x => x !== item.id));
+            if (!isNotNullish(value)) {
+                setSelectedItems(x => x.filter(x => x !== item.id));
 
-            item.selected = false;
+                item.selected = false;
+            }
 
             onChange(item, false);
         },
-        [onChange]
+        [onChange, value]
     );
 
     useComponentOutsideClick(
@@ -123,6 +134,11 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
         () => setListVisible(false),
         hideOnOuterClick,
     );
+
+    const isControlled = isNotNullish(value);
+    const effectiveSelection = isControlled
+        ? value
+        : selectedItems;
 
     const id = propsId ?? generatedId;
 
@@ -139,7 +155,7 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
     ]);
 
     const labelComponentClassName = getStyleClassName(undefined, validationState);
-    const selectedItemsCount = selectedItems.length;
+    const selectedItemsCount = effectiveSelection.length;
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -149,7 +165,7 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
     const chipConfig = isChipsMode ? resultDisplayConfig as MultiselectResultAsChipDisplayConfig : undefined;
 
     const selectedItemModels = isChipsMode
-        ? selectedItems
+        ? effectiveSelection
             .map(id => items.find(item => item.id === id))
             .filter(isNotNullish)
         : [];
@@ -199,9 +215,9 @@ const MultiselectWithoutLabel: FC<MultiselectWithoutLabelProps> = ({
                         noDataText={noDataText}
                         onItemClick={onItemClick}
                         noDataByQuery={noDataByQuery}
-                        selectedItems={selectedItems}
                         listMaxHeight={listMaxHeight}
                         checkboxConfig={checkboxConfig}
+                        selectedItems={effectiveSelection}
                         onItemSelectChange={onItemSelectChange}
                     />
                 </div>
