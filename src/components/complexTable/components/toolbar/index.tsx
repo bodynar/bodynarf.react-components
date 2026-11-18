@@ -26,7 +26,7 @@ const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({
     const debounceTime = searchConfig?.debounceTime ?? 0;
     const shouldDebounce = debounceTime > 0;
 
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState(searchConfig?.searchProps?.defaultValue ?? "");
     const debouncedQuery = useDebounce(searchQuery, shouldDebounce ? debounceTime : 0);
 
     useUpdateEffect(() => {
