@@ -98,6 +98,9 @@ const AccordionExamples: FC = () => (
                 <p className="help mb-2">
                     The <code>Accordion.Header</code> slot renders arbitrary content in the header and takes precedence over the <code>caption</code> string.
                 </p>
+                <p className="help mb-2">
+                    Headers are keyboard-operable: Tab to a header, then press Enter or Space to toggle the panel.
+                </p>
                 <Accordion style={ElementColor.Primary}>
                     <Accordion.Header>
                         <span className="icon is-small mr-1">

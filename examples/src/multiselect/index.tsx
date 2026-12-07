@@ -38,6 +38,8 @@ const MultiselectExamples: FC = () => {
             (it, i) => ({ ...it, selected: i < 3 })
         )
     );
+    const [items10] = useState(makeNumberedItems("City", 60));
+    const [controlledSelection, setControlledSelection] = useState<Array<string>>(["1", "3"]);
 
     const toggle = <T extends MultiselectItem>(
         setItems: React.Dispatch<React.SetStateAction<T[]>>,
@@ -180,6 +182,33 @@ const MultiselectExamples: FC = () => {
                             lightColor: true,
                         }}
                     />
+                </div>
+
+                {/* Controlled */}
+                <div className="box">
+                    <p className="subtitle is-5">Controlled (value prop)</p>
+                    <Multiselect
+                        items={items10}
+                        value={controlledSelection}
+                        placeholder="Pick cities..."
+                        onChange={(item, sel) =>
+                            setControlledSelection(prev =>
+                                sel
+                                    ? [...prev, item.id]
+                                    : prev.filter(id => id !== item.id)
+                            )
+                        }
+                        onClear={() => setControlledSelection([])}
+                    />
+                    <p className="help mt-2">
+                        Value: <strong>{controlledSelection.join(", ") || "none"}</strong>
+                        <button
+                            className="button is-small ml-2"
+                            onClick={() => setControlledSelection(["2", "4"])}
+                        >
+                            Set [&quot;2&quot;, &quot;4&quot;] from outside
+                        </button>
+                    </p>
                 </div>
 
                 {/* Disabled */}

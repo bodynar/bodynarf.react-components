@@ -41,6 +41,8 @@ const PrimitivesExamples: FC = () => {
     const [textVal,     setTextVal]     = useState("");
     const [numVal,      setNumVal]      = useState<number | undefined>(42);
     const [multiVal,    setMultiVal]    = useState("");
+    const [controlledTextVal, setControlledTextVal] = useState("Editable text");
+    const [controlledMultiVal, setControlledMultiVal] = useState("Editable text");
     const [passVal,     setPassVal]     = useState("");
     const [colorVal,    setColorVal]    = useState<Color | undefined>(undefined);
     const [checkVal,    setCheckVal]    = useState(false);
@@ -65,6 +67,18 @@ const PrimitivesExamples: FC = () => {
                     <p className="subtitle is-5">Text</p>
                     <Text label={LABEL("Name:")} placeholder="Enter your name..." onValueChange={setTextVal} />
                     <p className="help mt-1">Value: <strong>{textVal || "(empty)"}</strong></p>
+
+                    <hr />
+                    <p className="help mb-2">Controlled value (<code>value</code> prop — driven by state):</p>
+                    <Text
+                        label={LABEL("Controlled:")}
+                        placeholder="Driven by state..."
+                        value={controlledTextVal}
+                        onValueChange={setControlledTextVal}
+                    />
+                    <button className="button is-small mt-1" onClick={() => setControlledTextVal("Set from parent")}>
+                        Set text from outside
+                    </button>
 
                     <hr />
                     <p className="help mb-2 mt-2">All colors:</p>
@@ -144,6 +158,19 @@ const PrimitivesExamples: FC = () => {
                     <p className="subtitle is-5">Multiline (Textarea)</p>
                     <Multiline label={LABEL("Message:")} placeholder="Enter your message..." rows={4} onValueChange={setMultiVal} />
                     <p className="help mt-1">Characters: <strong>{multiVal.length}</strong></p>
+
+                    <hr />
+                    <p className="help mb-2">Controlled value (<code>value</code> prop — driven by state):</p>
+                    <Multiline
+                        label={LABEL("Controlled:")}
+                        placeholder="Driven by state..."
+                        rows={3}
+                        value={controlledMultiVal}
+                        onValueChange={setControlledMultiVal}
+                    />
+                    <button className="button is-small mt-1" onClick={() => setControlledMultiVal("Set from parent")}>
+                        Set text from outside
+                    </button>
 
                     <hr />
                     <div className="columns">
