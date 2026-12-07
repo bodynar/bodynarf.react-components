@@ -10,14 +10,14 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **ColorPicker** — color picking with an optional preview element
  - **DateInput** — masked manual date entry with a calendar popover, configurable format and min/max bounds
  - **DateRangePicker** — calendar-based date range selector with a live hover preview
- - **Multiline** — textarea with fixed/autosized height
+ - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
  - **Number** — numeric input with step and reset-on-blur
  - **Password** — password input with an optional visibility toggle
  - **RadioCardGroup** *(new in v1.16)* — single selection from card-like options laid out in a grid
  - **RadioGroup** — group of radio buttons, vertical or horizontal
  - **Slider** — range input with value, min/max labels and a progress track
  - **Switch** — toggle switch (rounded, outlined, thin, RTL variants)
- - **Text** — single line text input
+ - **Text** — single line text input; controlled (`value`) or uncontrolled
  - **TimePicker** — time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM)
 
 ## Buttons and menus
@@ -58,7 +58,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Card** — Bulma card wrapper
  - **Center** *(new in v1.16)* — absolute centering of content relative to a positioned parent
  - **Stack** / `HStack` / `VStack` *(new in v1.16)* — flexbox container with gap/align/justify/wrap
- - **Accordion** — collapsible panel with the `Accordion.Header` slot
+ - **Accordion** — collapsible panel with the `Accordion.Header` slot; keyboard-operable header
  - **Carousel** — sliding carousel of arbitrary content
  - **Menu** — vertical Bulma menu
 
@@ -90,7 +90,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **TreeView** — hierarchical tree with checkboxes and keyboard navigation
  - **DndList** *(new in v1.16)* — reorderable list via native drag-and-drop
  - **Search** — search bar with an optional search button
- - **Multiselect** — dropdown with multiple selection (plain or chips result)
+ - **Multiselect** — dropdown with multiple selection (plain or chips result); controlled (`value`) or uncontrolled
  - **File** — file upload with type filtering and a boxed variant
  - **Dropzone** *(new in v1.16)* — drag-and-drop file area with idle/accept/reject slots
  - **OtpInput** — one-time password input

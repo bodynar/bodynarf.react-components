@@ -1,6 +1,20 @@
 # Change log
 All changes will be published here in reverse chronological order
 
+## v1.17.0
+
+### Added
+
+- **Multiselect** — controlled mode: pass `value: Array<string>` (selected item identifiers) and the selection is driven by the prop instead of `items[].selected`. Selection changes are reported through `onChange` / `onClear` as before. Without `value` the component stays uncontrolled.
+- **Multiselect** — `searchPlaceholder` for the search input inside the dropdown (default `"Search..."`, was the hardcoded `search`). Ignored when `searchable` is `false`.
+- **Text / Multiline** — controlled mode: pass `value` and the field text is driven by the prop, edits are reported through `onValueChange`. Without `value` the field stays uncontrolled (`defaultValue`).
+- **Accordion** — the header is focusable and toggles the panel with Enter / Space; `aria-expanded` is mirrored on the header.
+
+### Updated
+
+- **Multiselect** — selected items in the dropdown no longer carry the `is-active` class, so they are not painted like the active item of a single `Dropdown`; selection is shown by the checkbox. Consumer styles keyed on `.bbr-multiselect .dropdown-item.is-active` can be removed.
+- **ComplexTable** — the toolbar search state is initialized from `searchConfig.searchProps.defaultValue`. With `debounceTime`, clearing a restored value down to an empty string now calls `onSearch("")` instead of being ignored.
+
 ## v1.16.2
 
 ### Updated
