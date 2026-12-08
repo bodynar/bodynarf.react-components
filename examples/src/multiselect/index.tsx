@@ -102,6 +102,20 @@ const MultiselectExamples: FC = () => {
                     />
                 </div>
 
+                {/* Custom search placeholder */}
+                <div className="box">
+                    <p className="subtitle is-5">Custom Search Placeholder</p>
+                    <p className="help mb-2">
+                        <code>searchPlaceholder</code> sets the placeholder of the search input inside the dropdown (default is <code>Search...</code>). Open the menu to see it.
+                    </p>
+                    <Multiselect
+                        items={items5}
+                        placeholder="Pick choices..."
+                        searchPlaceholder="Find a choice..."
+                        onChange={() => { }}
+                    />
+                </div>
+
                 {/* Sizes */}
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>

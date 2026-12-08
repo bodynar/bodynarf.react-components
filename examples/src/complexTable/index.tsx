@@ -35,6 +35,41 @@ const HEADINGS: Array<TableHeading> = [
 
 const PAGE_SIZE = 10;
 
+/** Search query "restored from storage" for the debounce example */
+const RESTORED_QUERY = "Alice";
+
+const SEARCH_DEBOUNCE_MS = 400;
+
+// ---------- Mock server query ----------
+
+type QueryParams = { offset: number; limit: number; search?: string; sortBy?: string; sortOrder?: "asc" | "desc" };
+
+// Simulates a server-side filtering, sorting and pagination
+const queryEmployees = async (params: QueryParams) => {
+    let data = [...ALL_EMPLOYEES];
+
+    if (params.search) {
+        const q = params.search.toLowerCase();
+        data = data.filter(e =>
+            e.name.toLowerCase().includes(q) ||
+            e.department.toLowerCase().includes(q) ||
+            e.role.toLowerCase().includes(q)
+        );
+    }
+
+    if (params.sortBy) {
+        data.sort((a, b) => {
+            const key = params.sortBy as keyof Employee;
+            const cmp = String(a[key]).localeCompare(String(b[key]), undefined, { numeric: true });
+            return params.sortOrder === "desc" ? -cmp : cmp;
+        });
+    }
+
+    return { page: data.slice(params.offset, params.offset + params.limit), total: data.length };
+};
+
+const RESTORED_MATCHES = ALL_EMPLOYEES.filter(e => e.name.includes(RESTORED_QUERY));
+
 // ---------- Row component ----------
 
 const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell }) => (
@@ -57,37 +92,34 @@ const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell 
 
 const ComplexTableExamples: FC = () => {
     const [items, setItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
+    const [restoredItems, setRestoredItems] = useState<Array<Employee>>(RESTORED_MATCHES.slice(0, PAGE_SIZE));
+    const [lastQuery, setLastQuery] = useState(RESTORED_QUERY);
 
-    const loadPage = useCallback(async (params: { offset: number; limit: number; search?: string; sortBy?: string; sortOrder?: "asc" | "desc" }) => {
-        // Simulate server-side filtering, sorting, pagination
-        let data = [...ALL_EMPLOYEES];
+    const loadPage = useCallback(async (params: QueryParams) => {
+        const { page, total } = await queryEmployees(params);
 
-        if (params.search) {
-            const q = params.search.toLowerCase();
-            data = data.filter(e =>
-                e.name.toLowerCase().includes(q) ||
-                e.department.toLowerCase().includes(q) ||
-                e.role.toLowerCase().includes(q)
-            );
-        }
+        setItems(page);
+        return total;
+    }, []);
 
-        if (params.sortBy) {
-            data.sort((a, b) => {
-                const key = params.sortBy as keyof Employee;
-                const cmp = String(a[key]).localeCompare(String(b[key]), undefined, { numeric: true });
-                return params.sortOrder === "desc" ? -cmp : cmp;
-            });
-        }
+    const loadRestoredPage = useCallback(async (params: QueryParams) => {
+        const { page, total } = await queryEmployees(params);
 
-        const page = data.slice(params.offset, params.offset + params.limit);
-        setItems(page as Array<Employee>);
-        return data.length;
+        setRestoredItems(page);
+        setLastQuery(params.search ?? "(empty)");
+        return total;
     }, []);
 
     const { tableProps, selectedRows } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
         loadPage,
+    });
+
+    const { tableProps: restoredTableProps } = useComplexTable({
+        totalCount: RESTORED_MATCHES.length,
+        pageSize: PAGE_SIZE,
+        loadPage: loadRestoredPage,
     });
 
     return (
@@ -110,6 +142,36 @@ const ComplexTableExamples: FC = () => {
                         searchConfig={{
                             searchPlaceholder: "Search by name, department, role...",
                             noItemsFoundBySearchCaption: "No employees match the search query",
+                        }}
+                        tableConfig={{
+                            hoverable: true,
+                            hasBorder: true,
+                            fullWidth: true,
+                            zebra: true,
+                        }}
+                    />
+                </div>
+
+                <div className="box">
+                    <p className="subtitle is-5">Restored Search Query with Debounce</p>
+                    <p className="help mb-3">
+                        The search field starts with <code>searchProps.defaultValue</code> (<code>{RESTORED_QUERY}</code>), as if restored from storage,
+                        and the table is already filtered by it. Clear the field in one go (select all + Delete):
+                        after the <code>debounceTime</code> ({SEARCH_DEBOUNCE_MS} ms) the table resets to all employees.
+                        Last query sent: <strong>{lastQuery}</strong>
+                    </p>
+
+                    <ComplexTable
+                        {...restoredTableProps}
+                        items={restoredItems}
+                        headings={HEADINGS}
+                        noItemsCaption="No employees found"
+                        itemComponent={EmployeeRow}
+                        searchConfig={{
+                            searchPlaceholder: "Search by name, department, role...",
+                            noItemsFoundBySearchCaption: "No employees match the search query",
+                            debounceTime: SEARCH_DEBOUNCE_MS,
+                            searchProps: { defaultValue: RESTORED_QUERY, searchType: "byTyping" },
                         }}
                         tableConfig={{
                             hoverable: true,
