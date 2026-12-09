@@ -1,6 +1,6 @@
 import { Optional } from "@bodynarf/utils";
 
-import { BaseElementProps, DisableableElement, HintConfiguration, ValidationState, LabelConfiguration, ElementIcon } from "@bbr/types";
+import { BaseElementProps, DisableableElement, HintConfiguration, ValidationState, LabelConfiguration, ElementIcon, StylableElement } from "@bbr/types";
 
 /** Dropdown item */
 export interface SelectableItem {
@@ -21,7 +21,7 @@ export interface SelectableItem {
 }
 
 /** Dropdown component props type */
-export interface DropdownProps extends BaseElementProps, DisableableElement {
+export interface DropdownProps extends BaseElementProps, StylableElement, DisableableElement {
     /** Items which can be selected */
     items: Array<SelectableItem>;
 

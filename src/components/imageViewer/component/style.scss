@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-image-viewer {
     &__content {
         position: relative;
@@ -21,12 +23,12 @@
         top: 50%;
         transform: translateY(-50%);
         z-index: 40;
-        background: rgba(0, 0, 0, 0.45);
+        background: color-mix(in srgb, var(--bbr-black) 45%, transparent);
         border: none;
         border-radius: 50%;
         width: 2.5rem;
         height: 2.5rem;
-        color: #fff;
+        color: var(--bbr-white);
         font-size: 1.25rem;
         cursor: pointer;
         display: flex;
@@ -35,7 +37,7 @@
         transition: background 0.15s;
 
         &:hover {
-            background: rgba(0, 0, 0, 0.7);
+            background: color-mix(in srgb, var(--bbr-black) 70%, transparent);
         }
 
         &--prev {
@@ -64,7 +66,7 @@
     }
 
     &__caption {
-        color: #fff;
+        color: var(--bbr-white);
         margin-top: 0.75rem;
         font-size: 0.9rem;
         text-align: center;
@@ -76,8 +78,8 @@
         bottom: 1.25rem;
         left: 50%;
         transform: translateX(-50%);
-        color: #fff;
-        background: rgba(0, 0, 0, 0.45);
+        color: var(--bbr-white);
+        background: color-mix(in srgb, var(--bbr-black) 45%, transparent);
         padding: 0.2rem 0.75rem;
         border-radius: 999px;
         font-size: 0.85rem;

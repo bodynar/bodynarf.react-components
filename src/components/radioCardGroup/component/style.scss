@@ -1,13 +1,13 @@
-// Bulma variables - compatible with v0.9.x and v1.x
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
-$primary: var(--bulma-primary, #00d1b2);
-$primary-light: var(--bulma-primary-light, #ebfffc);
-$text-strong: var(--bulma-text-strong, #363636);
-$grey: var(--bulma-grey, #7a7a7a);
-$grey-light: var(--bulma-grey-light, #b5b5b5);
-$grey-lighter: var(--bulma-grey-lighter, #dbdbdb);
-$white: var(--bulma-white, #fff);
+@use "../../../styles/variables";
+
+// Colors
+$primary: var(--bbr-primary);
+$primary-light: var(--bbr-primary-light);
+$text-strong: var(--bbr-text-strong);
+$grey: var(--bbr-grey);
+$grey-light: var(--bbr-grey-light);
+$grey-lighter: var(--bbr-grey-lighter);
+$white: var(--bbr-white);
 
 .bbr-radio-card-group {
     display: grid;
@@ -47,33 +47,33 @@ $white: var(--bulma-white, #fff);
     // ── Accent color modifiers (selected card, focus ring and icon) ──
 
     &--primary {
-        --bbr-radio-card-accent: var(--bulma-primary, #00d1b2);
-        --bbr-radio-card-accent-light: var(--bulma-primary-light, #ebfffc);
+        --bbr-radio-card-accent: var(--bbr-primary);
+        --bbr-radio-card-accent-light: var(--bbr-primary-light);
     }
 
     &--link {
-        --bbr-radio-card-accent: var(--bulma-link, #485fc7);
-        --bbr-radio-card-accent-light: var(--bulma-link-light, #eff1fa);
+        --bbr-radio-card-accent: var(--bbr-link);
+        --bbr-radio-card-accent-light: var(--bbr-link-light);
     }
 
     &--info {
-        --bbr-radio-card-accent: var(--bulma-info, #3e8ed0);
-        --bbr-radio-card-accent-light: var(--bulma-info-light, #eef6fc);
+        --bbr-radio-card-accent: var(--bbr-info);
+        --bbr-radio-card-accent-light: var(--bbr-info-light);
     }
 
     &--success {
-        --bbr-radio-card-accent: var(--bulma-success, #48c78e);
-        --bbr-radio-card-accent-light: var(--bulma-success-light, #effaf5);
+        --bbr-radio-card-accent: var(--bbr-success);
+        --bbr-radio-card-accent-light: var(--bbr-success-light);
     }
 
     &--warning {
-        --bbr-radio-card-accent: var(--bulma-warning, #ffe08a);
-        --bbr-radio-card-accent-light: var(--bulma-warning-light, #fffaeb);
+        --bbr-radio-card-accent: var(--bbr-warning);
+        --bbr-radio-card-accent-light: var(--bbr-warning-light);
     }
 
     &--danger {
-        --bbr-radio-card-accent: var(--bulma-danger, #f14668);
-        --bbr-radio-card-accent-light: var(--bulma-danger-light, #feecf0);
+        --bbr-radio-card-accent: var(--bbr-danger);
+        --bbr-radio-card-accent-light: var(--bbr-danger-light);
     }
 }
 

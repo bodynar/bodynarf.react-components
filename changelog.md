@@ -9,8 +9,25 @@ All changes will be published here in reverse chronological order
 - **Multiselect** — `searchPlaceholder` for the search input inside the dropdown (default `"Search..."`, was the hardcoded `search`). Ignored when `searchable` is `false`.
 - **Text / Multiline** — controlled mode: pass `value` and the field text is driven by the prop, edits are reported through `onValueChange`. Without `value` the field stays uncontrolled (`defaultValue`).
 - **Accordion** — the header is focusable and toggles the panel with Enter / Space; `aria-expanded` is mirrored on the header.
+- **Dropdown** — `style` prop (`ElementColor`): tints the label border, the chevron and the background of the selected item; the text inside the label is not colored. The component root gets the `is-<color>` class; a validation state (`validationState`) and the disabled state take precedence over the tint for the label border.
+- **Colors** *(CSS)* — component styles use `--bbr-*` color tokens instead of hardcoded colors. Every token follows the matching Bulma v1 CSS variable and falls back to the Bulma value when it is not defined: `--bbr-primary: var(--bulma-primary, #00d1b2)`. Tokens: `--bbr-primary[-light|-dark]`, `--bbr-link[-light|-dark]`, `--bbr-info[-light|-dark]`, `--bbr-success[-light|-dark]`, `--bbr-warning[-light|-dark]`, `--bbr-danger[-light|-dark]`, `--bbr-black`, `--bbr-white`, `--bbr-white-bis`, `--bbr-white-ter`, `--bbr-background`, `--bbr-grey-darker|dark|light|lighter`, `--bbr-text`, `--bbr-text-strong`. To retheme, override them anywhere — on `:root` or on a wrapper element for a scoped theme:
+  ```css
+  :root {
+      --bbr-primary: #6200ee;
+      --bbr-link: #6200ee;
+  }
+  ```
+  The defaults are declared with zero specificity, so a consumer's value always wins. With Bulma v1 the tokens pick up the `--bulma-*` variables automatically; with Bulma 0.9.x the fallback values are used.
 
 ### Updated
+
+- **Colors** *(CSS)* — places that used their own shades now use the palette tokens, so they follow the theme: bootstrap blue `#0d6efd` (Dropdown / File icon hover) → `--bbr-link`; the greens `#48c774`, `hsl(141, 53%, 53%)` → `--bbr-success`; the ambers `#ffdd57`, `hsl(44…48, 100%, 55…67%)` → `--bbr-warning`; blues `hsl(217, 71%, 53%)` → `--bbr-link`; greys `gray`, `#888`, `#aaa`, `#bdbdbd`, `#c0c0c0`, `#d4d4d4` → `--bbr-grey`, `--bbr-grey-light`, `--bbr-grey-lighter`; `black` / `#000` shadows, overlays and tints → `--bbr-black` at the same alpha. Under the default Bulma 0.9 theme the shades of these elements shift slightly (a few units per channel).
+- **Rating** — the star colors are tokens: `--bbr-rating-star-empty` (default `--bbr-grey-lighter`) and `--bbr-rating-star-full` (default `#f5a623`), set on `.bbr-rating`.
+
+### Fixed
+
+- **RadioGroup / Slider / Stepper / Timeline** *(CSS)* — focus rings and soft backgrounds were emitted as `rgba(var(--bulma-…), 0.25)`, which is invalid CSS and was never rendered. They are now `color-mix()` and render as intended (they follow the color modifier of the control). RadioGroup keeps only the border-color change on focus — it has no focus ring.
+- **Colors** *(CSS)* — translucent colors are written with `color-mix(in srgb, … N%, transparent)` instead of `rgba()`. It renders identically and needs a browser that supports `color-mix()` (Chrome 111, Firefox 113, Safari 16.2); older browsers skip only those rings / shadows / overlays.
 
 - **Multiselect** — selected items in the dropdown no longer carry the `is-active` class, so they are not painted like the active item of a single `Dropdown`; selection is shown by the checkbox. Consumer styles keyed on `.bbr-multiselect .dropdown-item.is-active` can be removed.
 - **ComplexTable** — the toolbar search state is initialized from `searchConfig.searchProps.defaultValue`. With `debounceTime`, clearing a restored value down to an empty string now calls `onSearch("")` instead of being ignored.

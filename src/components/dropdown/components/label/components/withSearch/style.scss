@@ -1,3 +1,5 @@
+@use "../../../../../../styles/variables";
+
 .bbr-dropdown__search {
     input {
         border-left: 0;
@@ -8,7 +10,7 @@
         background: transparent;
 
         &::-webkit-input-placeholder {
-            color: gray;
+            color: var(--bbr-grey);
             font-style: italic;
         }
 
@@ -25,5 +27,5 @@
 }
 
 .bbr-dropdown.is-active .bbr-dropdown__search {
-    background: rgba(0, 0, 0, 0.05);
+    background: color-mix(in srgb, var(--bbr-black) 5%, transparent);
 }

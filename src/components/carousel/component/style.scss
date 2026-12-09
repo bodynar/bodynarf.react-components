@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-carousel {
     position: relative;
     overflow: hidden;
@@ -48,12 +50,12 @@
         top: 50%;
         transform: translateY(-50%);
         z-index: 10;
-        background: rgba(0, 0, 0, 0.4);
+        background: color-mix(in srgb, var(--bbr-black) 40%, transparent);
         border: none;
         border-radius: 50%;
         width: 2.25rem;
         height: 2.25rem;
-        color: #fff;
+        color: var(--bbr-white);
         font-size: 1.1rem;
         cursor: pointer;
         display: flex;
@@ -62,7 +64,7 @@
         transition: background 0.15s;
 
         &:hover:not(:disabled) {
-            background: rgba(0, 0, 0, 0.65);
+            background: color-mix(in srgb, var(--bbr-black) 65%, transparent);
         }
 
         &:disabled {
@@ -88,14 +90,14 @@
         width: 0.55rem;
         height: 0.55rem;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.55);
+        background: color-mix(in srgb, var(--bbr-white) 55%, transparent);
         border: none;
         cursor: pointer;
         padding: 0;
         transition: background 0.2s, transform 0.2s;
 
         &--active {
-            background: #fff;
+            background: var(--bbr-white);
             transform: scale(1.3);
         }
     }

@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-date-range-picker {
     display: inline-flex;
     flex-direction: column;
@@ -8,7 +10,7 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.4rem 0.75rem;
-        border: 1px solid #dbdbdb;
+        border: 1px solid var(--bbr-grey-lighter);
         border-radius: 4px;
         min-height: 2.25rem;
         font-size: 1rem;
@@ -16,8 +18,8 @@
         transition: border-color 0.15s ease, background-color 0.15s ease;
 
         &:hover {
-            border-color: #b5b5b5;
-            background-color: #f9f9f9;
+            border-color: var(--bbr-grey-light);
+            background-color: var(--bbr-white-bis);
         }
 
         &.is-small {
@@ -41,6 +43,6 @@
 
     &__label-text {
         flex: 1;
-        color: #363636;
+        color: var(--bbr-text-strong);
     }
 }

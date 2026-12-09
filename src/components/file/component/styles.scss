@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-fileUpload {
     &.has-name {
         .file-clear {
@@ -7,7 +9,7 @@
             z-index: 2;
 
             &:hover {
-                color: #0d6efd;
+                color: var(--bbr-link);
             }
         }
 
@@ -106,9 +108,9 @@
     }
 
     &.is-disabled .file-label {
-        background-color: hsl(0, 0%, 96%);
-        border-color: hsl(0, 0%, 86%);
-        color: hsl(0, 0%, 48%);
+        background-color: var(--bbr-background);
+        border-color: var(--bbr-grey-lighter);
+        color: var(--bbr-grey);
         box-shadow: none;
         cursor: not-allowed;
 

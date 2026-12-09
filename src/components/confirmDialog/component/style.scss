@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-confirm-dialog {
     &__card {
         max-width: 420px;
@@ -7,7 +9,7 @@
     &__card--compact {
         .bbr-confirm-dialog__head,
         .bbr-confirm-dialog__foot {
-            background-color: #fff;
+            background-color: var(--bbr-white);
             border: none;
         }
     }

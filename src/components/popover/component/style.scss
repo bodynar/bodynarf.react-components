@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-popover {
     position: relative;
     display: inline-flex;
@@ -10,10 +12,10 @@
     &__panel {
         position: absolute;
         z-index: 200;
-        background: #fff;
-        border: 1px solid #dbdbdb;
+        background: var(--bbr-white);
+        border: 1px solid var(--bbr-grey-lighter);
         border-radius: 6px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 12%, transparent);
         min-width: 160px;
     }
 
@@ -21,8 +23,8 @@
         position: absolute;
         width: 8px;
         height: 8px;
-        background: #fff;
-        border: 1px solid #dbdbdb;
+        background: var(--bbr-white);
+        border: 1px solid var(--bbr-grey-lighter);
         transform: rotate(45deg);
     }
 

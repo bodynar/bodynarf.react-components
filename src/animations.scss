@@ -1,3 +1,5 @@
+@use "styles/variables";
+
 // ── BBR global animations ─────────────────────────────────────────────────────
 // Usage:
 //   <div class="bbr-pulse" />
@@ -259,7 +261,7 @@
     position: relative;
     isolation: isolate; // own stacking context: the z-index:-1 ring must not depend on ancestor transparency
 
-    --bbr-beam-color: var(--bulma-primary, #00d1b2);
+    --bbr-beam-color: var(--bbr-primary);
     --bbr-beam-thickness: 2px;
 
     &::before {
@@ -270,18 +272,18 @@
         border-radius: inherit;
         z-index: -1;
         background: conic-gradient(from var(--bbr-beam-angle), transparent 20%, var(--bbr-beam-color) 50%, transparent 80%);
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask: linear-gradient(var(--bbr-white) 0 0) content-box, linear-gradient(var(--bbr-white) 0 0);
         mask-composite: exclude;
         animation: bbr-beam-rotate 3s linear infinite;
     }
 
     // ElementColor variants (single beam color)
-    &--primary { --bbr-beam-color: var(--bulma-primary, #00d1b2); }
-    &--link    { --bbr-beam-color: var(--bulma-link, #485fc7); }
-    &--info    { --bbr-beam-color: var(--bulma-info, #3e8ed0); }
-    &--success { --bbr-beam-color: var(--bulma-success, #48c78e); }
-    &--warning { --bbr-beam-color: var(--bulma-warning, #ffe08a); }
-    &--danger  { --bbr-beam-color: var(--bulma-danger, #f14668); }
+    &--primary { --bbr-beam-color: var(--bbr-primary); }
+    &--link    { --bbr-beam-color: var(--bbr-link); }
+    &--info    { --bbr-beam-color: var(--bbr-info); }
+    &--success { --bbr-beam-color: var(--bbr-success); }
+    &--warning { --bbr-beam-color: var(--bbr-warning); }
+    &--danger  { --bbr-beam-color: var(--bbr-danger); }
 
     // Gradient presets (multi-color beam) — override the ::before background
     &--ocean::before {

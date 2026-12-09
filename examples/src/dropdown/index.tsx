@@ -129,6 +129,7 @@ const DropdownExamples: FC = () => {
                                     items={FRUITS}
                                     value={undefined}
                                     placeholder={color}
+                                    style={color}
                                     onSelect={() => {}}
                                 />
                             </div>

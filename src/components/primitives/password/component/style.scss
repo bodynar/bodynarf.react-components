@@ -1,6 +1,8 @@
+@use "../../../../styles/variables";
+
 .bbr-password {
     &:focus ~ .icon:not(:hover) {
-        color: rgb(219, 219, 219) !important;
+        color: var(--bbr-grey-lighter) !important;
     }
 
     &__wrapper {
@@ -9,7 +11,7 @@
             cursor: pointer;
 
             &:hover {
-                color: rgb(74, 74, 74);
+                color: var(--bbr-text);
             }
         }
     }

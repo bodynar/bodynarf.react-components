@@ -1,16 +1,12 @@
 @use "sass:list";
-
-// Bulma variables - compatible with v0.9.x and v1.x
-// Uses CSS variables with fallbacks matching Bulma 0.9.4 defaults
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
+@use "../../../../styles/variables";
 
 // Colors
-$primary: var(--bulma-primary, #00d1b2);
-$white: var(--bulma-white, #fff);
-$grey-lighter: var(--bulma-grey-lighter, #dbdbdb);
-$grey-light: var(--bulma-grey-light, #b5b5b5);
-$grey: var(--bulma-grey, #7a7a7a);
+$primary: var(--bbr-primary);
+$white: var(--bbr-white);
+$grey-lighter: var(--bbr-grey-lighter);
+$grey-light: var(--bbr-grey-light);
+$grey: var(--bbr-grey);
 $radius: var(--bulma-radius, 4px);
 
 // Sizes - Sass variables for calculations
@@ -22,11 +18,11 @@ $size-large: 1.5rem;
 // Color map for variations
 $colors: (
     "primary": ($primary, $white),
-    "link": (var(--bulma-link, #485fc7), $white),
-    "info": (var(--bulma-info, #3e8ed0), $white),
-    "success": (var(--bulma-success, #48c78e), $white),
-    "warning": (var(--bulma-warning, #ffe08a), rgba(0, 0, 0, 0.7)),
-    "danger": (var(--bulma-danger, #f14668), $white)
+    "link": (var(--bbr-link), $white),
+    "info": (var(--bbr-info), $white),
+    "success": (var(--bbr-success), $white),
+    "warning": (var(--bbr-warning), color-mix(in srgb, var(--bbr-black) 70%, transparent)),
+    "danger": (var(--bbr-danger), $white)
 );
 
 $slider-radius: $radius !default;
@@ -292,12 +288,12 @@ input[type="range"].slider.bbr-slider {
 
         &::-webkit-slider-thumb {
             border-color: $primary;
-            box-shadow: 0 0 0 0.125em rgba($primary, 0.25);
+            box-shadow: 0 0 0 0.125em color-mix(in srgb, $primary 25%, transparent);
         }
 
         &::-moz-range-thumb {
             border-color: $primary;
-            box-shadow: 0 0 0 0.125em rgba($primary, 0.25);
+            box-shadow: 0 0 0 0.125em color-mix(in srgb, $primary 25%, transparent);
         }
     }
 
@@ -352,12 +348,12 @@ input[type="range"].slider.bbr-slider {
             &:focus {
                 &::-webkit-slider-thumb {
                     border-color: $color;
-                    box-shadow: 0 0 0 0.125em rgba($color, 0.25);
+                    box-shadow: 0 0 0 0.125em color-mix(in srgb, $color 25%, transparent);
                 }
 
                 &::-moz-range-thumb {
                     border-color: $color;
-                    box-shadow: 0 0 0 0.125em rgba($color, 0.25);
+                    box-shadow: 0 0 0 0.125em color-mix(in srgb, $color 25%, transparent);
                 }
             }
         }

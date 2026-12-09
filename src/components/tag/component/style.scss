@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-tag {
     border: 1px solid transparent;
     transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
@@ -5,20 +7,20 @@
     &.is-clickable {
         &.is-light {
             &:hover {
-                border-color: rgba(0, 0, 0, 0.25);
+                border-color: color-mix(in srgb, var(--bbr-black) 25%, transparent);
             }
             &:focus,
             &:active {
-                border-color: rgba(0, 0, 0, 0.5);
+                border-color: color-mix(in srgb, var(--bbr-black) 50%, transparent);
             }
         }
         &:not(.is-light) {
             &:hover {
-                border-color: rgba(0, 0, 0, 0.35);
+                border-color: color-mix(in srgb, var(--bbr-black) 35%, transparent);
             }
             &:focus,
             &:active {
-                border-color: rgba(0, 0, 0, 0.75);
+                border-color: color-mix(in srgb, var(--bbr-black) 75%, transparent);
             }
         }
     }
@@ -45,66 +47,66 @@
     border: 1px solid currentcolor;
 
     &.is-primary {
-        color: var(--bulma-primary, #00d1b2);
-        border-color: var(--bulma-primary, #00d1b2);
+        color: var(--bbr-primary);
+        border-color: var(--bbr-primary);
     }
 
     &.is-link {
-        color: var(--bulma-link, #485fc7);
-        border-color: var(--bulma-link, #485fc7);
+        color: var(--bbr-link);
+        border-color: var(--bbr-link);
     }
 
     &.is-info {
-        color: var(--bulma-info, #3e8ed0);
-        border-color: var(--bulma-info, #3e8ed0);
+        color: var(--bbr-info);
+        border-color: var(--bbr-info);
     }
 
     &.is-success {
-        color: var(--bulma-success, #48c78e);
-        border-color: var(--bulma-success, #48c78e);
+        color: var(--bbr-success);
+        border-color: var(--bbr-success);
     }
 
     &.is-warning {
-        color: var(--bulma-warning, #ffe08a);
-        border-color: var(--bulma-warning, #ffe08a);
+        color: var(--bbr-warning);
+        border-color: var(--bbr-warning);
     }
 
     &.is-danger {
-        color: var(--bulma-danger, #f14668);
-        border-color: var(--bulma-danger, #f14668);
+        color: var(--bbr-danger);
+        border-color: var(--bbr-danger);
     }
 
     &.is-light {
         background-color: transparent;
 
         &.is-primary {
-            color: var(--bulma-primary-dark, #00947e);
-            border-color: var(--bulma-primary-light, #ebfffc);
+            color: var(--bbr-primary-dark);
+            border-color: var(--bbr-primary-light);
         }
 
         &.is-link {
-            color: var(--bulma-link-dark, #3850b7);
-            border-color: var(--bulma-link-light, #eff1fa);
+            color: var(--bbr-link-dark);
+            border-color: var(--bbr-link-light);
         }
 
         &.is-info {
-            color: var(--bulma-info-dark, #296fa8);
-            border-color: var(--bulma-info-light, #eff5fb);
+            color: var(--bbr-info-dark);
+            border-color: var(--bbr-info-light);
         }
 
         &.is-success {
-            color: var(--bulma-success-dark, #257953);
-            border-color: var(--bulma-success-light, #effaf5);
+            color: var(--bbr-success-dark);
+            border-color: var(--bbr-success-light);
         }
 
         &.is-warning {
-            color: var(--bulma-warning-dark, #946c00);
-            border-color: var(--bulma-warning-light, #fffaeb);
+            color: var(--bbr-warning-dark);
+            border-color: var(--bbr-warning-light);
         }
 
         &.is-danger {
-            color: var(--bulma-danger-dark, #cc0f35);
-            border-color: var(--bulma-danger-light, #feecf0);
+            color: var(--bbr-danger-dark);
+            border-color: var(--bbr-danger-light);
         }
     }
 
@@ -112,39 +114,39 @@
     &.is-clickable {
         &:hover {
             &.is-primary {
-                color: #fff;
-                border-color: var(--bulma-primary, #00d1b2);
-                background-color: var(--bulma-primary, #00d1b2);
+                color: var(--bbr-white);
+                border-color: var(--bbr-primary);
+                background-color: var(--bbr-primary);
             }
 
             &.is-link {
-                color: #fff;
-                border-color: var(--bulma-link, #485fc7);
-                background-color: var(--bulma-link, #485fc7);
+                color: var(--bbr-white);
+                border-color: var(--bbr-link);
+                background-color: var(--bbr-link);
             }
 
             &.is-info {
-                color: #fff;
-                border-color: var(--bulma-info, #3e8ed0);
-                background-color: var(--bulma-info, #3e8ed0);
+                color: var(--bbr-white);
+                border-color: var(--bbr-info);
+                background-color: var(--bbr-info);
             }
 
             &.is-success {
-                color: #fff;
-                border-color: var(--bulma-success, #48c78e);
-                background-color: var(--bulma-success, #48c78e);
+                color: var(--bbr-white);
+                border-color: var(--bbr-success);
+                background-color: var(--bbr-success);
             }
 
             &.is-warning {
-                color: #fff;
-                border-color: var(--bulma-warning, #ffe08a);
-                background-color: var(--bulma-warning, #ffe08a);
+                color: var(--bbr-white);
+                border-color: var(--bbr-warning);
+                background-color: var(--bbr-warning);
             }
 
             &.is-danger {
-                color: #fff;
-                border-color: var(--bulma-danger, #f14668);
-                background-color: var(--bulma-danger, #f14668);
+                color: var(--bbr-white);
+                border-color: var(--bbr-danger);
+                background-color: var(--bbr-danger);
             }
         }
     }

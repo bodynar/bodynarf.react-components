@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-avatar {
     position: relative;
     display: inline-flex;
@@ -78,7 +80,7 @@
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background-color: #bdbdbd;
+        background-color: var(--bbr-grey-light);
     }
 
     &__image {
@@ -90,13 +92,13 @@
 
     &__initials {
         font-weight: 500;
-        color: #fff;
+        color: var(--bbr-white);
         line-height: 1;
         font-size: 1em;
     }
 
     &__icon {
-        color: #fff;
+        color: var(--bbr-white);
         font-size: 1.25rem;
         line-height: 1;
     }
@@ -108,18 +110,18 @@
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        border: 2px solid #fff;
+        border: 2px solid var(--bbr-white);
 
         &--online {
-            background-color: #48c774;
+            background-color: var(--bbr-success);
         }
 
         &--offline {
-            background-color: #b5b5b5;
+            background-color: var(--bbr-grey-light);
         }
 
         &--away {
-            background-color: #ffdd57;
+            background-color: var(--bbr-warning);
         }
     }
 }

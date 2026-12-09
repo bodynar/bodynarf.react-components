@@ -1,4 +1,9 @@
+@use "../../../styles/variables";
+
 .bbr-rating {
+    --bbr-rating-star-empty: var(--bbr-grey-lighter);
+    --bbr-rating-star-full: #f5a623;
+
     display: inline-flex;
     align-items: center;
     gap: 0.1em;
@@ -22,11 +27,11 @@
     &__star {
         cursor: pointer;
         transition: color 0.12s, transform 0.1s;
-        color: #d4d4d4;
+        color: var(--bbr-rating-star-empty);
 
         &--full,
         &--half {
-            color: #f5a623;
+            color: var(--bbr-rating-star-full);
         }
 
         &:hover {

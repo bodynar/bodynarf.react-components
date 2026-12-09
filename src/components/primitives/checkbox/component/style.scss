@@ -1,6 +1,8 @@
+@use "../../../../styles/variables";
+
 .is-checkradio.m-check-radio[type="checkbox"] {
     &.has-background-color.m-has-background-color:not(:checked) + label::before {
-        border-color: #dbdbdb !important;
+        border-color: var(--bbr-grey-lighter) !important;
         background-color: transparent !important;
     }
 

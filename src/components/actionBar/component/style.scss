@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-action-bar {
     position: fixed;
     z-index: 1000;
@@ -7,8 +9,8 @@
     max-width: calc(100vw - 3rem);
     padding: 0.5rem 0.75rem;
     border-radius: 0.75rem;
-    background-color: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    background-color: color-mix(in srgb, var(--bbr-white) 92%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 20%, transparent);
     backdrop-filter: blur(6px);
     transition: opacity 0.2s ease, transform 0.2s ease;
 
@@ -83,7 +85,7 @@
         flex-shrink: 0;
         align-self: stretch;
         width: 1px;
-        background-color: #dbdbdb;
+        background-color: var(--bbr-grey-lighter);
     }
 
     &__close {

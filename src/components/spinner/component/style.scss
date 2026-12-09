@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 @mixin spinner-color($color) {
     border-color: $color $color $color transparent !important;
 }
@@ -34,31 +36,31 @@
 
     // Color variants — hardcoded to match Bulma defaults
     &.is-primary {
-        @include spinner-color(#00d1b2);
+        @include spinner-color(var(--bbr-primary));
     }
 
     &.is-link {
-        @include spinner-color(#485fc7);
+        @include spinner-color(var(--bbr-link));
     }
 
     &.is-info {
-        @include spinner-color(#3e8ed0);
+        @include spinner-color(var(--bbr-info));
     }
 
     &.is-success {
-        @include spinner-color(#48c774);
+        @include spinner-color(var(--bbr-success));
     }
 
     &.is-warning {
-        @include spinner-color(#ffe08a);
+        @include spinner-color(var(--bbr-warning));
     }
 
     &.is-danger {
-        @include spinner-color(#f14668);
+        @include spinner-color(var(--bbr-danger));
     }
 
     &.is-default {
-        @include spinner-color(#363636);
+        @include spinner-color(var(--bbr-grey-darker));
     }
 
     &__overlay {
@@ -67,7 +69,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: rgba(255, 255, 255, 0.6);
+        background-color: color-mix(in srgb, var(--bbr-white) 60%, transparent);
         z-index: 10;
     }
 }

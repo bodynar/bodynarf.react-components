@@ -1,18 +1,14 @@
 @use "sass:list";
-
-// Bulma variables - compatible with v0.9.x and v1.x
-// Uses CSS variables with fallbacks matching Bulma 0.9.4 defaults
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
+@use "../../../../styles/variables";
 
 // Colors
-$primary: var(--bulma-primary, #00d1b2);
-$white: var(--bulma-white, #fff);
-$white-bis: var(--bulma-white-bis, #fafafa);
-$white-ter: var(--bulma-white-ter, #f5f5f5);
-$grey-lighter: var(--bulma-grey-lighter, #dbdbdb);
-$grey-light: var(--bulma-grey-light, #b5b5b5);
-$grey: var(--bulma-grey, #7a7a7a);
+$primary: var(--bbr-primary);
+$white: var(--bbr-white);
+$white-bis: var(--bbr-white-bis);
+$white-ter: var(--bbr-white-ter);
+$grey-lighter: var(--bbr-grey-lighter);
+$grey-light: var(--bbr-grey-light);
+$grey: var(--bbr-grey);
 $radius: var(--bulma-radius, 4px);
 
 // Sizes - Sass variables for calculations
@@ -24,11 +20,11 @@ $size-large: 1.5rem;
 // Color map for variations
 $colors: (
     "primary": ($primary, $white),
-    "link": (var(--bulma-link, #485fc7), $white),
-    "info": (var(--bulma-info, #3e8ed0), $white),
-    "success": (var(--bulma-success, #48c78e), $white),
-    "warning": (var(--bulma-warning, #ffe08a), rgba(0, 0, 0, 0.7)),
-    "danger": (var(--bulma-danger, #f14668), $white)
+    "link": (var(--bbr-link), $white),
+    "info": (var(--bbr-info), $white),
+    "success": (var(--bbr-success), $white),
+    "warning": (var(--bbr-warning), color-mix(in srgb, var(--bbr-black) 70%, transparent)),
+    "danger": (var(--bbr-danger), $white)
 );
 
 .bbr-radio-group {
@@ -103,7 +99,6 @@ $colors: (
 
     &:focus + label::before {
         border-color: $primary;
-        box-shadow: 0 0 0 0.125em rgba($primary, 0.25);
     }
 
     &:hover:not(:disabled) + label::before {
@@ -152,7 +147,7 @@ $colors: (
         }
 
         &:checked + label {
-            background: rgba($primary, 0.1);
+            background: color-mix(in srgb, $primary 10%, transparent);
         }
     }
 
@@ -163,7 +158,7 @@ $colors: (
     }
 
     &.has-no-border:checked + label::before {
-        background: rgba($primary, 0.2);
+        background: color-mix(in srgb, $primary 20%, transparent);
     }
 
     // Has background color
@@ -172,7 +167,7 @@ $colors: (
     }
 
     &.has-background-color:checked + label::before {
-        background: rgba($primary, 0.15);
+        background: color-mix(in srgb, $primary 15%, transparent);
         border-color: $primary;
     }
 
@@ -282,20 +277,19 @@ $colors: (
 
             &:focus + label::before {
                 border-color: $color;
-                box-shadow: 0 0 0 0.125em rgba($color, 0.25);
             }
 
             &.is-block:checked + label {
-                background: rgba($color, 0.1);
+                background: color-mix(in srgb, $color 10%, transparent);
             }
 
             &.has-background-color:checked + label::before {
-                background: rgba($color, 0.15);
+                background: color-mix(in srgb, $color 15%, transparent);
                 border-color: $color;
             }
 
             &.has-no-border:checked + label::before {
-                background: rgba($color, 0.2);
+                background: color-mix(in srgb, $color 20%, transparent);
             }
         }
     }

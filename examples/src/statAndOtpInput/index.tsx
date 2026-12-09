@@ -86,7 +86,7 @@ const StatAndOtpInputExamples: FC = () => {
                             [ElementColor.Danger,   "Danger"  ],
                         ] as const).map(([c, label]) => (
                             <div key={c} className="column is-3">
-                                <Stat value="42" label={label} color={c} />
+                                <Stat value="42" label={label} icon="clipboard-data" style={c} />
                             </div>
                         ))}
                     </div>

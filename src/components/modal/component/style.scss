@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-modal {
     &.modal {
         z-index: 1000;
@@ -12,12 +14,12 @@
         }
 
         .modal-card-head {
-            border-bottom: 1px solid #dbdbdb;
+            border-bottom: 1px solid var(--bbr-grey-lighter);
             gap: 0.5rem;
         }
 
         .modal-card-foot {
-            border-top: 1px solid #dbdbdb;
+            border-top: 1px solid var(--bbr-grey-lighter);
             justify-content: flex-end;
             gap: 0.5rem;
         }

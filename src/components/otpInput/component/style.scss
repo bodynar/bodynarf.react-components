@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-otp {
     display: inline-flex;
     gap: 0.5rem;
@@ -24,47 +26,47 @@
 
     // Color variants — border color on cells (custom modifiers, not Bulma is-* to avoid color inheritance)
     &--color-primary .bbr-otp__cell {
-        border-color: #00d1b2;
+        border-color: var(--bbr-primary);
     }
     &--color-link .bbr-otp__cell {
-        border-color: #485fc7;
+        border-color: var(--bbr-link);
     }
     &--color-info .bbr-otp__cell {
-        border-color: #3e8ed0;
+        border-color: var(--bbr-info);
     }
     &--color-success .bbr-otp__cell {
-        border-color: #48c774;
+        border-color: var(--bbr-success);
     }
     &--color-warning .bbr-otp__cell {
-        border-color: #ffe08a;
+        border-color: var(--bbr-warning);
     }
     &--color-danger .bbr-otp__cell {
-        border-color: #f14668;
+        border-color: var(--bbr-danger);
     }
 
     &--color-primary .bbr-otp__cell:focus {
-        border-color: #00d1b2;
-        box-shadow: 0 0 0 0.125em rgba(0, 209, 178, 0.25);
+        border-color: var(--bbr-primary);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-primary) 25%, transparent);
     }
     &--color-link .bbr-otp__cell:focus {
-        border-color: #485fc7;
-        box-shadow: 0 0 0 0.125em rgba(72, 95, 199, 0.25);
+        border-color: var(--bbr-link);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-link) 25%, transparent);
     }
     &--color-info .bbr-otp__cell:focus {
-        border-color: #3e8ed0;
-        box-shadow: 0 0 0 0.125em rgba(62, 142, 208, 0.25);
+        border-color: var(--bbr-info);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-info) 25%, transparent);
     }
     &--color-success .bbr-otp__cell:focus {
-        border-color: #48c774;
-        box-shadow: 0 0 0 0.125em rgba(72, 199, 116, 0.25);
+        border-color: var(--bbr-success);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-success) 25%, transparent);
     }
     &--color-warning .bbr-otp__cell:focus {
-        border-color: #ffe08a;
-        box-shadow: 0 0 0 0.125em rgba(255, 224, 138, 0.25);
+        border-color: var(--bbr-warning);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-warning) 25%, transparent);
     }
     &--color-danger .bbr-otp__cell:focus {
-        border-color: #f14668;
-        box-shadow: 0 0 0 0.125em rgba(241, 70, 104, 0.25);
+        border-color: var(--bbr-danger);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-danger) 25%, transparent);
     }
 
     // Size variants (propagated from parent)

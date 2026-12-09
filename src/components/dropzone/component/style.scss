@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-dropzone {
     display: flex;
     flex-direction: column;
@@ -5,29 +7,29 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 2rem 1.5rem;
-    border: 2px dashed hsl(0, 0%, 86%);
+    border: 2px dashed var(--bbr-grey-lighter);
     border-radius: 6px;
-    background-color: hsl(0, 0%, 98%);
-    color: hsl(0, 0%, 48%);
+    background-color: var(--bbr-white-bis);
+    color: var(--bbr-grey);
     text-align: center;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
     &:hover:not(.is-disabled) {
-        border-color: hsl(217, 71%, 53%);
-        color: hsl(0, 0%, 29%);
+        border-color: var(--bbr-link);
+        color: var(--bbr-text);
     }
 
     &.is-drag-accept {
-        border-color: hsl(141, 53%, 53%);
-        background-color: hsl(141, 53%, 94%);
-        color: hsl(141, 53%, 40%);
+        border-color: var(--bbr-success);
+        background-color: var(--bbr-success-light);
+        color: var(--bbr-success-dark);
     }
 
     &.is-drag-reject {
-        border-color: hsl(348, 86%, 61%);
-        background-color: hsl(348, 86%, 94%);
-        color: hsl(348, 86%, 50%);
+        border-color: var(--bbr-danger);
+        background-color: var(--bbr-danger-light);
+        color: var(--bbr-danger-dark);
     }
 
     &.is-disabled {
@@ -36,27 +38,27 @@
     }
 
     &.is-primary {
-        border-color: hsl(171, 100%, 41%);
+        border-color: var(--bbr-primary);
     }
 
     &.is-info {
-        border-color: hsl(204, 86%, 53%);
+        border-color: var(--bbr-info);
     }
 
     &.is-link {
-        border-color: hsl(217, 71%, 53%);
+        border-color: var(--bbr-link);
     }
 
     &.is-success {
-        border-color: hsl(141, 53%, 53%);
+        border-color: var(--bbr-success);
     }
 
     &.is-warning {
-        border-color: hsl(48, 100%, 67%);
+        border-color: var(--bbr-warning);
     }
 
     &.is-danger {
-        border-color: hsl(348, 86%, 61%);
+        border-color: var(--bbr-danger);
     }
 
     &.is-small {

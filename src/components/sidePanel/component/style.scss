@@ -1,9 +1,11 @@
+@use "../../../styles/variables";
+
 .bbr-side-panel {
     position: fixed;
     top: 0;
     bottom: 0;
     width: 20vw;
-    background-color: #fff;
+    background-color: var(--bbr-white);
     box-shadow: none;
     display: flex;
     flex-direction: column;
@@ -25,8 +27,8 @@
     &--open {
         transform: translateX(0);
 
-        &.bbr-side-panel--left  { box-shadow:  2px 0 16px rgba(0, 0, 0, 0.15); }
-        &.bbr-side-panel--right { box-shadow: -2px 0 16px rgba(0, 0, 0, 0.15); }
+        &.bbr-side-panel--left  { box-shadow:  2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
+        &.bbr-side-panel--right { box-shadow: -2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
     }
 
     &__title {
@@ -34,7 +36,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 1rem 1.25rem;
-        border-bottom: 1px solid #dbdbdb;
+        border-bottom: 1px solid var(--bbr-grey-lighter);
         flex-shrink: 0;
         gap: 0.75rem;
     }
@@ -62,7 +64,7 @@
     &__overlay {
         position: fixed;
         inset: 0;
-        background-color: rgba(0, 0, 0, 0.45);
+        background-color: color-mix(in srgb, var(--bbr-black) 45%, transparent);
         z-index: 1000;
         opacity: 0;
         pointer-events: none;

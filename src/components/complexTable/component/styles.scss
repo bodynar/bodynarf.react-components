@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-complex-table {
     &__wrapper {
         position: relative;
@@ -6,7 +8,7 @@
     &__loading-overlay {
         position: absolute;
         inset: 0;
-        background-color: rgba(255, 255, 255, 0.7);
+        background-color: color-mix(in srgb, var(--bbr-white) 70%, transparent);
         z-index: 5;
     }
 
@@ -16,8 +18,8 @@
         margin: 0 auto;
         width: 3rem;
         height: 3rem;
-        border: 0.25rem solid hsl(0, 0%, 86%);
-        border-top-color: hsl(217, 71%, 53%);
+        border: 0.25rem solid var(--bbr-grey-lighter);
+        border-top-color: var(--bbr-link);
         border-radius: 50%;
         animation: bbr-complex-table-spin 0.6s linear infinite;
     }

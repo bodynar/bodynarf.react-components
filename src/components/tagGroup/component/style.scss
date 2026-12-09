@@ -1,3 +1,5 @@
+@use "../../../styles/variables";
+
 .bbr-tag-group {
     display: flex;
     flex-wrap: wrap;
@@ -5,21 +7,21 @@
     gap: 0.35rem;
     padding: 0.35rem 0.5rem;
     min-height: 2.25rem;
-    border: 1px solid #dbdbdb;
+    border: 1px solid var(--bbr-grey-lighter);
     border-radius: 4px;
-    background: #fff;
+    background: var(--bbr-white);
     cursor: text;
     transition: border-color 0.15s;
 
     &:focus-within {
-        border-color: #485fc7;
-        box-shadow: 0 0 0 0.125em rgba(72, 95, 199, 0.25);
+        border-color: var(--bbr-link);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-link) 25%, transparent);
     }
 
     &--disabled {
-        background: #f5f5f5;
+        background: var(--bbr-background);
         cursor: not-allowed;
-        border-color: #dbdbdb;
+        border-color: var(--bbr-grey-lighter);
     }
 
     &__tag {
@@ -42,7 +44,7 @@
         line-height: 1.5;
 
         &::placeholder {
-            color: #aaa;
+            color: var(--bbr-grey-light);
         }
     }
 }

@@ -1,27 +1,23 @@
 @use "sass:list";
-
-// Bulma variables - compatible with v0.9.x and v1.x
-// Uses CSS variables with fallbacks matching Bulma 0.9.4 defaults
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
+@use "../../../styles/variables";
 
 // Colors
-$primary: var(--bulma-primary, #00d1b2);
-$white: var(--bulma-white, #fff);
-$grey-lighter: var(--bulma-grey-lighter, #dbdbdb);
-$grey-light: var(--bulma-grey-light, #b5b5b5);
-$grey: var(--bulma-grey, #7a7a7a);
-$grey-dark: var(--bulma-grey-dark, #4a4a4a);
-$grey-darker: var(--bulma-grey-darker, #363636);
+$primary: var(--bbr-primary);
+$white: var(--bbr-white);
+$grey-lighter: var(--bbr-grey-lighter);
+$grey-light: var(--bbr-grey-light);
+$grey: var(--bbr-grey);
+$grey-dark: var(--bbr-grey-dark);
+$grey-darker: var(--bbr-grey-darker);
 
 // Color map for variations
 $colors: (
     "primary": ($primary, $white),
-    "link": (var(--bulma-link, #485fc7), $white),
-    "info": (var(--bulma-info, #3e8ed0), $white),
-    "success": (var(--bulma-success, #48c78e), $white),
-    "warning": (var(--bulma-warning, #ffe08a), rgba(0, 0, 0, 0.7)),
-    "danger": (var(--bulma-danger, #f14668), $white)
+    "link": (var(--bbr-link), $white),
+    "info": (var(--bbr-info), $white),
+    "success": (var(--bbr-success), $white),
+    "warning": (var(--bbr-warning), color-mix(in srgb, var(--bbr-black) 70%, transparent)),
+    "danger": (var(--bbr-danger), $white)
 );
 
 $stepper-marker-size: 2.5rem !default;
@@ -54,12 +50,12 @@ $stepper-description-color: $grey !default;
 
 // Light/dark shades for panel variant steps (Bulma 0.9.4 fallback values)
 $panel-colors: (
-    "primary": (var(--bulma-primary-light, #ebfffc), var(--bulma-primary-dark, #00947e)),
-    "link": (var(--bulma-link-light, #eff1fa), var(--bulma-link-dark, #3850b7)),
-    "info": (var(--bulma-info-light, #eff5fb), var(--bulma-info-dark, #296fa8)),
-    "success": (var(--bulma-success-light, #effaf5), var(--bulma-success-dark, #257953)),
-    "warning": (var(--bulma-warning-light, #fffaeb), var(--bulma-warning-dark, #946c00)),
-    "danger": (var(--bulma-danger-light, #feecf0), var(--bulma-danger-dark, #cc0f35))
+    "primary": (var(--bbr-primary-light), var(--bbr-primary-dark)),
+    "link": (var(--bbr-link-light), var(--bbr-link-dark)),
+    "info": (var(--bbr-info-light), var(--bbr-info-dark)),
+    "success": (var(--bbr-success-light), var(--bbr-success-dark)),
+    "warning": (var(--bbr-warning-light), var(--bbr-warning-dark)),
+    "danger": (var(--bbr-danger-light), var(--bbr-danger-dark))
 );
 
 // Animation
@@ -179,7 +175,7 @@ $panel-colors: (
 
             &:hover .bbr-stepper-marker {
                 transform: scale(1.1);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                box-shadow: 0 2px 8px color-mix(in srgb, var(--bbr-black) 15%, transparent);
             }
         }
 
@@ -203,7 +199,7 @@ $panel-colors: (
                 background: $stepper-marker-current-bg;
                 border: $stepper-marker-current-border;
                 color: $stepper-marker-current-color;
-                box-shadow: 0 0 0 4px rgba($primary, 0.2);
+                box-shadow: 0 0 0 4px color-mix(in srgb, $primary 20%, transparent);
             }
 
             .bbr-stepper-title {
@@ -408,7 +404,7 @@ $panel-colors: (
                 .bbr-stepper-marker {
                     border-color: $color;
                     color: $color;
-                    box-shadow: 0 0 0 4px rgba($color, 0.2);
+                    box-shadow: 0 0 0 4px color-mix(in srgb, $color 20%, transparent);
                 }
             }
 

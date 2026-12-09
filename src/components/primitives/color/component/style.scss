@@ -1,3 +1,5 @@
+@use "../../../../styles/variables";
+
 .bbr-color-picker {
     input[type="color"]:not([disabled]) {
         cursor: pointer;
@@ -5,7 +7,7 @@
 
     &__preview {
         --color-picker__background-color: transparent;
-        --color-picker__color: black;
+        --color-picker__color: var(--bbr-black);
 
         transition: 0.15s ease-in-out;
         transition-property: background-color, color;
@@ -15,7 +17,7 @@
 
         &:focus {
             box-shadow: none !important;
-            border-color: hsl(0, 0%, 86%) !important;
+            border-color: var(--bbr-grey-lighter) !important;
         }
     }
 }

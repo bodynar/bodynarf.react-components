@@ -1,8 +1,10 @@
+@use "../../../styles/variables";
+
 .bbr-float-button {
     z-index: 1000;
     padding: 0;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--bbr-black) 20%, transparent);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 
     // the size class fully determines the actual box
@@ -12,7 +14,7 @@
 
     &:hover {
         transform: scale(1.05);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--bbr-black) 25%, transparent);
     }
 
     &.is-small {

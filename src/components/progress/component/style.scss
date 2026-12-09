@@ -1,21 +1,16 @@
-// Bulma variables - compatible with v0.9.x and v1.x
-// Uses CSS variables with fallbacks matching Bulma 0.9.4 defaults
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
+@use "../../../styles/variables";
 
 // Colors
-$black: var(--bulma-black, #0a0a0a);
-$white: var(--bulma-white, #fff);
-$light: var(--bulma-light, #f5f5f5);
-$dark: var(--bulma-dark, #363636);
-$primary: var(--bulma-primary, #00d1b2);
-$link: var(--bulma-link, #485fc7);
-$info: var(--bulma-info, #3e8ed0);
-$success: var(--bulma-success, #48c78e);
-$warning: var(--bulma-warning, #ffe08a);
-$danger: var(--bulma-danger, #f14668);
-$text: var(--bulma-text, #4a4a4a);
-$background: var(--bulma-background, #f5f5f5);
+$black: var(--bbr-black);
+$white: var(--bbr-white);
+$primary: var(--bbr-primary);
+$link: var(--bbr-link);
+$info: var(--bbr-info);
+$success: var(--bbr-success);
+$warning: var(--bbr-warning);
+$danger: var(--bbr-danger);
+$text: var(--bbr-text);
+$background: var(--bbr-background);
 $radius: var(--bulma-radius, 4px);
 $speed: var(--bulma-speed, 0.25s);
 
@@ -87,11 +82,11 @@ $colors: (
 			animation: bbr-progress-animated 1s linear infinite;
 			background-image: linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.2) 25%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.2) 50%,
-				rgba(255, 255, 255, 0.2) 75%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 50%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 75%,
 				transparent 75%,
 				transparent
 			);
@@ -146,11 +141,11 @@ $colors: (
 			animation: bbr-progress-animated 2s linear infinite;
 			background-image: linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.2) 25%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.2) 50%,
-				rgba(255, 255, 255, 0.2) 75%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 50%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 75%,
 				transparent 75%,
 				transparent
 			);
@@ -161,11 +156,11 @@ $colors: (
 			animation: bbr-progress-animated 2s linear infinite;
 			background-image: linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.2) 25%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.2) 50%,
-				rgba(255, 255, 255, 0.2) 75%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 50%,
+				color-mix(in srgb, var(--bbr-white) 20%, transparent) 75%,
 				transparent 75%,
 				transparent
 			);

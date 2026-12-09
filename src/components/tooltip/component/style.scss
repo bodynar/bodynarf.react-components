@@ -1,12 +1,14 @@
-﻿.bbr-tooltip {
+﻿@use "../../../styles/variables";
+
+.bbr-tooltip {
     position: relative;
     display: inline-block;
 
     &__content {
         position: absolute;
         z-index: 1000;
-        background-color: #363636;
-        color: #fff;
+        background-color: var(--bbr-grey-darker);
+        color: var(--bbr-white);
         border-radius: 4px;
         padding: 0.4em 0.75em;
         white-space: nowrap;
@@ -34,7 +36,7 @@
                 top: 100%;
                 left: 50%;
                 transform: translateX(-50%);
-                border-top-color: #363636;
+                border-top-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -54,7 +56,7 @@
                 bottom: 100%;
                 left: 50%;
                 transform: translateX(-50%);
-                border-bottom-color: #363636;
+                border-bottom-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -74,7 +76,7 @@
                 left: 100%;
                 top: 50%;
                 transform: translateY(-50%);
-                border-left-color: #363636;
+                border-left-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -94,7 +96,7 @@
                 right: 100%;
                 top: 50%;
                 transform: translateY(-50%);
-                border-right-color: #363636;
+                border-right-color: var(--bbr-grey-darker);
             }
 
             &::before {

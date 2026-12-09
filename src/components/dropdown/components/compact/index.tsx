@@ -2,7 +2,7 @@ import { useCallback, useId, useState, MouseEvent, FC, useMemo, useRef } from "r
 
 import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { getElementColorClassName, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
 import { useComponentOutsideClick } from "@bbr/hooks";
 import InternalHint from "@bbr/internalComponent/hint";
 
@@ -24,7 +24,7 @@ const DropdownCompact: FC<DropdownCompactProps> = ({
 
     compact = false, disabled = false, deselectable = false, searchable = false,
 
-    validationState,
+    validationState, style,
 
     className, title, data,
     hint,
@@ -129,6 +129,7 @@ const DropdownCompact: FC<DropdownCompactProps> = ({
         isListVisible ? "is-active" : "",
         isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
         isOpenUp ? "is-up" : "",
+        getElementColorClassName(style),
         "dropdown",
     ]);
 
