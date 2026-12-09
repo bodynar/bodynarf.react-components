@@ -10,6 +10,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **ColorPicker** — color picking with an optional preview element
  - **DateInput** — masked manual date entry with a calendar popover, configurable format and min/max bounds
  - **DateRangePicker** — calendar-based date range selector with a live hover preview
+ - **MaskInput** *(new in v1.17)* — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
  - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
  - **Number** — numeric input with step and reset-on-blur
  - **Password** — password input with an optional visibility toggle

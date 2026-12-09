@@ -34,6 +34,7 @@ import HooksExamples              from "./hooks";
 import IconExamples               from "./icon";
 import ImageViewerAndMenuExamples from "./imageViewerAndMenu";
 import InputAddonsExamples        from "./inputAddons";
+import MaskInputExamples          from "./maskInput";
 import MenuButtonExamples         from "./menuButton";
 import ModalExamples              from "./modal";
 import MultiselectExamples        from "./multiselect";
@@ -95,6 +96,7 @@ const PAGES = [
     { id: "icon",               label: "Icon",                    Component: IconExamples               },
     { id: "imageViewer",        label: "ImageViewer + Menu",      Component: ImageViewerAndMenuExamples },
     { id: "inputAddons",        label: "Input Addons",            Component: InputAddonsExamples        },
+    { id: "maskInput",          label: "MaskInput",               Component: MaskInputExamples          },
     { id: "menuButton",         label: "MenuButton",              Component: MenuButtonExamples         },
     { id: "modal",              label: "Modal",                   Component: ModalExamples              },
     { id: "multiselect",        label: "Multiselect",             Component: MultiselectExamples        },

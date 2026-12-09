@@ -216,3 +216,6 @@ export * from "./actionBar";
 
 export { default as FloatingWindow } from "./floatingWindow";
 export * from "./floatingWindow";
+
+export { default as MaskInput } from "./primitives/maskInput";
+export * from "./primitives/maskInput";

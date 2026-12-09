@@ -1,6 +1,7 @@
 export * from "./checkbox";
 export * from "./color";
 export * from "./dateInput";
+export * from "./maskInput";
 export * from "./multiline";
 export * from "./number";
 export * from "./password";
