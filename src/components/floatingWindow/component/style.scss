@@ -1,0 +1,31 @@
+@use "../../../styles/variables";
+
+// Set on <body> while a window is dragged: the pointer is captured by the window and
+// may travel anywhere on the page, so the cursor and text selection are managed page-wide
+.bbr-floating-window-dragging,
+.bbr-floating-window-dragging * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+.bbr-floating-window {
+    width: var(--floating-window-width, 20rem);
+    transition: box-shadow 0.15s ease;
+
+    // Header is the drag handle (and shows it) unless `dragHandleSelector` is passed
+    &.is-draggable &__header {
+        cursor: grab;
+        touch-action: none;
+    }
+
+    // Lifted look while the window follows the pointer
+    &.is-dragging {
+        box-shadow: 0 8px 24px color-mix(in srgb, var(--bbr-black) 20%, transparent);
+    }
+
+    // Bulma's `.card { position: relative }` has the same (0,1,0) specificity as a single
+    // `.bbr-floating-window` class, so the outcome would depend on the CSS bundle order
+    &.card {
+        position: fixed;
+    }
+}

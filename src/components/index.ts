@@ -213,3 +213,6 @@ export * from "./stack";
 
 export { default as ActionBar } from "./actionBar";
 export * from "./actionBar";
+
+export { default as FloatingWindow } from "./floatingWindow";
+export * from "./floatingWindow";
