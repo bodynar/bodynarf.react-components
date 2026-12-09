@@ -77,6 +77,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Skeleton** — loading placeholder
  - **EmptyState** — placeholder for empty lists/results
  - **Stat** — compact statistic tile
+ - **DataList** *(new in v1.17)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
  - **Rating** — star rating (half stars, clearable, readonly)
  - **SegmentedControl** — segmented single-choice control
  - **CircularMeter** *(new in v1.16)* — SVG circular progress meter, optionally interactive

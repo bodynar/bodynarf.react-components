@@ -22,6 +22,7 @@ import ChipExamples               from "./chip";
 import ComplexTableExamples       from "./complexTable";
 import ConfirmDialogExamples      from "./confirmDialog";
 import ContextMenuExamples        from "./contextMenu";
+import DataListExamples           from "./dataList";
 import DateInputExamples          from "./dateInput";
 import DndListExamples            from "./dndList";
 import DropdownExamples           from "./dropdown";
@@ -84,6 +85,7 @@ const PAGES = [
     { id: "complexTable",       label: "ComplexTable",            Component: ComplexTableExamples       },
     { id: "confirmDialog",      label: "ConfirmDialog",           Component: ConfirmDialogExamples      },
     { id: "contextMenu",        label: "ContextMenu",             Component: ContextMenuExamples        },
+    { id: "dataList",           label: "DataList",                Component: DataListExamples           },
     { id: "dateInput",          label: "DateInput",               Component: DateInputExamples          },
     { id: "dndList",            label: "DndList",                 Component: DndListExamples            },
     { id: "dropdown",           label: "Dropdown",                Component: DropdownExamples           },
