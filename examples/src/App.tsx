@@ -51,6 +51,7 @@ import SearchExamples             from "./search";
 import SemiCircleMeterExamples    from "./semiCircleMeter";
 import SidePanelExamples          from "./sidePanel";
 import SkeletonAndNotifExamples   from "./skeletonAndNotification";
+import SpaceExamples              from "./space";
 import SpinnerAndEmptyExamples    from "./spinnerAndEmptyState";
 import SplitButtonExamples        from "./splitButton";
 import StackExamples              from "./stack";
@@ -118,6 +119,7 @@ const PAGES = [
     { id: "semiCircleMeter",    label: "SemiCircleMeter",         Component: SemiCircleMeterExamples    },
     { id: "sidePanel",          label: "SidePanel",               Component: SidePanelExamples          },
     { id: "skeletonNotif",      label: "Skeleton + Notification", Component: SkeletonAndNotifExamples   },
+    { id: "space",              label: "Space",                   Component: SpaceExamples              },
     { id: "spinnerEmpty",       label: "Spinner + EmptyState",    Component: SpinnerAndEmptyExamples    },
     { id: "splitButton",        label: "SplitButton",             Component: SplitButtonExamples        },
     { id: "stack",              label: "Stack",                   Component: StackExamples              },

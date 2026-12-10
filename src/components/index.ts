@@ -234,3 +234,6 @@ export * from "./burger";
 
 export { default as SemiCircleMeter } from "./semiCircleMeter";
 export * from "./semiCircleMeter";
+
+export { default as Space } from "./space";
+export * from "./space";
