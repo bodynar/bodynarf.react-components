@@ -11,6 +11,7 @@ import AvatarExamples             from "./avatar";
 import BadgeExamples              from "./badge";
 import BorderBeamExamples         from "./borderBeam";
 import BreadcrumbsExamples        from "./breadcrumbs";
+import BurgerExamples             from "./burger";
 import ButtonExamples             from "./button";
 import ButtonGroupExamples        from "./buttonGroup";
 import CalendarExamples           from "./calendar";
@@ -75,6 +76,7 @@ const PAGES = [
     { id: "badge",              label: "Badge",                   Component: BadgeExamples              },
     { id: "borderBeam",         label: "BorderBeam",              Component: BorderBeamExamples         },
     { id: "breadcrumbs",        label: "Breadcrumbs",             Component: BreadcrumbsExamples        },
+    { id: "burger",             label: "Burger",                  Component: BurgerExamples             },
     { id: "button",             label: "Button",                  Component: ButtonExamples             },
     { id: "buttonGroup",        label: "ButtonGroup",             Component: ButtonGroupExamples        },
     { id: "calendar",           label: "Calendar",                Component: CalendarExamples           },
