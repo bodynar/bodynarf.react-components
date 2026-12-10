@@ -223,6 +223,9 @@ export * from "./primitives/maskInput";
 export { default as DataList } from "./dataList";
 export * from "./dataList";
 
+export { default as List } from "./list";
+export * from "./list";
+
 export { default as Toolbar } from "./toolbar";
 export * from "./toolbar";
 

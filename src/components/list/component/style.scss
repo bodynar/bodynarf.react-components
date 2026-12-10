@@ -1,0 +1,60 @@
+.bbr-list {
+    // Room for the markers: the indent the browsers give to a list
+    --bbr-list-marker-gap: 40px;
+
+    // Gap between the items: the one of the Bulma `content` lists
+    --bbr-list-spacing: 0.25em;
+
+    padding-inline-start: var(--bbr-list-marker-gap);
+
+    .bbr-list__item + .bbr-list__item {
+        margin-top: var(--bbr-list-spacing);
+    }
+
+    &__item {
+        &--with-icon {
+            list-style: none;
+        }
+
+        // The Bulma `icon-text` moves the text under the icon when it does not fit beside it
+        // and has the line height of the default text, a sized list keeps its own
+        .icon-text {
+            flex-wrap: nowrap;
+            line-height: inherit;
+        }
+
+        // The Bulma `icon` box as tall as a line: the icon sits in the middle of the first line of the item.
+        // An icon taller than the line (a `size` above the one of the list) makes the item taller instead of overlapping its neighbours
+        .icon {
+            min-width: 1.5em;
+            min-height: 1.5em;
+
+            width: auto;
+            height: auto;
+            line-height: 1;
+        }
+    }
+
+    &--with-icon {
+        --bbr-list-marker-gap: 0px;
+
+        // Two classes: the Bulma `content` rules of a nested list are weighted with the tag
+        &.bbr-list {
+            list-style: none;
+        }
+
+        // The Bulma `content` indents a nested list to leave room for its markers
+        .content & {
+            margin-left: 0;
+        }
+    }
+
+    &--with-padding {
+        padding-inline-start: calc(var(--bbr-list-marker-gap) + 1em);
+    }
+}
+
+// Bulma removes the markers of every `ul`
+ul.bbr-list {
+    list-style-type: disc;
+}
