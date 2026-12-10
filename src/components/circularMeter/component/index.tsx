@@ -12,30 +12,11 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { CIRCUMFERENCE, CENTER, DEFAULT_STROKE_WIDTH, RADIUS, clamp, formatMeterValue, getMeterRatio } from "../arc";
 
 import "./style.scss";
 
 import { CircularMeterProps } from "..";
-
-/** SVG center coordinate (viewBox is 0 0 100 100). */
-const CENTER = 50;
-
-/** Arc radius (leaves room for the stroke width). */
-const RADIUS = 45;
-
-/** Arc circumference (2πr). */
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
-/** Default stroke width in viewBox units. */
-const DEFAULT_STROKE_WIDTH = 8;
-
-/** Clamp `value` into the `[min, max]` range. */
-const clamp = (value: number, min: number, max: number): number =>
-    Math.min(max, Math.max(min, value));
-
-/** Format the value using a `{value}` template. */
-const formatValue = (value: number, template?: string): string =>
-    (template ?? "{value}").replace("{value}", Math.round(value).toString());
 
 /** CircularMeter — SVG progress ring with an optional interactive mode. */
 const CircularMeter: FC<CircularMeterProps> = ({
@@ -58,11 +39,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
     const svgRef = useRef<SVGSVGElement>(null);
     const draggingRef = useRef(false);
 
-    const pct = useMemo(() => {
-        const range = max - min;
-
-        return range > 0 ? clamp((value - min) / range, 0, 1) : 0;
-    }, [value, min, max]);
+    const pct = useMemo(() => getMeterRatio(value, min, max), [value, min, max]);
 
     const updateFromPointer = useCallback((event: PointerEvent<SVGSVGElement>) => {
         const svg = svgRef.current;
@@ -198,7 +175,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 dominantBaseline="central"
                 className="bbr-circular-meter__value"
             >
-                {formatValue(value, valueTemplate)}
+                {formatMeterValue(value, valueTemplate)}
             </text>
             {label
                 ? <text

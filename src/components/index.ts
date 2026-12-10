@@ -228,3 +228,6 @@ export * from "./toolbar";
 
 export { default as Burger } from "./burger";
 export * from "./burger";
+
+export { default as SemiCircleMeter } from "./semiCircleMeter";
+export * from "./semiCircleMeter";

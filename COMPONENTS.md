@@ -83,6 +83,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Rating** — star rating (half stars, clearable, readonly)
  - **SegmentedControl** — segmented single-choice control
  - **CircularMeter** *(new in v1.16)* — SVG circular progress meter, optionally interactive
+ - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction and the range are configurable
  - **Avatar** — user avatar (image, initials or icon) with a status dot
  - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover
  - **ImageViewer** — image with a fullscreen viewer

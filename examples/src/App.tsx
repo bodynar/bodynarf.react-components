@@ -47,6 +47,7 @@ import ProgressExamples           from "./progress";
 import RadioCardGroupExamples     from "./radioCardGroup";
 import RatingAndSegmentedExamples from "./ratingAndSegmentedControl";
 import SearchExamples             from "./search";
+import SemiCircleMeterExamples    from "./semiCircleMeter";
 import SidePanelExamples          from "./sidePanel";
 import SkeletonAndNotifExamples   from "./skeletonAndNotification";
 import SpinnerAndEmptyExamples    from "./spinnerAndEmptyState";
@@ -112,6 +113,7 @@ const PAGES = [
     { id: "radioCardGroup",     label: "RadioCardGroup",          Component: RadioCardGroupExamples     },
     { id: "ratingSegmented",    label: "Rating + Segmented",      Component: RatingAndSegmentedExamples },
     { id: "search",             label: "Search",                  Component: SearchExamples             },
+    { id: "semiCircleMeter",    label: "SemiCircleMeter",         Component: SemiCircleMeterExamples    },
     { id: "sidePanel",          label: "SidePanel",               Component: SidePanelExamples          },
     { id: "skeletonNotif",      label: "Skeleton + Notification", Component: SkeletonAndNotifExamples   },
     { id: "spinnerEmpty",       label: "Spinner + EmptyState",    Component: SpinnerAndEmptyExamples    },
