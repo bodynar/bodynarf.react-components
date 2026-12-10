@@ -62,6 +62,7 @@ import TimelineExamples           from "./timeline";
 import ToastExamples              from "./toast";
 import ToggleButtonExamples       from "./toggleButton";
 import ToggleButtonGroupExamples  from "./toggleButtonGroup";
+import ToolbarExamples            from "./toolbar";
 import TooltipExamples            from "./tooltip";
 import TreeViewExamples           from "./treeView";
 
@@ -125,6 +126,7 @@ const PAGES = [
     { id: "toast",              label: "Toast",                   Component: ToastExamples              },
     { id: "toggleButton",       label: "ToggleButton",           Component: ToggleButtonExamples       },
     { id: "toggleButtonGroup",  label: "ToggleButtonGroup",      Component: ToggleButtonGroupExamples  },
+    { id: "toolbar",            label: "Toolbar",                 Component: ToolbarExamples           },
     { id: "tooltip",            label: "Tooltip",                 Component: TooltipExamples            },
     { id: "treeView",           label: "TreeView",                Component: TreeViewExamples           },
 ] as const;

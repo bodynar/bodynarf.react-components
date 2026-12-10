@@ -60,6 +60,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Card** — Bulma card wrapper
  - **Center** *(new in v1.16)* — absolute centering of content relative to a positioned parent
  - **Stack** / `HStack` / `VStack` *(new in v1.16)* — flexbox container with gap/align/justify/wrap
+ - **Toolbar** *(new in v1.17)* — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border
  - **Accordion** — collapsible panel with the `Accordion.Header` slot; keyboard-operable header
  - **Carousel** — sliding carousel of arbitrary content
  - **Menu** — vertical Bulma menu
