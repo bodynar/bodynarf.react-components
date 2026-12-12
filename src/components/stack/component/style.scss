@@ -1,0 +1,15 @@
+// The rules are plain (no `!important`) so that Bulma helpers passed in `className`
+// (`is-align-items-center`, `is-justify-content-center`, …) keep the priority.
+// The props are set inline as the `--bbr-stack-*` variables, the values here are the defaults
+.bbr-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--bbr-stack-align, stretch);
+    justify-content: var(--bbr-stack-justify, flex-start);
+    gap: var(--bbr-stack-gap, 1rem);
+
+    // `reverse`: the stack starts from the bottom edge, the first item is the lowest one
+    &--reverse {
+        flex-direction: column-reverse;
+    }
+}

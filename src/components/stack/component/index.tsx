@@ -3,31 +3,30 @@ import { CSSProperties, FC } from "react";
 import { getClassName } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 
+import "./style.scss";
+
 import { StackProps } from "..";
 
-/** Flexbox container that lays out its children in a row or column with a configurable gap */
+/** Flexbox container that lays out its children out in a column with a gap between them */
 const Stack: FC<StackProps> = ({
     children,
-    direction = "column",
-    gap = "8px",
-    align, justify, wrap,
+
+    reverse = false,
+    align, gap, justify,
 
     className, title, data,
 }) => {
     const elClassName = getClassName([
         "bbr-stack",
-        `bbr-stack--${direction}`,
+        reverse ? "bbr-stack--reverse" : "",
         className,
     ]);
 
-    const elStyle: CSSProperties = {
-        display: "flex",
-        flexDirection: direction,
-        gap: typeof gap === "number" ? `${gap}px` : gap,
-        alignItems: align,
-        justifyContent: justify,
-        flexWrap: wrap,
-    };
+    const elStyle = {
+        "--bbr-stack-align": align,
+        "--bbr-stack-justify": justify,
+        "--bbr-stack-gap": typeof gap === "number" ? `${gap}rem` : gap,
+    } as CSSProperties;
 
     return (
         <div
@@ -41,23 +40,5 @@ const Stack: FC<StackProps> = ({
         </div>
     );
 };
-
-/** Horizontal stack — `Stack` with `direction="row"` */
-export const HStack: FC<Omit<StackProps, "direction">> = (props) => (
-    <Stack
-        {...props}
-
-        direction="row"
-    />
-);
-
-/** Vertical stack — `Stack` with `direction="column"` */
-export const VStack: FC<Omit<StackProps, "direction">> = (props) => (
-    <Stack
-        {...props}
-
-        direction="column"
-    />
-);
 
 export default Stack;
