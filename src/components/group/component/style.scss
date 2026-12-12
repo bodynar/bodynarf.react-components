@@ -1,0 +1,25 @@
+// The rules are plain (no `!important`) so that Bulma helpers passed in `className`
+// (`is-justify-content-*`, `is-flex-wrap-nowrap`, …) keep the priority.
+// The props are set inline as the `--bbr-group-*` variables, the values here are the defaults
+.bbr-group {
+    display: flex;
+    flex-direction: row;
+    align-items: var(--bbr-group-align, center);
+    justify-content: var(--bbr-group-justify, flex-start);
+    flex-wrap: var(--bbr-group-wrap, wrap);
+    gap: var(--bbr-group-gap, 1rem);
+
+    // `reverse`: the row starts from the right edge, the first item is the rightmost one
+    &--reverse {
+        flex-direction: row-reverse;
+    }
+
+    // `grow`: the items share the free space of the row. With `preventGrowOverflow` an item takes
+    // no more than one share — a part of the width of the row left after its share of the gaps
+    &--grow {
+        > * {
+            flex-grow: 1;
+            max-width: var(--bbr-group-child-width, none);
+        }
+    }
+}

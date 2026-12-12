@@ -32,6 +32,7 @@ import DropzoneExamples           from "./dropzone";
 import FileExamples               from "./file";
 import FloatButtonExamples        from "./floatButton";
 import FloatingWindowExamples     from "./floatingWindow";
+import GroupExamples              from "./group";
 import HooksExamples              from "./hooks";
 import IconExamples               from "./icon";
 import ImageViewerAndMenuExamples from "./imageViewerAndMenu";
@@ -100,6 +101,7 @@ const PAGES = [
     { id: "file",               label: "File Upload",             Component: FileExamples               },
     { id: "floatButton",        label: "FloatButton",             Component: FloatButtonExamples        },
     { id: "floatingWindow",     label: "FloatingWindow",          Component: FloatingWindowExamples     },
+    { id: "group",              label: "Group",                   Component: GroupExamples              },
     { id: "hooks",              label: "Hooks",                   Component: HooksExamples              },
     { id: "icon",               label: "Icon",                    Component: IconExamples               },
     { id: "imageViewer",        label: "ImageViewer + Menu",      Component: ImageViewerAndMenuExamples },

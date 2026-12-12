@@ -63,6 +63,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Stack** / `HStack` / `VStack` *(new in v1.16)* — flexbox container with gap/align/justify/wrap
  - **Toolbar** *(new in v1.17)* — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border
  - **Space** *(new in v1.17)* — empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value
+ - **Group** *(new in v1.17)* — flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)
  - **Accordion** — collapsible panel with the `Accordion.Header` slot; keyboard-operable header
  - **Carousel** — sliding carousel of arbitrary content
  - **Menu** — vertical Bulma menu

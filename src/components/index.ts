@@ -237,3 +237,6 @@ export * from "./semiCircleMeter";
 
 export { default as Space } from "./space";
 export * from "./space";
+
+export { default as Group } from "./group";
+export * from "./group";
