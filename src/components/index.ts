@@ -240,3 +240,6 @@ export * from "./space";
 
 export { default as Group } from "./group";
 export * from "./group";
+
+export { default as Flexbox } from "./flexbox";
+export * from "./flexbox";

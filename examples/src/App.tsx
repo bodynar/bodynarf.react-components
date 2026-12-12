@@ -30,6 +30,7 @@ import DropdownExamples           from "./dropdown";
 import DropdownMenuExamples       from "./dropdownMenu";
 import DropzoneExamples           from "./dropzone";
 import FileExamples               from "./file";
+import FlexboxExamples            from "./flexbox";
 import FloatButtonExamples        from "./floatButton";
 import FloatingWindowExamples     from "./floatingWindow";
 import GroupExamples              from "./group";
@@ -99,6 +100,7 @@ const PAGES = [
     { id: "dropdownMenu",       label: "DropdownMenu",            Component: DropdownMenuExamples       },
     { id: "dropzone",           label: "Dropzone",                Component: DropzoneExamples           },
     { id: "file",               label: "File Upload",             Component: FileExamples               },
+    { id: "flexbox",            label: "Flexbox",                 Component: FlexboxExamples            },
     { id: "floatButton",        label: "FloatButton",             Component: FloatButtonExamples        },
     { id: "floatingWindow",     label: "FloatingWindow",          Component: FloatingWindowExamples     },
     { id: "group",              label: "Group",                   Component: GroupExamples              },
