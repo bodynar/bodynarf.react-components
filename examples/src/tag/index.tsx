@@ -60,7 +60,8 @@ const TagExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Icons</p>
                     <p className="help mb-4">
-                        <code>iconLeft</code> and <code>iconRight</code> render a Bootstrap icon beside the content.
+                        <code>iconLeft</code> and <code>iconRight</code> render a Bootstrap icon beside the text.
+                        They work with a text <code>content</code> only — a tag with an <code>icon</code> has no text and no other icons.
                     </p>
                     <div className="tags">
                         <Tag content="TypeScript" iconLeft={{ name: "code-slash" }}        style={ElementColor.Info}    />
@@ -68,6 +69,34 @@ const TagExamples: FC = () => {
                         <Tag content="New release" iconLeft={{ name: "star-fill" }} iconRight={{ name: "arrow-right" }} style={ElementColor.Primary} />
                         <Tag content="Download"   iconRight={{ name: "download" }}        style={ElementColor.Link}    />
                         <Tag content="Remove"     iconRight={{ name: "x-lg" }}            style={ElementColor.Danger}  />
+                    </div>
+                </div>
+
+                {/* Icon only */}
+                <div className="box">
+                    <p className="subtitle is-5">Icon only</p>
+                    <p className="help mb-4">
+                        An <code>icon</code> instead of <code>content</code> makes the tag a square with the single icon and no text.
+                        <code>title</code> names it for screen readers.
+                    </p>
+                    <div className="tags">
+                        <Tag icon={{ name: "image" }} title="Image"              style={ElementColor.Primary} />
+                        <Tag icon={{ name: "bell-fill" }} title="Notifications"  style={ElementColor.Info}    />
+                        <Tag icon={{ name: "heart-fill" }} title="Favorites"    style={ElementColor.Danger}  />
+                        <Tag icon={{ name: "check-lg" }} title="Done"            style={ElementColor.Success} />
+                        <Tag icon={{ name: "exclamation-triangle-fill" }} title="Warning" style={ElementColor.Warning} />
+                    </div>
+                    <div className="tags">
+                        <Tag icon={{ name: "star-fill" }} title="Light"   light    style={ElementColor.Primary} />
+                        <Tag icon={{ name: "star-fill" }} title="Outlined" outlined style={ElementColor.Primary} />
+                        <Tag icon={{ name: "star-fill" }} title="Rounded"  rounded  style={ElementColor.Primary} />
+                        <Tag icon={{ name: "star-fill", size: ElementSize.Small }} title="With icon size" style={ElementColor.Primary} />
+                    </div>
+                    <div className="tags">
+                        <Tag icon={{ name: "star-fill" }} title="Normal (default)" style={ElementColor.Primary} />
+                        <Tag icon={{ name: "star-fill" }} title="Medium"           style={ElementColor.Primary} size={ElementSize.Medium} />
+                        <Tag icon={{ name: "star-fill" }} title="Large"            style={ElementColor.Primary} size={ElementSize.Large}  />
+                        <Tag icon={{ name: "star-fill" }} title="Removable" style={ElementColor.Primary} onRemove={() => alert("Removed")} />
                     </div>
                 </div>
 

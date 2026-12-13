@@ -73,7 +73,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 ## Content display
 
  - **Icon** — Bootstrap Icons glyph *(see installation p.4)*
- - **Tag** — tag with colors, icons, outlined/light variants and a delete button
+ - **Tag** — tag with colors, icons (including icon-only), outlined/light variants and a delete button
  - **TagGroup** — group of tags
  - **Chip** — compact tag with an inner delete button
  - **Badge** — small count/label badge

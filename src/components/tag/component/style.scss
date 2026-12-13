@@ -40,6 +40,24 @@
     }
 }
 
+// Icon-only tag: a square as tall as a text tag, the icon takes ~70% of it.
+// An icon with its own size class keeps it — hence the `:not` chain
+.tag.bbr-tag.bbr-tag--icon-only:not(body) {
+    padding-left: 0;
+    padding-right: 0;
+    width: 2em;
+
+    span.icon {
+        margin: 0;
+        height: auto;
+        width: auto;
+    }
+
+    span.icon .bbr-icon:not(.is-small):not(.is-medium):not(.is-large) {
+        font-size: 1.3em;
+    }
+}
+
 // `.bbr-tag` raises the specificity above Bulma's `.tag.is-{color}`
 // background rules, which would otherwise win the cascade tie
 .tag.bbr-tag.is-outlined {

@@ -6,30 +6,29 @@ import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
-import { TagProps } from "..";
+import { TagIconProps, TagProps, TagTextProps } from "..";
 
 import "./style.scss";
 
 /** Single tag item */
 const Tag: FC<TagProps> = ({
-    content,
-    iconLeft, iconRight,
     size = ElementSize.Normal, style = ElementColor.Default,
     rounded = false, light = false, lightColor = false,
     outlined = false, customColor,
 
     onClick, onRemove,
     className, title, data,
+
+    ...contentProps
 }) => {
-    if (isNotNullish(customColor)) {
-        style = ElementColor.Default;
-    }
+    const isIconOnly = "icon" in contentProps;
 
     const elClassName = getClassName([
         "bbr-tag",
         "tag",
         className,
-        getElementColorClassName(style),
+        getElementColorClassName(isNotNullish(customColor) ? ElementColor.Default : style),
+        isIconOnly ? "bbr-tag--icon-only" : "",
         isNotNullish(customColor) ? "bbr-tag--custom" : "",
         (light || lightColor) && isNullish(customColor) ? "is-light" : "",
         outlined && isNullish(customColor) ? "is-outlined" : "",
@@ -38,44 +37,41 @@ const Tag: FC<TagProps> = ({
         isNullish(onClick) ? "" : "is-clickable",
     ]);
 
-    const sizeClass = getSizeClassName(size, ElementSize.Normal);
-
     const onDeleteClick = useCallback((e: React.MouseEvent<HTMLSpanElement>) => {
         e.stopPropagation();
         onRemove!();
     }, [onRemove]);
 
+    const tag = (
+        <span
+            {...mapDataAttributes(data)}
+
+            title={title}
+            onClick={onClick}
+            className={elClassName}
+            style={isNullish(customColor)
+                ? undefined
+                : {
+                    color: customColor?.color,
+                    backgroundColor: customColor?.backgroundColor,
+                }
+            }
+        >
+            <TagContent {...contentProps} />
+        </span>
+    );
+
     if (isNullish(onRemove)) {
-        return (
-            <TagSpan
-                data={data}
-                title={title}
-                content={content}
-                onClick={onClick}
-                iconLeft={iconLeft}
-                iconRight={iconRight}
-                className={elClassName}
-                customColor={customColor}
-            />
-        );
+        return tag;
     }
 
     return (
         <div className="tags has-addons">
-            <TagSpan
-                data={data}
-                title={title}
-                content={content}
-                onClick={onClick}
-                iconLeft={iconLeft}
-                iconRight={iconRight}
-                className={elClassName}
-                customColor={customColor}
-            />
+            {tag}
             <span
                 role="button"
                 onClick={onDeleteClick}
-                className={getClassName(["tag", "is-delete", "is-clickable", sizeClass])}
+                className={getClassName(["tag", "is-delete", "is-clickable", getSizeClassName(size, ElementSize.Normal)])}
             />
         </div>
     );
@@ -83,48 +79,39 @@ const Tag: FC<TagProps> = ({
 
 export default Tag;
 
-/** Props for the {@link TagSpan} component */
-type TagSpanProps =
-    & Pick<TagProps,
-        | "title" | "customColor"
-        | "content" | "iconLeft" | "iconRight"
-        | "onClick"
-        | "className" | "data"
-    >;
+/** Content of the tag: the text with the icons beside it, or the single icon */
+const TagContent: FC<TagTextProps | TagIconProps> = (props) => {
+    if ("icon" in props) {
+        const { icon } = props;
 
-const TagSpan: FC<TagSpanProps> = ({
-    title, content, iconLeft, iconRight, onClick, className, data, customColor
-}) => (
-    <span
-        {...mapDataAttributes(data)}
+        return (
+            <span className="icon bbr-tag__icon">
+                <Icon {...icon} />
+            </span>
+        );
+    }
 
-        title={title}
-        onClick={onClick}
-        className={className}
-        style={isNullish(customColor)
-            ? undefined
-            : {
-                color: customColor?.color,
-                backgroundColor: customColor?.backgroundColor,
-            }
-        }
-    >
-        {isNotNullish(iconLeft)
-            ? (
-                <span className="icon is-small bbr-tag__icon-left">
-                    <Icon {...iconLeft} />
-                </span>
-            )
-            : null}
+    const { content, iconLeft, iconRight } = props;
 
-        {content}
+    return (
+        <>
+            {isNotNullish(iconLeft)
+                ? (
+                    <span className="icon is-small bbr-tag__icon-left">
+                        <Icon {...iconLeft} />
+                    </span>
+                )
+                : null}
 
-        {isNotNullish(iconRight)
-            ? (
-                <span className="icon is-small bbr-tag__icon-right">
-                    <Icon {...iconRight} />
-                </span>
-            )
-            : null}
-    </span>
-);
+            {content}
+
+            {isNotNullish(iconRight)
+                ? (
+                    <span className="icon is-small bbr-tag__icon-right">
+                        <Icon {...iconRight} />
+                    </span>
+                )
+                : null}
+        </>
+    );
+};
