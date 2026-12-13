@@ -2,7 +2,8 @@
 import { FC, useCallback, useEffect, useMemo, useRef } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
-import { Paginator, SortColumn, Table, TableHeading } from "@bbr/components";
+import { Paginator, SortColumn, Spinner, Table, TableHeading } from "@bbr/components";
+import { ElementColor, ElementSize } from "@bbr/types";
 
 import "./styles.scss";
 
@@ -166,14 +167,14 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                 : null
             }
 
-            {loading
-                ? (
-                    <div className="bbr-complex-table__loading-overlay">
-                        <div className="bbr-complex-table__spinner" />
-                    </div>
-                )
-                : null
-            }
+            <Spinner
+                overlay
+                visible={loading}
+
+                zIndex={5}
+                size={ElementSize.Large}
+                style={ElementColor.Link}
+            />
 
         </div>
     );

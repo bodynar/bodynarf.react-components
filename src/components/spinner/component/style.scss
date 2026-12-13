@@ -63,6 +63,58 @@
         @include spinner-color(var(--bbr-grey-darker));
     }
 
+    // Custom content passed in `children` instead of the circle
+    &__content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+
+        &.is-small {
+            font-size: 0.75rem;
+        }
+
+        &.is-normal {
+            font-size: 1rem;
+        }
+
+        &.is-medium {
+            font-size: 1.25rem;
+        }
+
+        &.is-large {
+            font-size: 1.5rem;
+        }
+
+        &.is-primary {
+            color: var(--bbr-primary);
+        }
+
+        &.is-link {
+            color: var(--bbr-link);
+        }
+
+        &.is-info {
+            color: var(--bbr-info);
+        }
+
+        &.is-success {
+            color: var(--bbr-success);
+        }
+
+        &.is-warning {
+            color: var(--bbr-warning);
+        }
+
+        &.is-danger {
+            color: var(--bbr-danger);
+        }
+
+        &.is-default {
+            color: var(--bbr-grey-darker);
+        }
+    }
+
     &__overlay {
         position: absolute;
         inset: 0;

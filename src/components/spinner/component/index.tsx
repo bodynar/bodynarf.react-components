@@ -1,6 +1,6 @@
 import { FC } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -15,14 +15,22 @@ const Spinner: FC<SpinnerProps> = ({
     color = ElementColor.Primary,
     style,
     overlay = false,
+    visible = true,
+    zIndex = 10,
     loadingLabel = "Loading",
+
+    children,
 
     className, title, data,
 }) => {
+    if (!visible) {
+        return null;
+    }
+
     const dataAttributes = mapDataAttributes(data);
 
     const spinnerClassName = getClassName([
-        "bbr-spinner",
+        isNotNullish(children) ? "bbr-spinner__content" : "bbr-spinner",
         getElementColorClassName(style ?? color),
         getSizeClassName(size),
         className,
@@ -36,7 +44,9 @@ const Spinner: FC<SpinnerProps> = ({
             aria-label={loadingLabel}
             className={spinnerClassName}
             title={!overlay ? title : undefined}
-        />
+        >
+            {children}
+        </span>
     );
 
     if (!overlay) {
@@ -48,6 +58,7 @@ const Spinner: FC<SpinnerProps> = ({
             {...dataAttributes}
 
             title={title}
+            style={{ zIndex }}
             className="bbr-spinner__overlay"
         >
             {spinner}
