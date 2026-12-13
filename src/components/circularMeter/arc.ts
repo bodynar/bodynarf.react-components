@@ -13,6 +13,12 @@ export const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** Default stroke width in viewBox units. */
 export const DEFAULT_STROKE_WIDTH = 8;
 
+/** Default angle the ring is filled from, in degrees clockwise from 12 o'clock. */
+export const DEFAULT_START_ANGLE = 270;
+
+/** Default duration of the arc transition, in milliseconds. */
+export const DEFAULT_TRANSITION_DURATION = 400;
+
 /** Clamp `value` into the `[min, max]` range. */
 export const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -25,6 +31,35 @@ export const getMeterRatio = (value: number, min: number, max: number): number =
     const range = max - min;
 
     return range > 0 ? clamp((value - min) / range, 0, 1) : 0;
+};
+
+/** Start and length of one arc of the ring, in degrees clockwise from 12 o'clock */
+export type RingSectionArc = {
+    /** Where the stroke of the arc begins. */
+    startAngle: number;
+
+    /** What the stroke of the arc spans. */
+    angle: number;
+};
+
+/**
+ * Split the ring into arcs that follow each other, one for every share of it (`0` to `1`).
+ * Half of the gap is left on every side of a section. A section that finds no room left in the ring
+ * gets no arc
+ */
+export const getRingSectionArcs = (shares: number[], gap: number): Array<RingSectionArc | undefined> => {
+    const halfGap = clamp(gap, 0, 360) / 2;
+    let filled = 0;
+
+    return shares.map(share => {
+        const span = Math.max(0, Math.min(share * 360, 360 - filled));
+        const arc: RingSectionArc | undefined = span > 0
+            ? { startAngle: filled + halfGap, angle: Math.max(0, span - halfGap * 2) }
+            : undefined;
+
+        filled += span;
+        return arc;
+    });
 };
 
 /** Format the value using a `{value}` template. */

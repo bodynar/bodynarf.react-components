@@ -1,12 +1,39 @@
 import { FC, useState } from "react";
 
-import CircularMeter from "@bodynarf/react.components/components/circularMeter";
+import CircularMeter, { CircularMeterSection } from "@bodynarf/react.components/components/circularMeter";
 import { ElementColor, ElementSize } from "@bodynarf/react.components";
 
+
+const STORAGE_SECTIONS: CircularMeterSection[] = [
+    { value: 40, color: ElementColor.Info },
+    { value: 25, color: ElementColor.Warning },
+    { value: 15, color: ElementColor.Link },
+];
+
+const TITLED_SECTIONS: CircularMeterSection[] = [
+    { value: 40, color: ElementColor.Info, title: "Documents — 40 Gb" },
+    { value: 25, color: ElementColor.Warning, title: "Apps — 25 Gb" },
+    { value: 15, color: ElementColor.Link, title: "Other — 15 Gb" },
+];
+
+const SECTION_GAPS = [0, 5, 10];
+
+const START_ANGLES = [0, 90, 180, 270];
+
+const TRANSITION_DURATIONS = [0, 250, 1000];
 
 const CircularMeterExamples: FC = () => {
     const [battery, setBattery] = useState(65);
     const [volume, setVolume] = useState(40);
+    const [transitionValue, setTransitionValue] = useState(40);
+    const [usage, setUsage] = useState<number[]>([40, 25, 15]);
+
+    const shuffleUsage = () => {
+        const first = Math.round(Math.random() * 60);
+        const second = Math.round(Math.random() * (80 - first));
+
+        setUsage([first, second, Math.round(Math.random() * (95 - first - second))]);
+    };
 
     return (
         <section className="section">
@@ -99,6 +126,121 @@ const CircularMeterExamples: FC = () => {
                         </div>
                     </div>
                     <p className="help mt-3">Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ arrows.</p>
+                </div>
+
+                {/* Sections */}
+                <div className="box">
+                    <p className="subtitle is-5">Sections</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "2.5rem" }}>
+                        <div className="has-text-centered">
+                            <CircularMeter value={80} sections={STORAGE_SECTIONS} valueTemplate="{value}%" label="used" />
+                            <p className="help">40 / 25 / 15, <code>color</code></p>
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter value={80} sections={TITLED_SECTIONS} valueTemplate="{value}%" label="used" />
+                            <p className="help">hover the sections: <code>title</code></p>
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter value={65} sections={[{ value: 40 }, { value: 25, color: ElementColor.Danger }]} valueTemplate="{value}%" label="used" />
+                            <p className="help">without <code>color</code>: the color of the meter</p>
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter
+                                value={175}
+                                min={0}
+                                max={250}
+                                sections={[{ value: 100, color: ElementColor.Info }, { value: 50, color: ElementColor.Warning }, { value: 25 }]}
+                                valueTemplate="{value} / 250"
+                                label="points"
+                            />
+                            <p className="help"><code>max=&#123;250&#125;</code>: 100 / 50 / 25</p>
+                        </div>
+                    </div>
+                    <p className="help mt-3">
+                        A section takes a share of the <code>min</code> – <code>max</code> range and follows the previous
+                        one; the ones that do not fit are cut. <code>sections</code> works in the read-only mode only.
+                    </p>
+                </div>
+
+                {/* Section gap */}
+                <div className="box">
+                    <p className="subtitle is-5">Section gap</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
+                        {SECTION_GAPS.map(gap => (
+                            <div key={gap} className="has-text-centered">
+                                <CircularMeter value={80} sections={STORAGE_SECTIONS} sectionGap={gap} valueTemplate="{value}%" label={`${gap}° gap`} />
+                            </div>
+                        ))}
+                    </div>
+                    <p className="help mt-3"><code>sectionGap</code> is counted in degrees: every section gets half of it on each side.</p>
+                </div>
+
+                {/* Start angle */}
+                <div className="box">
+                    <p className="subtitle is-5">Start angle</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
+                        {START_ANGLES.map(angle => (
+                            <div key={angle} className="has-text-centered">
+                                <CircularMeter
+                                    value={40}
+                                    startAngle={angle}
+                                    color={ElementColor.Link}
+                                    valueTemplate="{value}%"
+                                    label={`${angle}°`}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    <p className="help mt-3">
+                        <code>startAngle</code> is counted clockwise from 12 o'clock: <code>0</code> is right, <code>90</code> is
+                        bottom, <code>180</code> is left, <code>270</code> is top (the default). Works in the read-only mode only.
+                    </p>
+                </div>
+
+                {/* Transition */}
+                <div className="box">
+                    <p className="subtitle is-5">Transition</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
+                        {TRANSITION_DURATIONS.map(duration => (
+                            <div key={duration} className="has-text-centered">
+                                <CircularMeter
+                                    value={transitionValue}
+                                    transitionDuration={duration}
+                                    color={ElementColor.Primary}
+                                    valueTemplate="{value}%"
+                                />
+                                <p className="help"><code>transitionDuration=&#123;{duration}&#125;</code></p>
+                            </div>
+                        ))}
+                        <div>
+                            <button className="button is-small is-primary" type="button" onClick={() => setTransitionValue(Math.round(Math.random() * 100))}>
+                                Random value
+                            </button>
+                            <p className="help">
+                                The arc takes <code>transitionDuration</code> milliseconds to reach a new value; <code>0</code> changes it
+                                at once. The default is <code>400</code>.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center mt-4" style={{ gap: "1.5rem" }}>
+                        {TRANSITION_DURATIONS.map(duration => (
+                            <div key={duration} className="has-text-centered">
+                                <CircularMeter
+                                    value={usage[0] + usage[1] + usage[2]}
+                                    sections={usage.map((sectionValue, index) => ({ value: sectionValue, color: STORAGE_SECTIONS[index].color }))}
+                                    transitionDuration={duration}
+                                    valueTemplate="{value}%"
+                                />
+                                <p className="help"><code>transitionDuration=&#123;{duration}&#125;</code></p>
+                            </div>
+                        ))}
+                        <div>
+                            <button className="button is-small is-primary" type="button" onClick={shuffleUsage}>
+                                Shuffle sections
+                            </button>
+                            <p className="help">A section that grows pushes the next ones along the ring.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

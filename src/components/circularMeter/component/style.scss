@@ -6,6 +6,7 @@
     height: 120px;
 
     --bbr-meter-arc: var(--bbr-primary);
+    --bbr-meter-transition: 400ms;
 
     &.is-small {
         width: 80px;
@@ -22,27 +23,34 @@
         height: 200px;
     }
 
-    &.is-link {
+    // The color modifiers of a section set the color on the section itself
+    &.is-link,
+    &__section.is-link {
         --bbr-meter-arc: var(--bbr-link);
     }
 
-    &.is-info {
+    &.is-info,
+    &__section.is-info {
         --bbr-meter-arc: var(--bbr-info);
     }
 
-    &.is-success {
+    &.is-success,
+    &__section.is-success {
         --bbr-meter-arc: var(--bbr-success);
     }
 
-    &.is-warning {
+    &.is-warning,
+    &__section.is-warning {
         --bbr-meter-arc: var(--bbr-warning);
     }
 
-    &.is-danger {
+    &.is-danger,
+    &__section.is-danger {
         --bbr-meter-arc: var(--bbr-danger);
     }
 
-    &.is-default {
+    &.is-default,
+    &__section.is-default {
         --bbr-meter-arc: var(--bbr-grey);
     }
 
@@ -64,7 +72,15 @@
 
     &__arc {
         stroke: var(--bbr-meter-arc);
-        transition: stroke-dashoffset 0.4s ease;
+        transition: stroke-dashoffset var(--bbr-meter-transition) ease;
+    }
+
+    // A section moves along the ring when the sections before it change: its offset transitions too
+    &__section {
+        stroke: var(--bbr-meter-arc);
+        transition:
+            stroke-dashoffset var(--bbr-meter-transition) ease,
+            stroke-dasharray var(--bbr-meter-transition) ease;
     }
 
     &__value {

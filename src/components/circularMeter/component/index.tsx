@@ -12,9 +12,21 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
-import { CIRCUMFERENCE, CENTER, DEFAULT_STROKE_WIDTH, RADIUS, clamp, formatMeterValue, getMeterRatio } from "../arc";
+import {
+    CENTER,
+    CIRCUMFERENCE,
+    DEFAULT_START_ANGLE,
+    DEFAULT_STROKE_WIDTH,
+    DEFAULT_TRANSITION_DURATION,
+    RADIUS,
+    clamp,
+    formatMeterValue,
+    getMeterRatio,
+} from "../arc";
 
 import "./style.scss";
+
+import CircularMeterSections from "../components/sections";
 
 import { CircularMeterProps } from "..";
 
@@ -32,6 +44,10 @@ const CircularMeter: FC<CircularMeterProps> = ({
     label,
     valueTemplate,
     readonly = true,
+    sections,
+    sectionGap = 0,
+    startAngle = DEFAULT_START_ANGLE,
+    transitionDuration = DEFAULT_TRANSITION_DURATION,
     onChange,
 
     className, title, data,
@@ -109,6 +125,9 @@ const CircularMeter: FC<CircularMeterProps> = ({
 
     const interactive = !readonly && isNotNullish(onChange);
 
+    // The interactive arc is always filled from the top and keeps the whole ring to itself
+    const visibleSections = readonly ? sections : undefined;
+
     const containerClassName = getClassName([
         "bbr-circular-meter",
         getSizeClassName(size, ElementSize.Normal),
@@ -118,56 +137,69 @@ const CircularMeter: FC<CircularMeterProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const rootStyle = { "--bbr-meter-transition": `${transitionDuration}ms` } as CSSProperties;
     const trackStyle: CSSProperties | undefined = isNotNullish(trackColor) ? { stroke: trackColor } : undefined;
     const dashOffset = CIRCUMFERENCE * (1 - pct);
 
     return (
         <svg
-            
-          {...dataAttributes}
+            {...dataAttributes}
 
-          ref={svgRef}
-          role="slider"
-          aria-valuemin={min}
-          aria-valuemax={max}
-          viewBox="0 0 100 100"
-          aria-valuenow={value}
-          onKeyDown={onKeyDown}
-          onPointerUp={stopDrag}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          className={containerClassName}
-          tabIndex={interactive ? 0 : undefined}
-
+            ref={svgRef}
+            role="slider"
+            style={rootStyle}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            viewBox="0 0 100 100"
+            aria-valuenow={value}
+            onKeyDown={onKeyDown}
+            onPointerUp={stopDrag}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            className={containerClassName}
+            tabIndex={interactive ? 0 : undefined}
         >
-            {title ? <title>
-{title}
-                     </title> : null}
+            {title ? (
+                <title>
+                    {title}
+                </title>
+            ) : null}
             <circle
-                
-              r={RADIUS}
-              cx={CENTER}
-              cy={CENTER}
-              fill="none"
-              style={trackStyle}
-              strokeWidth={strokeWidth}
-              className="bbr-circular-meter__track"
-            
+                r={RADIUS}
+                cx={CENTER}
+                cy={CENTER}
+                fill="none"
+                style={trackStyle}
+                strokeWidth={strokeWidth}
+                className="bbr-circular-meter__track"
+
             />
-            <circle
-                
-              r={RADIUS}
-              cx={CENTER}
-              cy={CENTER}
-              fill="none"
-              strokeLinecap="round"
-              strokeWidth={strokeWidth}
-              strokeDashoffset={dashOffset}
-              strokeDasharray={CIRCUMFERENCE}
-              className="bbr-circular-meter__arc"
-              transform={`rotate(-90 ${CENTER} ${CENTER})`}
-            
-            />
+            {visibleSections
+                ? (
+                    <CircularMeterSections
+                        min={min}
+                        max={max}
+                        sectionGap={sectionGap}
+                        startAngle={startAngle}
+                        strokeWidth={strokeWidth}
+                        sections={visibleSections}
+                    />
+                )
+                : (
+                    <circle
+                        r={RADIUS}
+                        cx={CENTER}
+                        cy={CENTER}
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeWidth={strokeWidth}
+                        strokeDashoffset={dashOffset}
+                        strokeDasharray={CIRCUMFERENCE}
+                        className="bbr-circular-meter__arc"
+                        transform={`rotate(${interactive ? DEFAULT_START_ANGLE : startAngle} ${CENTER} ${CENTER})`}
+                    />
+                )
+            }
             <text
                 x={CENTER}
                 y={CENTER}
@@ -178,15 +210,17 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 {formatMeterValue(value, valueTemplate)}
             </text>
             {label
-                ? <text
-                    x={CENTER}
-                    y={CENTER + 16}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="bbr-circular-meter__label"
-                  >
-                    {label}
-                  </text>
+                ? (
+                    <text
+                        x={CENTER}
+                        y={CENTER + 16}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        className="bbr-circular-meter__label"
+                    >
+                        {label}
+                    </text>
+                )
                 : null
             }
         </svg>
