@@ -82,7 +82,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Spinner** — loading indicator
  - **Skeleton** — loading placeholder
  - **EmptyState** — placeholder for empty lists/results
- - **Stat** — compact statistic tile
+ - **Stat** — compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node
  - **DataList** *(new in v1.17)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
  - **List** *(new in v1.17)* — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
  - **Rating** — star rating (half stars, clearable, readonly)

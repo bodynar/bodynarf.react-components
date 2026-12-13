@@ -1,7 +1,41 @@
 @use "../../../styles/variables";
 
 .bbr-stat {
+    --bbr-stat-value-size: 2rem;
+    --bbr-stat-label-size: 0.85rem;
+    --bbr-stat-trend-size: 0.82rem;
+    --bbr-stat-icon-size: 3rem;
+    --bbr-stat-icon-font-size: 1.5rem;
+
     padding: 1.25rem 1.5rem;
+
+    &--small {
+        --bbr-stat-value-size: 1.5rem;
+        --bbr-stat-label-size: 0.75rem;
+        --bbr-stat-trend-size: 0.75rem;
+        --bbr-stat-icon-size: 2.5rem;
+        --bbr-stat-icon-font-size: 1.25rem;
+    }
+
+    &--medium {
+        --bbr-stat-value-size: 2.5rem;
+        --bbr-stat-label-size: 0.95rem;
+        --bbr-stat-trend-size: 0.85rem;
+        --bbr-stat-icon-size: 3.5rem;
+        --bbr-stat-icon-font-size: 1.75rem;
+    }
+
+    &--large {
+        --bbr-stat-value-size: 3rem;
+        --bbr-stat-label-size: 1.05rem;
+        --bbr-stat-trend-size: 0.9rem;
+        --bbr-stat-icon-size: 4rem;
+        --bbr-stat-icon-font-size: 2rem;
+    }
+
+    &--no-wrapper {
+        padding: 0;
+    }
 
     &__inner {
         display: flex;
@@ -17,15 +51,49 @@
     }
 
     &__value {
-        font-size: 2rem;
+        font-size: var(--bbr-stat-value-size);
         font-weight: 700;
         line-height: 1.1;
         color: var(--bbr-text-strong);
         margin: 0;
+
+        &.is-primary {
+            color: var(--bbr-primary);
+        }
+        &.is-link {
+            color: var(--bbr-link);
+        }
+        &.is-info {
+            color: var(--bbr-info);
+        }
+        &.is-success {
+            color: var(--bbr-success);
+        }
+        &.is-warning {
+            color: var(--bbr-warning-dark);
+        }
+        &.is-danger {
+            color: var(--bbr-danger);
+        }
+    }
+
+    &__prefix,
+    &__suffix {
+        font-size: 0.65em;
+        font-weight: 600;
+        opacity: 0.65;
+    }
+
+    &__prefix {
+        margin-right: 0.3em;
+    }
+
+    &__suffix {
+        margin-left: 0.3em;
     }
 
     &__label {
-        font-size: 0.85rem;
+        font-size: var(--bbr-stat-label-size);
         color: var(--bbr-grey);
         margin: 0;
     }
@@ -34,7 +102,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.1rem;
-        font-size: 0.82rem;
+        font-size: var(--bbr-stat-trend-size);
         font-weight: 600;
         margin-top: 0.3rem;
     }
@@ -43,10 +111,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 3rem;
-        height: 3rem;
+        width: var(--bbr-stat-icon-size);
+        height: var(--bbr-stat-icon-size);
         border-radius: 8px;
-        font-size: 1.5rem;
+        font-size: var(--bbr-stat-icon-font-size);
         flex-shrink: 0;
 
         // Default (no color modifier)

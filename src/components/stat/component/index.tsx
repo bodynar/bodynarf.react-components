@@ -2,9 +2,10 @@ import { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { ElementColor } from "@bbr/types";
+import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
+import Skeleton from "@bbr/components/skeleton";
 
 import "./style.scss";
 
@@ -30,6 +31,12 @@ const Stat: FC<StatProps> = ({
     color = ElementColor.Primary,
     style,
     trend,
+    prefix,
+    suffix,
+    wrapper = "box",
+    size = ElementSize.Normal,
+    valueColor,
+    loading = false,
 
     className, title, data,
 }) => {
@@ -37,7 +44,8 @@ const Stat: FC<StatProps> = ({
 
     const elClassName = getClassName([
         "bbr-stat",
-        "box",
+        wrapper === "none" ? "bbr-stat--no-wrapper" : "box",
+        size === ElementSize.Normal ? undefined : `bbr-stat--${size}`,
         className,
     ]);
 
@@ -46,23 +54,50 @@ const Stat: FC<StatProps> = ({
         getElementColorClassName(style ?? color),
     ]);
 
+    const valueClassName = getClassName([
+        "bbr-stat__value",
+        isNotNullish(valueColor) ? getElementColorClassName(valueColor) : undefined,
+    ]);
+
     return (
         <div
             {...dataAttributes}
 
             title={title}
             className={elClassName}
+            aria-busy={loading || undefined}
         >
             <div className="bbr-stat__inner">
                 <div className="bbr-stat__body">
-                    <p className="bbr-stat__value">
-                        {value}
-                    </p>
+                    {loading
+                        ? (
+                            <Skeleton.Block
+                                width="3.5em"
+                                height="1.1em"
+                                className={valueClassName}
+                            />
+                        )
+                        : (
+                            <p className={valueClassName}>
+                                {isNotNullish(prefix) && (
+                                    <span className="bbr-stat__prefix">
+                                        {prefix}
+                                    </span>
+                                )}
+                                {value}
+                                {isNotNullish(suffix) && (
+                                    <span className="bbr-stat__suffix">
+                                        {suffix}
+                                    </span>
+                                )}
+                            </p>
+                        )}
+
                     <p className="bbr-stat__label">
                         {label}
                     </p>
 
-                    {isNotNullish(trend) && (
+                    {!loading && isNotNullish(trend) && (
                         <span className={getClassName(["bbr-stat__trend", TREND_COLOR[trend.direction]])}>
                             <Icon name={TREND_ICON[trend.direction]} />
                             {trend.label}
@@ -72,7 +107,7 @@ const Stat: FC<StatProps> = ({
 
                 {isNotNullish(icon) && (
                     <span className={iconBadgeClassName}>
-                        <Icon name={icon} />
+                        {typeof icon === "string" ? <Icon name={icon} /> : icon}
                     </span>
                 )}
             </div>
