@@ -76,6 +76,13 @@ export type TooltipProps = BaseElementProps & {
     openDelay?: number;
 
     /**
+     * Delay before the tooltip closes after the cursor leaves the trigger, in milliseconds.
+     * Works only with `closeOn: TooltipCloseOn.MouseLeave` — a click outside and `lifetime` close it at once.
+     * @default 80
+     */
+    closeDelay?: number;
+
+    /**
      * Auto-hide delay after the tooltip becomes visible, in milliseconds.
      * `null` or omitted means the tooltip stays until `closeOn` triggers.
      */

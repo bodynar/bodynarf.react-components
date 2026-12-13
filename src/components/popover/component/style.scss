@@ -16,7 +16,8 @@
         border: 1px solid var(--bbr-grey-lighter);
         border-radius: 6px;
         box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 12%, transparent);
-        min-width: 160px;
+        min-width: var(--bbr-popover-min-width, 160px);
+        width: var(--bbr-popover-width, auto);
     }
 
     &__arrow {
@@ -96,5 +97,40 @@
             border-bottom: none;
             border-left: none;
         }
+    }
+
+    // With the hover trigger the gap between the trigger and the panel is a part
+    // of the panel: the cursor crosses it without leaving the popover
+    &--hover .bbr-popover__panel::before {
+        content: "";
+        position: absolute;
+    }
+
+    &--hover.bbr-popover--bottom .bbr-popover__panel::before {
+        top: -9px;
+        left: 0;
+        right: 0;
+        height: 10px;
+    }
+
+    &--hover.bbr-popover--top .bbr-popover__panel::before {
+        bottom: -9px;
+        left: 0;
+        right: 0;
+        height: 10px;
+    }
+
+    &--hover.bbr-popover--right .bbr-popover__panel::before {
+        left: -9px;
+        top: 0;
+        bottom: 0;
+        width: 10px;
+    }
+
+    &--hover.bbr-popover--left .bbr-popover__panel::before {
+        right: -9px;
+        top: 0;
+        bottom: 0;
+        width: 10px;
     }
 }

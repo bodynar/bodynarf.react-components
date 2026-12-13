@@ -1,9 +1,9 @@
-import { Children, FC, ReactNode, isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Children, FC, ReactNode, isValidElement, useId } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
-import { useComponentOutsideClick, useTimeout } from "@bbr/hooks";
+import { useComponentOutsideClick, useDelayedVisibility, useTimeout } from "@bbr/hooks";
 
 import "./style.scss";
 
@@ -19,95 +19,27 @@ const Tooltip: FC<TooltipProps> = ({
     animation = TooltipAnimation.Fade,
     closeOn = TooltipCloseOn.MouseLeave,
     openDelay = 0,
+    closeDelay = 80,
     lifetime,
     visible: controlledVisible,
 
     className, title, data,
 }) => {
     const isControlled = isNotNullish(controlledVisible);
+    const triggerId = `tooltip-${useId().replace(/:/g, "")}`;
 
-    const [internalVisible, setInternalVisible] = useState(false);
-
-    const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const hideDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const id = useId();
-
-    const hide = useCallback(() => {
-        if (openTimerRef.current !== null) {
-            clearTimeout(openTimerRef.current);
-            openTimerRef.current = null;
-        }
-
-        if (hideDelayRef.current !== null) {
-            clearTimeout(hideDelayRef.current);
-            hideDelayRef.current = null;
-        }
-
-        setInternalVisible(false);
-    }, []);
-
-    const scheduleHide = useCallback(() => {
-        if (isControlled) {
-            return;
-        }
-
-        if (hideDelayRef.current !== null) {
-            clearTimeout(hideDelayRef.current);
-        }
-
-        hideDelayRef.current = setTimeout(() => {
-            hideDelayRef.current = null;
-
-            if (openTimerRef.current !== null) {
-                clearTimeout(openTimerRef.current);
-                openTimerRef.current = null;
-            }
-
-            setInternalVisible(false);
-        }, 80);
-    }, [isControlled]);
-
-    const show = useCallback(() => {
-        if (isControlled) {
-            return;
-        }
-
-        if (hideDelayRef.current !== null) {
-            clearTimeout(hideDelayRef.current);
-            hideDelayRef.current = null;
-        }
-
-        if (openDelay > 0) {
-            openTimerRef.current = setTimeout(() => setInternalVisible(true), openDelay);
-        } else {
-            setInternalVisible(true);
-        }
-    }, [isControlled, openDelay]);
+    const { visible: internalVisible, show, hide, scheduleHide } = useDelayedVisibility({ openDelay, closeDelay });
 
     useComponentOutsideClick(
-        `#tooltip-${id.replace(/:/g, "")}`,
+        `#${triggerId}`,
         (isControlled ? controlledVisible! : internalVisible) && closeOn === TooltipCloseOn.OutsideClick,
         hide,
         true,
     );
 
-    useEffect(() => {
-        return () => {
-            if (openTimerRef.current !== null) {
-                clearTimeout(openTimerRef.current);
-            }
-
-            if (hideDelayRef.current !== null) {
-                clearTimeout(hideDelayRef.current);
-            }
-        };
-    }, []);
-
     useTimeout(hide, (isControlled ? controlledVisible! : internalVisible) && isNotNullish(lifetime) ? lifetime! : null);
 
     const visible = isControlled ? controlledVisible! : internalVisible;
-    const triggerId = `tooltip-${id.replace(/:/g, "")}`;
 
     const wrapperClassName = getClassName([
         "bbr-tooltip",

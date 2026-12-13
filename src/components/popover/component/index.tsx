@@ -1,17 +1,17 @@
 /* eslint-disable react/prop-types */
-import { Children, FC, ReactNode, isValidElement, useCallback, useId, useState } from "react";
+import { CSSProperties, Children, FC, ReactNode, isValidElement, useCallback, useId } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
-import { useComponentOutsideClick } from "@bbr/hooks";
+import { useComponentOutsideClick, useDelayedVisibility } from "@bbr/hooks";
 
 import "./style.scss";
 
-import { PopoverPosition, PopoverProps } from "..";
+import { PopoverPosition, PopoverProps, PopoverTriggerType } from "..";
 import { PopoverContent, PopoverTrigger } from "../components";
 
-/** Popover — click-triggered floating panel with arbitrary content */
+/** Popover — floating panel with arbitrary content, opened by a click on the trigger or by hovering it */
 // eslint-disable-next-line custom/functional-component-definition
 const Popover: FC<PopoverProps> & {
     Trigger: typeof PopoverTrigger;
@@ -19,89 +19,99 @@ const Popover: FC<PopoverProps> & {
 } = ({
     children,
     position = PopoverPosition.Bottom,
+    trigger = PopoverTriggerType.Click,
+    openDelay = 0,
+    closeDelay = 0,
+    width,
+
     hideOnOuterClick = true,
     visible: controlledVisible,
     onToggle,
 
     className, title, data,
 }) => {
-        const isControlled = isNotNullish(controlledVisible);
-        const [internalVisible, setInternalVisible] = useState(false);
-        const id = useId();
+    const isControlled = isNotNullish(controlledVisible);
+    const isHover = trigger === PopoverTriggerType.Hover;
+    const wrapperId = `popover-${useId().replace(/:/g, "")}`;
 
-        const toggle = useCallback(() => {
-            const next = !(isControlled ? controlledVisible! : internalVisible);
+    const { visible: internalVisible, show, hide, scheduleHide } = useDelayedVisibility(
+        { openDelay: isHover ? openDelay : 0, closeDelay: isHover ? closeDelay : 0 },
+        onToggle,
+    );
 
-            if (!isControlled) {
-                setInternalVisible(next);
-            }
+    const toggle = useCallback(() => {
+        if (isControlled) {
+            onToggle?.(!controlledVisible!);
+        } else if (internalVisible) {
+            hide();
+        } else {
+            show();
+        }
+    }, [isControlled, controlledVisible, internalVisible, onToggle, hide, show]);
 
-            onToggle?.(next);
-        }, [isControlled, controlledVisible, internalVisible, onToggle]);
+    useComponentOutsideClick(`#${wrapperId}`, isControlled ? controlledVisible! : internalVisible, hide, hideOnOuterClick);
 
-        const close = useCallback(() => {
-            if (!isControlled) {
-                setInternalVisible(false);
-            }
+    const visible = isControlled ? controlledVisible! : internalVisible;
 
-            onToggle?.(false);
-        }, [isControlled, onToggle]);
+    // Scan children for sub-components
+    let triggerSlot: ReactNode = null;
+    let contentSlot: ReactNode = null;
 
-        useComponentOutsideClick(`#popover-${id.replace(/:/g, "")}`, isControlled ? controlledVisible! : internalVisible, close, hideOnOuterClick);
+    Children.forEach(children, child => {
+        if (!isValidElement(child)) {
+            return;
+        }
 
-        const visible = isControlled ? controlledVisible! : internalVisible;
-        const wrapperId = `popover-${id.replace(/:/g, "")}`;
+        if (child.type === PopoverTrigger) {
+            triggerSlot = child;
+        }
 
-        // Scan children for sub-components
-        let triggerSlot: ReactNode = null;
-        let contentSlot: ReactNode = null;
+        else if (child.type === PopoverContent) {
+            contentSlot = child;
+        }
+    });
 
-        Children.forEach(children, child => {
-            if (!isValidElement(child)) {
-                return;
-            }
+    const dataAttributes = mapDataAttributes(data);
 
-            if (child.type === PopoverTrigger) {
-                triggerSlot = child;
-            }
+    const wrapperClassName = getClassName([
+        "bbr-popover",
+        `bbr-popover--${position}`,
+        isHover ? "bbr-popover--hover" : "",
+        visible ? "is-active" : "",
+        className,
+    ]);
 
-            else if (child.type === PopoverContent) {
-                contentSlot = child;
-            }
-        });
+    const wrapperStyle = {
+        "--bbr-popover-width": typeof width === "number" ? `${width}px` : width,
+        "--bbr-popover-min-width": width !== undefined ? "0" : undefined,
+    } as CSSProperties;
 
-        const dataAttributes = mapDataAttributes(data);
+    return (
+        <div
+            {...dataAttributes}
 
-        const wrapperClassName = getClassName([
-            "bbr-popover",
-            `bbr-popover--${position}`,
-            visible ? "is-active" : "",
-            className,
-        ]);
-
-        return (
+            title={title}
+            id={wrapperId}
+            style={wrapperStyle}
+            className={wrapperClassName}
+            onMouseEnter={isHover ? show : undefined}
+            onMouseLeave={isHover ? scheduleHide : undefined}
+        >
             <div
-                {...dataAttributes}
-
-                title={title}
-                id={wrapperId}
-                className={wrapperClassName}
+                className="bbr-popover__trigger"
+                onClick={isHover ? undefined : toggle}
             >
-                <div
-                    onClick={toggle}
-                    className="bbr-popover__trigger"
-                >
-                    {triggerSlot}
-                </div>
-                {visible ? (
-                    <div className="bbr-popover__panel">
-                        <div className="bbr-popover__arrow" />
-                        {contentSlot}
-                    </div>
-                ) : null}
+                {triggerSlot}
             </div>
-        );
-    };
+            {visible ? (
+                <div className="bbr-popover__panel">
+                    <div className="bbr-popover__arrow" />
+                    {contentSlot}
+                </div>
+            ) : null}
+        </div>
+    );
+};
 
 Popover.Trigger = PopoverTrigger;
 Popover.Content = PopoverContent;

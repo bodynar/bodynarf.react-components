@@ -6,6 +6,7 @@ export * from "./useMount";
 export * from "./useUpdateEffect";
 export * from "./usePrevious";
 export * from "./useTimeout";
+export * from "./useDelayedVisibility";
 export * from "./useInterval";
 export * from "./useEventListener";
 export * from "./useLocalStorage";

@@ -94,6 +94,20 @@ const TooltipExamples: FC = () => {
                     </Tooltip>
                 </div>
 
+                {/* Close delay */}
+                <div className="box">
+                    <p className="subtitle is-5">Close Delay (1000ms)</p>
+                    <p className="help mb-4">
+                        <code>closeDelay</code> works with <code>closeOn="mouseleave"</code> (the default) only.
+                    </p>
+                    <Tooltip closeDelay={1000}>
+                        <Tooltip.Target>
+                            <Button style={ButtonStyle.Warning} caption="Leaves 1000ms after the cursor" onClick={() => {}} />
+                        </Tooltip.Target>
+                        <Tooltip.Hint><span>Tooltip stays for 1000ms after the cursor leaves the target</span></Tooltip.Hint>
+                    </Tooltip>
+                </div>
+
                 {/* Rich hint content */}
                 <div className="box">
                     <p className="subtitle is-5">Rich Content Hint</p>

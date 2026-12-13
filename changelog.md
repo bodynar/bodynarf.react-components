@@ -29,6 +29,8 @@ All changes will be published here in reverse chronological order
   }
   ```
   The defaults are declared with zero specificity, so a consumer's value always wins. With Bulma v1 the tokens pick up the `--bulma-*` variables automatically; with Bulma 0.9.x the fallback values are used.
+- **Popover** — hover trigger and panel width. `trigger` is what opens the popover: `click` (the default) or `hover` — the panel opens when the cursor is over the trigger and closes when it leaves both the trigger and the panel; a click on the trigger does nothing, a click outside still closes it (a hover popover is not reachable with the keyboard — like the Mantine `HoverCard`, it is for additional information only). `openDelay` and `closeDelay` are the delays of the `hover` trigger in milliseconds (`0` by default; with a `click` trigger they have no effect). `width` is the width of the panel: a number is the width in pixels, a string is a CSS value used as is; without it the panel is as wide as its content but not narrower than `160px` — with it the panel is exactly that wide, even narrower than `160px`. The width is set as the `--bbr-popover-width` custom property, the minimal width of a panel without the prop is `--bbr-popover-min-width`. `onToggle` is called on hover too: `true` when the cursor opens the popover, `false` when it leaves it.
+- **Tooltip** — `closeDelay`: delay in milliseconds before the tooltip closes after the cursor leaves the trigger (`80` by default — the value that was hardcoded before). Works with `closeOn: "mouseleave"` only: a click outside and `lifetime` close the tooltip at once. The delay logic of `Tooltip` and `Popover` is the `useDelayedVisibility` hook, exported from the hooks.
 
 ### Updated
 

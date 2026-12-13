@@ -2,7 +2,7 @@
 
 import Popover from "@bodynarf/react.components/components/popover";
 import DateRangePicker from "@bodynarf/react.components/components/dateRangePicker";
-import { DateRange, ElementColor, ElementSize, PopoverPosition } from "@bodynarf/react.components";
+import { DateRange, ElementColor, ElementSize, PopoverPosition, PopoverTriggerType } from "@bodynarf/react.components";
 
 // ─── Popover ──────────────────────────────────────────────────────────────────
 
@@ -91,6 +91,122 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                             </div>
                         </Popover.Content>
                     </Popover>
+                </div>
+
+                {/* Hover trigger */}
+                <div className="box">
+                    <p className="subtitle is-5">Hover trigger</p>
+                    <p className="help mb-4">
+                        <code>trigger="hover"</code>: the panel opens when the cursor is over the trigger
+                        and closes when it leaves both the trigger and the panel.
+                        A click on the trigger does nothing.
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "4rem", flexWrap: "wrap" }}>
+                        <Popover trigger={PopoverTriggerType.Hover} width={280}>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-link is-light">Hover to reveal the card</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>
+                                    The card is shown while the cursor is over the trigger or over
+                                    the card itself — move the cursor onto it.
+                                </p>
+                            </Popover.Content>
+                        </Popover>
+
+                        <Popover trigger={PopoverTriggerType.Hover} width={320} openDelay={200} closeDelay={400}>
+                            <Popover.Trigger>
+                                <span className="icon is-large" style={{ fontSize: "2rem", cursor: "pointer" }}>👤</span>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <div className="is-flex is-align-items-center mb-2" style={{ gap: "0.75rem" }}>
+                                    <span className="icon is-large" style={{ fontSize: "2rem" }}>👤</span>
+                                    <div>
+                                        <p className="is-size-6 has-text-weight-bold">Alice Johnson</p>
+                                        <p className="is-size-7 has-text-grey">alice@example.com</p>
+                                    </div>
+                                </div>
+                                <p className="is-size-7 mb-3">Role: Administrator. Last login: today.</p>
+                                <div className="buttons">
+                                    <button type="button" className="button is-small is-primary">Message</button>
+                                    <button type="button" className="button is-small is-light">Profile</button>
+                                </div>
+                            </Popover.Content>
+                        </Popover>
+                    </div>
+                </div>
+
+                {/* Delays */}
+                <div className="box">
+                    <p className="subtitle is-5">Delays</p>
+                    <p className="help mb-4">
+                        <code>openDelay</code> and <code>closeDelay</code> work with <code>trigger="hover"</code> only.
+                    </p>
+                    <div className="is-flex" style={{ gap: "1rem", flexWrap: "wrap" }}>
+                        <Popover trigger={PopoverTriggerType.Hover} openDelay={1000}>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-info is-light">1000ms open delay</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Opened after the cursor stayed on the trigger for 1000ms.</p>
+                            </Popover.Content>
+                        </Popover>
+
+                        <Popover trigger={PopoverTriggerType.Hover} closeDelay={1000}>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-info is-light">1000ms close delay</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Stays for 1000ms after the cursor leaves it.</p>
+                            </Popover.Content>
+                        </Popover>
+                    </div>
+                </div>
+
+                {/* Width */}
+                <div className="box">
+                    <p className="subtitle is-5">Width</p>
+                    <p className="help mb-4">
+                        <code>width</code>: a number is the width in pixels, a string is a CSS value.
+                        Without it the panel is as wide as its content.
+                    </p>
+                    <div className="is-flex" style={{ gap: "1rem", flexWrap: "wrap" }}>
+                        <Popover width={280}>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-light">width={"{280}"}</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Fixed width of 280 pixels: a long text wraps inside the panel instead of making it wider.</p>
+                            </Popover.Content>
+                        </Popover>
+
+                        <Popover width="20rem">
+                            <Popover.Trigger>
+                                <button type="button" className="button is-light">width="20rem"</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Fixed width of 20rem.</p>
+                            </Popover.Content>
+                        </Popover>
+
+                        <Popover width={120}>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-light">width={"{120}"}</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Narrower than the minimal 160px of a panel without the prop.</p>
+                            </Popover.Content>
+                        </Popover>
+
+                        <Popover>
+                            <Popover.Trigger>
+                                <button type="button" className="button is-light">default</button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                <p>Fixed width of 280 pixels: a long text wraps inside the panel instead of making it wider.</p>
+                            </Popover.Content>
+                        </Popover>
+                    </div>
                 </div>
 
                 {/* ── DateRangePicker ──────────────────────────────────── */}
