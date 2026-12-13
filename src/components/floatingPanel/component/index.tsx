@@ -1,0 +1,108 @@
+import { CSSProperties, FC } from "react";
+import { createPortal } from "react-dom";
+
+import { getClassName, isNotNullish } from "@bodynarf/utils";
+
+import { ElementSize, FloatPosition } from "@bbr/types";
+import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+
+import "./style.scss";
+
+import { FloatingPanelProps } from "..";
+
+/** A viewport side the panel is pinned to and its distance in px; without the distance the default one is used */
+interface PinnedSide {
+    /** Viewport edge the panel is pinned to */
+    side: "top" | "bottom" | "left" | "right";
+
+    /** Distance from the edge in px; unset — the default one, `1.5rem` */
+    offset?: number;
+}
+
+/** Is the position a corner name of the `FloatPosition` type */
+const isCorner = (position: FloatingPanelProps["position"]): position is FloatPosition =>
+    typeof position === "string";
+
+/** Vertical side the panel is pinned to: `top` over `bottom`; an axis without any value falls back to `bottom` */
+const resolveVertical = (position: FloatingPanelProps["position"]): PinnedSide => {
+    if (isCorner(position)) {
+        return { side: position === "top-left" || position === "top-right" ? "top" : "bottom" };
+    }
+
+    return isNotNullish(position?.top)
+        ? { side: "top", offset: position.top }
+        : { side: "bottom", offset: position?.bottom };
+};
+
+/** Horizontal side the panel is pinned to: `left` over `right`; an axis without any value falls back to `right` */
+const resolveHorizontal = (position: FloatingPanelProps["position"]): PinnedSide => {
+    if (isCorner(position)) {
+        return { side: position === "top-left" || position === "bottom-left" ? "left" : "right" };
+    }
+
+    return isNotNullish(position?.left)
+        ? { side: "left", offset: position.left }
+        : { side: "right", offset: position?.right };
+};
+
+/** Style variable with the offset of the side; without a distance in px nothing is set and the style default is used */
+const toOffset = ({ side, offset }: PinnedSide) =>
+    ({ [`--bbr-floating-panel-${side}`]: isNotNullish(offset) ? `${offset}px` : undefined });
+
+/** Card with any content pinned to the viewport, without an overlay */
+const FloatingPanel: FC<FloatingPanelProps> = ({
+    children,
+    opened,
+    position,
+    withCloseButton = false,
+    closeLabel = "close",
+    zIndex,
+    size,
+    onClose,
+
+    className, title, data,
+}) => {
+    const vertical = resolveVertical(position);
+    const horizontal = resolveHorizontal(position);
+
+    const elClassName = getClassName([
+        "bbr-floating-panel",
+        "card",
+        `bbr-floating-panel--${vertical.side}`,
+        `bbr-floating-panel--${horizontal.side}`,
+        getSizeClassName(size, ElementSize.Normal),
+        withCloseButton ? "bbr-floating-panel--with-close-button" : "",
+        opened ? "" : "bbr-floating-panel--hidden",
+        className,
+    ]);
+
+    const elStyle = {
+        zIndex,
+        ...toOffset(vertical),
+        ...toOffset(horizontal),
+    } as CSSProperties;
+
+    return createPortal(
+        <div
+            {...mapDataAttributes(data)}
+
+            title={title}
+            style={elStyle}
+            className={elClassName}
+        >
+            {withCloseButton
+                ? <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label={closeLabel}
+                    className="delete bbr-floating-panel__close"
+                  />
+                : null}
+
+            {children}
+        </div>,
+        document.body,
+    );
+};
+
+export default FloatingPanel;
