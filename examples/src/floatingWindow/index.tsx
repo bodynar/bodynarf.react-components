@@ -26,6 +26,7 @@ const FloatingWindowExamples: FC = () => {
     const [constrain, setConstrain] = useState(true);
     const [offset, setOffset] = useState(0);
     const [closable, setClosable] = useState(true);
+    const [custom, setCustom] = useState(false);
     const [closeLabel, setCloseLabel] = useState("close");
     const [tinted, setTinted] = useState(false);
     const [tagged, setTagged] = useState(true);
@@ -47,6 +48,33 @@ const FloatingWindowExamples: FC = () => {
         setResetKey(key => key + 1);
         setClosed(false);
     };
+
+    const close = (): void => {
+        setCloses(count => count + 1);
+        setClosed(true);
+    };
+
+    const content = (
+        <>
+            <p>
+                The window is a plain <code>Card</code>. Only its header is the drag handle.
+            </p>
+
+            <div className="field">
+                <input className="input is-small" type="text" placeholder="Focusable input" />
+            </div>
+
+            <div className="buttons">
+                <button
+                    type="button"
+                    className="button is-small is-primary"
+                    onClick={() => setClicks(c => c + 1)}
+                >
+                    Click me
+                </button>
+            </div>
+        </>
+    );
 
     return (
         <section className="section">
@@ -210,6 +238,27 @@ const FloatingWindowExamples: FC = () => {
                                 <label className="checkbox">
                                     <input
                                         type="checkbox"
+                                        checked={custom}
+                                        onChange={e => setCustom(e.target.checked)}
+                                    />
+                                    {" "}Custom header and body (<code>FloatingWindow.Header</code> / <code>FloatingWindow.Body</code>)
+                                </label>
+                            </div>
+
+                            <p className="help">
+                                Off — the default look: the window renders a <code>Card</code> header with the{" "}
+                                <code>title</code> and the <code>delete</code> button and wraps the content into the body.
+                                On — the header and the body are yours: <code>FloatingWindow.Header</code> is a plain{" "}
+                                <code>{"<header>"}</code>, the window adds no markup and no styles to it (the Bulma{" "}
+                                <code>card-header</code> class gives it the default look). <code>FloatingWindow.Close</code>{" "}
+                                renders the close button from <code>onClose</code> and <code>closeLabel</code>. The header
+                                stays the drag handle.
+                            </p>
+
+                            <div className="field">
+                                <label className="checkbox">
+                                    <input
+                                        type="checkbox"
                                         checked={tinted}
                                         onChange={e => setTinted(e.target.checked)}
                                     />
@@ -257,31 +306,23 @@ const FloatingWindowExamples: FC = () => {
                                     constrainOffset={offset}
                                     initialPosition={corner.position}
                                     closeLabel={closeLabel}
-                                    onClose={closable
-                                        ? () => {
-                                            setCloses(count => count + 1);
-                                            setClosed(true);
-                                        }
-                                        : undefined}
+                                    onClose={closable ? close : undefined}
                                 >
-                                    <p>
-                                        A plain <code>Card</code> under the hood: a header, the content and the Bulma
-                                        {" "}<code>delete</code> button. Only the header is the drag handle.
-                                    </p>
+                                    {custom
+                                        ? (
+                                            <FloatingWindow.Header className="is-flex is-align-items-center px-3 py-2 has-background-info-light is-unselectable">
+                                                <i className="bi bi-list-task mr-2" />
 
-                                    <div className="field">
-                                        <input className="input is-small" type="text" placeholder="Focusable input" />
-                                    </div>
+                                                <strong className="mr-auto">{title}</strong>
 
-                                    <div className="buttons">
-                                        <button
-                                            type="button"
-                                            className="button is-small is-primary"
-                                            onClick={() => setClicks(c => c + 1)}
-                                        >
-                                            Click me
-                                        </button>
-                                    </div>
+                                                <FloatingWindow.Close />
+                                            </FloatingWindow.Header>
+                                        )
+                                        : null}
+
+                                    {custom
+                                        ? <FloatingWindow.Body>{content}</FloatingWindow.Body>
+                                        : content}
                                 </FloatingWindow>
                             )}
                     </div>

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { Children, FC, isValidElement, ReactNode, useMemo } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -7,7 +7,11 @@ import Card from "@bbr/components/card";
 
 import "./style.scss";
 
+import { FloatingWindowContext } from "./context";
 import { FloatingWindowProps } from "..";
+import FloatingWindowBody from "../components/body";
+import FloatingWindowClose from "../components/close";
+import FloatingWindowHeader from "../components/header";
 import { useDraggableWindow } from "./useDraggableWindow";
 
 /** Draggable window pinned to the viewport */
@@ -39,6 +43,7 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
         dragHandleSelector,
         excludeDragHandleSelector,
     });
+    const contextValue = useMemo(() => ({ closeLabel, onClose }), [closeLabel, onClose]);
 
     const elClassName = getClassName([
         "bbr-floating-window",
@@ -50,42 +55,59 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
+    let header: ReactNode = undefined;
+    let hasBody = false;
+    const content: Array<ReactNode> = [];
+
+    Children.forEach(children, child => {
+        if (isValidElement(child) && child.type === FloatingWindowHeader) {
+            header = child;
+            return;
+        }
+
+        hasBody ||= isValidElement(child) && child.type === FloatingWindowBody;
+        content.push(child);
+    });
+
     return (
-        <div
-            {...dataAttributes}
+        <FloatingWindowContext.Provider value={contextValue}>
+            <div
+                {...dataAttributes}
 
-            ref={ref}
-            role="dialog"
-            aria-label={title}
-            className={elClassName}
-            style={{ ...position, zIndex: index }}
+                ref={ref}
+                role="dialog"
+                aria-label={title}
+                className={elClassName}
+                style={{ ...position, zIndex: index }}
 
-            onPointerUp={onPointerUp}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerCancel={onPointerCancel}
-        >
-            <Card.Header className="bbr-floating-window__header is-unselectable">
-                <p className="card-header-title">
-                    {title}
-                </p>
+                onPointerUp={onPointerUp}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerCancel={onPointerCancel}
+            >
+                {header ?? (
+                    <Card.Header className="bbr-floating-window__header is-unselectable">
+                        <p className="card-header-title">
+                            {title}
+                        </p>
 
-                {isNotNullish(onClose)
-                    ? <span className="card-header-icon">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="delete"
-                            aria-label={closeLabel}
-                        />
-                      </span>
-                    : null}
-            </Card.Header>
+                        {isNotNullish(onClose)
+                            ? <span className="card-header-icon">
+                                <FloatingWindowClose />
+                              </span>
+                            : null}
+                    </Card.Header>
+                )}
 
-            <Card.Body>
-                {children}
-            </Card.Body>
-        </div>
+                {hasBody || content.length === 0
+                    ? content
+                    : (
+                        <Card.Body>
+                            {content}
+                        </Card.Body>
+                    )}
+            </div>
+        </FloatingWindowContext.Provider>
     );
 };
 

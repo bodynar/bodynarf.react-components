@@ -49,7 +49,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Modal** (`ModalWrapper`) — modal window with header/body/actions
  - **ConfirmDialog** — confirmation modal with configured buttons
  - **SidePanel** — sliding side panel
- - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order)
+ - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`
  - **Popover** — floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`)
  - **Tooltip** — hint on hover with open / close delays (compound: `Tooltip.Hint` slot)
  - **ContextMenu** — context menu invoked by a trigger

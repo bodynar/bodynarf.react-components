@@ -32,10 +32,17 @@ export type FloatingWindowPosition = {
 export type FloatingWindowProps =
     & BaseElementProps
     & {
-        /** Window content */
+        /**
+         * Window content.
+         * Without the `FloatingWindow.Header` slot the default header is rendered: the `title` and the close button.
+         * Content outside the `FloatingWindow.Body` slot is wrapped into the body.
+         */
         children: ReactNode;
 
-        /** Title rendered in the header; also the accessible name of the window */
+        /**
+         * Title of the window: rendered in the default header and kept as its accessible name.
+         * With the `FloatingWindow.Header` slot it is not rendered — it only names the window for screen readers.
+         */
         title: string;
 
         /**
@@ -45,7 +52,7 @@ export type FloatingWindowProps =
         axis?: FloatingWindowAxis;
 
         /**
-         * Accessible label for the close (×) button.
+         * Accessible label for the close (×) button: the one of the default header and the `FloatingWindow.Close` part.
          * @default "close"
          */
         closeLabel?: string;
@@ -95,7 +102,41 @@ export type FloatingWindowProps =
 
         /**
          * Close (×) button click handler.
-         * The button is rendered only when the handler is provided.
+         * The default header renders the button only when the handler is provided.
+         * In a custom `FloatingWindow.Header` the window adds nothing — render `FloatingWindow.Close` for the button.
          */
         onClose?: ActionFn;
     };
+
+/**
+ * Props for the {@link FloatingWindow.Header} slot — replaces the default header with the `title` and the close button.
+ * A plain `header` element without the `Card` markup: the content and the look are set by the consumer
+ * (the Bulma `card-header` class gives it the look of the default one).
+ * The header is the drag handle unless `dragHandleSelector` is passed.
+ */
+export type FloatingWindowHeaderProps = BaseElementProps & {
+    /** Header content */
+    children: ReactNode;
+};
+
+/**
+ * Props for the {@link FloatingWindow.Body} slot — the window content.
+ * Without the slot everything but the header is wrapped into the body.
+ */
+export type FloatingWindowBodyProps = BaseElementProps & {
+    /** Body content */
+    children: ReactNode;
+};
+
+/**
+ * Props for the {@link FloatingWindow.Close} part — the close button of the window, the Bulma `delete` by default.
+ * Takes the handler and the accessible label from the window (`onClose`, `closeLabel`); renders nothing without `onClose`.
+ * Must be used inside a `FloatingWindow`.
+ */
+export type FloatingWindowCloseProps = BaseElementProps & {
+    /**
+     * Class names of the button; they replace the default `delete`.
+     * @default "delete"
+     */
+    className?: string;
+};
