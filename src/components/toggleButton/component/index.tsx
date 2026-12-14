@@ -32,6 +32,7 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
         outlined = false,
         rounded = false,
         disabled = false,
+        tabIndex,
 
         className, title, data,
     } = props;
@@ -106,6 +107,7 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
             title={title}
             onClick={onClick}
             disabled={disabled}
+            tabIndex={tabIndex}
             aria-pressed={isActive}
             className={elClassName}
         >

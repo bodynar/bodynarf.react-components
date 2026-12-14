@@ -29,7 +29,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **MenuButton** — icon button opening a dropdown of actions
  - **DropdownMenu** *(new in v1.16)* — popover menu (items, separators, headers) over any trigger
  - **ToggleButton** *(new in v1.16)* — pressable button with an active state
- - **ToggleButtonGroup** *(new in v1.16)* — attached toggle buttons with single (radio) or multiple (checkbox) selection
+ - **ToggleButtonGroup** *(new in v1.16)* — attached toggle buttons with single (radio) or multiple (checkbox) selection; optional deselection in the single mode, keyboard navigation (arrows, `Home` / `End`) and the group `disabled`
  - **FloatButton** *(new in v1.16)* — floating action button pinned to a screen corner
  - **ActionBar** *(new in v1.16)* — floating panel with actions for selected items
  - **Burger** *(new in v1.17)* — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`

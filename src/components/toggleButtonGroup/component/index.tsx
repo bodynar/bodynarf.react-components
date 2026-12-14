@@ -1,4 +1,4 @@
-import { useCallback, useState, FC } from "react";
+import { useCallback, useRef, useState, FC, KeyboardEvent } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import { ToggleButtonGroupItem, ToggleButtonGroupProps } from "..";
 
 /** Normalize the incoming `value` / `defaultValue` into a list of selected values */
 const normalizeValue = (value?: string | string[]): string[] => {
-    if (isNullish(value)) {
+    if (isNullish(value) || value === "") {
         return [];
     }
 
@@ -22,7 +22,10 @@ const normalizeValue = (value?: string | string[]): string[] => {
 
 /**
  * ToggleButtonGroup component.
- * Group of attached toggle buttons with radio (`single`) or checkbox (`multiple`) behavior
+ * Group of attached toggle buttons with radio (`single`) or checkbox (`multiple`) behavior.
+ * The group is a single stop in the Tab order: the arrow keys (`Left` / `Right`, or `Up` / `Down`
+ * when vertical), `Home` and `End` move the focus to the neighboring, the first and the last
+ * enabled button; in the `single` mode the button the focus has moved to gets selected
  */
 const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
     items, mode,
@@ -34,6 +37,8 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
     outlined = false,
     rounded = false,
     vertical = false,
+    disabled = false,
+    deselectable = false,
 
     className, title, data,
 }) => {
@@ -41,20 +46,27 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
 
     const [internalValue, setInternalValue] = useState<string[]>(() => normalizeValue(defaultValue));
 
+    const containerRef = useRef<HTMLDivElement>(null);
+
     const onItemToggle = useCallback((item: ToggleButtonGroupItem, nextItemActive: boolean) => {
         const selectedValues = isControlled ? normalizeValue(controlledValue) : internalValue;
 
         if (mode === "single") {
-            // radio behavior: an already active button stays active
-            if (!nextItemActive) {
+            // radio behavior: a click on the active button keeps it selected, unless the group is deselectable
+            if (!nextItemActive && !deselectable) {
+                return;
+            }
+
+            // moving the focus with the keyboard onto the selected button changes nothing
+            if (nextItemActive && selectedValues.includes(item.value)) {
                 return;
             }
 
             if (!isControlled) {
-                setInternalValue([item.value]);
+                setInternalValue(nextItemActive ? [item.value] : []);
             }
 
-            onChange?.(item.value);
+            onChange?.(nextItemActive ? item.value : "");
 
             return;
         }
@@ -73,9 +85,46 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
         }
 
         onChange?.(nextValues);
-    }, [mode, isControlled, controlledValue, internalValue, onChange]);
+    }, [mode, isControlled, controlledValue, internalValue, deselectable, onChange]);
+
+    const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        const arrowKeys = vertical ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+
+        if (event.key !== "Home" && event.key !== "End" && !arrowKeys.includes(event.key)) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const buttons = Array.from(containerRef.current?.children ?? []);
+        const enabledIndexes = items
+            .map((item, index) => item.disabled ? -1 : index)
+            .filter(index => index !== -1);
+
+        const focusedPosition = enabledIndexes.indexOf(buttons.indexOf(event.target as Element));
+        const lastPosition = enabledIndexes.length - 1;
+
+        const isEdgeKey = event.key === "Home" || event.key === "End";
+        const isForward = event.key === arrowKeys[1] || event.key === "End";
+
+        const nextPosition = isEdgeKey
+            ? (isForward ? lastPosition : 0)
+            : Math.min(lastPosition, Math.max(0, focusedPosition + (isForward ? 1 : -1)));
+
+        const nextIndex = enabledIndexes[nextPosition];
+
+        (buttons[nextIndex] as HTMLButtonElement | undefined)?.focus();
+
+        if (mode === "single") {
+            onItemToggle(items[nextIndex], true);
+        }
+    }, [vertical, items, mode, onItemToggle]);
 
     const selectedValues = isControlled ? normalizeValue(controlledValue) : internalValue;
+
+    // the group is one stop in the Tab order: the selected button gets it, or the first enabled one
+    const tabStopValue = items.find(item => !item.disabled && selectedValues.includes(item.value))?.value
+        ?? items.find(item => !item.disabled)?.value;
 
     const elClassName = getClassName([
         "bbr-toggle-button-group",
@@ -93,7 +142,10 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
             {...dataAttributes}
 
             title={title}
+            ref={containerRef}
             className={elClassName}
+
+            onKeyDown={onKeyDown}
         >
             {items.map(item =>
                 <ToggleButton
@@ -102,7 +154,7 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
                     icon={item.icon}
                     title={item.title}
                     caption={item.caption}
-                    disabled={item.disabled}
+                    disabled={item.disabled || disabled}
 
                     active={selectedValues.includes(item.value)}
                     onToggle={nextItemActive => onItemToggle(item, nextItemActive)}
@@ -110,6 +162,7 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
                     size={size}
                     style={style}
                     outlined={outlined}
+                    tabIndex={!disabled && item.value === tabStopValue ? 0 : -1}
                 />
             )}
         </div>

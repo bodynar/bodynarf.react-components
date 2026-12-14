@@ -18,6 +18,13 @@ export type ToggleButtonProps =
     & RoundedElement
     & DisableableElement
     & {
+        /**
+         * Position of the button in the Tab order.
+         * `-1` takes it out of the order, the button is still focusable with the mouse
+         * @default 0
+         */
+        tabIndex?: number;
+
         /** Button displaying text */
         caption?: string;
 

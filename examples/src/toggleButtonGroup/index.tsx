@@ -25,6 +25,8 @@ const VIEW_ITEMS: ToggleButtonGroupItem[] = [
 const ToggleButtonGroupExamples: FC = () => {
     const [view, setView] = useState("list");
     const [formats, setFormats] = useState<string[]>(["bold"]);
+    const [deselectableView, setDeselectableView] = useState("grid");
+    const [groupDisabled, setGroupDisabled] = useState(false);
 
     const onViewChange = (value: string | string[]): void => {
         setView(Array.isArray(value) ? value[0] : value);
@@ -32,6 +34,10 @@ const ToggleButtonGroupExamples: FC = () => {
 
     const onFormatsChange = (value: string | string[]): void => {
         setFormats(Array.isArray(value) ? value : [value]);
+    };
+
+    const onDeselectableViewChange = (value: string | string[]): void => {
+        setDeselectableView(Array.isArray(value) ? value[0] ?? "" : value);
     };
 
     return (
@@ -56,7 +62,105 @@ const ToggleButtonGroupExamples: FC = () => {
 
                         onChange={value => console.log("alignment:", value)}
                     />
-                    <p className="help mt-2">Clicking an active button does not deselect it; <code>onChange</code> receives a single string.</p>
+                    <p className="help mt-2">
+                        Clicking an active button does not deselect it (until <code>deselectable</code> is set);
+                        <code>onChange</code> receives a single string.
+                    </p>
+                </div>
+
+                {/* Deselectable */}
+                <div className="box">
+                    <p className="subtitle is-5">Deselectable (single mode)</p>
+                    <ToggleButtonGroup
+                        mode="single"
+
+                        items={ALIGNMENT_ITEMS}
+                        defaultValue="center"
+
+                        deselectable
+                    />
+                    <p className="help mt-2">
+                        Works only in <code>mode="single"</code>: a repeated click on the active button deselects it
+                        and <code>onChange</code> receives an empty string, like an empty array in the multiple mode.
+                    </p>
+
+                    <div className="mt-4">
+                        <ToggleButtonGroup
+                            mode="single"
+
+                            items={VIEW_ITEMS}
+                            value={deselectableView}
+                            onChange={onDeselectableViewChange}
+
+                            deselectable
+
+                            style={ButtonStyle.Primary}
+                        />
+                    </div>
+                    <p className="help mt-2">
+                        Controlled: an empty <code>value</code> means that nothing is selected.
+                        Selected view: <code>{deselectableView === "" ? "none" : deselectableView}</code>
+                    </p>
+                </div>
+
+                {/* Keyboard */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard navigation</p>
+                    <p className="help">
+                        The group is a single stop in the Tab order. Focus a group and use the arrow keys,
+                        <code>Home</code> and <code>End</code>: disabled buttons are skipped.
+                        In <code>mode="single"</code> the button the focus has moved to gets selected,
+                        in <code>mode="multiple"</code> only the focus moves — press Space or Enter to toggle.
+                    </p>
+
+                    <ToggleButtonGroup
+                        mode="single"
+
+                        items={ALIGNMENT_ITEMS}
+                        defaultValue="left"
+                    />
+                    <p className="help mt-2"><code>Left</code> / <code>Right</code> in a horizontal group; <code>Justify</code> is disabled and is skipped.</p>
+
+                    <div className="mt-4">
+                        <ToggleButtonGroup
+                            mode="multiple"
+
+                            items={FORMAT_ITEMS}
+                            defaultValue={["italic"]}
+
+                            vertical
+                        />
+                    </div>
+                    <p className="help mt-2"><code>Up</code> / <code>Down</code> in a vertical group.</p>
+                </div>
+
+                {/* Disabled */}
+                <div className="box">
+                    <p className="subtitle is-5">Disabled group</p>
+
+                    <div className="field">
+                        <label className="checkbox">
+                            <input
+                                type="checkbox"
+                                checked={groupDisabled}
+                                onChange={e => setGroupDisabled(e.target.checked)}
+                            />
+                            {" "}Disabled (<code>disabled</code>)
+                        </label>
+                    </div>
+
+                    <ToggleButtonGroup
+                        mode="multiple"
+
+                        items={FORMAT_ITEMS}
+                        defaultValue={["bold"]}
+
+                        disabled={groupDisabled}
+                    />
+                    <p className="help mt-2">
+                        With <code>disabled</code> every button is disabled and the group is left out of the Tab order;
+                        the selection is kept.
+                    </p>
                 </div>
 
                 {/* Multiple mode */}
