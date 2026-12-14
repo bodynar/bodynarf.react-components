@@ -173,7 +173,8 @@ const GroupExamples: FC = () => {
                                 onChange={setItemCount}
                             >
                                 How many items are in the row. Six do not fit in the frame of the
-                                result and wrap.
+                                result and wrap. With <code>grow</code> an item takes no more than
+                                one share of the row, so six fit in one line.
                             </Choice>
 
                             <div className="field">
@@ -513,7 +514,8 @@ const GroupExamples: FC = () => {
 
                             <p className="help mb-1 mt-4">
                                 <code>grow</code> with an item that cannot shrink to its share: the
-                                other items wrap around it
+                                limit yields to its <code>min-width</code>, the other items take the
+                                rest of the row
                             </p>
 
                             <Frame>

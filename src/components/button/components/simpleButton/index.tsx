@@ -6,7 +6,7 @@ import { SimpleButtonProps } from "../..";
 
 /** Simple button component, without icon */
 const SimpleButton: FC<SimpleButtonProps> = ({
-    className, disabled,
+    className, disabled, isLoading, static: isStatic,
     onClick,
     caption,
 
@@ -21,8 +21,9 @@ const SimpleButton: FC<SimpleButtonProps> = ({
             type="button"
             title={title}
             onClick={onClick}
-            disabled={disabled}
             className={className}
+            aria-busy={isLoading || undefined}
+            disabled={disabled || isLoading || isStatic}
         >
             {caption}
         </button>

@@ -57,6 +57,10 @@ export interface TabsProps extends BaseElementProps, SizableElement {
     /** Is component tabs should take all width of parent */
     fullWidth?: boolean;
 
-    /** Handler of changing current active item */
+    /**
+     * Handler of changing current active item.
+     * Called when a tab is clicked or reached with ← / →, Home or End.
+     * Not called on the mount, except once in development under `StrictMode`
+     */
     onActiveItemChange: (item: TabItem) => void;
 }

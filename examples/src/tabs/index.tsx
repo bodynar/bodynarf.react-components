@@ -38,6 +38,11 @@ const TabsExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">Tabs</h1>
 
+                <p className="block help">
+                    Tab reaches the active tab only. With a tab focused, ← and → move to the neighbouring
+                    tab and activate it, Home and End go to the first and the last tab; the edges do not wrap.
+                </p>
+
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>

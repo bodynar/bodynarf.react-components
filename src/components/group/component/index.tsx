@@ -35,7 +35,7 @@ const Group: FC<GroupProps> = ({
         "--bbr-group-wrap": wrap,
         "--bbr-group-gap": typeof gap === "number" ? `${gap}rem` : gap,
         "--bbr-group-child-width": childCount > 0
-            ? `calc(100% / ${childCount} - (var(--bbr-group-gap) - var(--bbr-group-gap) / ${childCount}))`
+            ? `calc(100% / ${childCount} - (var(--bbr-group-gap, 1rem) - var(--bbr-group-gap, 1rem) / ${childCount}))`
             : undefined,
     } as CSSProperties;
 

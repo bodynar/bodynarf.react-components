@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { FC, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -9,6 +9,22 @@ import { Icon } from "@bbr/components";
 import "./style.scss";
 
 import { CarouselProps, CarouselEffect } from "..";
+
+/** Current shift of the track, in slides. `undefined` when the track is not rendered or the shift is not reported (jsdom) */
+const getTrackShift = (track: HTMLDivElement | null): number | undefined => {
+    if (track === null) {
+        return undefined;
+    }
+
+    const translate = /^matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/.exec(getComputedStyle(track).transform)?.[1];
+    const { width } = track.getBoundingClientRect();
+
+    if (translate === undefined || width === 0) {
+        return undefined;
+    }
+
+    return -Number(translate) / width;
+};
 
 /** Slides carousel with optional auto-play, dots, and arrow navigation */
 const Carousel: FC<CarouselProps> = ({
@@ -36,9 +52,12 @@ const Carousel: FC<CarouselProps> = ({
     const isSlideLoop = effect === CarouselEffect.Slide && loop;
 
     const [internalIndex, setInternalIndex] = useState(0);
-    // visual position in the extended array (1-based for real slides)
+    // target position in the extended array (1-based for real slides)
     const [trackIndex, setTrackIndex] = useState(() => (controlledIndex ?? 0) + 1);
     const [skipTransition, setSkipTransition] = useState(false);
+    // where to go from the real slide that has the same view as the clone; 0 — nowhere
+    const [pendingTrackIndex, setPendingTrackIndex] = useState(0);
+    const trackRef = useRef<HTMLDivElement>(null);
     const prevControlledRef = useRef(controlledIndex);
 
     const goTo = useCallback((index: number) => {
@@ -58,12 +77,71 @@ const Carousel: FC<CarouselProps> = ({
         onChange?.(next);
     }, [loop, count, isControlled, isSlideLoop, onChange]);
 
+    /** Moves the track one slide aside. A track that has reached the clone continues from the real slide that shows the same */
+    const moveTrack = useCallback((direction: number) => {
+        const isOnClone = direction > 0 ? trackIndex >= count + 1 : trackIndex <= 0;
+
+        if (isOnClone) {
+            const target = direction > 0 ? 2 : count - 1;
+            // jsdom reports no shift: there the track is taken as being on the clone
+            const shift = getTrackShift(trackRef.current) ?? trackIndex;
+            // the shift is read from the computed style with a rounding error, so the track counts as having reached the clone a bit earlier
+            const isAtClone = direction > 0 ? shift >= count - 0.01 : shift <= 1.01;
+
+            if (!isAtClone) {
+                // still crossing the slides after a series of clicks: its view has no counterpart, so it goes straight on
+                setSkipTransition(false);
+                setTrackIndex(target);
+
+                return;
+            }
+
+            setSkipTransition(true);
+            // kept inside the list: a negative offset would make the transform invalid
+            setTrackIndex(Math.min(Math.max(shift - direction * count, 0), count + 1));
+            setPendingTrackIndex(target);
+
+            return;
+        }
+
+        setSkipTransition(false);
+        setTrackIndex(trackIndex + direction);
+    }, [trackIndex, count]);
+
+    // A layout effect: the browser takes each position in the same task as the click, so a following click never sees the track between two
+    useLayoutEffect(() => {
+        if (pendingTrackIndex !== 0) {
+            // the browser must take the unanimated position, otherwise the move starts from the clone
+            void trackRef.current?.getBoundingClientRect();
+
+            setSkipTransition(false);
+            setTrackIndex(pendingTrackIndex);
+            setPendingTrackIndex(0);
+
+            return;
+        }
+
+        // A track that is already on the clone gets no transition event (two opposite clicks within a frame or a transition disabled by styles),
+        // so it is put on the real slide at once. The starting position of a move from the clone is no such case: the track may still be
+        // on the previous slide, and that position then equals the clone index
+        const isOnClone = trackIndex === 0 || trackIndex === count + 1;
+        // undefined in jsdom: the shift is not reported there
+        const shift = isOnClone ? getTrackShift(trackRef.current) : undefined;
+
+        if (shift === undefined || Math.abs(shift - trackIndex) > 0.01) {
+            return;
+        }
+
+        setSkipTransition(true);
+        setTrackIndex(trackIndex === 0 ? count : 1);
+    }, [trackIndex, count, pendingTrackIndex]);
+
     const prev = useCallback(() => {
         if (isSlideLoop) {
             const curIdx = isControlled ? controlledIndex! : internalIndex;
             const next = ((curIdx - 1 + count) % count);
-            setSkipTransition(false);
-            setTrackIndex(t => t - 1);
+
+            moveTrack(-1);
 
             if (!isControlled) {
                 setInternalIndex(next);
@@ -73,14 +151,13 @@ const Carousel: FC<CarouselProps> = ({
         } else {
             goTo((isControlled ? controlledIndex! : internalIndex) - 1);
         }
-    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange]);
+    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange, moveTrack]);
 
     const next = useCallback(() => {
         if (isSlideLoop) {
             const n = ((isControlled ? controlledIndex! : internalIndex) + 1) % count;
 
-            setSkipTransition(false);
-            setTrackIndex(t => t + 1);
+            moveTrack(1);
 
             if (!isControlled) {
                 setInternalIndex(n);
@@ -90,7 +167,7 @@ const Carousel: FC<CarouselProps> = ({
         } else {
             goTo((isControlled ? controlledIndex! : internalIndex) + 1);
         }
-    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange]);
+    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange, moveTrack]);
 
     // After slide animation ends, snap from clone position to the real counterpart
     const handleTransitionEnd = useCallback(() => {
@@ -185,6 +262,8 @@ const Carousel: FC<CarouselProps> = ({
         >
             {/* Slides */}
             <div
+                ref={trackRef}
+
                 style={trackStyle}
                 className="bbr-carousel__track"
                 onTransitionEnd={handleTransitionEnd}

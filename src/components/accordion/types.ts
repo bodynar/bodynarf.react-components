@@ -20,12 +20,19 @@ export type AccordionProps =
         /** Default expanded state */
         defaultExpanded?: boolean;
 
-        /** Extra handler for toggling visibility. Doesn't affect component logic */
+        /**
+         * Extra handler of a toggle made by the user (a click on the header, Enter or Space on it).
+         * Receives `true` when the panel has just collapsed. Not called on the mount.
+         * Doesn't affect component logic
+         */
         onToggle?: (collapsed: boolean) => void;
     };
 
 /** Props for the {@link Accordion.Header} slot — custom content rendered in the panel header. */
 export type AccordionHeaderProps = {
-    /** Content rendered inside the accordion header. */
+    /**
+     * Content rendered inside the accordion header.
+     * Controls inside it (buttons, links, inputs) keep their own clicks and keys: they do not toggle the panel
+     */
     children: React.ReactNode;
 };

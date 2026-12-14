@@ -1,7 +1,31 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 
 import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
+
+/** A button that is loading for 2 seconds after every click */
+const SaveButton: FC = () => {
+    const [isLoading, setIsLoading] = useState(false);
+    const [saves, setSaves] = useState(0);
+
+    return (
+        <div className="is-flex is-align-items-center">
+            <Button
+                style={ButtonStyle.Primary}
+                caption="Save"
+                icon={{ name: "floppy" }}
+                isLoading={isLoading}
+                onClick={() => {
+                    setSaves(saves + 1);
+                    setIsLoading(true);
+
+                    setTimeout(() => setIsLoading(false), 2000);
+                }}
+            />
+            <span className="ml-3">Saved {saves} {saves === 1 ? "time" : "times"}</span>
+        </div>
+    );
+};
 
 const ButtonExamples: FC = () => (
     <section className="section">
@@ -50,7 +74,24 @@ const ButtonExamples: FC = () => (
                     <Button style={ButtonStyle.Primary}  caption="Loading"  isLoading onClick={() => {}} />
                     <Button style={ButtonStyle.Primary}  caption="Disabled" disabled  onClick={() => {}} />
                     <Button style={ButtonStyle.Primary}  caption="Static"   static    onClick={() => {}} />
+                    <Button style={ButtonStyle.Primary}  caption="Loading, disabled" isLoading disabled onClick={() => {}} />
+                    <Button style={ButtonStyle.Primary}  caption="Static, disabled"   static   disabled onClick={() => {}} />
                 </div>
+                <p className="help mt-2">
+                    <code>isLoading</code> and <code>static</code> block the button the way <code>disabled</code> does:
+                    it takes no click, Enter or Space, and Tab skips it. The look of the button stays the same,
+                    a loading button reports <code>aria-busy</code>. Together with <code>disabled</code> the button looks disabled.
+                </p>
+            </div>
+
+            {/* Loading state */}
+            <div className="box">
+                <p className="subtitle is-5">Loading State</p>
+                <p className="help mb-4">
+                    Click saves: the button is loading for 2 seconds. While it is loading it takes no
+                    click, Enter or Space, and Tab skips it.
+                </p>
+                <SaveButton />
             </div>
 
             {/* With icon */}

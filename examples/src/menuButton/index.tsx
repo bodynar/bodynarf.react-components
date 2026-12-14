@@ -52,6 +52,7 @@ const SIZES = [
 
 const MenuButtonExamples: FC = () => {
     const [lastAction, setLastAction] = useState("none");
+    const [disabled, setDisabled] = useState(false);
 
     return (
         <section className="section">
@@ -125,10 +126,24 @@ const MenuButtonExamples: FC = () => {
                 {/* Disabled button */}
                 <div className="box">
                     <p className="subtitle is-5">Disabled Button</p>
+                    <p className="help mb-4">
+                        With <code>disabled</code> the menu never opens. A menu that is open closes
+                        when <code>disabled</code> is set and stays closed after it is removed.
+                    </p>
+                    <div className="field">
+                        <label className="checkbox">
+                            <input
+                                type="checkbox"
+                                checked={disabled}
+                                onChange={e => setDisabled(e.target.checked)}
+                            />
+                            {" "}<code>disabled</code>
+                        </label>
+                    </div>
                     <MenuButton
                         style={ButtonStyle.Default}
                         actions={basicActions(setLastAction)}
-                        disabled
+                        disabled={disabled}
                     />
                 </div>
 

@@ -11,6 +11,21 @@ import "./style.scss";
 import { AccordionHeaderProps, AccordionProps } from "..";
 import AccordionHeader from "../components/header";
 
+/** Content inside the header that keeps its own click: it does not toggle the panel */
+const HEADER_CONTROLS = [
+    "a[href]",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "label",
+    "summary",
+    "[contenteditable]:not([contenteditable='false'])",
+    "[tabindex]",
+    "[role='button']",
+    "[role='link']",
+].join(", ");
+
 /** Accordion panel */
 const Accordion: FC<AccordionProps> = ({
     children, caption,
@@ -25,12 +40,35 @@ const Accordion: FC<AccordionProps> = ({
     const expandablePanelRef = useRef<HTMLDivElement>(null);
 
     const toggleCollapse = useCallback(
-        () => setMaxHeight(isExpanded ? 0 : expandablePanelRef.current!.scrollHeight),
-        [isExpanded]
+        () => {
+            const nextMaxHeight = isExpanded ? 0 : expandablePanelRef.current!.scrollHeight;
+
+            setMaxHeight(nextMaxHeight);
+            onToggle(nextMaxHeight === 0);
+        },
+        [isExpanded, onToggle]
+    );
+
+    const onHeaderClick = useCallback(
+        (event: React.MouseEvent<HTMLDivElement>) => {
+            // `closest` stops on the header itself: it has `tabindex` and `role="button"`
+            const control = (event.target as Element).closest(HEADER_CONTROLS);
+
+            if (control !== null && control !== event.currentTarget) {
+                return;
+            }
+
+            toggleCollapse();
+        },
+        [toggleCollapse]
     );
 
     const onHeaderKeyDown = useCallback(
         (event: React.KeyboardEvent<HTMLDivElement>) => {
+            if (event.target !== event.currentTarget) {
+                return;
+            }
+
             if (event.key !== "Enter" && event.key !== " ") {
                 return;
             }
@@ -48,7 +86,6 @@ const Accordion: FC<AccordionProps> = ({
     }, [defaultExpanded, size]);
 
     useEffect(() => setIsExpanded(maxHeight !== 0), [maxHeight]);
-    useEffect(() => onToggle.call(undefined, !isExpanded), [isExpanded, onToggle]);
 
     const elClassName = getClassName([
         "bbr-accordion",
@@ -78,7 +115,7 @@ const Accordion: FC<AccordionProps> = ({
             <div
                 tabIndex={0}
                 role="button"
-                onClick={toggleCollapse}
+                onClick={onHeaderClick}
                 aria-expanded={isExpanded}
                 onKeyDown={onHeaderKeyDown}
                 className="message-header is-unselectable"

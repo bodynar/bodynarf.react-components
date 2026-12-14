@@ -49,7 +49,10 @@ const CarouselExamples: FC = () => {
                 {/* Slide effect */}
                 <div className="box">
                     <p className="subtitle is-5">Slide effect</p>
-                    <p className="help mb-4"><code>effect=&#123;CarouselEffect.Slide&#125;</code></p>
+                    <p className="help mb-4">
+                        <code>effect=&#123;CarouselEffect.Slide&#125;</code>. Click the arrows faster than the slide
+                        moves: the track stays on the slides.
+                    </p>
                     <Carousel items={makeItems(SLIDES_COLORS)} effect={CarouselEffect.Slide} />
                 </div>
 

@@ -6,6 +6,8 @@ import { DropdownMenuItem } from "@bodynarf/react.components";
 /** DropdownMenu examples */
 const DropdownMenuExamples: FC = () => {
     const [lastAction, setLastAction] = useState("none");
+    const [menuDisabled, setMenuDisabled] = useState(false);
+    const [menuEvent, setMenuEvent] = useState("none");
 
     const fileItems: DropdownMenuItem[] = [
         { key: "file-header", label: "File actions", type: "header" },
@@ -57,14 +59,28 @@ const DropdownMenuExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Disabled</p>
                     <p className="help mb-4">
-                        With <code>disabled</code> the popover never opens.
+                        With <code>disabled</code> the popover never opens. A menu that is open closes
+                        when <code>disabled</code> is set and stays closed after it is removed. The
+                        trigger is not touched: pass a disabled element when it should look locked.
+                        Last event: <strong>{menuEvent}</strong>
                     </p>
-                    <DropdownMenu
-                        disabled
+                    <div className="is-flex is-align-items-center" style={{ gap: "1.5rem", flexWrap: "wrap" }}>
+                        <label className="checkbox">
+                            <input
+                                type="checkbox"
+                                checked={menuDisabled}
+                                onChange={e => setMenuDisabled(e.target.checked)}
+                            />
+                            {" "}disabled
+                        </label>
+                        <DropdownMenu
+                            disabled={menuDisabled}
 
-                        items={[{ key: "noop", label: "Nothing to see here" }]}
-                        trigger={<button type="button" className="button is-light">Unavailable</button>}
-                    />
+                            items={[{ key: "noop", label: "Nothing to see here" }]}
+                            trigger={<button type="button" className="button is-light">Menu</button>}
+                            onToggle={visible => setMenuEvent(visible ? "opened" : "closed")}
+                        />
+                    </div>
                 </div>
             </div>
         </section>

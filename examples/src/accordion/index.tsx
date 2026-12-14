@@ -1,7 +1,22 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 
 import Accordion from "@bodynarf/react.components/components/accordion";
 import { ElementColor, ElementSize, Icon } from "@bodynarf/react.components";
+
+/** A button inside an accordion header: it handles its own clicks and does not toggle the panel */
+const HeaderCounter: FC = () => {
+    const [clicks, setClicks] = useState(0);
+
+    return (
+        <button
+            type="button"
+            className="button is-small is-white ml-2"
+            onClick={() => setClicks(clicks + 1)}
+        >
+            Archive ({clicks})
+        </button>
+    );
+};
 
 const AccordionExamples: FC = () => (
     <section className="section">
@@ -62,6 +77,10 @@ const AccordionExamples: FC = () => (
             {/* onToggle callback */}
             <div className="box">
                 <p className="subtitle is-5">onToggle Callback</p>
+                <p className="help mb-4">
+                    The handler is called only when the user toggles the panel, never on the mount.
+                    It receives <code>true</code> when the panel has just collapsed.
+                </p>
                 <Accordion
                     caption="Toggle me"
                     style={ElementColor.Warning}
@@ -100,6 +119,8 @@ const AccordionExamples: FC = () => (
                 </p>
                 <p className="help mb-2">
                     Headers are keyboard-operable: Tab to a header, then press Enter or Space to toggle the panel.
+                    A control inside the header (a button, a link, an input) keeps its own click and keys
+                    and does not toggle the panel.
                 </p>
                 <Accordion style={ElementColor.Primary}>
                     <Accordion.Header>
@@ -118,6 +139,16 @@ const AccordionExamples: FC = () => (
                         <strong>Header wins over caption</strong>
                     </Accordion.Header>
                     <p>When both <code>caption</code> and <code>Accordion.Header</code> are provided, the header content is shown.</p>
+                </Accordion>
+                <Accordion style={ElementColor.Danger}>
+                    <Accordion.Header>
+                        <span>Draft #48</span>
+                        <HeaderCounter />
+                    </Accordion.Header>
+                    <p>
+                        The button in the header counts its own clicks: click it or press Enter on it,
+                        the panel stays as it is. The panel is toggled by the rest of the header.
+                    </p>
                 </Accordion>
             </div>
         </div>

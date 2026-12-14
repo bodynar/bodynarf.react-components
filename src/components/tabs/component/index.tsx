@@ -1,4 +1,4 @@
-import { useCallback, useState, MouseEvent, FC } from "react";
+import { useCallback, useState, MouseEvent, KeyboardEvent, FC } from "react";
 
 import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
@@ -13,6 +13,8 @@ import TabItemComponent from "../components/item";
 
 /**
  * Tabs panel
+ *
+ * The active tab is the single Tab stop; ← / →, Home and End move to another tab and activate it
  * @throws Items are empty
  */
 const Tabs: FC<TabsProps> = ({
@@ -55,6 +57,31 @@ const Tabs: FC<TabsProps> = ({
         [activeItem, items]
     );
 
+    const onTabsKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLElement>) => {
+            if (event.key !== "Home" && event.key !== "End" && event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+                return;
+            }
+
+            event.preventDefault();
+
+            const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('[role="tab"]'));
+            const focusedIndex = tabs.indexOf(event.target as HTMLAnchorElement);
+            const lastIndex = tabs.length - 1;
+            const isEdgeKey = event.key === "Home" || event.key === "End";
+            const isForward = event.key === "ArrowRight" || event.key === "End";
+
+            const nextIndex = isEdgeKey
+                ? (isForward ? lastIndex : 0)
+                : Math.min(lastIndex, Math.max(0, focusedIndex + (isForward ? 1 : -1)));
+
+            // the tab that received the focus becomes active
+            tabs[nextIndex]?.focus();
+            setActiveItem(items[nextIndex]);
+        },
+        [items]
+    );
+
     useUpdateEffect(() => onActiveItemChange(activeItem), [activeItem]);
 
     const elClassName = getClassName([
@@ -76,8 +103,9 @@ const Tabs: FC<TabsProps> = ({
             title={title}
             onClick={onTabsClick}
             className={elClassName}
+            onKeyDown={onTabsKeyDown}
         >
-            <ul>
+            <ul role="tablist">
                 {items.map(item =>
                     <TabItemComponent
                         key={item.id}

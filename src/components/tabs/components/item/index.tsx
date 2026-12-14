@@ -29,19 +29,26 @@ const TabItem: FC<TabItemProps> = ({
         );
     }
 
+    const isActive = activeItem === item.id;
+
     const className = getClassName([
         "bbr-tabs__tab",
-        activeItem === item.id ? "is-active" : undefined,
+        isActive ? "is-active" : undefined,
     ]);
 
     return (
         <li
             key={item.id}
 
+            role="presentation"
             className={className}
             data-item-id={item.id}
         >
-            <a>
+            <a
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+            >
                 {item.caption}
             </a>
         </li>
@@ -55,10 +62,11 @@ const TabItemWithIcon: FC<TabItemProps> = ({
     item, activeItem
 }) => {
     const iconConfig = item.icon!;
+    const isActive = activeItem === item.id;
 
     const className = getClassName([
         "bbr-tabs__tab",
-        activeItem === item.id ? "is-active" : undefined,
+        isActive ? "is-active" : undefined,
     ]);
 
     if (iconConfig.position === ElementPosition.Right) {
@@ -66,10 +74,15 @@ const TabItemWithIcon: FC<TabItemProps> = ({
             <li
                 key={item.id}
 
+                role="presentation"
                 className={className}
                 data-item-id={item.id}
             >
-                <a>
+                <a
+                    role="tab"
+                    aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                >
                     <span>
                         {item.caption}
                     </span>
@@ -84,10 +97,15 @@ const TabItemWithIcon: FC<TabItemProps> = ({
         <li
             key={item.id}
 
+            role="presentation"
             className={className}
             data-item-id={item.id}
         >
-            <a>
+            <a
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+            >
                 <Icon {...iconConfig} />
 
                 <span>

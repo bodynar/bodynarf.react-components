@@ -31,10 +31,17 @@ export type ButtonProps =
         /** Is button uses light version of color  */
         light?: boolean;
 
-        /** Display loading icon */
+        /**
+         * Display loading icon.
+         * The button takes no input (it is rendered as disabled and reports `aria-busy`) and keeps
+         * its look; together with `disabled` it looks disabled
+         */
         isLoading?: boolean;
 
-        /** Is non-interactive button */
+        /**
+         * Is non-interactive button: it is rendered as disabled and keeps its look.
+         * Together with `disabled` it looks disabled
+         */
         static?: boolean;
     };
 

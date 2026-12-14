@@ -54,7 +54,7 @@ export type DropdownMenuProps =
         hideOnOuterClick?: boolean;
 
         /**
-         * Called when the menu is opened or closed.
+         * Called when the menu is opened or closed, including when an open menu is closed by `disabled`.
          * Item clicks are reported via the item `onClick` handlers only
          */
         onToggle?: (visible: boolean) => void;

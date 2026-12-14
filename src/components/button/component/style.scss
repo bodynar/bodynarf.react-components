@@ -11,4 +11,37 @@
     &.is-warning.is-outlined:not([disabled]):hover {
         color: var(--bbr-black) !important;
     }
+
+    // A button blocked by `isLoading` or `static` keeps its look: the Bulma rules of `[disabled]`
+    // (half transparency, other colors) are cancelled for it.
+    // Together with the `disabled` prop the class is not set — such a button looks disabled
+    &.bbr-button--locked[disabled] {
+        opacity: 1;
+
+        // the border is transparent in every variant but the default one
+        &.is-loading:not(.is-outlined):not(.is-default:not(.is-light)) {
+            border-color: transparent;
+        }
+
+        &.is-loading.is-ghost:not(.is-light) {
+            background: none;
+            border-color: transparent;
+        }
+
+        &.is-static:not(.is-outlined),
+        &.is-static.is-text:not(.is-light) {
+            background-color: var(--bbr-white-ter);
+            border-color: var(--bbr-grey-lighter);
+        }
+
+        @each $name in "primary", "link", "info", "success", "warning", "danger" {
+            &.is-#{$name}.is-light {
+                background-color: var(--bbr-#{$name}-light);
+
+                &.is-outlined {
+                    color: var(--bbr-#{$name}-dark);
+                }
+            }
+        }
+    }
 }

@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, ReactNode, useCallback, useState } from "react";
+import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -29,6 +29,14 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         setVisible(next);
         onToggle?.(next);
     }, [disabled, onToggle]);
+
+    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
+    useEffect(() => {
+        if (disabled && visible) {
+            setVisible(false);
+            onToggle?.(false);
+        }
+    }, [disabled, visible, onToggle]);
 
     const onItemClick = useCallback((item: DropdownMenuItem) => {
         setVisible(false);
@@ -77,8 +85,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
             className={className}
             hideOnOuterClick={hideOnOuterClick}
 
+            visible={visible}
             onToggle={onPopoverToggle}
-            visible={disabled ? false : visible}
 
         >
             <Popover.Trigger>

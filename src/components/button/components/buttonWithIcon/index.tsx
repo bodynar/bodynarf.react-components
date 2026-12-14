@@ -10,7 +10,7 @@ import { ButtonWithIconProps } from "../..";
 
 /** Button with icon component */
 const ButtonWithIcon: FC<ButtonWithIconProps> = ({
-    className, disabled,
+    className, disabled, isLoading, static: isStatic,
     onClick,
     caption, icon,
 
@@ -39,8 +39,9 @@ const ButtonWithIcon: FC<ButtonWithIconProps> = ({
                 type="button"
                 title={title}
                 onClick={onClick}
-                disabled={disabled}
                 className={className}
+                aria-busy={isLoading || undefined}
+                disabled={disabled || isLoading || isStatic}
             >
                 {caption}
 
@@ -60,8 +61,9 @@ const ButtonWithIcon: FC<ButtonWithIconProps> = ({
             type="button"
             title={title}
             onClick={onClick}
-            disabled={disabled}
             className={className}
+            aria-busy={isLoading || undefined}
+            disabled={disabled || isLoading || isStatic}
         >
             <Icon
                 {...icon}

@@ -26,7 +26,8 @@ const Button: FC<ButtonProps> = (props) => {
         outlined = false,
         rounded = false,
         isLoading = false,
-        static: isStatic = false
+        static: isStatic = false,
+        disabled = false,
     } = props;
 
     const className: string = getClassName([
@@ -40,6 +41,7 @@ const Button: FC<ButtonProps> = (props) => {
         rounded ? "is-rounded" : "",
         isLoading ? "is-loading" : "",
         isStatic ? "is-static" : "",
+        !disabled && (isLoading || isStatic) ? "bbr-button--locked" : "",
     ]);
 
     if (isNotNullish(props.icon)) {

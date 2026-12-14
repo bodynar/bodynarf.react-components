@@ -23,6 +23,7 @@ const exportActions = (log: (caption: string) => void): [SplitButtonAction, ...S
 
 const SplitButtonExamples: FC = () => {
     const [lastAction, setLastAction] = useState("none");
+    const [locked, setLocked] = useState(false);
 
     return (
         <section className="section">
@@ -157,6 +158,33 @@ const SplitButtonExamples: FC = () => {
                             disabled
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Disabled (primary)")}
+                        />
+                    </div>
+                </div>
+
+                {/* Disabled while the menu is open */}
+                <div className="box">
+                    <p className="subtitle is-5">Disabled While Open</p>
+                    <p className="help mb-4">
+                        Open the menu, then set <code>disabled</code>: the menu closes and stays closed
+                        after the prop is removed. <code>isLoading</code> locks the menu the same way.
+                        Last action: <strong>{lastAction}</strong>
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "1.5rem", flexWrap: "wrap" }}>
+                        <label className="checkbox">
+                            <input
+                                type="checkbox"
+                                checked={locked}
+                                onChange={e => setLocked(e.target.checked)}
+                            />
+                            {" "}<code>disabled</code>
+                        </label>
+                        <SplitButton
+                            style={ButtonStyle.Primary}
+                            caption="Save"
+                            disabled={locked}
+                            actions={saveActions(setLastAction)}
+                            onClick={() => setLastAction("Save (primary)")}
                         />
                     </div>
                 </div>

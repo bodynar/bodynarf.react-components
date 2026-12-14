@@ -23,7 +23,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 
 ## Buttons and menus
 
- - **Button** — standard button with styles, sizes, icons and loading state
+ - **Button** — standard button with styles, sizes, icons and loading state; a loading or static button takes no click and keys, like a disabled one
  - **ButtonGroup** *(new in v1.16)* — attached buttons sharing one style, horizontal or vertical
  - **SplitButton** — primary action plus a dropdown of alternatives
  - **MenuButton** — icon button opening a dropdown of actions
@@ -38,7 +38,7 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 
  - **Breadcrumbs** — navigation chain with separators and optional icons
  - **Paginator** — pagination with page-number windows and configurable prev/next buttons
- - **Tabs** — tabbed content switching (with optional icons)
+ - **Tabs** — tabbed content switching (with optional icons); keyboard navigation (arrows, `Home` / `End`)
  - **Stepper** — step indicator, horizontal or vertical; `panel` variant renders attached flag steps
  - **Timeline** — vertical chronological timeline
  - **TableOfContents** *(new in v1.16)* — scrollspy contents list with smooth scrolling
