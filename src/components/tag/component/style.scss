@@ -1,10 +1,10 @@
-@use "../../../styles/variables";
-
 .bbr-tag {
     border: 1px solid transparent;
     transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
 
     &.is-clickable {
+        cursor: pointer;
+
         &.is-light {
             &:hover {
                 border-color: color-mix(in srgb, var(--bbr-black) 25%, transparent);
@@ -23,6 +23,38 @@
                 border-color: color-mix(in srgb, var(--bbr-black) 75%, transparent);
             }
         }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+// A clickable tag and its delete (×) control are `<button>`s: the native chrome is removed,
+// the look comes from the `tag` classes. Only the properties the `tag` rules do not set are reset here
+button.bbr-tag {
+    appearance: none;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font: inherit;
+}
+
+// The delete control carries no `bbr-tag` class: its border is reset here, not by the rule above
+button.bbr-tag__delete {
+    appearance: none;
+    margin: 0;
+    border: none;
+    font: inherit;
+}
+
+.bbr-tag__delete {
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }
 

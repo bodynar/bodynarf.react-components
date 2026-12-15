@@ -23,7 +23,7 @@ export type SkeletonTextProps = SkeletonBaseProps & {
     /**
      * Width of the last line as a CSS value.
      * Shorter last line gives a more realistic text block appearance.
-     * @default "70%"
+     * Works only with `lines` greater than `1`: a single line is always full width @default "70%"
      */
     lastLineWidth?: string;
 };

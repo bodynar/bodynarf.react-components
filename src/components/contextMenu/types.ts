@@ -28,6 +28,14 @@ export type ContextMenuProps =
         /** Items to show in the menu */
         items: ContextMenuItem[];
 
-        /** The element that triggers the context menu on right-click */
+        /**
+         * The element that opens the menu by the right click.
+         * From the keyboard the menu is opened on it by Shift+F10 or the context menu key: an element
+         * that cannot take the focus by itself (a `div`, a `table`) gets a place in the Tab order —
+         * or the button role when it has `onClick`. A custom component has to make its root element focusable itself
+         */
         children: ReactNode;
+
+        /** Accessible name of the menu */
+        ariaLabel?: string;
     };

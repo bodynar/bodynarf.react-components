@@ -24,37 +24,40 @@ export type TagGroupProps =
         size?: Exclude<ElementSize, ElementSize.Small>;
 
         /**
-         * Input placeholder text.
-         * @default "Add tag…"
+         * Placeholder text of the input.
+         * Works only with `addable` (default) and only while the list is empty: once there is a tag,
+         * the placeholder is not shown @default "Add tag…"
          */
         placeholder?: string;
 
         /**
          * Whether the user can add new tags.
-         * @default true
+         * Works only when the group is not `disabled` @default true
          */
         addable?: boolean;
 
         /**
-         * Whether the user can remove tags.
-         * @default true
+         * Whether the user can remove tags: the delete (×) button of every tag.
+         * Works only when the group is not `disabled` @default true
          */
         removable?: boolean;
 
         /**
          * Keys that confirm adding a tag when pressed in the input.
-         * @default ["Enter", ","]
+         * Works only with `addable` (default) @default ["Enter", ","]
          */
         confirmKeys?: string[];
 
         /**
          * Maximum number of tags allowed.
-         * When reached, the input is hidden.
+         * Works only with `addable` (default): once reached, the input is hidden
          */
         maxTags?: number;
 
         /**
-         * Additional configuration passed to each Tag
+         * Additional configuration passed to each Tag.
+         * Its `className` is overwritten by the group; `content`, `size`, `style` and `onRemove`
+         * come from the group itself
          */
         tagConfig?: Omit<
             TagProps,
@@ -62,6 +65,9 @@ export type TagGroupProps =
             | "size" | "style"
         >;
 
-        /** Called when the tag list changes (add or remove) */
+        /**
+         * Called with the new list of tags after the user adds one (a confirm key or a blur of the input)
+         * or removes one. The parent stores the list and passes it back in `value`
+         */
         onChange: (tags: string[]) => void;
     };

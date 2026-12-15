@@ -1,8 +1,5 @@
-@use "../../../styles/variables";
-
 // The offsets are set inline as the `--bbr-floating-panel-*` variables, the values here are the defaults
 .bbr-floating-panel {
-    z-index: 100;
     width: var(--bbr-floating-panel-width, 21.25rem);
 
     // The applied offsets and the default gap from the opposite edge.
@@ -77,6 +74,11 @@
         position: absolute;
         top: 0.5rem;
         right: 0.5rem;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 }
 

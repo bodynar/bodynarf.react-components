@@ -13,7 +13,7 @@ export const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** Default stroke width in viewBox units. */
 export const DEFAULT_STROKE_WIDTH = 8;
 
-/** Default angle the ring is filled from, in degrees clockwise from 12 o'clock. */
+/** Default angle the ring is filled from, in degrees clockwise from 3 o'clock: `270` is the top. */
 export const DEFAULT_START_ANGLE = 270;
 
 /** Default duration of the arc transition, in milliseconds. */
@@ -33,7 +33,7 @@ export const getMeterRatio = (value: number, min: number, max: number): number =
     return range > 0 ? clamp((value - min) / range, 0, 1) : 0;
 };
 
-/** Start and length of one arc of the ring, in degrees clockwise from 12 o'clock */
+/** Start and length of one arc of the ring, in degrees clockwise from 3 o'clock (SVG `rotate`) */
 export type RingSectionArc = {
     /** Where the stroke of the arc begins. */
     startAngle: number;

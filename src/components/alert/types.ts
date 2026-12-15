@@ -26,18 +26,22 @@ export type AlertProps =
         header?: string;
 
         /**
-         * Show a close (delete) button in the header.
-         * Requires `header` to be set; otherwise the button is not rendered.
+         * Show the close (×) button in the header.
+         * The button is rendered only with `header` and `onClose`; set this to `false` to hide it
          * @default true
          */
         closable?: boolean;
 
         /**
-         * Accessible label for the close button.
-         * @default "close"
+         * Accessible name of the close (×) button.
+         * Works only while the button is rendered: `header` and `onClose` are set, `closable` is not
+         * turned off. @default "Close"
          */
         closeLabel?: string;
 
-        /** Close button click handler */
+        /**
+         * Called without arguments when the close (×) button is clicked.
+         * Works only with `header`: the button is rendered only then
+         */
         onClose?: ActionFn;
     };

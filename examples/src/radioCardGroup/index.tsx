@@ -1,7 +1,7 @@
-import { FC, useState } from "react";
+import { FC, FormEvent, useState } from "react";
 
 import RadioCardGroup from "@bodynarf/react.components/components/radioCardGroup";
-import { ElementColor, ElementSize, RadioCardItem } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, RadioCardItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 // ─── RadioCardGroup items ─────────────────────────────────────────────────────
 
@@ -35,6 +35,13 @@ const CONTACT_ITEMS: RadioCardItem[] = [
     { value: "phone", label: "Phone", description: "+1 555 0100", icon: { name: "telephone" }, disabled: true },
 ];
 
+const VALID_CONTACT: ValidationState = { status: ValidationStatus.Valid, messages: ["Saved"] };
+
+const INVALID_CONTACT: ValidationState = {
+    status: ValidationStatus.Invalid,
+    messages: ["The chat is available only on weekdays"],
+};
+
 /** RadioCardGroup examples */
 const RadioCardGroupExamples: FC = () => {
     const [deploy, setDeploy] = useState("cloud");
@@ -42,6 +49,12 @@ const RadioCardGroupExamples: FC = () => {
     const [contact, setContact] = useState("email");
     const [style, setStyle] = useState<ElementColor>(ElementColor.Primary);
     const [fallback, setFallback] = useState("Yes");
+    const [submittedEnvironment, setSubmittedEnvironment] = useState("");
+
+    const onEnvironmentSubmit = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+        setSubmittedEnvironment(String(new FormData(event.currentTarget).get("environment") ?? ""));
+    };
 
     return (
         <section className="section">
@@ -109,6 +122,81 @@ const RadioCardGroupExamples: FC = () => {
                         onChange={setFallback}
                     />
                     <p className="help mt-2">Selected: <strong>{fallback}</strong></p>
+                </div>
+
+                {/* Group label */}
+                <div className="box">
+                    <p className="subtitle is-5">Group label</p>
+                    <p className="help mb-4">
+                        <code>label</code> is rendered above the cards and names the group for a screen reader.
+                        The <code>name</code> of the radio inputs defaults to the group <code>id</code>
+                    </p>
+                    <RadioCardGroup
+                        items={DEPLOY_ITEMS}
+                        label="Where do you deploy?"
+                        name="deploy-target"
+                        defaultValue="cloud"
+                        columns={3}
+                    />
+                </div>
+
+                {/* Required, hint and validation */}
+                <div className="box">
+                    <p className="subtitle is-5">Required, hint and validation</p>
+                    <p className="help mb-4">
+                        The group is a <code>radiogroup</code>: <kbd>Tab</kbd> reaches it once and the arrow
+                        keys move between the cards
+                    </p>
+
+                    <form onSubmit={onEnvironmentSubmit}>
+                        <RadioCardGroup
+                            id="demo-environment"
+                            name="environment"
+                            label="Where does the app run?"
+                            items={DEPLOY_ITEMS}
+                            required
+                            columns={3}
+                            hint={{ content: "Nothing is selected: the browser blocks the submit" }}
+                        />
+                        <button type="submit" className="button is-small is-primary mt-3">Submit</button>
+                    </form>
+                    <p className="help mt-1">
+                        Submitted <code>environment</code>:{" "}
+                        <strong>{submittedEnvironment || "(not submitted)"}</strong>
+                    </p>
+                    <p className="help">
+                        <code>required</code> goes to every card: with nothing selected the browser blocks the
+                        submit. The form submits the <code>value</code> of the selected card. The hint is linked
+                        to the group with <code>aria-describedby</code>
+                    </p>
+
+                    <hr />
+                    <p className="help mb-2">
+                        Validation states — the message replaces the hint and the accent turns red or green:
+                    </p>
+                    <div className="mb-4">
+                        <RadioCardGroup
+                            label="How do we reach you?"
+                            items={CONTACT_ITEMS}
+                            defaultValue="chat"
+                            columns={3}
+                            hint={{ content: "This hint is replaced by the message" }}
+                            validationState={INVALID_CONTACT}
+                        />
+                    </div>
+                    <RadioCardGroup
+                        ariaLabel="How do we reach you?"
+                        items={CONTACT_ITEMS}
+                        defaultValue="email"
+                        columns={3}
+                        validationState={VALID_CONTACT}
+                    />
+                    <p className="help mt-2">
+                        The selected card and the icons take the state color; an invalid state is reported
+                        through <code>aria-invalid</code>. The second group has no visible label:{" "}
+                        <code>ariaLabel</code> names it. With <code>label</code> set the label names the group
+                        and <code>ariaLabel</code> has no effect
+                    </p>
                 </div>
 
                 {/* Disabled card */}

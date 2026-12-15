@@ -182,7 +182,8 @@ const BurgerExamples: FC = () => {
                             <p className="help">
                                 Hover the burger to see the <code>title</code> — it also names the button
                                 for screen readers. The root carries <code>aria-expanded</code> with the
-                                value of <code>opened</code>.
+                                value of <code>opened</code>. Without a <code>title</code> the button is
+                                named <code>Menu</code>; <code>ariaLabel</code> sets its own name.
                             </p>
                         </div>
                     </div>

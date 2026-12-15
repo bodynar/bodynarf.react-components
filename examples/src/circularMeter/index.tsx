@@ -43,6 +43,8 @@ const CircularMeterExamples: FC = () => {
 
                 <p className="block help">
                     SVG progress ring. Pass <code>readonly=&#123;false&#125;</code> + <code>onChange</code> to make it draggable / keyboard-driven.
+                    A read-only meter has <code>role="progressbar"</code>; an interactive one is a{" "}
+                    <code>role="slider"</code> in the Tab order.
                 </p>
 
                 {/* Values & colors */}
@@ -160,7 +162,10 @@ const CircularMeterExamples: FC = () => {
                             />
                         </div>
                     </div>
-                    <p className="help mt-3">Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ arrows.</p>
+                    <p className="help mt-3">
+                        Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ (also → / ←) arrows.
+                        <code>label</code> names the meter for screen readers.
+                    </p>
                 </div>
 
                 {/* Sections */}

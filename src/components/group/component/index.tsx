@@ -1,8 +1,9 @@
 import { Children, CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
-import { mapDataAttributes } from "@bbr/utils";
+import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { GroupProps } from "..";
@@ -33,7 +34,7 @@ const Group: FC<GroupProps> = ({
         "--bbr-group-align": align,
         "--bbr-group-justify": justify,
         "--bbr-group-wrap": wrap,
-        "--bbr-group-gap": typeof gap === "number" ? `${gap}rem` : gap,
+        "--bbr-group-gap": getSizeValue(gap),
         "--bbr-group-child-width": childCount > 0
             ? `calc(100% / ${childCount} - (var(--bbr-group-gap, 1rem) - var(--bbr-group-gap, 1rem) / ${childCount}))`
             : undefined,

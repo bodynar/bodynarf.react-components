@@ -24,6 +24,10 @@ const TagGroupExamples: FC = () => {
                     <p className="help mb-4">Type a tag and press Enter or comma to add. Click × to remove.</p>
                     <TagGroup value={basic} onChange={setBasic} placeholder="Add a tag…" />
                     <p className="help mt-2">Tags: {basic.join(", ") || "(empty)"}</p>
+                    <p className="help">
+                        The × buttons are named by <code>removeLabel</code> of <code>tagConfig</code>,{" "}
+                        <code>Remove</code> by default.
+                    </p>
                 </div>
 
                 {/* Pre-loaded tags */}

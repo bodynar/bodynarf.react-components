@@ -1,6 +1,24 @@
 import { isNullish, isUndefined } from "@bodynarf/utils";
 
 /**
+ * Storage instance by kind, or `undefined` when there is none: on the server
+ * or when the browser blocks the storage for the page
+ *
+ * @param kind - `local` or `session`
+ */
+export const getWebStorage = (kind: "local" | "session"): Storage | undefined => {
+    if (typeof window === "undefined") {
+        return undefined;
+    }
+
+    try {
+        return window[`${kind}Storage`];
+    } catch {
+        return undefined;
+    }
+};
+
+/**
  * Read a JSON record from the web storage.
  * A missing or corrupted record (for example, written by another version of the application) gives `initial`.
  *

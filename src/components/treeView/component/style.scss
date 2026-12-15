@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 .bbr-tree-view {
     // ─── Selection color tokens (default = link / blue) ───────────────────────
     --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-link) 12%, transparent);
@@ -43,10 +41,6 @@
     }
 
     // ─── Container ────────────────────────────────────────────────────────────
-    &:focus {
-        outline: none;
-    }
-
     &__root,
     &__children {
         list-style: none;
@@ -56,6 +50,16 @@
 
     &__item {
         user-select: none;
+
+        // The ring is drawn on the row inside: the item also holds the list of its children
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible > .bbr-tree-view__node {
+            outline: 2px solid var(--bbr-tree-focus-ring);
+            outline-offset: -2px;
+        }
     }
 
     &__node {

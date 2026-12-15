@@ -115,7 +115,34 @@ export const getSizeClassName = (size?: ElementSize, skipValue?: ElementSize): s
  * @example
  * // Returns ""
  * getElementColorClassName(null);
+ *
+ * @example
+ * // Returns ""
+ * getElementColorClassName(undefined);
  */
 export const getElementColorClassName = (color?: ElementColor): string => {
-    return color === ElementColor.Default ? "" : `is-${color}`;
+    return isNullish(color) || color === ElementColor.Default ? "" : `is-${color}`;
 };
+
+/**
+ * CSS value of a size prop.
+ * A number is converted with the given unit, a string is any CSS value used as is
+ *
+ * @param size - Size from the props
+ * @param numberUnit - Unit of a number: `rem` in the layout containers, `px` in `Space`
+ * @returns CSS value, or `undefined` when the size is not set
+ *
+ * @example
+ * // Returns "1rem"
+ * getSizeValue(1);
+ *
+ * @example
+ * // Returns "12px"
+ * getSizeValue(12, "px");
+ *
+ * @example
+ * // Returns "2em"
+ * getSizeValue("2em");
+ */
+export const getSizeValue = (size?: number | string, numberUnit: "rem" | "px" = "rem"): string | undefined =>
+    typeof size === "number" ? `${size}${numberUnit}` : size;

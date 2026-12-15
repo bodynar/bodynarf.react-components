@@ -2,10 +2,11 @@ import { FC, useCallback, useEffect, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { mapDataAttributes } from "@bbr/utils";
-import { useEventListener } from "@bbr/hooks";
+import { getClickableElementProps, mapDataAttributes } from "@bbr/utils";
+import { useOverlay } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ImageViewerProps } from "..";
@@ -22,9 +23,15 @@ const ImageViewer: FC<ImageViewerProps> = ({
     initialIndex = 0,
     visible,
     onClose,
+    closeLabel = "Close",
+    previousLabel = "Previous image",
+    nextLabel = "Next image",
+    ariaLabel = "Image viewer",
 
     className, title, data,
 }) => {
+    const isOpen = visible && images.length > 0;
+
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
     const prev = useCallback(() => {
@@ -35,23 +42,24 @@ const ImageViewer: FC<ImageViewerProps> = ({
         setCurrentIndex(i => (fitIndex(i, images.length) + 1) % images.length);
     }, [images.length]);
 
-    const onKeyDown = useCallback((e: globalThis.KeyboardEvent) => {
-        if (!visible) {
-            return;
-        }
-
-        if (e.key === "Escape") {
+    // The keys reach the handler only while the viewer is the top layer
+    const handleKeyDown = useCallback((event: KeyboardEvent) => {
+        if (event.key === "Escape") {
             onClose();
-        }
-        else if (e.key === "ArrowLeft" && images.length > 1) {
+        } else if (event.key === "ArrowLeft" && images.length > 1) {
             prev();
-        }
-        else if (e.key === "ArrowRight" && images.length > 1) {
+        } else if (event.key === "ArrowRight" && images.length > 1) {
             next();
         }
-    }, [visible, images.length, prev, next, onClose]);
+    }, [images.length, prev, next, onClose]);
 
-    useEventListener("keydown", onKeyDown, document);
+    const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
+        open: isOpen,
+        lockScroll: true,
+        trapFocus: true,
+        initialFocus: "container",
+        onKeyDown: handleKeyDown,
+    });
 
     // Reset to initialIndex each time the viewer opens
     useEffect(() => {
@@ -60,15 +68,15 @@ const ImageViewer: FC<ImageViewerProps> = ({
         }
     }, [visible, initialIndex]);
 
-    const hasMultiple = images.length > 1;
-
-    if (!visible || images.length === 0) {
+    if (!isOpen) {
         return null;
     }
 
     const index = fitIndex(currentIndex, images.length);
     const image = images[index];
     const dataAttributes = mapDataAttributes(data);
+
+    const hasMultiple = images.length > 1;
 
     const elClassName = getClassName([
         "bbr-image-viewer",
@@ -77,7 +85,9 @@ const ImageViewer: FC<ImageViewerProps> = ({
         className,
     ]);
 
-    return (
+    const { role, tabIndex, onKeyDown } = getClickableElementProps<HTMLDivElement>();
+
+    return renderPortal(
         <div
             {...dataAttributes}
 
@@ -85,15 +95,31 @@ const ImageViewer: FC<ImageViewerProps> = ({
             className={elClassName}
         >
             <div
+                role={role}
+                tabIndex={tabIndex}
+                onKeyDown={onKeyDown}
+
                 onClick={onClose}
+                aria-label={closeLabel}
                 className="modal-background"
             />
 
-            <div className="bbr-image-viewer__content">
+            <div
+                ref={overlayRef}
+
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+
+                aria-label={ariaLabel}
+
+                className="bbr-image-viewer__content"
+            >
                 {/* Close */}
                 <button
                     type="button"
                     onClick={onClose}
+                    aria-label={closeLabel}
                     className="bbr-image-viewer__close modal-close is-large"
                 />
 
@@ -102,6 +128,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
                     <button
                         type="button"
                         onClick={prev}
+                        aria-label={previousLabel}
                         className="bbr-image-viewer__nav bbr-image-viewer__nav--prev"
                     >
                         <Icon name="chevron-left" />
@@ -128,6 +155,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
                     <button
                         type="button"
                         onClick={next}
+                        aria-label={nextLabel}
                         className="bbr-image-viewer__nav bbr-image-viewer__nav--next"
                     >
                         <Icon name="chevron-right" />
@@ -136,12 +164,11 @@ const ImageViewer: FC<ImageViewerProps> = ({
 
                 {/* Counter */}
                 {hasMultiple ? (
-                    <div className="bbr-image-viewer__counter">
-                        {index + 1}
-                        {' '}
-                        /
-                        {' '}
-                        {images.length}
+                    <div
+                        aria-live="polite"
+                        className="bbr-image-viewer__counter"
+                    >
+                        {`${index + 1} / ${images.length}`}
                     </div>
                 ) : null}
             </div>

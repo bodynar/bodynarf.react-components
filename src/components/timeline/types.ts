@@ -15,8 +15,8 @@ export interface TimelineItem extends StylableElement {
     timestamp?: string;
 
     /**
-     * Optional bootstrap icon name (without `bi-` prefix).
-     * @example "check", "person"
+     * Bootstrap icon name (without `bi-` prefix).
+     * Shown in the marker instead of `marker`
      */
     icon?: string;
 
@@ -26,7 +26,7 @@ export interface TimelineItem extends StylableElement {
      */
     color?: ElementColor;
 
-    /** Optional custom marker content (text or icon) */
+    /** Optional custom marker content (text). Ignored when `icon` is set */
     marker?: string;
 }
 

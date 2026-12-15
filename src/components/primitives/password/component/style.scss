@@ -1,18 +1,26 @@
-@use "../../../../styles/variables";
-
 .bbr-password {
     &:focus ~ .icon:not(:hover) {
         color: var(--bbr-grey-lighter) !important;
     }
+}
 
-    &__wrapper {
-        .icon {
-            pointer-events: inherit !important;
-            cursor: pointer;
+// The "Show password" control is a real button: Bulma turns pointer events off for the icons
+// of a field and the browser gives a bare button its own look. The selector has to outweigh
+// the Bulma rule `.control.has-icons-right .icon`
+.control.bbr-password__wrapper .icon.bbr-password__toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    appearance: none;
 
-            &:hover {
-                color: var(--bbr-text);
-            }
-        }
+    &:hover {
+        color: var(--bbr-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }

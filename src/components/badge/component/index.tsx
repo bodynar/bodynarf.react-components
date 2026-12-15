@@ -5,6 +5,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 import { ElementColor } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { BadgeProps } from "..";

@@ -2,6 +2,13 @@ import { createContext, useContext } from "react";
 
 import { ActionFn } from "@bodynarf/utils";
 
+/** Slots of the window that change what the window renders by itself */
+export type FloatingWindowSlot =
+    /** Replaces the default header */
+    | "header"
+    /** Keeps the rest of the content unwrapped */
+    | "body";
+
 /** Internal context value shared between FloatingWindow and its sub-components */
 export type FloatingWindowContextValue = {
     /** Close button click handler; `undefined` — the window has no close button */
@@ -9,6 +16,12 @@ export type FloatingWindowContextValue = {
 
     /** Accessible label for the close button */
     closeLabel: string;
+
+    /**
+     * Tells the window that the slot is rendered inside it, even when it is nested into other elements:
+     * the header replaces the default one, the body keeps the rest of the content unwrapped
+     */
+    registerSlot: (slot: FloatingWindowSlot, isRegistered: boolean) => void;
 };
 
 /** React context instance for FloatingWindow internal state */

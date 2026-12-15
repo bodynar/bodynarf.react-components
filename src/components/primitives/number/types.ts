@@ -1,10 +1,23 @@
-import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement } from "@bbr/types";
+import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
-/** Number component props type */
+/**
+ * Number component props type
+ */
 export type NumberProps = BaseNullableInputElementProps<number>
     & BlurableElement
     & KeyboardElement
+    & TextFieldElement
     & {
+        /**
+         * Current value of the field. Makes the component controlled: the shown number follows
+         * this prop and changes only when it changes; edits are reported via `onValueChange`,
+         * an empty field included (reported as `undefined`).
+         *
+         * When omitted or `undefined` — component works in uncontrolled mode
+         * (`defaultValue` is read once on mount)
+         */
+        value?: number;
+
         /**
          * Difference which will be used to change value after step button click.
          * See html input step documentation.

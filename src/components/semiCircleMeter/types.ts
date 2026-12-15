@@ -18,19 +18,22 @@ export type SemiCircleMeterProps =
     & SizableElement
     & StylableElement
     & {
-        /** Current value. */
+        /**
+         * Current value. Inside the `(min, max)` range the arc is drawn for the exact value.
+         * The text in the center always shows the value, outside the range too
+         */
         value: number;
 
         /**
          * Start of the range the arc is drawn for.
-         * The arc is empty at or below it; the value itself is displayed as is
+         * The arc is empty at or below it; the text still shows the value
          * @default 0
          */
         min?: number;
 
         /**
          * End of the range the arc is drawn for.
-         * The arc is full at or above it; the value itself is displayed as is
+         * The arc is full at or above it; the text still shows the value
          * @default 100
          */
         max?: number;
@@ -64,7 +67,7 @@ export type SemiCircleMeterProps =
 
         /**
          * Caption outside the SVG: under the arc, over it with `orientation="down"`.
-         * It also names the meter for screen readers
+         * It also names the meter for assistive technology. Without it the meter has no name
          */
         label?: string;
 

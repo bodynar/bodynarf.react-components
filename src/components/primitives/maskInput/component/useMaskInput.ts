@@ -1,9 +1,10 @@
 import {
-    ChangeEvent, CompositionEvent, useCallback, useLayoutEffect, useMemo, useRef, useState,
+    ChangeEvent, CompositionEvent, useCallback, useMemo, useRef, useState,
 } from "react";
 
 import { emptyFn, isNotNullish, isNullish } from "@bodynarf/utils";
 
+import { useElementRef, useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { applyMask, getMaskCaret, MaskResult } from "@bbr/utils";
 
 import { MaskInputProps } from "../types";
@@ -40,7 +41,7 @@ export const useMaskInput = ({
     mask, tokens, transform, modify,
     onValueChange = emptyFn, onRawValueChange,
 }: MaskInputStateProps) => {
-    const ref = useRef<HTMLInputElement>(null);
+    const inputRef = useElementRef<HTMLInputElement>();
     const composingRef = useRef(false);
     const pendingCaretRef = useRef<number | undefined>(undefined);
     const [internalValue, setInternalValue] = useState<string>(defaultValue ?? "");
@@ -96,8 +97,8 @@ export const useMaskInput = ({
     }, [commit, current, maskValue]);
 
     // `editId` makes the effect run for a rejected edit too, when the value stays the same
-    useLayoutEffect(() => {
-        const input = ref.current;
+    useIsomorphicLayoutEffect(() => {
+        const input = inputRef.current;
 
         if (isNullish(input)) {
             return;
@@ -115,7 +116,7 @@ export const useMaskInput = ({
         if (isNotNullish(caret) && document.activeElement === input) {
             input.setSelectionRange(caret, caret);
         }
-    }, [text, editId]);
+    }, [inputRef, text, editId]);
 
     const onClear = useCallback(() => commit("", ""), [commit]);
 
@@ -144,7 +145,7 @@ export const useMaskInput = ({
     }, [applyEdit]);
 
     return {
-        ref, text,
+        inputRef, text,
         onChange, onClear, onCompositionStart, onCompositionEnd,
     };
 };

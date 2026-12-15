@@ -1,4 +1,6 @@
-import { DependencyList, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DependencyList, useCallback, useMemo, useState } from "react";
+
+import { useUpdateEffect } from "./useUpdateEffect";
 
 /** Paginator hook state */
 export interface PaginationState {
@@ -49,15 +51,8 @@ export const usePagination = (
         onPageChange: onChange
     }), [currentPage, count, onChange]);
 
-    const isInitialRender = useRef(true);
-
-    useEffect(() => {
-        if (isInitialRender.current) {
-            isInitialRender.current = false;
-        } else {
-            setCurrentPage(1);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useUpdateEffect(() => {
+        setCurrentPage(1);
     }, dependencies);
 
     return [state, paginate];

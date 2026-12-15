@@ -15,6 +15,7 @@ type ToastConfig = {
 
 const ToastExamples: FC = () => {
     const [toasts, setToasts] = useState<Array<ToastConfig>>([]);
+    const [closeLabel, setCloseLabel] = useState("Close");
     let seq = 0;
 
     const add = (config: Omit<ToastConfig, "id">) =>
@@ -46,6 +47,7 @@ const ToastExamples: FC = () => {
                             key={t.id}
                             color={t.color}
                             closable
+                            closeLabel={closeLabel}
                             onClose={() => remove(t.id)}
                         >
                             Toast notification ({t.color ?? "default"})
@@ -56,12 +58,29 @@ const ToastExamples: FC = () => {
                 {/* Closable */}
                 <div className="box">
                     <p className="subtitle is-5">Closable vs Non-closable</p>
-                    <Toast color={ElementColor.Info} closable onClose={() => {}}>
+                    <Toast color={ElementColor.Info} closable closeLabel={closeLabel} onClose={() => {}}>
                         This toast has a close button. Click X to dismiss.
                     </Toast>
                     <Toast color={ElementColor.Warning}>
                         This toast has no close button.
                     </Toast>
+
+                    <div className="field mt-4">
+                        <label className="label">Close button label (<code>closeLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                value={closeLabel}
+                                onChange={e => setCloseLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            Accessible name of the × buttons on this page, <code>Close</code> by default. Works only
+                            with <code>closable</code>. A toast is a live region (<code>role="status"</code>): a
+                            screen reader announces it when it appears in the page.
+                        </p>
+                    </div>
                 </div>
 
                 {/* Auto-close */}
@@ -77,6 +96,7 @@ const ToastExamples: FC = () => {
                             key={t.id}
                             color={t.color}
                             closable
+                            closeLabel={closeLabel}
                             autoClose={t.autoClose}
                             onClose={() => remove(t.id)}
                         >

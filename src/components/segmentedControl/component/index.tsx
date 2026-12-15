@@ -1,16 +1,24 @@
-import { FC } from "react";
+import { FC, KeyboardEvent, useCallback } from "react";
 
 import { getClassName, isNotNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
+import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SegmentedControlProps } from "..";
 
-/** Pill-style option selector — a compact alternative to radio buttons or tabs */
+/** Selector of a segment: the element the roving tabindex lives on */
+const SEGMENT_SELECTOR = ".bbr-segmented__btn";
+
+/**
+ * Pill-style option selector — a compact alternative to radio buttons or tabs.
+ * The segments form a single Tab stop: the arrows move the focus and select the focused segment
+ */
 const SegmentedControl: FC<SegmentedControlProps> = ({
     options,
     value,
@@ -20,9 +28,49 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
     size = ElementSize.Normal,
     fullWidth = false,
     disabled = false,
+    ariaLabel,
 
     className, title, data,
 }) => {
+    const containerRef = useElementRef<HTMLDivElement>();
+
+    // The focus reaches a segment only by the arrows, so the focused segment is selected at once
+    const selectFocusedSegment = useCallback((_: HTMLElement, index: number) => {
+        const option = options[index];
+
+        if (option !== undefined && option.value !== value) {
+            onChange(option.value);
+        }
+    }, [options, value, onChange]);
+
+    const { handleKeyDown: handleHorizontalKeys } = useKeyboardNavigation({
+        containerRef,
+        itemSelector: SEGMENT_SELECTOR,
+        orientation: "horizontal",
+        onFocusItem: selectFocusedSegment,
+    });
+
+    const { handleKeyDown: handleVerticalKeys } = useKeyboardNavigation({
+        containerRef,
+        itemSelector: SEGMENT_SELECTOR,
+        orientation: "vertical",
+        onFocusItem: selectFocusedSegment,
+    });
+
+    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        // Both axes act the same: a vertical arrow is not the main axis of the horizontal navigation
+        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            handleVerticalKeys(event);
+        } else {
+            handleHorizontalKeys(event);
+        }
+    }, [handleHorizontalKeys, handleVerticalKeys]);
+
+    const tabStopIndex = getTabStopIndex(options.map(option => ({
+        disabled: disabled || option.disabled,
+        selected: option.value === value,
+    })));
+
     const dataAttributes = mapDataAttributes(data);
 
     const elClassName = getClassName([
@@ -39,21 +87,26 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
         <div
             {...dataAttributes}
 
-            role="group"
             title={title}
+            role="radiogroup"
+            ref={containerRef}
+            aria-label={ariaLabel}
             className={elClassName}
+            onKeyDown={handleKeyDown}
         >
-            {options.map(option => (
+            {options.map((option, index) => (
                 <SegmentedControlOption
                     key={option.value}
 
                     size={size}
                     color={color}
                     style={style}
+                    index={index}
                     value={value}
                     option={option}
                     onChange={onChange}
                     disabled={disabled}
+                    tabStopIndex={tabStopIndex}
                 />
             ))}
         </div>
@@ -69,13 +122,19 @@ type SegmentedControlOptionProps =
         /** The option data for this segment */
         option: SegmentedControlProps["options"][number];
 
+        /** Position of the segment, from `0` */
+        index: number;
+
+        /** Position of the segment that stays in the Tab order */
+        tabStopIndex: number;
+
         /** Whether the option is disabled */
         disabled?: boolean;
     };
 
 /** A single option within the segmented control */
 const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
-    option, value, onChange, disabled,
+    option, value, onChange, disabled, index, tabStopIndex,
     color = ElementColor.Primary, style, size = ElementSize.Normal,
 }) => {
     const isActive = option.value === value;
@@ -98,10 +157,13 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
         <button
             key={option.value}
 
+            role="radio"
             type="button"
             disabled={isDisabled}
-            aria-pressed={isActive}
+            aria-checked={isActive}
             className={btnClassName}
+            aria-label={option.label || option.value}
+            tabIndex={index === tabStopIndex ? 0 : -1}
             onClick={isDisabled ? undefined : () => onChange(option.value)}
         >
             {option.icon ? (

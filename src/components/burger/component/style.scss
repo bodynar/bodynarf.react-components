@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 // The element carries the Bulma `navbar-burger` class too. The rules below are compound (both
 // classes), so they win over the Bulma ones whatever the order of the stylesheets in the bundle
 .bbr-burger {
@@ -20,6 +18,11 @@
         flex-shrink: 0;
 
         color: var(--bbr-text);
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
 
         &:hover {
             background-color: color-mix(in srgb, var(--bbr-black) 5%, transparent);

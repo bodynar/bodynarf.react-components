@@ -63,6 +63,18 @@ export type CalendarProps =
          */
         nextLabel?: string;
 
+        /**
+         * Accessible name of the listbox with the months, opened by the month caption of the header.
+         * @default "Select month"
+         */
+        monthPickerLabel?: string;
+
+        /**
+         * Accessible name of the listbox with the years, opened by the year caption of the header.
+         * @default "Select year"
+         */
+        yearPickerLabel?: string;
+
         /** Called when the pointer enters a day cell; called with undefined when the pointer leaves the grid */
         onDayHover?: (date: Date | undefined) => void;
 

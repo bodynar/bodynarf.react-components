@@ -2,10 +2,12 @@ import { CSSProperties, FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
+import { useStableId } from "@bbr/hooks";
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
-import { CIRCUMFERENCE, CENTER, DEFAULT_STROKE_WIDTH, RADIUS, formatMeterValue, getMeterRatio } from "@bbr/components/circularMeter/arc";
+import { CIRCUMFERENCE, CENTER, DEFAULT_STROKE_WIDTH, RADIUS, clamp, formatMeterValue, getMeterRatio } from "@bbr/components/circularMeter/arc";
 
+import "../../../styles/tokens.scss";
 import "../../circularMeter/component/style.scss";
 import "./style.scss";
 
@@ -58,12 +60,16 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
 
     className, title, data,
 }) => {
+    const labelId = useStableId();
+
     const isDown = orientation === "down";
 
     // The center of the circle lies on the baseline: the bottom edge of the arch, the top edge of the bowl
     const centerY = isDown ? 0 : CENTER;
     const arcTransform = ARC_TRANSFORMS[orientation][fillDirection];
     const ratio = getMeterRatio(value, min, max);
+    // The arc is cut at the edges of the range: assistive technology gets the value it shows
+    const ariaValue = clamp(value, min, max);
     const dashOffset = ARC_LENGTH * (1 - ratio);
     // The round cap of an empty arc would leave a dot at its start
     const arcLineCap = ratio > 0 ? "round" : "butt";
@@ -90,12 +96,12 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
             {...dataAttributes}
 
             title={title}
-            aria-label={label}
             role="progressbar"
             aria-valuemin={min}
             aria-valuemax={max}
-            aria-valuenow={value}
             className={elClassName}
+            aria-valuenow={ariaValue}
+            aria-labelledby={label ? labelId : undefined}
         >
             <svg
                 aria-hidden="true"
@@ -138,9 +144,14 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
             </svg>
 
             {label
-                ? <span className="bbr-semi-circle-meter__label">
-                    {label}
-                  </span>
+                ? (
+                    <span
+                        id={labelId}
+                        className="bbr-semi-circle-meter__label"
+                    >
+                        {label}
+                    </span>
+                )
                 : null}
         </div>
     );

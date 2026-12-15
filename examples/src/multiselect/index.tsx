@@ -1,7 +1,7 @@
-import { FC, useState } from "react";
+import { FC, useRef, useState } from "react";
 
 import Multiselect from "@bodynarf/react.components/components/multiselect";
-import { ElementColor, ElementSize, LabelConfiguration, MultiselectItem } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, LabelConfiguration, MultiselectItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 function makeNumberedItems(prefix: string, count: number): Array<MultiselectItem> {
     return Array.from({ length: count }, (_, i) => ({
@@ -19,6 +19,8 @@ const PRESELECTED = makeNumberedItems("Option", 105).map(
 );
 
 const LABEL: LabelConfiguration = { caption: "Pick colors:", horizontal: false };
+
+const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: ["Pick at least one color"] };
 
 const MultiselectExamples: FC = () => {
     const [items1, setItems1] = useState(COLORS);
@@ -40,6 +42,16 @@ const MultiselectExamples: FC = () => {
     );
     const [items10] = useState(makeNumberedItems("City", 60));
     const [controlledSelection, setControlledSelection] = useState<Array<string>>(["1", "3"]);
+    const triggerRef = useRef<HTMLElement>(null);
+
+    const [flaggedItems] = useState(() =>
+        makeNumberedItems("Fruit", 8).map((it, i) => ({ ...it, selected: i === 0 || i === 7 }))
+    );
+    const [noSearchItems] = useState(() => makeNumberedItems("Tone", 12));
+    const [keyboardItems] = useState(() => makeNumberedItems("Tag", 12));
+    const [fieldItems] = useState(() => makeNumberedItems("Color", 24));
+    const [invalidItems] = useState(() => makeNumberedItems("Color", 12));
+    const [lastChange, setLastChange] = useState("none");
 
     const toggle = <T extends MultiselectItem>(
         setItems: React.Dispatch<React.SetStateAction<T[]>>,
@@ -234,6 +246,113 @@ const MultiselectExamples: FC = () => {
                         onChange={() => { }}
                         placeholder="Disabled multiselect"
                     />
+                </div>
+
+                {/* Default value */}
+                <div className="box">
+                    <p className="subtitle is-5">Default value (uncontrolled)</p>
+                    <p className="help mb-2">
+                        Without <code>value</code> the component keeps the selection itself. It starts from
+                        <code>defaultValue</code>, which replaces the <code>selected</code> flags of the items as
+                        the source of the first selection, and reports every change through <code>onChange</code>.
+                    </p>
+                    <Multiselect
+                        items={flaggedItems}
+                        defaultValue={["2", "4"]}
+                        placeholder="Pick fruits..."
+                        onChange={(item, selected) =>
+                            setLastChange(`${item.displayValue}: ${selected ? "checked" : "unchecked"}`)
+                        }
+                    />
+                    <p className="help mt-2">Last change: <strong>{lastChange}</strong></p>
+                </div>
+
+                {/* Without the search field */}
+                <div className="box">
+                    <p className="subtitle is-5">Without the search field</p>
+                    <p className="help mb-2">
+                        The search field above the items is shown by default. <code>{"searchable={false}"}</code> removes
+                        it; <code>searchPlaceholder</code> has an effect only while the search is on.
+                    </p>
+                    <Multiselect
+                        searchable={false}
+                        items={noSearchItems}
+                        placeholder="Pick tones..."
+                        onChange={() => { }}
+                    />
+                </div>
+
+                {/* Keyboard and the clear button */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard and the clear button</p>
+                    <p className="help mb-2">
+                        <kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger toggles the list. <kbd>&#8595;</kbd> opens
+                        it and moves the focus to the first selected item (or the first one), <kbd>&#8593;</kbd> to
+                        the last one. The items form a single Tab stop: <kbd>&#8593;</kbd> / <kbd>&#8595;</kbd> move
+                        through them, <kbd>Home</kbd> / <kbd>End</kbd> jump to the edges, <kbd>Enter</kbd> or
+                        <kbd>Space</kbd> toggles the focused item and keeps the list open, <kbd>Esc</kbd> closes the
+                        list and returns the focus to the trigger, <kbd>Tab</kbd> leaves it. This demo has the search
+                        field switched off; with it on, <kbd>Tab</kbd> from the trigger lands in the search field.
+                    </p>
+                    <Multiselect
+                        searchable={false}
+                        items={keyboardItems}
+                        defaultValue={["1"]}
+                        placeholder="Pick tags..."
+                        listMaxHeight="240px"
+                        onChange={() => { }}
+                        onClear={() => { }}
+                    />
+                    <p className="help mt-2">
+                        The (×) icon on the trigger appears only when <code>onClear</code> is set and something is
+                        selected. It clears the whole selection, as do <kbd>Del</kbd> / <kbd>Backspace</kbd> on the
+                        focused trigger.
+                    </p>
+                </div>
+
+                {/* Field attributes, hint and validation */}
+                <div className="box">
+                    <p className="subtitle is-5">Field attributes, hint and validation</p>
+                    <p className="help mb-2">
+                        <code>id</code> ties the label, the hint and the validation message to the trigger,
+                        <code>name</code> defaults to it and <code>ref</code> points at the trigger. The trigger is
+                        a <code>button</code>, so <code>required</code> only marks it with <code>aria-required</code>:
+                        the browser does not block a submit. With chips inside the label <code>ref</code> points at
+                        the arrow button next to them.
+                    </p>
+                    <div className="columns">
+                        <div className="column is-6">
+                            <Multiselect
+                                ref={triggerRef}
+                                items={fieldItems}
+                                id="demo-multiselect"
+                                name="colors"
+                                label={LABEL}
+                                required
+                                hint={{ content: "Pick one or more colors" }}
+                                onChange={() => { }}
+                            />
+                            <button
+                                type="button"
+                                className="button is-small mt-2"
+                                onClick={() => triggerRef.current?.focus()}
+                            >
+                                Focus the trigger
+                            </button>
+                        </div>
+                        <div className="column is-6">
+                            <Multiselect
+                                items={invalidItems}
+                                placeholder="Pick colors..."
+                                validationState={INVALID}
+                                onChange={() => { }}
+                            />
+                        </div>
+                    </div>
+                    <p className="help mt-2">
+                        The hint is read through <code>aria-describedby</code>. Validation messages replace the hint,
+                        and the <code>Invalid</code> status adds <code>aria-invalid</code> to the trigger.
+                    </p>
                 </div>
             </div>
         </section>

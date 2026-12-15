@@ -4,7 +4,7 @@ import Toolbar from "@bodynarf/react.components/components/toolbar";
 import Button from "@bodynarf/react.components/components/button";
 import Text from "@bodynarf/react.components/components/primitives/text";
 import ToggleButtonGroup, { ToggleButtonGroupItem } from "@bodynarf/react.components/components/toggleButtonGroup";
-import { ButtonStyle, ElementColor, ElementSize, ToolbarOrientation, ToolbarVariant } from "@bodynarf/react.components";
+import { ButtonStyle, ElementColor, ElementSize, LayoutElement, ToolbarOrientation, ToolbarVariant } from "@bodynarf/react.components";
 
 
 const SIZES: Array<{ label: string; value: ElementSize | undefined }> = [
@@ -14,9 +14,57 @@ const SIZES: Array<{ label: string; value: ElementSize | undefined }> = [
     { label: "large", value: ElementSize.Large },
 ];
 
-const ORIENTATIONS: Array<ToolbarOrientation> = ["horizontal", "vertical"];
+const ORIENTATIONS: Array<{ label: string; value: ToolbarOrientation }> = [
+    { label: "horizontal", value: "horizontal" },
+    { label: "vertical", value: "vertical" },
+];
 
-const VARIANTS: Array<ToolbarVariant> = ["default", "boxed"];
+const VARIANTS: Array<{ label: string; value: ToolbarVariant }> = [
+    { label: "default", value: "default" },
+    { label: "boxed", value: "boxed" },
+];
+
+const ALIGNS: Array<{ label: string; value: LayoutElement["align"] }> = [
+    { label: "default", value: undefined },
+    { label: "center", value: "center" },
+    { label: "flex-start", value: "flex-start" },
+    { label: "flex-end", value: "flex-end" },
+    { label: "stretch", value: "stretch" },
+];
+
+const GAPS: Array<{ label: string; value: LayoutElement["gap"] }> = [
+    { label: "of size", value: undefined },
+    { label: "0", value: 0 },
+    { label: "1", value: 1 },
+    { label: "2rem", value: "2rem" },
+];
+
+const JUSTIFIES: Array<{ label: string; value: LayoutElement["justify"] }> = [
+    { label: "default", value: undefined },
+    { label: "center", value: "center" },
+    { label: "flex-end", value: "flex-end" },
+    { label: "space-between", value: "space-between" },
+];
+
+/** Row of small buttons that picks one value of `options` */
+const OptionButtons = <T,>({ options, index, onChange }: {
+    options: Array<{ label: string; value: T }>;
+    index: number;
+    onChange: (index: number) => void;
+}) => (
+        <div className="buttons">
+            {options.map((option, optionIndex) => (
+                <button
+                    key={option.label}
+                    type="button"
+                    className={`button is-small ${index === optionIndex ? "is-primary" : ""}`}
+                    onClick={() => onChange(optionIndex)}
+                >
+                    {option.label}
+                </button>
+            ))}
+        </div>
+    );
 
 const FORMAT_ITEMS: ToggleButtonGroupItem[] = [
     { value: "bold", icon: { name: "type-bold" }, title: "Bold" },
@@ -78,6 +126,9 @@ const ToolbarExamples: FC = () => {
     const [orientationIndex, setOrientationIndex] = useState(0);
     const [sizeIndex, setSizeIndex] = useState(0);
     const [variantIndex, setVariantIndex] = useState(0);
+    const [gapIndex, setGapIndex] = useState(0);
+    const [alignIndex, setAlignIndex] = useState(0);
+    const [justifyIndex, setJustifyIndex] = useState(0);
     const [withBorder, setWithBorder] = useState(false);
     const [withDivider, setWithDivider] = useState(true);
     const [tintedDivider, setTintedDivider] = useState(false);
@@ -117,18 +168,11 @@ const ToolbarExamples: FC = () => {
 
                             <div className="field">
                                 <label className="label">Orientation (<code>orientation</code>)</label>
-                                <div className="buttons">
-                                    {ORIENTATIONS.map((o, index) => (
-                                        <button
-                                            key={o}
-                                            type="button"
-                                            className={`button is-small ${orientationIndex === index ? "is-primary" : ""}`}
-                                            onClick={() => setOrientationIndex(index)}
-                                        >
-                                            {o}
-                                        </button>
-                                    ))}
-                                </div>
+                                <OptionButtons
+                                    options={ORIENTATIONS}
+                                    index={orientationIndex}
+                                    onChange={setOrientationIndex}
+                                />
                                 <p className="help">
                                     A vertical toolbar is as wide as its widest item; the divider lines turn
                                     across it.
@@ -137,18 +181,11 @@ const ToolbarExamples: FC = () => {
 
                             <div className="field">
                                 <label className="label">Size (<code>size</code>)</label>
-                                <div className="buttons">
-                                    {SIZES.map((s, index) => (
-                                        <button
-                                            key={s.label}
-                                            type="button"
-                                            className={`button is-small ${sizeIndex === index ? "is-primary" : ""}`}
-                                            onClick={() => setSizeIndex(index)}
-                                        >
-                                            {s.label}
-                                        </button>
-                                    ))}
-                                </div>
+                                <OptionButtons
+                                    options={SIZES}
+                                    index={sizeIndex}
+                                    onChange={setSizeIndex}
+                                />
                                 <p className="help">
                                     Scales the toolbar itself: the gap between the items, the text inside and
                                     the padding of a bordered or boxed toolbar. The controls keep their own{" "}
@@ -158,21 +195,52 @@ const ToolbarExamples: FC = () => {
 
                             <div className="field">
                                 <label className="label">Variant (<code>variant</code>)</label>
-                                <div className="buttons">
-                                    {VARIANTS.map((v, index) => (
-                                        <button
-                                            key={v}
-                                            type="button"
-                                            className={`button is-small ${variantIndex === index ? "is-primary" : ""}`}
-                                            onClick={() => setVariantIndex(index)}
-                                        >
-                                            {v}
-                                        </button>
-                                    ))}
-                                </div>
+                                <OptionButtons
+                                    options={VARIANTS}
+                                    index={variantIndex}
+                                    onChange={setVariantIndex}
+                                />
                                 <p className="help">
                                     <code>default</code> is a bare container; <code>boxed</code> is a white
                                     surface with rounded corners and the shadow of the Bulma <code>box</code>.
+                                </p>
+                            </div>
+
+                            <div className="field">
+                                <label className="label">Gap (<code>gap</code>)</label>
+                                <OptionButtons
+                                    options={GAPS}
+                                    index={gapIndex}
+                                    onChange={setGapIndex}
+                                />
+                                <p className="help">
+                                    A number is the gap in rem, a string is any CSS value. Without the prop the
+                                    gap comes from the toolbar <code>size</code>.
+                                </p>
+                            </div>
+
+                            <div className="field">
+                                <label className="label">Alignment (<code>align</code>)</label>
+                                <OptionButtons
+                                    options={ALIGNS}
+                                    index={alignIndex}
+                                    onChange={setAlignIndex}
+                                />
+                                <p className="help">
+                                    Across the row: how the items of different heights stand against each
+                                    other. Visible on the tinted tall item.
+                                </p>
+                            </div>
+
+                            <div className="field">
+                                <label className="label">Distribution (<code>justify</code>)</label>
+                                <OptionButtons
+                                    options={JUSTIFIES}
+                                    index={justifyIndex}
+                                    onChange={setJustifyIndex}
+                                />
+                                <p className="help">
+                                    Along the row: where the items go when the toolbar is wider than they are.
                                 </p>
                             </div>
 
@@ -279,9 +347,12 @@ const ToolbarExamples: FC = () => {
 
                             <Toolbar
                                 size={size}
-                                variant={VARIANTS[variantIndex]}
+                                variant={VARIANTS[variantIndex].value}
                                 withBorder={withBorder}
-                                orientation={ORIENTATIONS[orientationIndex]}
+                                orientation={ORIENTATIONS[orientationIndex].value}
+                                gap={GAPS[gapIndex].value}
+                                align={ALIGNS[alignIndex].value}
+                                justify={JUSTIFIES[justifyIndex].value}
                                 title={title}
                                 className={tinted ? "has-background-info-light p-3" : undefined}
                                 data={tagged ? { "data-demo": "formatting" } : undefined}
@@ -290,13 +361,28 @@ const ToolbarExamples: FC = () => {
                                     size={size}
                                     divider={divider}
                                 />
+
+                                <span
+                                    className="has-background-warning-light px-2 is-unselectable"
+                                    style={{ height: "3.5rem", display: "inline-flex", alignItems: "center" }}
+                                >
+                                    Tall item
+                                </span>
                             </Toolbar>
 
                             <p className="help">
                                 The items are separated by a gap — the margins Bulma keeps under its controls
                                 are reset. Bulma helpers passed in <code>className</code> (
                                 <code>is-justify-content-space-between</code>, <code>p-2</code>, …) take effect.
-                                Hover the toolbar to see the <code>title</code>.
+                                Hover the toolbar to see the <code>title</code>. For screen readers the toolbar is
+                                named by <code>ariaLabel</code>, or by the <code>title</code> when it is not set.
+                            </p>
+
+                            <p className="help">
+                                Keyboard: <kbd>Tab</kbd> enters the toolbar once, at the control focused last or
+                                at the selected one. The arrow keys move between the controls,{" "}
+                                <kbd>Home</kbd> and <kbd>End</kbd> go to the edges. A toggle group keeps the
+                                arrows inside itself; at its edge the focus passes to the next control.
                             </p>
                         </div>
                     </div>
@@ -311,6 +397,7 @@ const ToolbarExamples: FC = () => {
                             <Toolbar
                                 size={ElementSize.Small}
                                 withBorder
+                                ariaLabel="Text formatting"
                             >
                                 <Content
                                     size={ElementSize.Small}
@@ -324,6 +411,7 @@ const ToolbarExamples: FC = () => {
                             <Toolbar
                                 variant="boxed"
                                 size={ElementSize.Large}
+                                ariaLabel="Text formatting"
                             >
                                 <Content
                                     size={ElementSize.Large}
@@ -340,6 +428,7 @@ const ToolbarExamples: FC = () => {
                                 orientation="vertical"
                                 variant="boxed"
                                 withBorder
+                                ariaLabel="Text formatting"
                             >
                                 <ToggleButtonGroup
                                     mode="multiple"
@@ -364,7 +453,7 @@ const ToolbarExamples: FC = () => {
                                 A text label, a toggle group and a search field with an attached button
                                 (Bulma <code>field.has-addons</code>)
                             </p>
-                            <Toolbar variant="boxed">
+                            <Toolbar variant="boxed" ariaLabel="Rows per page">
                                 <span className="is-flex is-align-items-center">Rows per page</span>
 
                                 <ToggleButtonGroup
@@ -390,7 +479,7 @@ const ToolbarExamples: FC = () => {
                             <p className="help mb-1">
                                 Actions pushed to the right: <code>ml-auto</code> on the first of them
                             </p>
-                            <Toolbar withBorder>
+                            <Toolbar withBorder ariaLabel="View and export">
                                 <ToggleButtonGroup
                                     mode="single"
                                     items={VIEW_ITEMS}

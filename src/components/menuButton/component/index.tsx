@@ -1,6 +1,6 @@
 import { FC, useCallback, useRef, useState } from "react";
 
-import { getClassName, isNullOrEmpty } from "@bodynarf/utils";
+import { getClassName, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes, shouldOpenUpward, warnInDevelopment } from "@bbr/utils";
@@ -8,6 +8,7 @@ import Icon from "@bbr/components/icon";
 import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 import { PopoverPosition } from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "..";
@@ -21,6 +22,7 @@ const MenuButton: FC<MenuButtonProps> = ({
     actions,
     size,
     icon = "three-dots-vertical",
+    toggleLabel,
     light = false,
     outlined = false,
     rounded = false,
@@ -42,6 +44,13 @@ const MenuButton: FC<MenuButtonProps> = ({
         warnInDevelopment("[MenuButton] No content provided: set the icon");
 
         return null;
+    }
+
+    // The title of the component names the toggle when the dedicated label is not set
+    const toggleName = toggleLabel || title || undefined;
+
+    if (isNullish(toggleName)) {
+        warnInDevelopment("[MenuButton] The toggle has no accessible name: set toggleLabel or title");
     }
 
     const menuItems: DropdownMenuItem[] = actions.map(entry =>
@@ -105,6 +114,7 @@ const MenuButton: FC<MenuButtonProps> = ({
                     <button
                         type="button"
                         disabled={disabled}
+                        aria-label={toggleName}
                         className={toggleClassName}
                     >
                         <Icon

@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 
-import { BaseElementProps, DisableableElement, ElementIcon } from "@bbr/types";
+import { BaseElementProps, DisableableElement, ElementIcon, SidePosition } from "@bbr/types";
 import { PopoverPosition } from "@bbr/components/popover";
 
 /** Type of a dropdown menu entry */
@@ -38,17 +38,21 @@ export type DropdownMenuProps =
     & BaseElementProps
     & DisableableElement
     & {
-        /** Element which toggles the menu */
+        /**
+         * Element which toggles the menu.
+         * When it is a focusable HTML element (a `button`, an `a` with `href` and so on),
+         * it gets `aria-haspopup`, `aria-expanded` and `aria-controls` of the menu
+         */
         trigger: ReactNode;
 
         /** Menu entries */
         items: DropdownMenuItem[];
 
         /**
-         * Placement of the menu relative to its trigger.
+         * Placement of the menu relative to its trigger: a `PopoverPosition` value or the same side as a string.
          * @default PopoverPosition.Bottom
          */
-        position?: PopoverPosition;
+        position?: PopoverPosition | SidePosition;
 
         /** Hide the menu on a click outside of it. Default is true */
         hideOnOuterClick?: boolean;

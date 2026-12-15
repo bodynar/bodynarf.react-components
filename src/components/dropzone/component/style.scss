@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 .bbr-dropzone {
     display: flex;
     flex-direction: column;
@@ -14,6 +12,11 @@
     text-align: center;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
 
     &:hover:not(.is-disabled) {
         border-color: var(--bbr-link);

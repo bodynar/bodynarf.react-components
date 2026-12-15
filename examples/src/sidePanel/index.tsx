@@ -12,18 +12,27 @@ const SidePanelExamples: FC = () => {
     const [largeOpen,    setLargeOpen]    = useState(false);
     const [noOverlay,    setNoOverlay]    = useState(false);
     const [customWidth,  setCustomWidth]  = useState(false);
+    const [untitledOpen, setUntitledOpen] = useState(false);
 
     return (
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">SidePanel</h1>
 
+                <p className="block help">
+                    The panel is rendered at the end of <code>body</code>. While it is open the page behind
+                    it does not scroll and <kbd>Tab</kbd> stays inside the panel; after it closes the focus
+                    returns to the element that had it. A closed panel leaves the Tab order. <kbd>Escape</kbd>{" "}
+                    closes the top layer only — a menu or a dialog opened from the panel takes the key first.
+                </p>
+
                 {/* Positions */}
                 <div className="box">
                     <p className="subtitle is-5">Position</p>
+                    <p className="help mb-4">The panel slides in from the left edge by default.</p>
                     <div className="buttons">
-                        <Button style={ButtonStyle.Primary} caption="Open Right (default)" onClick={() => setRightOpen(true)} />
-                        <Button style={ButtonStyle.Info}    caption="Open Left"            onClick={() => setLeftOpen(true)} />
+                        <Button style={ButtonStyle.Primary} caption="Open Left (default)" onClick={() => setLeftOpen(true)} />
+                        <Button style={ButtonStyle.Info}    caption="Open Right"          onClick={() => setRightOpen(true)} />
                     </div>
                 </div>
 
@@ -46,23 +55,40 @@ const SidePanelExamples: FC = () => {
                 {/* No overlay click close */}
                 <div className="box">
                     <p className="subtitle is-5">Close on Overlay Click</p>
+                    <p className="help mb-4">
+                        While the overlay closes the panel it is exposed as a button for assistive
+                        technologies, named by <code>closeLabel</code> — the default label of the × button of{" "}
+                        <code>SidePanel.Title</code> as well. <kbd>Tab</kbd> stays inside the panel and does not
+                        reach the overlay: the keyboard way to close it is <kbd>Escape</kbd> or the × button.
+                    </p>
                     <Button style={ButtonStyle.Danger} caption="Open (overlay click does NOT close)" onClick={() => setNoOverlay(true)} />
+                </div>
+
+                {/* Without the title slot: the panel is named by ariaLabel */}
+                <div className="box">
+                    <p className="subtitle is-5">Without SidePanel.Title</p>
+                    <p className="help mb-4">
+                        The panel takes its accessible name from <code>ariaLabel</code> — or from the HTML{" "}
+                        <code>title</code> attribute when it is not set. There is no built-in close button: add
+                        one to the content.
+                    </p>
+                    <Button style={ButtonStyle.Success} caption="Open untitled panel" onClick={() => setUntitledOpen(true)} />
                 </div>
 
                 {/* Panels */}
                 <SidePanel isOpen={rightOpen} onClose={() => setRightOpen(false)} position={ElementPosition.Right}>
                     <SidePanel.Title showCloseButton>Right Panel</SidePanel.Title>
                     <SidePanel.Body>
-                        <p>This is a right-aligned side panel (default position).</p>
+                        <p>This is a right-aligned side panel: <code>{"position={ElementPosition.Right}"}</code>.</p>
                         <br />
                         <p>Use <code>SidePanel.Title</code> and <code>SidePanel.Body</code> for structured content.</p>
                     </SidePanel.Body>
                 </SidePanel>
 
-                <SidePanel isOpen={leftOpen} position={ElementPosition.Left} onClose={() => setLeftOpen(false)}>
+                <SidePanel isOpen={leftOpen} onClose={() => setLeftOpen(false)}>
                     <SidePanel.Title showCloseButton>Left Panel</SidePanel.Title>
                     <SidePanel.Body>
-                        <p>This panel slides in from the left side.</p>
+                        <p>This panel slides in from the left side (default position).</p>
                     </SidePanel.Body>
                 </SidePanel>
 
@@ -100,6 +126,17 @@ const SidePanelExamples: FC = () => {
                         <p>Clicking outside this panel will NOT close it.</p>
                         <br />
                         <Button style={ButtonStyle.Danger} caption="Close" onClick={() => setNoOverlay(false)} />
+                    </SidePanel.Body>
+                </SidePanel>
+
+                <SidePanel isOpen={untitledOpen} ariaLabel="Filters" onClose={() => setUntitledOpen(false)}>
+                    <SidePanel.Body>
+                        <p>
+                            This panel has no <code>SidePanel.Title</code>: its name comes from{" "}
+                            <code>ariaLabel</code>.
+                        </p>
+                        <br />
+                        <Button style={ButtonStyle.Success} caption="Close" onClick={() => setUntitledOpen(false)} />
                     </SidePanel.Body>
                 </SidePanel>
             </div>

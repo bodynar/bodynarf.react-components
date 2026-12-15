@@ -6,6 +6,7 @@ import { mapDataAttributes } from "@bbr/utils";
 
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { MenuItemConfig, MenuProps } from "..";
@@ -111,6 +112,7 @@ const MenuItem: FC<MenuItemProps> = ({
                 aria-disabled={item.disabled}
                 className={itemClassName || undefined}
                 onClick={(e) => handleItemClick(item, e)}
+                aria-current={isActive ? "page" : undefined}
             >
                 {isNotNullish(item.icon) && (
                     <span className="icon is-small mr-2">

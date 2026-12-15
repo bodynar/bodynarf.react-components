@@ -47,7 +47,11 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
          */
         selectedRows?: Array<string>;
 
-        /** Component for rendering a table item */
+        /**
+         * Component for rendering a table item.
+         * It receives `selected`, `selectionCell` (when row selection is enabled), the row `actions`
+         * and `onRowClick`: a custom row renders them itself, the default row makes the whole row clickable
+         */
         itemComponent?: FC<ComplexTableItemProps<TItem>>;
 
         /** Configuration for the inner table */
@@ -71,6 +75,13 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
         actions?: Array<ComplexTableAction>;
 
         /**
+         * Accessible name of the group with the row actions.
+         * Works only with `actions`
+         * @default "Row actions"
+         */
+        rowActionsLabel?: string;
+
+        /**
          * Whether an active search query is present. Affects the text displayed when no items are found.
          * Must be passed from the hook {@link useComplexTable} to work correctly.
          */
@@ -82,7 +93,6 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
          */
         loading?: boolean;
 
-        /** Ref for the table container (scroll management) */
         /**
          * Ref for the table container. Used for scroll management in the hook.
          * Must be passed from the hook {@link useComplexTable} to work correctly.
@@ -93,7 +103,8 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
         tableRef?: Ref<HTMLTableElement>;
 
         /**
-         * Page change handler
+         * Page change handler.
+         * Receives the number of the page to show
          * Must be passed from the hook {@link useComplexTable} to work correctly.
          * @param page Page number
          */
@@ -101,6 +112,7 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
         /**
          * Search handler.
+         * Receives the current search query
          * Must be passed from the hook {@link useComplexTable} to work correctly.
          * @param query Search query
          */
@@ -108,7 +120,8 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
         /**
          * Sort change handler.
-         * Called when a sortable column header is clicked.
+         * Receives the current sort or `undefined` when the sorting is reset.
+         * Called when a sortable column heading is activated: by a click or by Enter / Space on the focused heading button.
          * Toggle order: ascending → descending → no sorting
          * Must be passed from the hook {@link useComplexTable} to work correctly.
          * @param sortColumn Current sort or `undefined` when reset
@@ -117,6 +130,7 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
         /**
          * Selected items change handler.
+         * Receives the identifiers of the currently selected items.
          * Called when the set of selected rows changes
          * Must be passed from the hook {@link useComplexTable} to work correctly when row selection is enabled.
          * @param selectedIds Selected item identifiers
@@ -124,7 +138,10 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
         onSelectionChange?: (selectedIds: Array<string>) => void;
 
         /**
-         * Table row click handler
+         * Table row click handler.
+         * Receives the identifier of the activated row.
+         * With the default row (no `itemComponent`): the row takes the focus and is activated by a click
+         * or by Enter / Space. A custom row component gets the handler through its props and sets up the activation itself
          * @param itemId Item identifier
          */
         onRowClick?: (itemId: string) => void;
@@ -151,7 +168,16 @@ export type ComplexTableItemProps<TItem extends ComplexTableItem = ComplexTableI
         actions?: Array<ComplexTableAction>;
 
         /**
-         * Table row click handler
+         * Accessible name of the group with the row actions.
+         * Used by the default row; a custom row component decides itself where to apply it
+         */
+        rowActionsLabel?: string;
+
+        /**
+         * Table row click handler.
+         * Receives the identifier of the activated row.
+         * The default row calls it on a click and on Enter / Space; a custom row component decides itself
+         * how the row is activated and calls the handler with `item.id`
          * @param itemId Item identifier
          */
         onRowClick?: (itemId: string) => void;
@@ -161,7 +187,16 @@ export type ComplexTableItemProps<TItem extends ComplexTableItem = ComplexTableI
 export type ComplexTableAction =
     & Omit<IconProps, "onClick">
     & {
-        /** Action icon click handler */
+        /**
+         * Accessible name of the action button.
+         * Falls back to `title`; without both the button has no accessible name
+         */
+        ariaLabel?: string;
+
+        /**
+         * Action click handler.
+         * Receives the identifier of the row whose action was activated: by a click or by Enter / Space on the focused button
+         */
         onClick: (itemId: string) => void;
     };
 

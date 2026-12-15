@@ -1,19 +1,20 @@
-import { FC, useCallback } from "react";
+import { FC, HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getClickableElementProps, getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 import { ChipProps } from "..";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Single chip item */
 const Chip: FC<ChipProps> = ({
     content,
     size = ElementSize.Normal, style = ElementColor.Default,
-    rounded = false, lightColor = false, customColor,
+    rounded = false, lightColor = false, light = false, customColor,
 
     onClick, onRemove, removeLabel = "Remove",
     className, title, data,
@@ -28,7 +29,7 @@ const Chip: FC<ChipProps> = ({
         className,
         getElementColorClassName(style),
         isNotNullish(customColor) ? "bbr-chip--custom" : "",
-        lightColor && isNullish(customColor) ? "is-light" : "",
+        (light || lightColor) && isNullish(customColor) ? "is-light" : "",
         rounded ? "is-rounded" : "",
         getSizeClassName(size, ElementSize.Normal),
         isNullish(onClick) ? "" : "is-clickable",
@@ -39,20 +40,33 @@ const Chip: FC<ChipProps> = ({
         onRemove!();
     }, [onRemove]);
 
+    const dataAttributes = mapDataAttributes(data);
+
+    // The delete button sits inside the chip, so a clickable chip stays a `<span>`:
+    // the attributes make it operable from the keyboard and announced as a button
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLSpanElement> = isNullish(onClick)
+        ? {}
+        : getClickableElementProps<HTMLSpanElement>();
+
+    const chipStyle = isNullish(customColor)
+        ? undefined
+        : {
+            color: customColor?.color,
+            backgroundColor: customColor?.backgroundColor,
+        };
+
     return (
         <span
-            {...mapDataAttributes(data)}
+            {...dataAttributes}
+
+            role={role}
+            tabIndex={tabIndex}
+            onKeyDown={onKeyDown}
 
             title={title}
             onClick={onClick}
+            style={chipStyle}
             className={elClassName}
-            style={isNullish(customColor)
-                ? undefined
-                : {
-                    color: customColor?.color,
-                    backgroundColor: customColor?.backgroundColor,
-                }
-            }
         >
             {content}
             {isNotNullish(onRemove) ? (

@@ -3,9 +3,8 @@ import { BaseNotNullableInputElementProps, LabelConfiguration, OutlinedElement, 
 /** Switch/Toggle component props type */
 export type SwitchProps =
     & Omit<BaseNotNullableInputElementProps<boolean>,
-        | "readonly" | "validationState"
+        | "readonly"
         | "loading" | "placeholder"
-        | "hint" | "autofocus"
         | "label"
     >
     & OutlinedElement
@@ -13,6 +12,14 @@ export type SwitchProps =
     & {
         /** Label configuration */
         label?: Omit<LabelConfiguration, "horizontal"> & Partial<Pick<LabelConfiguration, "horizontal">>;
+
+        /**
+         * Current checked state. Makes the component controlled: the switch follows this prop
+         * and changes only when it changes; toggles are reported via `onValueChange`.
+         *
+         * When omitted — component works in uncontrolled mode (`defaultValue` is read once on mount)
+         */
+        checked?: boolean;
 
         /** Display switch as thin variant */
         thin?: boolean;

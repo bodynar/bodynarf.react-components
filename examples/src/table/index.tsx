@@ -61,7 +61,10 @@ const TableExamples: FC = () => {
                 {/* Sortable */}
                 <div className="box">
                     <p className="subtitle is-5">Sortable Columns</p>
-                    <p className="help mb-2">Click a column header to sort.</p>
+                    <p className="help mb-2">
+                        Click a column header to sort. A sortable heading is a real button: Tab to it and press
+                        Enter or Space. The cell reports the order with <code>aria-sort</code>.
+                    </p>
                     <Table
                         headings={HEADINGS}
                         currentSortColumn={sort}

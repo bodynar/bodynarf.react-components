@@ -1,10 +1,11 @@
-import { FC, useCallback, useMemo } from "react";
+import { FC, HTMLAttributes, useCallback, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getElementColorClassName, getClickableElementProps, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import Icon from "../../icon";
@@ -30,7 +31,10 @@ const getStepStatus = (
     return "upcoming";
 };
 
-/** Stepper component for displaying step-by-step progress */
+/**
+ * Stepper component for displaying step-by-step progress.
+ * A clickable step is reached by Tab and activated by Enter / Space like by a click
+ */
 const Stepper: FC<StepperProps> = ({
     steps,
     currentStep,
@@ -88,7 +92,8 @@ const Stepper: FC<StepperProps> = ({
         >
             {steps.map((step, index) => {
                 const status = getStepStatus(steps, currentStep, step.id);
-                const isClickable = clickable && step.clickable !== false;
+                // Without `onStepClick` a step cannot act: it keeps no place in the Tab order
+                const isClickable = clickable && step.clickable !== false && !isNullish(onStepClick);
 
                 const stepClassName = getClassName([
                     "bbr-stepper-step",
@@ -96,12 +101,22 @@ const Stepper: FC<StepperProps> = ({
                     isClickable ? "is-clickable" : "",
                 ]);
 
+                // A step is a block with nested blocks, so it cannot be a `<button>`
+                const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = isClickable
+                    ? getClickableElementProps<HTMLDivElement>()
+                    : {};
+
                 return (
                     <div
                         key={step.id}
 
+                        role={role}
+                        tabIndex={tabIndex}
+                        onKeyDown={onKeyDown}
+
                         className={stepClassName}
                         onClick={() => handleStepClick(step, index)}
+                        aria-current={status === "current" ? "step" : undefined}
                     >
                         <div className="bbr-stepper-marker">
                             {status === "completed" && !showNumbers ? (

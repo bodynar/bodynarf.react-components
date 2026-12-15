@@ -5,7 +5,7 @@ export type SegmentedOption<T extends string = string> = {
     /** Option value — must be unique */
     value: T;
 
-    /** Display label */
+    /** Display label. An empty label makes the accessible name of the segment fall back to `value` */
     label: string;
 
     /** Bootstrap icon name (without `bi-` prefix) */
@@ -46,6 +46,14 @@ export type SegmentedControlProps<T extends string = string> =
          */
         fullWidth?: boolean;
 
-        /** Called when the user selects a different option */
+        /**
+         * Accessible name of the group: without it a screen reader announces the segments without a common name
+         */
+        ariaLabel?: string;
+
+        /**
+         * Selection change handler.
+         * Receives the value of the selected option: by a click or by the arrows moving the focus to a segment
+         */
         onChange: (value: T) => void;
     };

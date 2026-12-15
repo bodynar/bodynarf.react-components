@@ -70,6 +70,10 @@ const queryEmployees = async (params: QueryParams, source: Array<Employee> = ALL
 
 const RESTORED_MATCHES = ALL_EMPLOYEES.filter(e => e.name.includes(RESTORED_QUERY));
 
+const ACTION_POOL = ALL_EMPLOYEES.slice(0, 12);
+const ACTION_PAGE_SIZE = 5;
+const ACTION_HEADINGS = HEADINGS.slice(0, 4);
+
 // ---------- Row component ----------
 
 const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell }) => (
@@ -170,6 +174,22 @@ const ComplexTableExamples: FC = () => {
         }
     }, [shrinkingPool, shrinkingTableProps]);
 
+    const [actionItems, setActionItems] = useState<Array<Employee>>(ACTION_POOL.slice(0, ACTION_PAGE_SIZE));
+    const [lastAction, setLastAction] = useState("(none)");
+
+    const loadActionPage = useCallback(async (params: QueryParams) => {
+        const { page, total } = await queryEmployees(params, ACTION_POOL);
+
+        setActionItems(page);
+        return total;
+    }, []);
+
+    const { tableProps: actionTableProps } = useComplexTable({
+        totalCount: ACTION_POOL.length,
+        pageSize: ACTION_PAGE_SIZE,
+        loadPage: loadActionPage,
+    });
+
     return (
         <section className="section">
             <div className="container">
@@ -179,6 +199,8 @@ const ComplexTableExamples: FC = () => {
                     <p className="subtitle is-5">Full-featured Table with Pagination, Search &amp; Sort</p>
                     <p className="help mb-3">
                         {ALL_EMPLOYEES.length} total employees. Selected: <strong>{selectedRows.length > 0 ? selectedRows.join(", ") : "none"}</strong>
+                        <br />
+                        A sortable heading is a real button: Tab to it and press Enter or Space.
                     </p>
 
                     <ComplexTable
@@ -289,6 +311,36 @@ const ComplexTableExamples: FC = () => {
                             hasBorder: true,
                             fullWidth: true,
                             zebra: true,
+                        }}
+                    />
+                </div>
+
+                <div className="box">
+                    <p className="subtitle is-5">Row Actions and Clickable Rows</p>
+                    <p className="help mb-3">
+                        Every action is a real button. Its accessible name is <code>ariaLabel</code>, or{" "}
+                        <code>title</code> without it. A row with <code>onRowClick</code> is reached by Tab and
+                        activated by Enter / Space. The rows come from the default <code>itemComponent</code>:
+                        a custom one receives <code>actions</code>, <code>rowActionsLabel</code>,{" "}
+                        <code>onRowClick</code> and <code>selectionCell</code> in its props. Last activated:{" "}
+                        <strong>{lastAction}</strong>
+                    </p>
+
+                    <ComplexTable
+                        {...actionTableProps}
+                        items={actionItems}
+                        headings={ACTION_HEADINGS}
+                        noItemsCaption="No employees found"
+                        onRowClick={id => setLastAction(`row #${id}`)}
+                        rowActionsLabel="Employee actions"
+                        actions={[
+                            { name: "pencil", title: "Edit", ariaLabel: "Edit the employee", onClick: id => setLastAction(`edit #${id}`) },
+                            { name: "trash", title: "Delete", onClick: id => setLastAction(`delete #${id}`) },
+                        ]}
+                        tableConfig={{
+                            hoverable: true,
+                            hasBorder: true,
+                            fullWidth: true,
                         }}
                     />
                 </div>

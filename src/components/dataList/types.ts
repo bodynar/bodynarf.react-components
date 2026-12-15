@@ -41,7 +41,9 @@ export type DataListProps =
         gap?: string | number;
 
         /**
-         * Minimal width of the label: keeps the values of the items in one column.
+         * Minimal width of the label.
+         * Aligns the values of the items in one column only in the horizontal orientation without `reverse`;
+         * in the vertical orientation or with `reverse` it has no visible effect.
          * Numeric values are treated as pixels, string values are used as is
          * @default "6rem"
          */

@@ -1,7 +1,7 @@
-import { FC, useState } from "react";
+import { FC, useRef, useState } from "react";
 
 import Dropdown from "@bodynarf/react.components/components/dropdown";
-import { ElementColor, ElementSize, LabelConfiguration, SelectableItem } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, LabelConfiguration, SelectableItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 const FRUITS: Array<SelectableItem> = [
     { id: "1", value: "apple",      displayValue: "Apple" },
@@ -26,6 +26,8 @@ const MANY_ITEMS: Array<SelectableItem> = Array.from({ length: 20 }, (_, i) => (
 
 const LABEL: LabelConfiguration = { caption: "Select fruit:", horizontal: false };
 
+const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: ["Pick a fruit to continue"] };
+
 const DropdownExamples: FC = () => {
     const [value1, setValue1]   = useState<SelectableItem | undefined>();
     const [value2, setValue2]   = useState<SelectableItem | undefined>();
@@ -34,6 +36,7 @@ const DropdownExamples: FC = () => {
     const [value5, setValue5]   = useState<SelectableItem | undefined>();
     const [value6, setValue6]   = useState<SelectableItem | undefined>();
     const [value7, setValue7]   = useState<SelectableItem | undefined>();
+    const triggerRef = useRef<HTMLElement>(null);
 
     return (
         <section className="section">
@@ -132,10 +135,8 @@ const DropdownExamples: FC = () => {
                             <div key={color} className="column is-2">
                                 <Dropdown
                                     items={FRUITS}
-                                    value={undefined}
                                     placeholder={color}
                                     style={color}
-                                    onSelect={() => {}}
                                 />
                             </div>
                         ))}
@@ -150,9 +151,7 @@ const DropdownExamples: FC = () => {
                             <p className="help mb-1">{size}</p>
                             <Dropdown
                                 items={FRUITS}
-                                value={undefined}
                                 placeholder={`Size: ${size}`}
-                                onSelect={() => {}}
                             />
                         </div>
                     ))}
@@ -173,14 +172,97 @@ const DropdownExamples: FC = () => {
                 {/* Compact */}
                 <div className="box">
                     <p className="subtitle is-5">Compact Mode</p>
-                    <p className="help mb-2">Reduces padding for tight layouts.</p>
+                    <p className="help mb-2">
+                        The trigger shrinks to the width of its content instead of the full width of the
+                        container; the list keeps a minimum width.
+                    </p>
                     <Dropdown
                         items={FRUITS}
-                        value={undefined}
                         placeholder="Compact..."
                         compact
-                        onSelect={() => {}}
                     />
+                </div>
+
+                {/* Uncontrolled with defaultValue */}
+                <div className="box">
+                    <p className="subtitle is-5">Uncontrolled with defaultValue</p>
+                    <p className="help mb-2">
+                        Without <code>value</code> the component keeps the selection itself, starting from
+                        <code>defaultValue</code>, and <code>onSelect</code> is optional. Passing
+                        <code>value</code>, even as <code>undefined</code>, makes it controlled: the trigger then
+                        shows only what the prop holds, and a pick is only reported through
+                        <code>onSelect</code>.
+                    </p>
+                    <Dropdown
+                        items={FRUITS}
+                        defaultValue={FRUITS[1]}
+                    />
+                </div>
+
+                {/* Keyboard */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard</p>
+                    <p className="help mb-2">
+                        <kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger opens the list. <kbd>&#8595;</kbd> opens it
+                        and moves the focus to the selected item (or the first one), <kbd>&#8593;</kbd> to the last one.
+                        The list is a single Tab stop: <kbd>&#8593;</kbd> / <kbd>&#8595;</kbd> move through the items,
+                        <kbd>Home</kbd> / <kbd>End</kbd> jump to its edges, <kbd>Enter</kbd> or <kbd>Space</kbd> picks
+                        the focused item, <kbd>Esc</kbd> closes the list and returns the focus to the trigger,
+                        <kbd>Tab</kbd> leaves it. <kbd>Del</kbd> / <kbd>Backspace</kbd> on the focused trigger of
+                        a <code>deselectable</code> dropdown clear the selection.
+                    </p>
+                    <Dropdown
+                        items={FRUITS}
+                        defaultValue={FRUITS[2]}
+                        deselectable
+                        listMaxHeight="200px"
+                    />
+                    <p className="help mt-2">
+                        In the <code>searchable</code> variant <kbd>Enter</kbd> and the arrows in the search field
+                        open the list the same way.
+                    </p>
+                </div>
+
+                {/* Field attributes, hint and validation */}
+                <div className="box">
+                    <p className="subtitle is-5">Field attributes, hint and validation</p>
+                    <p className="help mb-2">
+                        <code>id</code> ties the label, the hint and the validation message to the trigger,
+                        <code>name</code> defaults to it and <code>ref</code> points at the trigger. The trigger is
+                        a <code>button</code>, so <code>required</code> only marks it with <code>aria-required</code>:
+                        the browser does not block a submit.
+                    </p>
+                    <div className="columns">
+                        <div className="column is-6">
+                            <Dropdown
+                                ref={triggerRef}
+                                items={FRUITS}
+                                id="demo-dropdown"
+                                name="fruit"
+                                label={LABEL}
+                                required
+                                hint={{ content: "The list opens with Enter or Arrow Down" }}
+                            />
+                            <button
+                                type="button"
+                                className="button is-small mt-2"
+                                onClick={() => triggerRef.current?.focus()}
+                            >
+                                Focus the trigger
+                            </button>
+                        </div>
+                        <div className="column is-6">
+                            <Dropdown
+                                items={FRUITS}
+                                placeholder="Select a fruit..."
+                                validationState={INVALID}
+                            />
+                        </div>
+                    </div>
+                    <p className="help mt-2">
+                        The hint is read through <code>aria-describedby</code>. Validation messages replace the hint,
+                        and the <code>Invalid</code> status adds <code>aria-invalid</code> to the trigger.
+                    </p>
                 </div>
             </div>
         </section>

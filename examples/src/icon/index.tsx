@@ -57,15 +57,36 @@ const IconExamples: FC = () => (
                 </div>
             </div>
 
+            {/* Accessible name */}
+            <div className="box">
+                <p className="subtitle is-5">Accessible name</p>
+                <p className="help mb-3">
+                    An icon is decorative by default: it is hidden from screen readers (<code>ariaHidden</code>{" "}
+                    is <code>true</code> by default). An icon that carries a meaning on its own gets a name in{" "}
+                    <code>ariaLabel</code> — it is announced as an image with that name. Set{" "}
+                    <code>ariaHidden=&#123;true&#125;</code> to silence a named icon on purpose.
+                </p>
+                <div className="is-flex is-align-items-center" style={{ gap: "16px" }}>
+                    <Icon name="check-circle" className="has-text-success" ariaLabel="Approved" />
+                    <Icon name="exclamation-triangle" className="has-text-warning" ariaLabel="Attention needed" />
+                    <Icon name="info-circle" className="has-text-info" ariaLabel="Information" />
+                </div>
+            </div>
+
             {/* Clickable icon */}
             <div className="box">
                 <p className="subtitle is-5">Clickable</p>
-                <p className="help mb-3">Pass <code>onClick</code> to make the icon interactive.</p>
+                <p className="help mb-3">
+                    An icon with <code>onClick</code> is a real <code>&lt;button type="button"&gt;</code> with
+                    the <code>is-clickable</code> class: Tab to it, then Enter or Space; the focus ring marks
+                    the keyboard focus. It needs a name — <code>ariaLabel</code>, or <code>title</code> when the
+                    first is not set. <code>ariaHidden</code> is not applied to it: a control is never hidden.
+                </p>
                 <div className="is-flex" style={{ gap: "16px" }}>
-                    <Icon name="pencil"    onClick={() => alert("Edit clicked")}   />
-                    <Icon name="trash"     onClick={() => alert("Delete clicked")} />
-                    <Icon name="star"      onClick={() => alert("Star clicked")}   />
-                    <Icon name="envelope"  onClick={() => alert("Mail clicked")}   />
+                    <Icon name="pencil"   ariaLabel="Edit"       onClick={() => alert("Edit clicked")} />
+                    <Icon name="trash"    ariaLabel="Delete"     onClick={() => alert("Delete clicked")} />
+                    <Icon name="star"     ariaLabel="Star"       onClick={() => alert("Star clicked")} />
+                    <Icon name="envelope" title="Send email"    onClick={() => alert("Mail clicked")} />
                 </div>
             </div>
 

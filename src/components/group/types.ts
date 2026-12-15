@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import { BaseElementProps, LayoutElement } from "@bbr/types";
 
 /** Group component props */
 export type GroupProps = BaseElementProps & {
@@ -17,14 +17,14 @@ export type GroupProps = BaseElementProps & {
      * edge, center or bottom edge
      * @default "center"
      */
-    align?: CSSProperties["alignItems"];
+    align?: LayoutElement["align"];
 
     /**
      * Gap between the items (`gap`).
      * A string is any CSS value used as is, a number is the gap in rem (`1` is `1rem`)
      * @default "1rem"
      */
-    gap?: string | number;
+    gap?: LayoutElement["gap"];
 
     /**
      * The items share the free space of the row: each direct child gets `flex-grow: 1`.
@@ -50,7 +50,7 @@ export type GroupProps = BaseElementProps & {
      * With `reverse` it counts from the right edge: `flex-start` puts the items on the right
      * @default "flex-start"
      */
-    justify?: CSSProperties["justifyContent"];
+    justify?: LayoutElement["justify"];
 
     /**
      * Lay the items out from the end of the row (`flex-direction: row-reverse`): the first child

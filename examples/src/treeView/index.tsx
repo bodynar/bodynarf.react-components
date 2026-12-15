@@ -128,6 +128,14 @@ const TreeViewExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">TreeView</h1>
 
+                <p className="block help">
+                    The rows form a single Tab stop: <kbd>Tab</kbd> enters the tree at the node focused last, or at
+                    the first selected one. <kbd>Up</kbd> / <kbd>Down</kbd> move between the visible nodes,
+                    <kbd>Home</kbd> / <kbd>End</kbd> go to the first and the last one, <kbd>Right</kbd> expands a
+                    node or enters its children, <kbd>Left</kbd> collapses it or returns to the parent,
+                    <kbd>Enter</kbd> / <kbd>Space</kbd> select the node. Disabled nodes are skipped.
+                </p>
+
                 {/* Single select */}
                 <div className="box">
                     <p className="subtitle is-5">Single select</p>
@@ -151,7 +159,7 @@ const TreeViewExamples: FC = () => {
                 {/* Multi select */}
                 <div className="box">
                     <p className="subtitle is-5">Multi-select</p>
-                    <p className="help mb-4"><code>multiSelect</code> — hold Ctrl / Cmd or just click multiple nodes.</p>
+                    <p className="help mb-4"><code>multiSelect</code> — a click toggles the node with all its descendants, Shift+Click selects a range of visible nodes.</p>
                     <div className="columns">
                         <div className="column is-6">
                             <TreeView

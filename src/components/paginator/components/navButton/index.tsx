@@ -69,15 +69,19 @@ export const PaginatorInternalNavButton: FC<PaginatorInternalNavButtonProps> = (
         );
     }
 
+    // A real button: it takes the focus by Tab and is activated by Enter / Space. The `pagination-link`
+    // class with the component stylesheet gives it the look of a Bulma pagination link
     return (
-        <a
+        <button
+            type="button"
             data-page={page}
             onClick={onClick}
             className={className}
+            aria-current={isCurrentPage ? "page" : undefined}
             aria-label={resources?.openConcretePageTitleTemplate?.format(page)}
             title={isCurrentPage ? undefined : resources?.openConcretePageTitleTemplate?.format(page)}
         >
             {page}
-        </a>
+        </button>
     );
 };

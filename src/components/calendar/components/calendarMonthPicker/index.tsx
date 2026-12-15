@@ -1,9 +1,25 @@
 import { FC, useMemo } from "react";
 
-import { getMonthNames, getClassName } from "@bodynarf/utils";
+import { getMonthNames } from "@bodynarf/utils";
+
+import { ElementRef } from "@bbr/hooks";
+
+import CalendarPickerGrid, { CalendarPickerOption } from "../pickerGrid";
+
+/** Number of columns of the month grid */
+const columns = 3;
 
 /** Props for the CalendarMonthPicker subcomponent */
 export type CalendarMonthPickerProps = {
+    /** Identifier of the listbox, referred to through `aria-controls` of the month caption */
+    id: string;
+
+    /** Accessible name of the listbox */
+    ariaLabel: string;
+
+    /** Ref of the listbox */
+    containerRef: ElementRef<HTMLDivElement>;
+
     /** The year whose months are rendered */
     displayDate: Date;
 
@@ -19,25 +35,34 @@ export type CalendarMonthPickerProps = {
     /** Maximum selectable date (inclusive). Months entirely after this are disabled */
     maxDate?: Date;
 
-    /** Called when the user clicks a month cell */
+    /** Called when the user picks a month */
     onMonthSelect: (month: number) => void;
+
+    /** Called when Escape is pressed inside the listbox */
+    onEscape: () => void;
 };
 
 /** 3×4 grid of abbreviated month names for month selection */
 const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
+    id,
+    ariaLabel,
+    containerRef,
     displayDate,
     selectedDate,
     minDate,
     maxDate,
     locale,
     onMonthSelect,
+    onEscape,
 }) => {
     const currentYear = displayDate.getFullYear();
     const selectedMonth = selectedDate?.getMonth();
     const isSelectedYear = selectedDate?.getFullYear() === currentYear;
 
-    const months = useMemo(() => {
-        return getMonthNames(locale, "short").map((name, index) => {
+    const today = useMemo(() => new Date(), []);
+
+    const options = useMemo<Array<CalendarPickerOption>>(() => {
+        return getMonthNames(locale, "short").map((caption, index) => {
             const firstOfMonth = new Date(currentYear, index, 1);
             const lastOfMonth = new Date(currentYear, index + 1, 0);
 
@@ -45,37 +70,26 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
                 (minDate !== undefined && lastOfMonth < new Date(minDate.getFullYear(), minDate.getMonth(), 1)) ||
                 (maxDate !== undefined && firstOfMonth > new Date(maxDate.getFullYear(), maxDate.getMonth(), 1));
 
-            return { name, index, isDisabled };
+            return {
+                key: index,
+                caption,
+                selected: isSelectedYear && selectedMonth === index,
+                current: today.getFullYear() === currentYear && today.getMonth() === index,
+                disabled: isDisabled,
+                handleSelect: () => onMonthSelect(index),
+            };
         });
-    }, [currentYear, minDate, maxDate, locale]);
+    }, [currentYear, minDate, maxDate, locale, isSelectedYear, selectedMonth, today, onMonthSelect]);
 
     return (
-        <div className="bbr-calendar__picker">
-            {months.map(({ name, index, isDisabled }) => {
-                const isSelected = isSelectedYear && selectedMonth === index;
-                const isCurrent = new Date().getFullYear() === currentYear && new Date().getMonth() === index;
-
-                const itemClassName = getClassName([
-                    "bbr-calendar__picker-item",
-                    isSelected ? "bbr-calendar__picker-item--selected" : "",
-                    isCurrent && !isSelected ? "bbr-calendar__picker-item--current" : "",
-                    isDisabled ? "bbr-calendar__picker-item--disabled" : "",
-                ]);
-
-                return (
-                    <button
-                        key={index}
-
-                        type="button"
-                        disabled={isDisabled}
-                        className={itemClassName}
-                        onClick={() => onMonthSelect(index)}
-                    >
-                        {name}
-                    </button>
-                );
-            })}
-        </div>
+        <CalendarPickerGrid
+            id={id}
+            columns={columns}
+            options={options}
+            onEscape={onEscape}
+            ariaLabel={ariaLabel}
+            containerRef={containerRef}
+        />
     );
 };
 

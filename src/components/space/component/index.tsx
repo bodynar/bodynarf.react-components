@@ -3,8 +3,9 @@ import { CSSProperties, FC } from "react";
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { mapDataAttributes } from "@bbr/utils";
+import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SpaceProps, SpaceSize } from "..";
@@ -18,11 +19,9 @@ const toCssSize = (size: SpaceSize | undefined): string | undefined => {
         return undefined;
     }
 
-    if (typeof size === "number") {
-        return `${size}px`;
-    }
-
-    return NAMED_SIZES.includes(size) ? `var(--bbr-space-${size})` : size;
+    return typeof size === "string" && NAMED_SIZES.includes(size)
+        ? `var(--bbr-space-${size})`
+        : getSizeValue(size, "px");
 };
 
 /** Empty block that pushes the neighbouring elements apart with its own size */

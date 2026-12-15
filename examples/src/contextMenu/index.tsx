@@ -44,13 +44,22 @@ const ContextMenuExamples: FC = () => {
                     </div>
                 )}
 
-                <p className="help mb-5">Right-click on any highlighted element below to open its context menu.</p>
+                <p className="help mb-5">
+                    Right-click on any highlighted element below to open its context menu. From the keyboard,
+                    Tab to the element and press <kbd>Shift+F10</kbd> or the context menu key: an element that
+                    cannot take the focus by itself gets a place in the Tab order. In the menu the arrow keys
+                    move between the items, <kbd>Enter</kbd> activates one, <kbd>Escape</kbd> closes the menu
+                    and returns the focus to the element.
+                </p>
 
                 {/* File item */}
                 <div className="box">
                     <p className="subtitle is-5">File / folder menu</p>
-                    <p className="help mb-4">Includes a separator and a disabled "Paste" item.</p>
-                    <ContextMenu items={withAction(FILE_ITEMS)}>
+                    <p className="help mb-4">
+                        Includes a separator and a disabled "Paste" item. The menu is named by{" "}
+                        <code>ariaLabel</code>.
+                    </p>
+                    <ContextMenu items={withAction(FILE_ITEMS)} ariaLabel="File actions">
                         <div
                             className="p-4 has-background-light has-radius-normal"
                             style={{
@@ -71,6 +80,7 @@ const ContextMenuExamples: FC = () => {
                 {/* Table row */}
                 <div className="box">
                     <p className="subtitle is-5">Table row menu</p>
+                    <p className="help mb-4">The whole table takes the focus for the keyboard: it is one element.</p>
                     <ContextMenu items={withAction(TABLE_ITEMS)}>
                         <table className="table is-fullwidth is-hoverable">
                             <thead>

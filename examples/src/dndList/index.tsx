@@ -32,6 +32,12 @@ const DndListExamples: FC = () => {
                     when an item is dropped on another one; dropping outside the list or pressing Esc cancels the drag.
                 </p>
 
+                <p className="block help">
+                    Keyboard: <kbd>Tab</kbd> to an item, <kbd>Space</kbd> lifts it, <kbd>Up</kbd> / <kbd>Down</kbd> move
+                    it, <kbd>Space</kbd> drops it, <kbd>Esc</kbd> cancels the move. <code>onReorder</code> receives
+                    the new array on the drop.
+                </p>
+
                 {/* Whole-item draggable */}
                 <div className="box">
                     <p className="subtitle is-5">Whole item draggable</p>

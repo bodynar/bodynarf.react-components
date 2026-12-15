@@ -1,4 +1,6 @@
-import { BaseElementProps, ElementIcon, SizableElement, StylableElement } from "@bbr/types";
+import { FocusEventHandler } from "react";
+
+import { BaseElementProps, ElementIcon, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
 
 /** Single card in a {@link RadioCardGroupProps} */
 export type RadioCardItem = {
@@ -33,15 +35,47 @@ export type RadioCardGroupProps =
 
     /**
      * Selected card value.
-     * When provided, the component acts as a controlled component.
+     * When provided, the component acts as a controlled component: the selection changes only when it changes,
+     * the picks are reported via `onChange`
      */
     value?: string;
 
-    /** Initially selected card value (uncontrolled mode) */
+    /** Initially selected card value. Works only when `value` is not set */
     defaultValue?: string;
 
-    /** `name` attribute for the radio inputs in the group */
+    /** `name` attribute for the radio inputs in the group. When omitted — the group `id` */
     name?: string;
+
+    /**
+     * Id of the group element. The ids of the radio inputs are built from it.
+     * When omitted — generated
+     */
+    id?: string;
+
+    /**
+     * Label of the whole group: rendered above the cards
+     * and used as the accessible name of the group
+     */
+    label?: string;
+
+    /**
+     * Accessible name of the group.
+     * Works only without `label`: the visible label names the group when it is set
+     */
+    ariaLabel?: string;
+
+    /** Marks the group as required: in a native form the browser blocks the submit until a card is selected */
+    required?: boolean;
+
+    /** Messages under the cards. Replaced by the validation messages when `validationState` has them */
+    hint?: HintConfiguration;
+
+    /**
+     * Validation state of the group: its messages are shown under the cards instead of the hint.
+     * The selected card takes the state color (red or green) instead of the `style` color;
+     * an invalid state is also reported through `aria-invalid`
+     */
+    validationState?: ValidationState;
 
     /**
      * Number of columns in the cards grid.
@@ -49,9 +83,15 @@ export type RadioCardGroupProps =
      */
     columns?: number;
 
+    /** Called when the focus comes to any card. The event target is the `<input>` of that card */
+    onFocus?: FocusEventHandler<HTMLElement>;
+
+    /** Called when the focus leaves the group. Moving between the cards does not call it */
+    onBlur?: FocusEventHandler<HTMLElement>;
+
     /**
-     * Handler of selection change
-     * @param value Selected card value
+     * Called with the value of the selected card.
+     * Works in both modes; in the controlled one the parent sets `value` in it
      */
     onChange?: (value: string) => void;
 };

@@ -57,8 +57,11 @@ export type PaginatorProps =
         };
 
         /**
-         * Configuration for page number buttons.
-         * If set, page numbers will be rendered as `Button` components instead of plain links.
+         * Configuration for the page number buttons.
+         * When set, every page number is rendered as a `Button` with the `default` configuration,
+         * or with the `active` one for the current page.
+         * Without it a page number is a plain `<button>` with the `pagination-link` class:
+         * all of them take the focus by Tab, the current one is marked with `is-current`
          * @example
          * pageButtonsConfig={{
          *   default: { style: ButtonStyle.Light },
@@ -75,10 +78,13 @@ export type PaginatorProps =
 
         /**
          * Accessible label for the `<nav>` pagination landmark.
-         * @default "pagination"
+         * @default "Pagination"
          */
         ariaLabel?: string;
 
-        /** Page change handler */
+        /**
+         * Page change handler.
+         * Receives the number of the page to show: from a page button or a next / previous button
+         */
         onPageChange: (page: number) => void;
     };

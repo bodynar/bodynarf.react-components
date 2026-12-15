@@ -20,7 +20,7 @@ export interface SplitButtonAction {
     /** Displaying text */
     caption: string;
 
-    /** Optional icon configuration */
+    /** Icon configuration */
     icon?: ElementIcon;
 
     /** Element title */
@@ -50,6 +50,13 @@ export type SplitButtonProps =
 
         /** Dropdown items - alternative actions. Must contain at least 1 item */
         actions: [SplitButtonAction, ...SplitButtonAction[]];
+
+        /**
+         * Accessible name of the toggle button that opens the list of alternative actions.
+         * Falls back to `title`. The `caption` names the main button, so it cannot name the toggle:
+         * set `toggleLabel` or `title`, without both the toggle has no accessible name (a warning in development)
+         */
+        toggleLabel?: string;
 
         /** Is button uses light version of color */
         light?: boolean;

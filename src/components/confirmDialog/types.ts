@@ -11,13 +11,14 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * Dialog title / heading.
+     * Also the accessible name of the dialog.
      * @default "Are you sure?"
      */
     title?: string;
 
     /**
      * Descriptive text shown below the title.
-     * Also accepts ReactNode for rich content.
+     * Also accepts ReactNode for rich content; the dialog refers to it as its description.
      */
     message?: ReactNode;
 
@@ -28,7 +29,7 @@ export type ConfirmDialogProps = BaseElementProps & {
     confirmLabel?: string;
 
     /**
-     * Label for the cancel button.
+     * Label for the cancel button. Also the accessible name of the backdrop, which cancels the dialog.
      * @default "Cancel"
      */
     cancelLabel?: string;
@@ -62,6 +63,9 @@ export type ConfirmDialogProps = BaseElementProps & {
     /** Called when the user clicks the confirm button */
     onConfirm: ActionFn;
 
-    /** Called when the user clicks cancel, the overlay, or presses Escape */
+    /**
+     * Called when the user clicks the cancel button or the backdrop, or presses Escape.
+     * The backdrop and the Escape key work only when `cancellable` is `false`
+     */
     onCancel: ActionFn;
 };

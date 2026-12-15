@@ -27,7 +27,8 @@ const FloatingWindowExamples: FC = () => {
     const [offset, setOffset] = useState(0);
     const [closable, setClosable] = useState(true);
     const [custom, setCustom] = useState(false);
-    const [closeLabel, setCloseLabel] = useState("close");
+    const [closeLabel, setCloseLabel] = useState("Close");
+    const [width, setWidth] = useState<number | undefined>(undefined);
     const [tinted, setTinted] = useState(false);
     const [tagged, setTagged] = useState(true);
     const [closed, setClosed] = useState(false);
@@ -87,6 +88,18 @@ const FloatingWindowExamples: FC = () => {
                             A draggable card pinned to the viewport. Drag the first window by its header — the controls
                             inside it stay clickable and never start a drag. Everything on this page configures it.
                             The second window has a custom drag handle with an area that does not drag.
+                        </p>
+
+                        <p className="block help">
+                            For screen readers the window is a <code>dialog</code> named by the{" "}
+                            <code>title</code> — with a custom header too, where the title is not shown.
+                        </p>
+
+                        <p className="block help">
+                            The window is rendered at the end of <code>body</code>, like every overlay of the
+                            library. <kbd>Escape</kbd> calls <code>onClose</code> while the window is the top
+                            overlay. When the window unmounts with the focus inside it, the focus returns to the
+                            element that had it before the window appeared.
                         </p>
 
                         <div className="box">
@@ -172,12 +185,33 @@ const FloatingWindowExamples: FC = () => {
                                         />
                                     </label>
                                 </div>
+
+                                <div className="control">
+                                    <label className="is-flex is-align-items-center">
+                                        <span className="mr-2">width (<code>width</code>), px</span>
+                                        <input
+                                            className="input is-small"
+                                            style={{ width: "5rem" }}
+                                            type="number"
+                                            min={0}
+                                            placeholder="20rem"
+                                            value={width ?? ""}
+                                            onChange={e => setWidth(e.target.value === "" ? undefined : Number(e.target.value))}
+                                        />
+                                    </label>
+                                </div>
                             </div>
 
                             <p className="help">
                                 The second window has <code>{"index={112}"}</code>, one above the default: it is drawn over the first
                                 one where they overlap. Drag the first window onto it or pick <code>bottom-right</code>,
                                 then type a greater value to raise the first window.
+                            </p>
+
+                            <p className="help">
+                                Empty width — <code>20rem</code>. A number is taken in px, a string is any CSS value.
+                                The overlays of the library get <code>1001</code> and higher, so a window stays under
+                                them until its <code>index</code> is greater.
                             </p>
 
                             <div className="field is-grouped is-grouped-multiline">
@@ -255,6 +289,12 @@ const FloatingWindowExamples: FC = () => {
                                 stays the drag handle.
                             </p>
 
+                            <p className="help">
+                                Both slots are also found when they are nested into other elements. With{" "}
+                                <code>FloatingWindow.Body</code> present the rest of the content is rendered as
+                                is: nothing is wrapped into a body.
+                            </p>
+
                             <div className="field">
                                 <label className="checkbox">
                                     <input
@@ -301,6 +341,7 @@ const FloatingWindowExamples: FC = () => {
                                     data={tagged ? { "data-demo-window": "tasks" } : undefined}
                                     enabled={enabled}
                                     index={stackOrder}
+                                    width={width}
                                     axis={axis}
                                     constrainToViewport={constrain}
                                     constrainOffset={offset}
@@ -348,8 +389,7 @@ const FloatingWindowExamples: FC = () => {
                     <p className="mt-4">
                         The window follows only the strip above — its header is a plain caption here. The tag inside
                         the strip is excluded with <code>excludeDragHandleSelector</code>, and the window keeps a 16px
-                        gap from the viewport edges. The width is <code>20rem</code>: set{" "}
-                        <code>--floating-window-width</code> on a wrapper to change it.
+                        gap from the viewport edges.
                     </p>
                 </FloatingWindow>
             </div>

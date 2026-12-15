@@ -1,0 +1,350 @@
+import { KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
+
+import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
+
+import { getFieldAriaAttributes, getFieldHintId, getElementColorClassName, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { getTabStopIndex, useComponentOutsideClick, useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
+import InternalHint from "@bbr/internalComponent/hint";
+
+import { DropdownProps, SelectableItem } from "../..";
+import DropdownItem from "../../components/item";
+import DropdownLabel from "../../components/label";
+
+/** Props of the dropdown field: everything of {@link DropdownProps} but the label, which the wrapper renders */
+export type DropdownFieldProps = Omit<DropdownProps, "label"> & {
+    /** Identifier of the trigger: the label and the hint refer to it */
+    id: string;
+};
+
+/** Selector of the item elements inside the list */
+const itemListSelector = ".bbr-dropdown-item";
+
+/** Item the focus lands on when the list is opened from the keyboard */
+type PendingFocus = "selected" | "last";
+
+/** Dropdown component: a trigger and the list of items */
+const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function DropdownField(props, ref) {
+    const {
+        id, name, required, autoFocus, onFocus,
+        items, onSelect, defaultValue,
+        hideOnOuterClick = true, listMaxHeight,
+        placeholder = "", noDataText = "No items found", noDataByQuery = "No items found by specified search",
+
+        compact = false, disabled = false, deselectable = false, searchable = false,
+
+        validationState, style,
+
+        className, title, data,
+        hint,
+    } = props;
+
+    // The prop is passed, even as `undefined`: the parent keeps the selection
+    const isControlled = "value" in props;
+
+    const [innerValue, setInnerValue] = useState<SelectableItem | undefined>(defaultValue);
+    const [isListVisible, setListVisible] = useState<boolean>(false);
+    const [searchValue, setSearchValue] = useState<string>("");
+    const [isOpenUp, setIsOpenUp] = useState<boolean>(false);
+    const [pendingFocus, setPendingFocus] = useState<PendingFocus | null>(null);
+
+    const selected: SelectableItem | undefined = isControlled ? props.value : innerValue;
+
+    const containerRef = useElementRef<HTMLDivElement>();
+    const triggerRef = useElementRef<HTMLElement>();
+    const listRef = useElementRef<HTMLUListElement>();
+    const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
+
+    const filteredItems = useMemo(
+        () =>
+            items.filter(({ displayValue }) =>
+                displayValue.toLocaleLowerCase().includes(searchValue.toLocaleLowerCase())),
+        [items, searchValue]
+    );
+
+    const isSelected = useCallback(
+        (item: SelectableItem): boolean => selected?.value === item.value,
+        [selected]
+    );
+
+    /** Index of the item that stays in the Tab order while the list is open */
+    const tabStopIndex = useMemo(
+        () => getTabStopIndex(filteredItems.map(item => ({ selected: isSelected(item) }))),
+        [filteredItems, isSelected]
+    );
+
+    const selectItem = useCallback(
+        (item: SelectableItem | undefined): void => {
+            if (!isControlled) {
+                setInnerValue(item);
+            }
+
+            onSelect?.(item);
+        },
+        [isControlled, onSelect]
+    );
+
+    const closeList = useCallback(
+        (): void => {
+            setListVisible(false);
+
+            // The search field shows the caption of a selected item, so a typed search must not outlive the open list
+            if (isNotNullish(selected)) {
+                setSearchValue("");
+            }
+        },
+        [selected]
+    );
+
+    const openList = useCallback(
+        (): void => {
+            if (containerRef.current) {
+                setIsOpenUp(shouldOpenUpward(containerRef.current, filteredItems.length));
+            }
+
+            setListVisible(true);
+        },
+        [filteredItems.length, containerRef]
+    );
+
+    const onSearchChange = useCallback(
+        (value: string): void => {
+            setSearchValue(value);
+
+            if (isNullOrEmpty(value)) {
+                selectItem(undefined);
+            }
+        },
+        [selectItem]
+    );
+
+    const onItemClick = useCallback(
+        (item: SelectableItem): void => {
+            if (disabled) {
+                return;
+            }
+
+            if (selected !== item) {
+                selectItem(item);
+                setSearchValue("");
+            }
+
+            closeList();
+
+            // The list with the picked item gets hidden: the focus would be lost to the page
+            triggerRef.current?.focus();
+        },
+        [disabled, selected, selectItem, closeList, triggerRef]
+    );
+
+    const onTriggerClick = useCallback(
+        (event: MouseEvent<HTMLElement>): void => {
+            if (disabled) {
+                return;
+            }
+
+            const target = event.target as HTMLElement;
+
+            if (isNullish(target)) {
+                return;
+            }
+
+            if (target.classList.contains("bi-plus-lg")) {
+                selectItem(undefined);
+                setSearchValue("");
+            } else if (isListVisible) {
+                closeList();
+            } else {
+                openList();
+            }
+        },
+        [selectItem, disabled, isListVisible, closeList, openList]
+    );
+
+    const onTriggerKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLElement>): void => {
+            if (disabled) {
+                return;
+            }
+
+            if (event.key === "ArrowDown" || event.key === "ArrowUp" || (searchable && event.key === "Enter")) {
+                event.preventDefault();
+
+                if (!isListVisible) {
+                    openList();
+                }
+
+                setPendingFocus(event.key === "ArrowUp" ? "last" : "selected");
+            } else if (event.key === "Escape" && isListVisible) {
+                event.preventDefault();
+
+                closeList();
+            } else if (
+                (event.key === "Delete" || event.key === "Backspace")
+                && deselectable && !searchable && isNotNullish(selected)
+            ) {
+                event.preventDefault();
+
+                selectItem(undefined);
+            }
+        },
+        [disabled, searchable, isListVisible, openList, closeList, deselectable, selected, selectItem]
+    );
+
+    const { handleKeyDown: handleListNavigation } = useKeyboardNavigation({
+        containerRef: listRef,
+        itemSelector: itemListSelector,
+        orientation: "vertical",
+    });
+
+    const onListKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLUListElement>): void => {
+            handleListNavigation(event);
+
+            if (event.defaultPrevented) {
+                return;
+            }
+
+            if (event.key === "Enter" || event.key === " ") {
+                const element = (event.target as HTMLElement).closest<HTMLElement>(itemListSelector);
+
+                if (isNullish(element)) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const item = filteredItems.find(({ value }) => value === element.dataset["dropdownItemValue"]);
+
+                if (isNotNullish(item)) {
+                    onItemClick(item);
+                }
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+
+                closeList();
+                triggerRef.current?.focus();
+            } else if (event.key === "Tab") {
+                closeList();
+            }
+        },
+        [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef]
+    );
+
+    // Runs after the commit that shows the list: a hidden item cannot be focused
+    useEffect(() => {
+        if (!isListVisible || isNullish(pendingFocus)) {
+            return;
+        }
+
+        const elements = listRef.current === null
+            ? []
+            : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemListSelector));
+
+        const target = pendingFocus === "selected"
+            ? (elements.find(element => element.getAttribute("aria-selected") === "true") ?? elements[0])
+            : elements[elements.length - 1];
+
+        target?.focus();
+        setPendingFocus(null);
+    }, [isListVisible, pendingFocus, listRef]);
+
+    useComponentOutsideClick(
+        `[data-dropdown-id="${id}"]`, isListVisible,
+        closeList,
+        hideOnOuterClick,
+    );
+
+    const listboxId = `${id}-listbox`;
+
+    const classNames: string = getClassName([
+        "bbr-dropdown",
+        className,
+        disabled ? "bbr-dropdown--disabled" : "",
+        compact ? "bbr-dropdown--compact" : "",
+        isListVisible ? "is-active" : "",
+        isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
+        isOpenUp ? "is-up" : "",
+        getElementColorClassName(style),
+        "dropdown",
+    ]);
+
+    const labelComponentClassName = getStyleClassName(undefined, validationState);
+
+    const dataAttributes = mapDataAttributes(data);
+
+    const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
+
+    return (
+        <>
+            <div
+                key={id}
+
+                {...dataAttributes}
+
+                title={title}
+                ref={containerRef}
+                data-dropdown-id={id}
+                className={classNames}
+            >
+                <DropdownLabel
+                    id={id}
+                    name={name ?? id}
+                    onFocus={onFocus}
+                    disabled={disabled}
+                    required={required}
+                    autoFocus={autoFocus}
+                    listboxId={listboxId}
+                    caption={placeholder}
+                    ref={mergedTriggerRef}
+                    searchable={searchable}
+                    selectedItem={selected}
+                    onClick={onTriggerClick}
+                    lastSearch={searchValue}
+                    deselectable={deselectable}
+                    onKeyDown={onTriggerKeyDown}
+                    isListVisible={isListVisible}
+                    onSearchChange={onSearchChange}
+                    className={labelComponentClassName}
+                    fieldAriaAttributes={fieldAriaAttributes}
+                />
+                <div className="dropdown-menu">
+                    {filteredItems.length > 0
+                        ? (
+                            <ul
+                                ref={listRef}
+                                role="listbox"
+                                id={listboxId}
+                                onKeyDown={onListKeyDown}
+                                className="dropdown-content"
+                                style={{ maxHeight: listMaxHeight }}
+                            >
+                                {filteredItems.map((item, index) =>
+                                    <DropdownItem
+                                        key={item.id}
+
+                                        item={item}
+                                        onSelect={onItemClick}
+                                        selected={isSelected(item)}
+                                        tabStop={index === tabStopIndex}
+                                    />
+                                )}
+                            </ul>
+                        )
+                        : (
+                            <span className="dropdown-content dropdown-item is-italic has-text-grey">
+                                {isNullOrEmpty(searchValue) ? noDataText : noDataByQuery}
+                            </span>
+                        )}
+                </div>
+            </div>
+
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(id)}
+                validationState={validationState}
+            />
+        </>
+    );
+});
+
+export default DropdownField;

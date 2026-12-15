@@ -11,6 +11,8 @@ import { NotificationItem } from "../..";
 /** Props for the {@link NotificationEntry} component */
 type NotificationEntryProps = {
     item: NotificationItem;
+
+    /** Called with the `id` of the entry when its close button is clicked or the `autoClose` delay passes */
     onClose: (id: string) => void;
 };
 

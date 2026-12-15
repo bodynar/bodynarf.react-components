@@ -2,11 +2,19 @@ import { BaseNotNullableInputElementProps, BlurableElement } from "@bbr/types";
 
 /** Slider/Range component props type */
 export type SliderProps = Omit<BaseNotNullableInputElementProps<number>,
-    | "readonly" | "validationState"
+    | "readonly"
     | "loading" | "placeholder"
-    | "hint" | "autofocus"
-    | "label" | "rounded"
+    | "rounded"
 > & BlurableElement & {
+    /**
+     * Current value. When set, the slider is controlled: the shown value
+     * follows it and changes only when it changes; edits are reported via `onValueChange`.
+     *
+     * When omitted or `undefined` — uncontrolled mode, the value is kept
+     * from `defaultValue` (or `min` when it is not set)
+     */
+    value?: number;
+
     /** Minimum value */
     min?: number;
 

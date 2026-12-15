@@ -1,6 +1,10 @@
-@use "../../../styles/variables";
-
 .bbr-image-viewer {
+    // The backdrop is a button when it closes the viewer
+    .modal-background:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
+    }
+
     &__content {
         position: relative;
         display: flex;
@@ -46,6 +50,14 @@
 
         &--next {
             right: 1rem;
+        }
+    }
+
+    &__close,
+    &__nav {
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
         }
     }
 

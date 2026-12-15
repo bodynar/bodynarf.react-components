@@ -1,36 +1,42 @@
-import { ChangeEvent, FC, useCallback, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FocusEvent, forwardRef, useCallback, useMemo } from "react";
 
-import { generateGuid, getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
+import InternalHint from "@bbr/internalComponent/hint";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { RadioCardGroupProps } from "..";
 
-/** RadioCardGroup — single selection from a set of card-like options */
-const RadioCardGroup: FC<RadioCardGroupProps> = ({
+/**
+ * RadioCardGroup — single selection from a set of card-like options.
+ * `ref` points at the `<input>` of the selected card, or at the first enabled one when nothing is selected
+ */
+const RadioCardGroup = forwardRef<HTMLInputElement, RadioCardGroupProps>(({
     items,
     value,
     defaultValue,
     onChange,
-    name = generateGuid(),
+    name,
+    id,
+    label,
+    ariaLabel,
+    required,
     columns = 1,
     size = ElementSize.Normal,
     style = ElementColor.Primary,
+    hint, validationState,
+    onFocus, onBlur,
 
     className, title, data,
-}) => {
-    const isControlled = isNotNullish(value);
-    const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
-
-    useEffect(() => {
-        if (isControlled) {
-            setInternalValue(value);
-        }
-    }, [value, isControlled]);
+}, ref) => {
+    const elementId = useStableId(id);
+    const [currentValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange: onChange });
 
     // An omitted item value falls back to its label
     const normalizedItems = useMemo(
@@ -39,36 +45,59 @@ const RadioCardGroup: FC<RadioCardGroupProps> = ({
     );
 
     const onValueChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-        const nextValue = event.target.value;
+        setValue(event.target.value);
+    }, [setValue]);
 
-        if (!isControlled) {
-            setInternalValue(nextValue);
-        }
+    // The focus moving between the cards stays inside the group, so it is not a blur of the field
+    const onGroupBlur = useCallback(
+        (event: FocusEvent<HTMLDivElement>) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                onBlur?.(event);
+            }
+        },
+        [onBlur]
+    );
 
-        onChange?.(nextValue);
-    }, [isControlled, onChange]);
+    const groupName = name ?? elementId;
+    const labelId = `${elementId}-label`;
 
-    const currentValue = isControlled ? value : internalValue;
+    const refItemValue = normalizedItems.find(item => item.value === currentValue)?.value
+        ?? normalizedItems.find(item => !item.disabled)?.value;
+
+    const hasMessages = !isNullish(hint) || hasValidationMessages(validationState);
+
+    // A validation state colors the accent red or green, like the border of a text field
+    const accent = getStyleClassName(style, validationState).slice("is-".length);
 
     const containerClassName = getClassName([
         "bbr-radio-card-group",
-        `bbr-radio-card-group--${style}`,
+        `bbr-radio-card-group--${accent}`,
         getSizeClassName(size, ElementSize.Normal),
         className,
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
-    return (
+    const group = (
         <div
             {...dataAttributes}
+            {...fieldAriaAttributes}
 
             title={title}
+            id={elementId}
             role="radiogroup"
             className={containerClassName}
             style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
+
+            aria-label={ariaLabel}
+            aria-required={required || undefined}
+            aria-labelledby={label ? labelId : undefined}
+
+            onFocus={onFocus}
+            onBlur={onGroupBlur}
         >
-            {normalizedItems.map(item => {
+            {normalizedItems.map((item, index) => {
                 const isSelected = item.value === currentValue;
 
                 const cardClassName = getClassName([
@@ -86,11 +115,14 @@ const RadioCardGroup: FC<RadioCardGroupProps> = ({
                         <input
                             type="radio"
 
-                            name={name}
+                            name={groupName}
                             value={item.value}
+                            required={required}
                             checked={isSelected}
                             onChange={onValueChange}
                             disabled={item.disabled}
+                            id={`${elementId}-${index}`}
+                            ref={item.value === refItemValue ? ref : undefined}
 
                             className="bbr-radio-card__input"
                         />
@@ -118,6 +150,43 @@ const RadioCardGroup: FC<RadioCardGroupProps> = ({
             })}
         </div>
     );
-};
+
+    const content = (
+        <>
+            {group}
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(elementId)}
+                validationState={validationState}
+            />
+        </>
+    );
+
+    // Without a label and without messages the group is the root, as it is in the simplest usage
+    if (isNullish(label) && !hasMessages) {
+        return content;
+    }
+
+    // The label names a group of inputs, so it is not bound to any of them with `htmlFor`
+    return (
+        <div
+            className="bbr-field bbr-input field"
+        >
+            {isNullish(label)
+                ? null
+                : (
+                    <div
+                        id={labelId}
+                        className="label"
+                    >
+                        {label}
+                    </div>
+                )}
+            {content}
+        </div>
+    );
+});
+
+RadioCardGroup.displayName = "RadioCardGroup";
 
 export default RadioCardGroup;

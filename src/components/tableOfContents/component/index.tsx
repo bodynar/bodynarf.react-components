@@ -4,6 +4,7 @@ import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { TableOfContentsItem, TableOfContentsProps } from "..";
@@ -88,12 +89,15 @@ const TableOfContents: FC<TableOfContentsProps> = ({
         <nav
             {...dataAttributes}
 
+            aria-label={title}
             className={containerClassName}
         >
             {isNotNullish(title)
-                ? <p className="bbr-toc__title">
-{title}
-                  </p>
+                ? (
+                    <p className="bbr-toc__title">
+                        {title}
+                    </p>
+                )
                 : null
             }
             <ul className="bbr-toc__list">
@@ -113,11 +117,10 @@ const TableOfContents: FC<TableOfContentsProps> = ({
                             style={{ paddingLeft: (item.order ?? 0) * INDENT_PER_LEVEL }}
                         >
                             <a
-                                
-                              href={item.anchor}
-                              className={linkClassName}
-                              onClick={onItemClick(item.anchor)}
-                            
+                                href={item.anchor}
+                                className={linkClassName}
+                                onClick={onItemClick(item.anchor)}
+                                aria-current={isActive ? "location" : undefined}
                             >
                                 {item.label}
                             </a>

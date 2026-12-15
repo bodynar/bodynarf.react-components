@@ -12,6 +12,16 @@ const TooltipExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">Tooltip</h1>
 
+                <p className="block help">
+                    The tooltip opens on hover and on the keyboard focus of the target. While it is shown,
+                    the target is linked to it with <code>aria-describedby</code> — an HTML element carries
+                    the attribute itself, a component like <code>Button</code> gets it on the wrapper around
+                    it — and the box has the <code>tooltip</code> role. <kbd>Escape</kbd> closes it, and only
+                    it: a dialog under the tooltip stays open.{" "}
+                    <code>position</code> takes a <code>TooltipPosition</code> value or the same side as a
+                    string; when there is no room on that side, the tooltip is placed on the opposite one.
+                </p>
+
                 {/* Positions */}
                 <div className="box">
                     <p className="subtitle is-5">Positions</p>
@@ -59,22 +69,38 @@ const TooltipExamples: FC = () => {
                 {/* Close on */}
                 <div className="box">
                     <p className="subtitle is-5">Close Behavior</p>
-                    <div className="is-flex" style={{ gap: "16px" }}>
+                    <p className="help mb-4">
+                        With <code>OutsideClick</code> a click on the target opens the tooltip too, and it
+                        closes when the keyboard focus leaves the target. A target without a focusable element
+                        inside becomes a button of its own: the tag below is a stop in the Tab order with the{" "}
+                        <code>button</code> role. With <code>visible</code> the tooltip is controlled: nothing
+                        changes it by itself — hover, focus, an outside click and <kbd>Escape</kbd> are
+                        reported through <code>onToggle</code>. Without <code>visible</code> a{" "}
+                        <code>Manual</code> tooltip is never shown.
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "16px" }}>
                         <Tooltip closeOn={TooltipCloseOn.MouseLeave}>
                             <Tooltip.Target>
                                 <Button style={ButtonStyle.Default} caption="MouseLeave" onClick={() => {}} />
                             </Tooltip.Target>
-                            <Tooltip.Hint><span>Closes when mouse leaves the target</span></Tooltip.Hint>
+                            <Tooltip.Hint><span>Closes when the cursor or the focus leaves the target</span></Tooltip.Hint>
                         </Tooltip>
 
                         <Tooltip closeOn={TooltipCloseOn.OutsideClick}>
                             <Tooltip.Target>
                                 <Button style={ButtonStyle.Default} caption="OutsideClick" onClick={() => {}} />
                             </Tooltip.Target>
-                            <Tooltip.Hint><span>Closes on click outside tooltip</span></Tooltip.Hint>
+                            <Tooltip.Hint><span>Closes on click outside tooltip and when the focus leaves it</span></Tooltip.Hint>
                         </Tooltip>
 
-                        <Tooltip closeOn={TooltipCloseOn.Manual} visible={visible}>
+                        <Tooltip closeOn={TooltipCloseOn.OutsideClick}>
+                            <Tooltip.Target>
+                                <span className="tag is-info">Click tag</span>
+                            </Tooltip.Target>
+                            <Tooltip.Hint><span>The tag is a button: Tab to it and press Enter</span></Tooltip.Hint>
+                        </Tooltip>
+
+                        <Tooltip closeOn={TooltipCloseOn.Manual} visible={visible} onToggle={setVisible}>
                             <Tooltip.Target>
                                 <Button style={ButtonStyle.Primary} caption={visible ? "Hide tooltip" : "Show tooltip"} onClick={() => setVisible(v => !v)} />
                             </Tooltip.Target>
@@ -131,6 +157,10 @@ const TooltipExamples: FC = () => {
                 {/* Wrapping different elements */}
                 <div className="box">
                     <p className="subtitle is-5">Wrap Any Element</p>
+                    <p className="help mb-4">
+                        The input takes the focus by itself, so its tooltip opens from the keyboard too. The
+                        tag cannot: its tooltip opens by the mouse only.
+                    </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "24px" }}>
                         <Tooltip>
                             <Tooltip.Target>

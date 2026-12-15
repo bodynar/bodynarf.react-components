@@ -78,6 +78,15 @@ const ImageViewerAndMenuExamples: FC = () => {
                 {/* ── ImageViewer ──────────────────────────────────────── */}
                 <h1 className="title is-3">ImageViewer</h1>
 
+                <p className="block help">
+                    The viewer is rendered at the end of <code>body</code>: the page behind it does not scroll,{" "}
+                    <kbd>Tab</kbd> stays inside and after the viewer closes the focus returns to the element that
+                    opened it. <kbd>←</kbd> and <kbd>→</kbd> switch the images, <kbd>Escape</kbd> closes the
+                    viewer. The close and arrow buttons and the viewer itself are named for screen readers by{" "}
+                    <code>closeLabel</code>, <code>previousLabel</code>, <code>nextLabel</code> and{" "}
+                    <code>ariaLabel</code>.
+                </p>
+
                 {/* Single image */}
                 <div className="box">
                     <p className="subtitle is-5">Single image</p>
@@ -95,16 +104,24 @@ const ImageViewerAndMenuExamples: FC = () => {
                 {/* Gallery */}
                 <div className="box">
                     <p className="subtitle is-5">Gallery (3 images)</p>
-                    <p className="help mb-4">Click a thumbnail to open the viewer at that image.</p>
+                    <p className="help mb-4">
+                        Click a thumbnail to open the viewer at that image — or reach it by <kbd>Tab</kbd> and
+                        press <kbd>Enter</kbd>. After the viewer closes the focus returns to the thumbnail.
+                    </p>
                     <div className="is-flex" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
                         {gallery.map((img, idx) => (
-                            <img
+                            <button
                                 key={idx}
-                                src={img.src}
-                                alt={img.alt}
-                                style={{ width: 120, height: 80, objectFit: "cover", cursor: "pointer", borderRadius: 4 }}
+                                type="button"
+                                style={{ padding: 0, border: 0, background: "none", cursor: "pointer", borderRadius: 4 }}
                                 onClick={() => { setInitIndex(idx); setGalleryOpen(true); }}
-                            />
+                            >
+                                <img
+                                    src={img.src}
+                                    alt={img.alt}
+                                    style={{ width: 120, height: 80, objectFit: "cover", display: "block", borderRadius: 4 }}
+                                />
+                            </button>
                         ))}
                     </div>
                     <div className="buttons mt-4">
@@ -136,7 +153,7 @@ const ImageViewerAndMenuExamples: FC = () => {
                     <p className="subtitle is-5">Navigation menu with sections</p>
                     <p className="help mb-4">
                         Controlled via <code>activeItemId</code> / <code>onItemClick</code>.
-                        "Billing" is disabled.
+                        "Billing" is disabled. The active item reports itself with <code>aria-current="page"</code>.
                     </p>
                     <div className="columns">
                         <div className="column is-narrow" style={{ minWidth: 220 }}>

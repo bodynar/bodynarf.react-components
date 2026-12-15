@@ -5,6 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { NotificationContainerProps } from "..";
@@ -39,8 +40,13 @@ const NotificationContainer: FC<NotificationContainerProps> & {
 
         const handleClose = ctx.remove;
 
+        // The container is the single live region of the stack: it is mounted before any entry appears,
+        // and nested live regions (a `role="status"` per entry) are announced twice by some screen readers
         return (
-            <div className={containerClassName}>
+            <div
+                aria-live="polite"
+                className={containerClassName}
+            >
                 {visibleItems.map(item => (
                     <NotificationEntry
 

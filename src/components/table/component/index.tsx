@@ -6,6 +6,7 @@ import { mapDataAttributes } from "@bbr/utils";
 import CheckBox from "@bbr/components/primitives/checkbox";
 
 import { TableProps } from "..";
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import TableHeader from "../components/heading";

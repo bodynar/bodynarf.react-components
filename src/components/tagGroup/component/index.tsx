@@ -6,6 +6,7 @@ import { ElementColor, ElementSize } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 import Tag from "@bbr/components/tag";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { TagGroupProps } from "..";
@@ -77,6 +78,7 @@ const TagGroup: FC<TagGroupProps> = ({
     ]);
 
     return (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the click only moves the focus to the field inside, which is reached by Tab
         <div
             {...dataAttributes}
 

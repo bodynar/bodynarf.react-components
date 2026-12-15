@@ -72,4 +72,21 @@
             margin-bottom: 0;
         }
     }
+
+    /* The arrow of the label with chips is a real button: it takes the place of the arrow icon of the default label */
+    &__chips-toggle {
+        display: inline-flex;
+        align-items: center;
+        margin-left: auto;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
 }

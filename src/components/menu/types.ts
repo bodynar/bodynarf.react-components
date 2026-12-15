@@ -9,8 +9,9 @@ export type MenuItemConfig = {
     label: string;
 
     /**
-     * Navigation href.
-     * When provided, the item renders as an `<a>` tag.
+     * Navigation address of the item.
+     * The item is always an `<a>`: with `href` the browser navigates to the address, without it the link points
+     * to `#`, the click is prevented and only `onItemClick` is called
      */
     href?: string;
 
@@ -40,13 +41,13 @@ export type MenuProps = BaseElementProps & ClickableElement & {
 
     /**
      * ID of the currently active item.
-     * The matching item will receive the `is-active` class.
+     * The matching item receives the `is-active` class and reports itself with `aria-current="page"`
      */
     activeItemId?: string;
 
     /**
-     * Callback fired when a non-disabled item is clicked.
-     * Receives the `id` of the clicked item.
+     * Item click handler.
+     * Receives the `id` of the activated item: by a click or by Enter on the focused link. Disabled items are skipped
      */
     onItemClick?: (id: string) => void;
 };

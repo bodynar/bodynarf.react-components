@@ -1,6 +1,6 @@
-import { CSSProperties, ReactNode } from "react";
+import { ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import { BaseElementProps, LayoutElement } from "@bbr/types";
 
 /** Stack component props */
 export type StackProps = BaseElementProps & {
@@ -17,14 +17,14 @@ export type StackProps = BaseElementProps & {
      * item has its own width
      * @default "stretch"
      */
-    align?: CSSProperties["alignItems"];
+    align?: LayoutElement["align"];
 
     /**
      * Gap between the items (`gap`).
      * A string is any CSS value used as is, a number is the gap in rem (`1` is `1rem`)
      * @default "1rem"
      */
-    gap?: string | number;
+    gap?: LayoutElement["gap"];
 
     /**
      * Items distribution on the main axis (`justify-content`).
@@ -34,7 +34,7 @@ export type StackProps = BaseElementProps & {
      * With `reverse` it counts from the bottom edge: `flex-start` puts the items at the bottom
      * @default "flex-start"
      */
-    justify?: CSSProperties["justifyContent"];
+    justify?: LayoutElement["justify"];
 
     /**
      * Lay the items out from the bottom of the stack (`flex-direction: column-reverse`): the first

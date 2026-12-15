@@ -12,6 +12,9 @@ const PopoverAndDateRangePickerExamples: FC = () => {
     const [range1, setRange1] = useState<DateRange>({ start: undefined, end: undefined });
     const [range2, setRange2] = useState<DateRange>({ start: new Date(2026, 3, 5), end: new Date(2026, 3, 18) });
     const [range3, setRange3] = useState<DateRange>({ start: undefined, end: undefined });
+    const [range4, setRange4] = useState<DateRange>({ start: undefined, end: undefined });
+    const [range5, setRange5] = useState<DateRange>({ start: undefined, end: undefined });
+    const [range6, setRange6] = useState<DateRange>({ start: undefined, end: undefined });
 
     return (
         <section className="section">
@@ -99,7 +102,8 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                     <p className="help mb-4">
                         <code>trigger="hover"</code>: the panel opens when the cursor is over the trigger
                         and closes when it leaves both the trigger and the panel.
-                        A click on the trigger does nothing.
+                        A click on the trigger does nothing. The keyboard focus on the trigger opens it as well:
+                        it closes when both the cursor and the focus have left the trigger and the panel.
                     </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "4rem", flexWrap: "wrap" }}>
                         <Popover trigger={PopoverTriggerType.Hover} width={280}>
@@ -168,7 +172,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                     <p className="subtitle is-5">Width</p>
                     <p className="help mb-4">
                         <code>width</code>: a number is the width in pixels, a string is a CSS value.
-                        Without it the panel is as wide as its content.
+                        Without it the panel is as wide as its content, but not narrower than 160px.
                     </p>
                     <div className="is-flex" style={{ gap: "1rem", flexWrap: "wrap" }}>
                         <Popover width={280}>
@@ -203,10 +207,53 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                                 <button type="button" className="button is-light">default</button>
                             </Popover.Trigger>
                             <Popover.Content>
-                                <p>Fixed width of 280 pixels: a long text wraps inside the panel instead of making it wider.</p>
+                                <p>Without <code>width</code> the panel is as wide as its content, but not narrower than 160px.</p>
                             </Popover.Content>
                         </Popover>
                     </div>
+                </div>
+
+                {/* Keyboard */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard</p>
+                    <p className="help mb-4">
+                        The trigger is a real button here: <kbd>Tab</kbd> to it, <kbd>Enter</kbd> or <kbd>Space</kbd>
+                        opens the panel and moves the focus into it; the button reports the state through
+                        <code>aria-expanded</code> and, while the panel is open, <code>aria-controls</code>.
+                        <kbd>Esc</kbd> closes the panel, and the focus comes back to the trigger when it was inside.
+                        <kbd>Tab</kbd> past the last control of the panel closes it and moves the focus on from the
+                        trigger, as if the panel took no place in the Tab order; <kbd>Shift</kbd> + <kbd>Tab</kbd>
+                        from the first control returns to the trigger. Opened with a mouse click, the panel gets no
+                        focus: it is rendered at the end of the page, so <kbd>Tab</kbd> from the trigger goes to the
+                        next element of the page.
+                    </p>
+                    <Popover>
+                        <Popover.Trigger>
+                            <button type="button" className="button is-primary is-light">Open with Enter</button>
+                        </Popover.Trigger>
+                        <Popover.Content>
+                            <div className="p-3" style={{ minWidth: 200 }}>
+                                <p className="mb-2">A panel with two controls inside</p>
+                                <div className="buttons">
+                                    <button type="button" className="button is-small is-light">First</button>
+                                    <button type="button" className="button is-small is-light">Second</button>
+                                </div>
+                            </div>
+                        </Popover.Content>
+                    </Popover>
+                    <p className="help mt-4 mb-2">
+                        A trigger that cannot take the focus by itself, like this tag, is wrapped into a button by
+                        the component: the wrapper gets <code>role="button"</code>, a place in the Tab order and the
+                        same Enter / Space activation.
+                    </p>
+                    <Popover>
+                        <Popover.Trigger>
+                            <span className="tag is-medium is-info">Text trigger</span>
+                        </Popover.Trigger>
+                        <Popover.Content>
+                            <p>Tab to the tag and press Enter: the focus stays on it, as the panel has no controls.</p>
+                        </Popover.Content>
+                    </Popover>
                 </div>
 
                 {/* ── DateRangePicker ──────────────────────────────────── */}
@@ -278,7 +325,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                             placeholder: "Выберите период",
                             separator: " — ",
                             pendingSuffix: "...",
-                            clearAriaLabel: "ОчиÑтить",
+                            clearAriaLabel: "Очистить",
                         }}
                     />
                 </div>
@@ -291,6 +338,44 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                         value={{ start: undefined, end: undefined }}
                         minDate={new Date(Date.now() - 7 * 86400000)}
                         maxDate={new Date(Date.now() + 7 * 86400000)}
+                    />
+                </div>
+
+                {/* Keyboard and labels */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard and labels</p>
+                    <p className="help mb-4">
+                        The label is a button: <kbd>Tab</kbd> to it, <kbd>Enter</kbd> or <kbd>Space</kbd> opens the
+                        calendar and moves the focus into it. The button carries <code>aria-expanded</code> and,
+                        while the calendar is open, <code>aria-controls</code>. <kbd>Esc</kbd> closes the calendar
+                        and returns the focus to the label; <kbd>Tab</kbd> past the last control of the calendar
+                        closes it and moves the focus on from the label. The month and the year in the header of the
+                        calendar open their own pickers, as on the Calendar page.
+                    </p>
+                    <DateRangePicker value={range4} onChange={setRange4} />
+                    <p className="help mt-4 mb-2">
+                        The clear (×) button stands outside the trigger, so pressing it does not open the calendar.
+                        Its accessible name comes from <code>labelConfig.clearAriaLabel</code>; without it the name
+                        is &quot;Clear range&quot;.
+                    </p>
+                    <DateRangePicker
+                        value={range5}
+                        onChange={setRange5}
+                        labelConfig={{ clearAriaLabel: "Remove the dates" }}
+                    />
+                </div>
+
+                {/* Calendar always visible */}
+                <div className="box">
+                    <p className="subtitle is-5">Calendar always visible</p>
+                    <p className="help mb-4">
+                        <code>{"asPopover={false}"}</code> renders the calendar below the label for good, without the
+                        popover; the label is plain text then and the clear (×) button stays next to it.
+                    </p>
+                    <DateRangePicker
+                        asPopover={false}
+                        value={range6}
+                        onChange={setRange6}
                     />
                 </div>
             </div>

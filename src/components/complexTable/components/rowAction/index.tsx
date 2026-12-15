@@ -13,28 +13,30 @@ type ComplexTableRowActionProps = {
     action: ComplexTableAction;
 };
 
-/** Table row action icon */
+/** Table row action button */
 const ComplexTableRowAction: FC<ComplexTableRowActionProps> = ({ itemId, action }) => {
-    const { onClick, ...iconProps } = action;
+    const { onClick, title, ariaLabel, ...iconProps } = action;
 
     const handleClick = useCallback(
-        () => onClick(itemId),
+        (event: MouseEvent<HTMLButtonElement>) => {
+            // The action is not a row click
+            event.stopPropagation();
+
+            onClick(itemId);
+        },
         [onClick, itemId],
     );
 
-    const handleWrapperClick = useCallback(
-        (event: MouseEvent) => event.stopPropagation(),
-        [],
-    );
-
     return (
-        <span onClick={handleWrapperClick}>
-            <Icon
-                {...iconProps}
-
-                onClick={handleClick}
-            />
-        </span>
+        <button
+            type="button"
+            title={title}
+            onClick={handleClick}
+            aria-label={ariaLabel ?? title}
+            className="bbr-complex-table__row-action"
+        >
+            <Icon {...iconProps} />
+        </button>
     );
 };
 

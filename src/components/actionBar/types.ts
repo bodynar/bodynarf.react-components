@@ -29,7 +29,8 @@ export type ActionBarProps =
     & {
         /**
          * Is the panel visible.
-         * Hidden panel is not unmounted, so the exit transition is played.
+         * A hidden panel is not unmounted, so the exit transition is played; it is `inert`
+         * and `visibility: hidden`, so its buttons are out of the Tab order and the accessibility tree.
          */
         open: boolean;
 
@@ -42,12 +43,19 @@ export type ActionBarProps =
         /** Show the close (×) button. Defaults to `true`. */
         closable?: boolean;
 
+        /**
+         * Title of the close (×) button.
+         * Works only with `closable` (the default)
+         * @default "Close"
+         */
+        closeLabel?: string;
+
         /** Screen edge to pin the panel to. Defaults to `bottom`. */
         position?: ActionBarPosition;
 
         /**
-         * Called when the close (×) button is clicked.
-         * The button is rendered only when {@link ActionBarProps.closable} is `true`.
+         * Called without arguments when the close (×) button is clicked.
+         * Works only with `closable`: the button is rendered only when {@link ActionBarProps.closable} is `true`.
          */
         onClose?: () => void;
     };

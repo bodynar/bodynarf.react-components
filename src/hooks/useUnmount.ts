@@ -2,30 +2,43 @@ import { DependencyList, useEffect, useRef } from "react";
 
 import { ActionFn } from "@bodynarf/utils";
 
+const emptyDependencies: DependencyList = [];
+
 /**
- * Run cleanup function only on component unmount
+ * Runs the cleanup function when the component unmounts.
+ * On a dependencies change the function is only remembered, to be run at the unmount with the current closure
  * @param cleanFn Cleanup function
  * @param dependencies Hook dependencies
  */
 export const useUnmount = (
     cleanFn: ActionFn,
-    dependencies: DependencyList = []
+    dependencies: DependencyList = emptyDependencies
 ) => {
-    const isUnmountRef = useRef(false);
+    const isMountedRef = useRef(false);
+    const cleanFnRef = useRef(cleanFn);
 
     useEffect(() => {
+        cleanFnRef.current = cleanFn;
+    });
+
+    useEffect(() => {
+        isMountedRef.current = true;
+
         return () => {
-            isUnmountRef.current = true;
+            isMountedRef.current = false;
         };
     }, []);
 
     useEffect(() => {
         return () => {
-            if (!isUnmountRef.current) {
-                return;
-            }
-
-            cleanFn();
+            // The cleanup also runs before the re-run of the effect and in the StrictMode simulated unmount,
+            // both followed by a re-mount in the same task: only a real unmount leaves the component unmounted
+            queueMicrotask(() => {
+                if (!isMountedRef.current) {
+                    cleanFnRef.current();
+                }
+            });
         };
-    }, [cleanFn, dependencies]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, dependencies);
 };

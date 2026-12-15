@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement } from "@bbr/types";
+import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Multiline textual input component props type */
 export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rounded">
@@ -12,6 +12,8 @@ export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rou
         rows?: number;
     }
     & ElementWithAddons
+    // `pattern` is left out: a `<textarea>` ignores it
+    & Pick<TextFieldElement, "autoComplete" | "inputMode">
     & {
         /**
          * Current value of the field. Makes the component controlled: the

@@ -1,5 +1,5 @@
-@use "../../../styles/variables";
-
+// The panel is rendered in a portal at the end of <body>: its coordinates come from the component,
+// and the side modifiers on it name the side the panel has really taken
 .bbr-popover {
     position: relative;
     display: inline-flex;
@@ -7,17 +7,102 @@
     &__trigger {
         display: inline-flex;
         cursor: pointer;
+
+        // The wrapper works as a button when nothing inside it takes the keyboard focus
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 
     &__panel {
-        position: absolute;
-        z-index: 200;
+        position: fixed;
+        max-width: calc(100vw - 16px);
+        min-width: var(--bbr-popover-min-width, 160px);
+        width: var(--bbr-popover-width, auto);
         background: var(--bbr-white);
         border: 1px solid var(--bbr-grey-lighter);
         border-radius: 6px;
         box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 12%, transparent);
-        min-width: var(--bbr-popover-min-width, 160px);
-        width: var(--bbr-popover-width, auto);
+
+        // Not enough room for the whole panel: its content scrolls, and the arrow would be cut off
+        &--limited {
+            overflow: auto;
+
+            > .bbr-popover__arrow {
+                display: none;
+            }
+        }
+
+        // ── Position variants ────────────────────────────────────────────
+        // The arrow points at the center of the trigger: the offset comes from the component
+
+        &.bbr-popover--bottom .bbr-popover__arrow {
+            top: -5px;
+            left: clamp(12px, var(--bbr-popover-arrow-offset, 50%), calc(100% - 12px));
+            transform: translateX(-50%) rotate(45deg);
+            border-bottom: none;
+            border-right: none;
+        }
+
+        &.bbr-popover--top .bbr-popover__arrow {
+            bottom: -5px;
+            left: clamp(12px, var(--bbr-popover-arrow-offset, 50%), calc(100% - 12px));
+            transform: translateX(-50%) rotate(45deg);
+            border-top: none;
+            border-left: none;
+        }
+
+        &.bbr-popover--right .bbr-popover__arrow {
+            top: clamp(12px, var(--bbr-popover-arrow-offset, 50%), calc(100% - 12px));
+            left: -5px;
+            transform: translateY(-50%) rotate(45deg);
+            border-top: none;
+            border-right: none;
+        }
+
+        &.bbr-popover--left .bbr-popover__arrow {
+            top: clamp(12px, var(--bbr-popover-arrow-offset, 50%), calc(100% - 12px));
+            right: -5px;
+            transform: translateY(-50%) rotate(45deg);
+            border-bottom: none;
+            border-left: none;
+        }
+
+        // With the hover trigger the gap between the trigger and the panel is a part
+        // of the panel: the cursor crosses it without leaving the popover
+        &.bbr-popover--hover::before {
+            content: "";
+            position: absolute;
+        }
+
+        &.bbr-popover--hover.bbr-popover--bottom::before {
+            top: -9px;
+            left: 0;
+            right: 0;
+            height: 10px;
+        }
+
+        &.bbr-popover--hover.bbr-popover--top::before {
+            bottom: -9px;
+            left: 0;
+            right: 0;
+            height: 10px;
+        }
+
+        &.bbr-popover--hover.bbr-popover--right::before {
+            top: 0;
+            bottom: 0;
+            left: -9px;
+            width: 10px;
+        }
+
+        &.bbr-popover--hover.bbr-popover--left::before {
+            top: 0;
+            bottom: 0;
+            right: -9px;
+            width: 10px;
+        }
     }
 
     &__arrow {
@@ -31,106 +116,5 @@
 
     &__content {
         padding: 0.75rem 1rem;
-    }
-
-    // ── Position variants ────────────────────────────────────────────────
-
-    &--bottom {
-        .bbr-popover__panel {
-            top: calc(100% + 8px);
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .bbr-popover__arrow {
-            top: -5px;
-            left: 50%;
-            transform: translateX(-50%) rotate(45deg);
-            border-bottom: none;
-            border-right: none;
-        }
-    }
-
-    &--top {
-        .bbr-popover__panel {
-            bottom: calc(100% + 8px);
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .bbr-popover__arrow {
-            bottom: -5px;
-            left: 50%;
-            transform: translateX(-50%) rotate(45deg);
-            border-top: none;
-            border-left: none;
-        }
-    }
-
-    &--right {
-        .bbr-popover__panel {
-            left: calc(100% + 8px);
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .bbr-popover__arrow {
-            left: -5px;
-            top: 50%;
-            transform: translateY(-50%) rotate(45deg);
-            border-top: none;
-            border-right: none;
-        }
-    }
-
-    &--left {
-        .bbr-popover__panel {
-            right: calc(100% + 8px);
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .bbr-popover__arrow {
-            right: -5px;
-            top: 50%;
-            transform: translateY(-50%) rotate(45deg);
-            border-bottom: none;
-            border-left: none;
-        }
-    }
-
-    // With the hover trigger the gap between the trigger and the panel is a part
-    // of the panel: the cursor crosses it without leaving the popover
-    &--hover .bbr-popover__panel::before {
-        content: "";
-        position: absolute;
-    }
-
-    &--hover.bbr-popover--bottom .bbr-popover__panel::before {
-        top: -9px;
-        left: 0;
-        right: 0;
-        height: 10px;
-    }
-
-    &--hover.bbr-popover--top .bbr-popover__panel::before {
-        bottom: -9px;
-        left: 0;
-        right: 0;
-        height: 10px;
-    }
-
-    &--hover.bbr-popover--right .bbr-popover__panel::before {
-        left: -9px;
-        top: 0;
-        bottom: 0;
-        width: 10px;
-    }
-
-    &--hover.bbr-popover--left .bbr-popover__panel::before {
-        right: -9px;
-        top: 0;
-        bottom: 0;
-        width: 10px;
     }
 }

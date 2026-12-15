@@ -197,6 +197,9 @@ const SkeletonAndNotificationExamples: FC = () => {
                     <p className="help mb-4">
                         Colored buttons push a toast. Auto-close is 4 s.
                         The persistent one (last button) has no auto-close and must be dismissed manually.
+                        The container is a single live region (<code>aria-live="polite"</code>): a new notification
+                        is announced when it appears. The × button of an entry is named by{" "}
+                        <code>dismissLabel</code> of the item, <code>Dismiss</code> by default.
                     </p>
 
                     {/* Position selector */}

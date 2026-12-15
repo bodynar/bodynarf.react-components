@@ -1,15 +1,34 @@
-import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useState } from "react";
+import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
+
+import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 
 import Icon from "@bbr/components/icon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { DropdownMenuItem, DropdownMenuProps } from "..";
 
-/** Dropdown menu — popover based list of actions */
+/** Selector of the clickable items of the menu, in the DOM order */
+const itemSelector = ".bbr-dropdown-menu__item";
+
+const enabledItemSelector = `${itemSelector}:not(.is-disabled)`;
+
+const isClickable = (item: DropdownMenuItem): boolean => isNullish(item.type) || item.type === "item";
+
+/** Which end of the menu takes the focus when it opens */
+type OpeningItem = "first" | "last";
+
+/**
+ * Dropdown menu — popover based list of actions.
+ * The menu follows the WAI-ARIA menu pattern: the arrow keys, Home and End move between the items,
+ * Enter or Space activates the item, Escape closes the menu and returns the focus to the trigger.
+ * ArrowDown and ArrowUp on the trigger open the menu with the focus on its first or last item,
+ * Tab closes the menu and moves the focus on from the trigger
+ */
 const DropdownMenu: FC<DropdownMenuProps> = ({
     items, trigger,
     position = PopoverPosition.Bottom,
@@ -44,11 +63,70 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         item.onClick?.();
     }, []);
 
+    const menuRef = useElementRef<HTMLUListElement>();
+
+    // Index of the item that stays in the Tab order; until the user picks one — the first enabled item
+    const [focusedIndex, setFocusedIndex] = useState<number>();
+
+    // Which end of the menu takes the focus when it opens: set by the key that opened it
+    const openingItemRef = useRef<OpeningItem>("first");
+
+    const { handleKeyDown } = useKeyboardNavigation({
+        containerRef: menuRef,
+        itemSelector,
+        orientation: "vertical",
+        loop: true,
+    });
+
+    const focusItem = useCallback((position: OpeningItem) => {
+        const items = menuRef.current?.querySelectorAll<HTMLElement>(enabledItemSelector);
+
+        if (isNullish(items) || items.length === 0) {
+            return;
+        }
+
+        (position === "last" ? items[items.length - 1] : items[0]).focus({ preventScroll: true });
+    }, [menuRef]);
+
+    // The focus goes to the first enabled item when the menu opens
+    useEffect(() => {
+        if (visible) {
+            focusItem(openingItemRef.current);
+        }
+    }, [visible, focusItem]);
+
+    // ArrowDown on the trigger opens the menu and brings the focus to its first item, ArrowUp — to the last one
+    const onTriggerKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+            return;
+        }
+
+        event.preventDefault();
+
+        const openingItem: OpeningItem = event.key === "ArrowDown" ? "first" : "last";
+
+        openingItemRef.current = openingItem;
+
+        if (visible) {
+            focusItem(openingItem);
+        } else {
+            onPopoverToggle(true);
+        }
+    }, [visible, focusItem, onPopoverToggle]);
+
+    const clickableItems = items.filter(isClickable);
+    const clickableIndexes = new Map(clickableItems.map((item, index) => [item.key, index]));
+    const tabStopIndex = focusedIndex ?? getTabStopIndex(clickableItems);
+
     const renderItem = (item: DropdownMenuItem): ReactNode => {
         switch (item.type) {
             case "separator":
                 return (
-                    <li key={item.key}>
+                    <li
+                        key={item.key}
+
+                        role="presentation"
+                    >
                         <hr />
                     </li>
                 );
@@ -58,6 +136,7 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
                     <li
                         key={item.key}
 
+                        role="presentation"
                         className="bbr-dropdown-menu__header"
                     >
                         {item.label}
@@ -71,6 +150,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
                         item={item}
                         onClick={onItemClick}
+                        isTabStop={clickableIndexes.get(item.key) === tabStopIndex}
+                        onFocus={() => setFocusedIndex(clickableIndexes.get(item.key))}
                     />
                 );
         }
@@ -89,13 +170,18 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
             onToggle={onPopoverToggle}
 
         >
-            <Popover.Trigger>
+            <Popover.Trigger
+                popupRole="menu"
+                onKeyDown={onTriggerKeyDown}
+            >
                 {trigger}
             </Popover.Trigger>
             <Popover.Content className="bbr-dropdown-menu__container">
                 <ul
                     role="menu"
 
+                    ref={menuRef}
+                    onKeyDown={handleKeyDown}
                     className="bbr-dropdown-menu"
                 >
                     {items.map(renderItem)}
@@ -110,12 +196,18 @@ type MenuItemProps = {
     /** Menu entry to render */
     item: DropdownMenuItem;
 
+    /** Whether the item is the one that stays in the Tab order */
+    isTabStop: boolean;
+
+    /** Called when the item takes the focus */
+    onFocus: () => void;
+
     /** Called when the item is activated */
     onClick: (item: DropdownMenuItem) => void;
 };
 
 /** A single clickable dropdown menu entry */
-const MenuItem: FC<MenuItemProps> = ({ item, onClick }) => {
+const MenuItem: FC<MenuItemProps> = ({ item, isTabStop, onFocus, onClick }) => {
     const elClassName = getClassName([
         "bbr-dropdown-menu__item",
         item.disabled ? "is-disabled" : "",
@@ -136,8 +228,9 @@ const MenuItem: FC<MenuItemProps> = ({ item, onClick }) => {
                 title={item.title}
                 className={elClassName}
                 aria-disabled={item.disabled}
-                tabIndex={item.disabled ? -1 : 0}
+                tabIndex={item.disabled || !isTabStop ? -1 : 0}
 
+                onFocus={item.disabled ? undefined : onFocus}
                 onKeyDown={item.disabled ? undefined : onKeyDown}
                 onClick={item.disabled ? undefined : () => onClick(item)}
 

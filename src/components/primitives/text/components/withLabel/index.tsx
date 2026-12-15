@@ -1,9 +1,10 @@
-import { ChangeEvent, FC, useCallback } from "react";
+import { ChangeEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
@@ -14,26 +15,29 @@ type TextWithLabelProps =
     & Required<Pick<TextProps, "label">>;
 
 /** Textual input with describing label */
-const TextWithLabel: FC<TextWithLabelProps> = ({
+const TextWithLabel = forwardRef<HTMLInputElement, TextWithLabelProps>(({
     onValueChange = emptyFn, readonly, disabled, defaultValue, value, validationState,
-    name = generateGuid(),
+    name, id, required,
     size = ElementSize.Normal, style,
     rounded = false, loading = false, autoFocus = false,
     label, placeholder,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
+    autoComplete, pattern, inputMode,
+    onBlur, onFocus,
+    onKeyDown, onKeyUp,
 
     className, title, data,
     hint,
     addonLeft, addonRight,
-}) => {
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.value),
-        [onValueChange]
-    );
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
 
-    const isControlled = isNotNullish(value);
+    const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
+
+    const onChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => setValue(event.target.value),
+        [setValue]
+    );
 
     const elClassName = getClassName([
         className,
@@ -52,33 +56,40 @@ const TextWithLabel: FC<TextWithLabelProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     return (
         <ComponentWithLabel
-            id={name}
             size={size}
             label={label}
+            id={elementId}
         >
             {renderControlWithAddons(
                 <div className={inputContainerClassName}>
                     <input
                         {...dataAttributes}
+                        {...fieldAriaAttributes}
 
-                        id={name}
+                        ref={ref}
                         type="text"
-                        name={name}
                         title={title}
+                        id={elementId}
                         onBlur={onBlur}
+                        name={inputName}
                         onKeyUp={onKeyUp}
+                        onFocus={onFocus}
+                        pattern={pattern}
                         readOnly={readonly}
+                        required={required}
                         disabled={disabled}
                         onChange={onChange}
                         onKeyDown={onKeyDown}
+                        inputMode={inputMode}
                         autoFocus={autoFocus}
                         className={elClassName}
+                        value={shownValue ?? ""}
                         placeholder={placeholder}
-                        value={isNotNullish(value) ? value : undefined}
-                        defaultValue={isControlled ? undefined : defaultValue}
+                        autoComplete={autoComplete}
                     />
                 </div>,
                 addonLeft,
@@ -86,10 +97,13 @@ const TextWithLabel: FC<TextWithLabelProps> = ({
             )}
             <InternalHint
                 hint={hint}
+                id={getFieldHintId(elementId)}
                 validationState={validationState}
             />
         </ComponentWithLabel>
     );
-};
+});
+
+TextWithLabel.displayName = "TextWithLabel";
 
 export default TextWithLabel;

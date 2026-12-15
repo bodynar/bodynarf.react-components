@@ -10,6 +10,7 @@ import {
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
+import { useStableId } from "@bbr/hooks";
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import {
@@ -24,6 +25,7 @@ import {
     getMeterRatio,
 } from "../arc";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import CircularMeterSections from "../components/sections";
@@ -54,6 +56,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
 }) => {
     const svgRef = useRef<SVGSVGElement>(null);
     const draggingRef = useRef(false);
+    const labelId = useStableId();
 
     const pct = useMemo(() => getMeterRatio(value, min, max), [value, min, max]);
 
@@ -125,6 +128,9 @@ const CircularMeter: FC<CircularMeterProps> = ({
 
     const interactive = !readonly && isNotNullish(onChange);
 
+    // Only an interactive meter is a slider; a read-only one is a progress bar
+    const meterRole = interactive ? "slider" : "progressbar";
+
     // The interactive arc is always filled from the top and keeps the whole ring to itself
     const visibleSections = readonly ? sections : undefined;
 
@@ -141,23 +147,27 @@ const CircularMeter: FC<CircularMeterProps> = ({
     const trackStyle: CSSProperties | undefined = isNotNullish(trackColor) ? { stroke: trackColor } : undefined;
     const dashOffset = CIRCUMFERENCE * (1 - pct);
 
+    // The arc is cut at the edges of the range: assistive technology gets the value it shows
+    const shown = clamp(value, min, max);
+
     return (
         <svg
             {...dataAttributes}
 
             ref={svgRef}
-            role="slider"
+            role={meterRole}
             style={rootStyle}
             aria-valuemin={min}
             aria-valuemax={max}
             viewBox="0 0 100 100"
-            aria-valuenow={value}
+            aria-valuenow={shown}
             onKeyDown={onKeyDown}
             onPointerUp={stopDrag}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             className={containerClassName}
             tabIndex={interactive ? 0 : undefined}
+            aria-labelledby={label ? labelId : undefined}
         >
             {title ? (
                 <title>
@@ -213,6 +223,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 ? (
                     <text
                         x={CENTER}
+                        id={labelId}
                         y={CENTER + 16}
                         textAnchor="middle"
                         dominantBaseline="central"

@@ -84,7 +84,8 @@ const ActionBarExamples: FC = () => {
                 <p className="block help">
                     A fixed-position floating panel with actions, e.g. for rows selected in a table.
                     Select items below — the panel appears with a counter and the configured actions.
-                    It is not unmounted when hidden, so the exit transition is played too.
+                    It is not unmounted when hidden, so the exit transition is played too. While hidden the
+                    panel is <code>inert</code>: its buttons are out of the Tab order until it is shown again.
                 </p>
 
                 <div className="box">
@@ -174,6 +175,7 @@ const ActionBarExamples: FC = () => {
                     position={position}
                     size={size}
                     closable={closable}
+                    closeLabel="Clear the selection"
                     content={<span><strong>{selected.length}</strong> item(s) selected</span>}
                     actions={actions}
                     onClose={() => { setSelected([]); setLastAction("close"); }}

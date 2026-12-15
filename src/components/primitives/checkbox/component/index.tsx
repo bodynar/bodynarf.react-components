@@ -1,31 +1,39 @@
-import { ChangeEvent, FC, useCallback, useRef, useEffect } from "react";
+import { ChangeEvent, forwardRef, useCallback, useEffect } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { useElementRef, useMergeRefs, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
+import InternalHint from "@bbr/internalComponent/hint";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { CheckBoxProps } from "../..";
 
-// todo: https://justboil.github.io/bulma-checkbox/
-/** Boolean input component */
-const CheckBox: FC<CheckBoxProps> = ({
+/** Boolean input component. `ref` points at the `<input>` element */
+const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(({
     onValueChange = emptyFn, defaultValue,
     label,
-    name = generateGuid(),
+    name, id, required,
     size = ElementSize.Normal, style = ElementColor.Default,
     disabled = false,
     rounded = false, block = false,
     withoutBorder = false, hasBackgroundColor = false, fixBackgroundColor = false,
     isFormLabel = false,
     checked, indeterminate = false,
+    autoFocus, onFocus,
+    hint, validationState,
 
     className, data, title
-}) => {
-    const inputRef = useRef<HTMLInputElement>(null);
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
+
+    const inputRef = useElementRef<HTMLInputElement>();
+    const mergedRef = useMergeRefs([ref, inputRef]);
 
     const onChecked = useCallback(
         (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.checked),
@@ -36,30 +44,41 @@ const CheckBox: FC<CheckBoxProps> = ({
         if (inputRef.current) {
             inputRef.current.indeterminate = indeterminate;
         }
-    }, [indeterminate]);
+    }, [indeterminate, inputRef]);
 
     const isControlled = checked !== undefined;
 
+    // The default color adds no class; a validation state colors the checkmark red or green
+    const colorClassName = getStyleClassName(style === ElementColor.Default ? undefined : style, validationState);
+
     const elClassName = getClassName([
-        "is-checkradio",
         "m-check-radio",
         className,
         hasBackgroundColor ? "has-background-color" : "",
         fixBackgroundColor && hasBackgroundColor ? "m-has-background-color" : "",
         getSizeClassName(size, ElementSize.Normal),
         rounded ? "is-circle" : "",
-        getElementColorClassName(style),
+        colorClassName,
         block ? "is-block" : "",
         withoutBorder ? "has-no-border" : "",
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+
+    const hintElement = (
+        <InternalHint
+            hint={hint}
+            id={getFieldHintId(elementId)}
+            validationState={validationState}
+        />
+    );
 
     if (isNotNullish(label) && isFormLabel) {
         return (
             <ComponentWithLabel
-                id={name}
                 size={size}
+                id={elementId}
                 label={{
                     ...label,
                     horizontal: label.horizontal ?? false,
@@ -68,21 +87,26 @@ const CheckBox: FC<CheckBoxProps> = ({
             >
                 <input
                     {...dataAttributes}
+                    {...fieldAriaAttributes}
                     {...(isControlled ? { checked } : { defaultChecked: defaultValue })}
 
-                    id={name}
-                    name={name}
-                    ref={inputRef}
+                    id={elementId}
+                    ref={mergedRef}
                     type="checkbox"
+                    name={inputName}
+                    onFocus={onFocus}
+                    required={required}
                     disabled={disabled}
                     onChange={onChecked}
+                    autoFocus={autoFocus}
                     className={elClassName}
                 />
                 <label
                     title={title}
-                    htmlFor={name}
+                    htmlFor={elementId}
                     className="is-empty"
                 />
+                {hintElement}
             </ComponentWithLabel>
         );
     }
@@ -111,26 +135,34 @@ const CheckBox: FC<CheckBoxProps> = ({
             <input
                 {...(isControlled ? { checked } : { defaultChecked: defaultValue })}
                 {...dataAttributes}
+                {...fieldAriaAttributes}
 
-                id={name}
-                name={name}
-                ref={inputRef}
+                id={elementId}
+                ref={mergedRef}
                 type="checkbox"
+                name={inputName}
+                onFocus={onFocus}
+                required={required}
                 disabled={disabled}
                 onChange={onChecked}
+                autoFocus={autoFocus}
                 className={elClassName}
+                aria-label={isEmptyLabel ? title : undefined}
             />
             <label
                 {...labelDataAttributes}
 
-                htmlFor={name}
+                htmlFor={elementId}
                 className={labelClassName}
                 title={isEmptyLabel ? title : label?.title}
             >
                 {label?.caption}
             </label>
+            {hintElement}
         </div>
     );
-};
+});
+
+CheckBox.displayName = "CheckBox";
 
 export default CheckBox;

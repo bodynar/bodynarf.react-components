@@ -26,6 +26,13 @@ export type ToastProps =
         closable?: boolean;
 
         /**
+         * Accessible name of the close (×) button.
+         * Works only with `closable` (default `true`): the button is rendered only then
+         * @default "Close"
+         */
+        closeLabel?: string;
+
+        /**
          * Horizontal position of the toast on screen.
          * Applied only when `fixed` is `true`.
          * @default ElementFloatPosition.Right
@@ -45,6 +52,9 @@ export type ToastProps =
          */
         autoClose?: number;
 
-        /** Close button click handler */
+        /**
+         * Called without arguments when the close (×) button is clicked and when the `autoClose` delay
+         * passes. The parent controls visibility: hide the toast in this handler
+         */
         onClose?: ActionFn;
     };

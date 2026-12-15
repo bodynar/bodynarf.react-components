@@ -1,9 +1,10 @@
 import { FC } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { BurgerProps } from "..";
@@ -12,6 +13,7 @@ import { BurgerProps } from "..";
 const Burger: FC<BurgerProps> = ({
     opened = false,
     size,
+    ariaLabel,
 
     onClick,
 
@@ -27,6 +29,9 @@ const Burger: FC<BurgerProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
+    // A title names the button by itself; the default caption is for a burger without one
+    const label = ariaLabel ?? (isNullish(title) ? "Menu" : undefined);
+
     return (
         <button
             {...dataAttributes}
@@ -34,6 +39,7 @@ const Burger: FC<BurgerProps> = ({
             type="button"
             title={title}
             onClick={onClick}
+            aria-label={label}
             aria-expanded={opened}
             className={elClassName}
         >

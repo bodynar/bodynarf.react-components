@@ -5,6 +5,7 @@ import { ElementColor, ElementSize } from "@bodynarf/react.components";
 
 const TagExamples: FC = () => {
     const [tags, setTags] = useState(["React", "TypeScript", "Vite", "Bulma", "BBR"]);
+    const [removeLabel, setRemoveLabel] = useState("Remove");
 
     const removeTag = (t: string) => setTags(prev => prev.filter(x => x !== t));
 
@@ -45,6 +46,7 @@ const TagExamples: FC = () => {
                     <p className="subtitle is-5">Light variants</p>
                     <p className="help mb-4">
                         <code>light</code> is a synonym of <code>lightColor</code> — both add the <code>is-light</code> modifier.
+                        <code>lightColor</code> is deprecated and will be removed in v1.18.
                     </p>
                     <div className="tags">
                         <Tag content="Default light" light />
@@ -161,11 +163,28 @@ const TagExamples: FC = () => {
                                 key={t}
                                 content={t}
                                 style={ElementColor.Primary}
+                                removeLabel={removeLabel}
                                 onRemove={() => removeTag(t)}
                             />
                         ))}
                     </div>
                     {tags.length === 0 && <p className="help">All tags removed. Refresh to reset.</p>}
+
+                    <div className="field mt-4">
+                        <label className="label">Delete button label (<code>removeLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                value={removeLabel}
+                                onChange={e => setRemoveLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            Accessible name of the × button, <code>Remove</code> by default. Works only with{" "}
+                            <code>onRemove</code>.
+                        </p>
+                    </div>
                 </div>
 
                 {/* Clickable */}
@@ -176,6 +195,10 @@ const TagExamples: FC = () => {
                         <Tag content="And me"     style={ElementColor.Success} onClick={() => alert("Clicked: Success")} />
                         <Tag content="Or me too"  style={ElementColor.Warning} onClick={() => alert("Clicked: Warning")} />
                     </div>
+                    <p className="help mt-3">
+                        A tag with <code>onClick</code> is a real <code>&lt;button&gt;</code>: Tab to it, then
+                        Enter or Space. Without <code>onClick</code> the tag stays a <code>&lt;span&gt;</code>.
+                    </p>
                 </div>
 
                 {/* Custom color */}

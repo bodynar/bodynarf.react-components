@@ -8,6 +8,7 @@ import Icon from "@bbr/components/icon";
 
 import { TagIconProps, TagProps, TagTextProps } from "..";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Single tag item */
@@ -16,7 +17,7 @@ const Tag: FC<TagProps> = ({
     rounded = false, light = false, lightColor = false,
     outlined = false, customColor,
 
-    onClick, onRemove,
+    onClick, onRemove, removeLabel = "Remove",
     className, title, data,
 
     ...contentProps
@@ -37,29 +38,48 @@ const Tag: FC<TagProps> = ({
         isNullish(onClick) ? "" : "is-clickable",
     ]);
 
-    const onDeleteClick = useCallback((e: React.MouseEvent<HTMLSpanElement>) => {
+    const onDeleteClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         onRemove!();
     }, [onRemove]);
 
-    const tag = (
-        <span
-            {...mapDataAttributes(data)}
+    const dataAttributes = mapDataAttributes(data);
 
-            title={title}
-            onClick={onClick}
-            className={elClassName}
-            style={isNullish(customColor)
-                ? undefined
-                : {
-                    color: customColor?.color,
-                    backgroundColor: customColor?.backgroundColor,
-                }
-            }
-        >
-            <TagContent {...contentProps} />
-        </span>
-    );
+    const tagStyle = isNullish(customColor)
+        ? undefined
+        : {
+            color: customColor?.color,
+            backgroundColor: customColor?.backgroundColor,
+        };
+
+    const content = <TagContent {...contentProps} />;
+
+    // A clickable tag is a real `<button>`: the keyboard and the screen readers get it for free
+    const tag = isNullish(onClick)
+        ? (
+            <span
+                {...dataAttributes}
+
+                title={title}
+                style={tagStyle}
+                className={elClassName}
+            >
+                {content}
+            </span>
+        )
+        : (
+            <button
+                {...dataAttributes}
+
+                type="button"
+                title={title}
+                style={tagStyle}
+                onClick={onClick}
+                className={elClassName}
+            >
+                {content}
+            </button>
+        );
 
     if (isNullish(onRemove)) {
         return tag;
@@ -68,10 +88,11 @@ const Tag: FC<TagProps> = ({
     return (
         <div className="tags has-addons">
             {tag}
-            <span
-                role="button"
+            <button
+                type="button"
                 onClick={onDeleteClick}
-                className={getClassName(["tag", "is-delete", "is-clickable", getSizeClassName(size, ElementSize.Normal)])}
+                aria-label={removeLabel}
+                className={getClassName(["tag", "bbr-tag__delete", "is-delete", "is-clickable", getSizeClassName(size, ElementSize.Normal)])}
             />
         </div>
     );

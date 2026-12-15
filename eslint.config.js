@@ -2,6 +2,7 @@ import js from "@eslint/js";
 
 import { globalIgnores } from "eslint/config";
 
+import pluginA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
@@ -17,6 +18,7 @@ export default tseslint.config([
 		plugins: {
 			react: pluginReact,
 			custom: customRules,
+			"jsx-a11y": pluginA11y,
 		},
 		extends: [
 			js.configs.recommended,
@@ -72,7 +74,9 @@ export default tseslint.config([
 			],
 			"react/prop-types": "warn",
 			"react-hooks/rules-of-hooks": "error",
-			"react-hooks/exhaustive-deps": "error",
+			"react-hooks/exhaustive-deps": ["error", {
+				"additionalHooks": "(useIsomorphicLayoutEffect)"
+			}],
 			"eol-last": "warn",
 			"semi": "error",
 			"custom/jsx-props-per-line": ["error", {
@@ -86,6 +90,13 @@ export default tseslint.config([
 			"custom/no-snake-case": "error",
 			"custom/component-pascal-case": "error",
 			"custom/props-camel-case": "error",
+			"jsx-a11y/click-events-have-key-events": "error",
+			"jsx-a11y/no-static-element-interactions": ["error", {
+				// Focus and hover tracking and the keys taken for the children are not an interaction of the element itself
+				handlers: ["onClick", "onMouseDown", "onMouseUp", "onTouchStart", "onTouchEnd"],
+				// A role set through an expression, like `role={isClickable ? "button" : undefined}`, is trusted
+				allowExpressionValues: true,
+			}],
 		},
 		settings: {
 			react: {

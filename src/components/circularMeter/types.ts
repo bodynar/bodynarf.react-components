@@ -19,7 +19,10 @@ export type CircularMeterProps =
     & StylableElement
     & {
         /**
-         * Current value. The text in the center keeps as many digits after the decimal point as `step` has
+         * Current value. Inside the `(min, max)` range the arc is drawn for the exact value. Outside the range
+         * the arc is cut at its edge — empty at or below `min`, full at or above `max` — while the text in the
+         * center shows the value itself; `aria-valuenow` is limited to the range. The text keeps as many digits
+         * after the decimal point as `step` has: with an integer `step` it is rounded to an integer
          */
         value: number;
 
@@ -45,16 +48,25 @@ export type CircularMeterProps =
         /** CSS color of the background track (overrides the default). */
         trackColor?: string;
 
-        /** Stroke width of the arc and track (in viewBox units). @default 8 */
+        /**
+         * Stroke width of the arc and track, in viewBox units.
+         * Values above `10` are clipped by the `viewBox`: the ring radius leaves room for exactly `10` @default 8
+         */
         strokeWidth?: number;
 
-        /** Caption rendered under the value in the center. */
+        /**
+         * Caption rendered under the value in the center. It names the meter for assistive technology
+         */
         label?: string;
 
         /** Value template; `{value}` is replaced with the current value. @default "{value}" */
         valueTemplate?: string;
 
-        /** Read-only mode. When `false` the meter is interactive (drag / arrow keys). @default true */
+        /**
+         * Read-only mode: the meter has `role="progressbar"` and does not react to the pointer and the keyboard.
+         * `false` enables the interactive mode (`role="slider"`, drag / arrow keys) only together with `onChange`:
+         * the parent then updates `value` with what the callback receives @default true
+         */
         readonly?: boolean;
 
         /**
@@ -71,8 +83,8 @@ export type CircularMeterProps =
         sectionGap?: number;
 
         /**
-         * Angle the ring is filled from, in degrees clockwise from 12 o'clock: `0` is right, `90` is bottom,
-         * `180` is left, `270` is top.
+         * Angle the ring is filled from, in degrees clockwise from 3 o'clock (SVG `rotate`): `0` is right,
+         * `90` is bottom, `180` is left, `270` is top.
          * Works only in the read-only mode (default): an interactive meter is always filled from the top
          * @default 270
          */
@@ -84,6 +96,9 @@ export type CircularMeterProps =
          */
         transitionDuration?: number;
 
-        /** Called with the new value when the user interacts with the meter. */
+        /**
+         * Called with the new value when the user drags the ring or presses the arrow keys.
+         * Works only with `readonly={false}`: the parent stores the value and passes it back in `value`
+         */
         onChange?: (value: number) => void;
     };

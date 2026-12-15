@@ -6,6 +6,7 @@ import { ElementColor, ElementPosition } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import { useTimeout } from "@bbr/hooks";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ToastProps } from "..";
@@ -19,6 +20,7 @@ const Toast: FC<ToastProps> = ({
     style,
     closable = true,
     onClose = emptyFn,
+    closeLabel = "Close",
     position = ElementPosition.Right,
     fixed = false,
     autoClose,
@@ -41,6 +43,7 @@ const Toast: FC<ToastProps> = ({
             title={title}
             onClose={onClose}
             closable={closable}
+            closeLabel={closeLabel}
             dataAttributes={dataAttributes}
             className={notificationClassName}
         >

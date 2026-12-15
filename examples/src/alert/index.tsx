@@ -9,6 +9,7 @@ const AlertExamples: FC = () => {
     const [successVisible, setSuccessVisible] = useState(true);
     const [warningVisible, setWarningVisible] = useState(true);
     const [dangerVisible,  setDangerVisible]  = useState(true);
+    const [persistentVisible, setPersistentVisible] = useState(true);
 
     return (
         <section className="section">
@@ -48,6 +49,7 @@ const AlertExamples: FC = () => {
                     <p className="subtitle is-5">With header</p>
                     <p className="help mb-4">
                         The <code>header</code> prop renders a <code>.message-header</code> block.
+                        Without <code>onClose</code> the header has no × button.
                     </p>
                     <Alert color={ElementColor.Info} header="Information">
                         Your session will expire in 10 minutes. Please save your work.
@@ -63,17 +65,45 @@ const AlertExamples: FC = () => {
                     </Alert>
                 </div>
 
-                {/* ── Header without close button ────────────────────── */}
+                {/* ── Header and the close button ────────────────────── */}
                 <div className="box">
-                    <p className="subtitle is-5">Header — closable: false</p>
+                    <p className="subtitle is-5">Header and the close button</p>
                     <p className="help mb-4">
-                        Set <code>{"closable={false}"}</code> to hide the × button.
+                        The × button is rendered only when <code>onClose</code> is set. Its accessible name
+                        comes from <code>closeLabel</code> (<code>Close</code> by default).{" "}
+                        <code>{"closable={false}"}</code> hides the button while the handler stays with
+                        the parent.
                     </p>
-                    <Alert color={ElementColor.Primary} header="Persistent notice" closable={false}>
-                        This alert cannot be dismissed by the user.
-                    </Alert>
-                    <Alert color={ElementColor.Warning} header="Read-only warning" closable={false}>
-                        The form is in read-only mode. Contact an administrator to make changes.
+                    {persistentVisible && (
+                        <Alert
+                            color={ElementColor.Primary}
+                            header="Persistent notice"
+                            closable={false}
+                            onClose={() => setPersistentVisible(false)}
+                        >
+                            This alert cannot be dismissed by the user: the × button is hidden.
+                        </Alert>
+                    )}
+                    <div className="mb-4">
+                        <button
+                            type="button"
+                            className="button is-small"
+                            disabled={!persistentVisible}
+                            onClick={() => setPersistentVisible(false)}
+                        >
+                            Hide from the code
+                        </button>
+                        <button
+                            type="button"
+                            className="button is-small ml-2"
+                            disabled={persistentVisible}
+                            onClick={() => setPersistentVisible(true)}
+                        >
+                            Show again
+                        </button>
+                    </div>
+                    <Alert color={ElementColor.Warning} header="Read-only warning">
+                        <code>onClose</code> is not set here, so this header has no × button.
                     </Alert>
                 </div>
 

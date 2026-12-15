@@ -2,6 +2,7 @@ import { FC, useMemo } from "react";
 
 import { getMonthNames } from "@bodynarf/utils";
 
+import { ElementRef } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
 import { CalendarView } from "../../types";
@@ -19,6 +20,18 @@ export type CalendarHeaderProps = {
 
     /** BCP 47 locale tag forwarded to month-name formatting */
     locale: string;
+
+    /** Identifier of the month listbox, referred to through `aria-controls` of the month caption */
+    monthPickerId: string;
+
+    /** Identifier of the year listbox, referred to through `aria-controls` of the year caption */
+    yearPickerId: string;
+
+    /** Ref of the month caption button: the focus returns to it when the month picker closes */
+    monthCaptionRef: ElementRef<HTMLButtonElement>;
+
+    /** Ref of the year caption button: the focus returns to it when the year picker closes */
+    yearCaptionRef: ElementRef<HTMLButtonElement>;
 
     /** Whether the previous navigation button should be disabled */
     isPrevDisabled?: boolean;
@@ -44,10 +57,10 @@ export type CalendarHeaderProps = {
     /** Called when the user clicks the right (next) navigation arrow */
     onNext: () => void;
 
-    /** Called when the user clicks the month label in day-grid view to open the month picker */
+    /** Called when the user activates the month caption in day-grid view to open the month picker */
     onMonthClick: () => void;
 
-    /** Called when the user clicks the year label to open the year picker */
+    /** Called when the user activates the year caption to open the year picker */
     onYearClick: () => void;
 };
 
@@ -57,6 +70,10 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
     displayDate,
     yearRangeStart,
     locale,
+    monthPickerId,
+    yearPickerId,
+    monthCaptionRef,
+    yearCaptionRef,
     onPrev,
     onNext,
     onMonthClick,
@@ -93,7 +110,9 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
             {view === "month-picker" && (
                 <CalendarTitleYear
                     year={year}
+                    pickerId={yearPickerId}
                     onYearClick={onYearClick}
+                    captionRef={yearCaptionRef}
                 />
             )}
 
@@ -103,6 +122,9 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
                     monthName={monthName}
                     onYearClick={onYearClick}
                     onMonthClick={onMonthClick}
+                    yearPickerId={yearPickerId}
+                    monthPickerId={monthPickerId}
+                    monthCaptionRef={monthCaptionRef}
                 />
             )}
 
@@ -143,20 +165,34 @@ type YearTitleProps = {
     /** The full year displayed in the header */
     year: number;
 
-    /** Called when the user clicks the year label */
+    /** Identifier of the year listbox opened by the caption */
+    pickerId: string;
+
+    /** Ref of the caption button */
+    captionRef: ElementRef<HTMLButtonElement>;
+
+    /** Called when the user activates the year caption */
     onYearClick: () => void;
 };
 
-/** Title showing a single year, clickable to navigate up to the year picker */
+/**
+ * Title showing a single year, a button that opens the year picker.
+ * The caption gives way to the year range while the picker is open, so it is never shown expanded
+ */
 const CalendarTitleYear: FC<YearTitleProps> = ({
-    year, onYearClick
+    year, pickerId, captionRef, onYearClick,
 }) => (
-    <span
+    <button
+        type="button"
+        ref={captionRef}
         onClick={onYearClick}
+        aria-expanded={false}
+        aria-haspopup="listbox"
+        aria-controls={pickerId}
         className="bbr-calendar__title bbr-calendar__title--clickable"
     >
         {year}
-    </span>
+    </button>
 );
 
 /** Props for the month + year title (day-grid view) */
@@ -167,30 +203,48 @@ type MonthYearTitleProps = {
     /** The full year displayed in the header */
     year: number;
 
-    /** Called when the user clicks the month label */
+    /** Identifier of the month listbox opened by the month caption */
+    monthPickerId: string;
+
+    /** Identifier of the year listbox opened by the year caption */
+    yearPickerId: string;
+
+    /** Ref of the month caption button */
+    monthCaptionRef: ElementRef<HTMLButtonElement>;
+
+    /** Called when the user activates the month caption */
     onMonthClick: () => void;
 
-    /** Called when the user clicks the year label */
+    /** Called when the user activates the year caption */
     onYearClick: () => void;
 };
 
-/** Title showing month and year, each part independently clickable. Used in day-grid view */
+/** Title showing month and year, each part a button that opens its picker. Used in day-grid view */
 const CalendarTitleMonthYear: FC<MonthYearTitleProps> = ({
-    monthName, year, onMonthClick, onYearClick
+    monthName, year, monthPickerId, yearPickerId, monthCaptionRef, onMonthClick, onYearClick,
 }) => (
     <span className="bbr-calendar__title">
-        <span
+        <button
+            type="button"
+            ref={monthCaptionRef}
+            aria-expanded={false}
             onClick={onMonthClick}
+            aria-haspopup="listbox"
+            aria-controls={monthPickerId}
             className="bbr-calendar__title-part bbr-calendar__title-part--clickable"
         >
             {monthName}
-        </span>
-        <span
+        </button>
+        <button
+            type="button"
             onClick={onYearClick}
+            aria-expanded={false}
+            aria-haspopup="listbox"
+            aria-controls={yearPickerId}
             className="bbr-calendar__title-part bbr-calendar__title-part--clickable"
         >
             {year}
-        </span>
+        </button>
     </span>
 );
 

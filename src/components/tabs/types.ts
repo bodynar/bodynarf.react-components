@@ -61,9 +61,8 @@ export interface TabsProps extends BaseElementProps, SizableElement {
     fullWidth?: boolean;
 
     /**
-     * Handler of changing current active item.
-     * Called when a tab is clicked or reached with ← / →, Home or End, and when the first item arrives after the mount.
-     * Not called on the mount
+     * Called with the tab that became active: when another tab is clicked or reached with ← / →,
+     * Home or End, and when the first item arrives after the mount. Not called on the mount
      */
     onActiveItemChange: (item: TabItem) => void;
 }

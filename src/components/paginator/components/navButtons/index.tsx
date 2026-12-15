@@ -165,6 +165,9 @@ const PaginatorInternalNavButtons: FC<PaginatorInternalNavButtonsProps> = ({
             {pageNumbers.map((x, i) =>
                 <li
                     key={x}
+
+                    // The button component does not pass `aria-*` to the element, so the list item reports the current page
+                    aria-current={currentPage === x && isNotNullish(pageButtonsConfig) ? "page" : undefined}
                 >
                     <PaginatorInternalNavButton
                         page={x}

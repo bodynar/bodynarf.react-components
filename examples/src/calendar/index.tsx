@@ -40,6 +40,11 @@ const CalendarDemo: FC<{
 
 const APRIL_10 = new Date(2026, 3, 10);
 
+const TODAY = new Date();
+
+const addDays = (date: Date, days: number): Date =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
 /** Counts the `onChange` calls made by clicks on the already selected day */
 const SameDayClicks: FC<{ allowSameDaySelect?: boolean }> = ({ allowSameDaySelect }) => {
     const [calls, setCalls] = useState(0);
@@ -425,38 +430,38 @@ range.
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
                         <div>
                             <p className="is-size-7 has-text-grey mb-2">
-                                Today visible — range includes today (Apr 18)
+                                Today visible — range includes today (ten days back and forward)
                             </p>
                             <CalendarDemo
-                                minDate={new Date(2026, 3, 1)}
-                                maxDate={new Date(2026, 3, 30)}
+                                minDate={addDays(TODAY, -10)}
+                                maxDate={addDays(TODAY, 10)}
                                 todayButtonConfig={{ caption: "Today" }}
                             />
                         </div>
                         <div>
                             <p className="is-size-7 has-text-grey mb-2">
-                                Today hidden — range is in the past (Apr 1–10)
+                                Today hidden — range is in the past (10 to 40 days back)
                             </p>
                             <CalendarDemo
-                                
-                              minDate={new Date(2026, 3, 1)}
-                              maxDate={new Date(2026, 3, 10)}
-                              initialValue={new Date(2026, 3, 5)}
+
+                              minDate={addDays(TODAY, -40)}
+                              maxDate={addDays(TODAY, -10)}
+                              initialValue={addDays(TODAY, -20)}
                               todayButtonConfig={{ caption: "Today" }}
-                            
+
                             />
                         </div>
                         <div>
                             <p className="is-size-7 has-text-grey mb-2">
-                                Today hidden — range is in the future (May 1–31)
+                                Today hidden — range is in the future (in 10 to 40 days)
                             </p>
                             <CalendarDemo
-                                
-                              minDate={new Date(2026, 4, 1)}
-                              maxDate={new Date(2026, 4, 31)}
-                              initialValue={new Date(2026, 4, 15)}
+
+                              minDate={addDays(TODAY, 10)}
+                              maxDate={addDays(TODAY, 40)}
+                              initialValue={addDays(TODAY, 20)}
                               todayButtonConfig={{ caption: "Today" }}
-                            
+
                             />
                         </div>
                     </div>
@@ -534,6 +539,54 @@ is logged.
                               initialValue={new Date(2026, 3, 10)}
                             
                             />
+                        </div>
+                    </div>
+                </div>
+
+                {/* ── Keyboard: month and year pickers ─────────────── */}
+                <div className="box">
+                    <p className="subtitle is-5">
+Keyboard: month and year pickers
+                    </p>
+                    <p className="help mb-4">
+                        The month and the year in the header are buttons: <kbd>Enter</kbd> or <kbd>Space</kbd> opens
+                        the picker and moves the focus into it. A picker is a listbox with a single Tab stop:
+                        <kbd>&#8592;</kbd> / <kbd>&#8594;</kbd> move along the row, <kbd>&#8593;</kbd> /
+                        <kbd>&#8595;</kbd> by a row of three, <kbd>Home</kbd> / <kbd>End</kbd> to the first or the
+                        last option; <kbd>Enter</kbd> or <kbd>Space</kbd> picks the focused one. A picked year opens
+                        the month picker with the focus in it, a picked month — the days. <kbd>Esc</kbd> closes one
+                        level and returns the focus to the caption of the view that opens: the year picker gives way
+                        to the month one, that one — to the days.
+                    </p>
+                    <p className="help mb-4">
+                        The days are buttons too: the selected one is marked with <code>aria-pressed</code>, today
+                        with <code>aria-current</code>.
+                    </p>
+                    <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+Default labels
+                            </p>
+                            <CalendarDemo initialValue={APRIL_10} />
+                        </div>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+Custom labels
+                            </p>
+                            <CalendarDemo
+
+                              showValue
+                              initialValue={APRIL_10}
+                              prevLabel="Earlier month"
+                              nextLabel="Later month"
+                              monthPickerLabel="Choose the month"
+                              yearPickerLabel="Choose the year"
+
+                            />
+                            <p className="is-size-7 has-text-grey">
+                                <code>prevLabel</code> / <code>nextLabel</code> name the header arrows,
+                                <code>monthPickerLabel</code> / <code>yearPickerLabel</code> — the lists they open.
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 @mixin empty-state-color-variants {
     &.is-primary { color: var(--bbr-primary); }
     &.is-link    { color: var(--bbr-link); }

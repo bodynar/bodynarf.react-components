@@ -5,34 +5,36 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 
 ## Inputs
 
+Every field takes a stable `id` and `name`, `required`, and gives its `<input>` through `ref`. A hint and a validation message are linked to the field with `aria-describedby`.
+
  - **AutoComplete** — text input with a suggestion dropdown (static list or async search with debounce)
- - **Checkbox** — checkbox based on [bulma-checkradio](https://www.npmjs.com/package/bulma-checkradio) *(see installation p.5)*
- - **ColorPicker** — color picking with an optional preview element
+ - **Checkbox** — checkbox drawn by the styles of the library (sizes, colors, circle and block variants); controlled (`checked`) or uncontrolled
+ - **Color** — color picking with an optional preview element
  - **DateInput** — masked manual date entry with a calendar popover, configurable format and min/max bounds
  - **DateRangePicker** — calendar-based date range selector with a live hover preview; a range of one day can be picked
  - **MaskInput** *(new in v1.17)* — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
  - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
- - **Number** — numeric input with step and reset-on-blur
+ - **NumberInput** — numeric input with step and reset-on-blur
  - **Password** — password input with an optional visibility toggle
- - **RadioCardGroup** *(new in v1.16)* — single selection from card-like options laid out in a grid
- - **RadioGroup** — group of radio buttons, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`)
+ - **RadioCardGroup** *(new in v1.16)* — single selection from card-like options laid out in a grid; takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)
+ - **RadioGroup** — group of radio buttons drawn by the styles of the library, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`); takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)
  - **Slider** — range input with value, min/max labels and a progress track
- - **Switch** — toggle switch (rounded, outlined, thin, RTL variants)
+ - **Switch** — toggle switch (rounded, outlined, thin, RTL variants); `role="switch"`
  - **Text** — single line text input; controlled (`value`) or uncontrolled
- - **TimePicker** — time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM)
+ - **TimePicker** — time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM); `periodToggleLabel` names the AM/PM button, `columnLabels` name the columns of the picker
 
 ## Buttons and menus
 
  - **Button** — standard button with styles, sizes, icons and loading state; a loading or static button takes no click and keys, like a disabled one
- - **ButtonGroup** *(new in v1.16)* — attached buttons sharing one style, horizontal or vertical
- - **SplitButton** — primary action plus a dropdown of alternatives
- - **MenuButton** — icon button opening a dropdown of actions
+ - **ButtonGroup** *(new in v1.16)* — attached buttons sharing one style, horizontal or vertical; `ariaLabel` names the group
+ - **SplitButton** — primary action plus a dropdown of alternatives; `toggleLabel` names the toggle button
+ - **MenuButton** — icon button opening a dropdown of actions; `toggleLabel` names the toggle button
  - **DropdownMenu** *(new in v1.16)* — popover menu (items, separators, headers) over any trigger
  - **ToggleButton** *(new in v1.16)* — pressable button with an active state
  - **ToggleButtonGroup** *(new in v1.16)* — attached toggle buttons with single (radio) or multiple (checkbox) selection; optional deselection in the single mode, keyboard navigation (arrows, `Home` / `End`) and the group `disabled`
- - **FloatButton** *(new in v1.16)* — floating action button pinned to a screen corner
- - **ActionBar** *(new in v1.16)* — floating panel with actions for selected items
- - **Burger** *(new in v1.17)* — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`
+ - **FloatButton** *(new in v1.16)* — floating action button pinned to a screen corner; `ariaLabel` names the button
+ - **ActionBar** *(new in v1.16)* — floating panel with actions for selected items; `closeLabel` names the close (×) button
+ - **Burger** *(new in v1.17)* — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button
 
 ## Navigation
 
@@ -46,23 +48,25 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 
 ## Overlays and feedback
 
- - **Modal** (`ModalWrapper`) — modal window with header/body/actions
- - **ConfirmDialog** — confirmation modal with configured buttons
- - **SidePanel** — sliding side panel
- - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`
- - **FloatingPanel** *(new in v1.17)* — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button
- - **Popover** — floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`)
- - **Tooltip** — hint on hover with open / close delays (compound: `Tooltip.Hint` slot)
- - **ContextMenu** — context menu invoked by a trigger
- - **Notification** — toast notifications via `NotificationContainer` + `useNotification`
- - **Toast** — lightweight toast messages
+The overlays are drawn from a portal at the end of `body` and stacked: a key goes to the top overlay only.
+
+ - **Modal** (`ModalWrapper`) — modal window with header/body/actions; the focus stays inside and returns on close, Escape closes it (`closeOnEscape`); `closeLabel`, `maximizeLabel`, `restoreLabel` and `ariaLabel` name the controls and the window
+ - **ConfirmDialog** — confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `cancellable` is `false`
+ - **SidePanel** — sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`
+ - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay
+ - **FloatingPanel** *(new in v1.17)* — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay
+ - **Popover** — floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`); the trigger carries `aria-expanded` / `aria-controls` / `aria-haspopup`, `popupRole` tells what the panel is; Escape and Tab leaving the panel close it
+ - **Tooltip** — hint on hover and on keyboard focus with open / close delays (compound: `Tooltip.Hint` slot)
+ - **ContextMenu** — context menu invoked by a trigger, by Shift+F10 or by the context menu key; `role="menu"` with the arrow-key navigation; `ariaLabel` names it
+ - **Notification** — toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region
+ - **Toast** — lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button
 
 ## Layout
 
  - **Card** — Bulma card wrapper
  - **Center** *(new in v1.16)* — absolute centering of content relative to a positioned parent
  - **Stack** *(new in v1.17)* — flexbox column with a gap: an item is as wide as the stack; `align`, `justify` (works when the stack is taller than its items), `reverse` (the column from the bottom edge), `gap` (a number is rem)
- - **Toolbar** *(new in v1.17)* — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border
+ - **Toolbar** *(new in v1.17)* — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border; `align`, `gap` and `justify` like the other containers, `ariaLabel` names the toolbar; `role="toolbar"` with one Tab stop and arrow-key navigation between the controls
  - **Space** *(new in v1.17)* — empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value
  - **Group** *(new in v1.17)* — flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)
  - **Flexbox** *(new in v1.17)* — generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)
@@ -70,14 +74,30 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Carousel** — sliding carousel of arbitrary content
  - **Menu** — vertical Bulma menu
 
+### Layout defaults
+
+`Stack`, `Group`, `Flexbox` and `Toolbar` share the `align`, `gap` and `justify` props (the `LayoutElement` type). A string is any CSS value used as is.
+
+| | Stack | Group | Flexbox | Toolbar | Space |
+|---|---|---|---|---|---|
+| Direction | column (`reverse`) | row (`reverse`) | `direction` (`row` by default) | `orientation` (`horizontal` by default) | — |
+| Wrap | never | `wrap` (`wrap` by default) | `wrap` (`nowrap` by default) | always | — |
+| `align` by default | `stretch` | `center` | `stretch` | `center` (`flex-start` in a column) | — |
+| `justify` by default | `flex-start` | `flex-start` | `flex-start` | `flex-start` | — |
+| Gap by default | `1rem` | `1rem` | `0` | by `size` (see below) | — |
+| A number in a size | rem | rem | rem | rem | px |
+
+ - The gap of a `Toolbar` follows its `size`: `0.375rem` in `small`, `0.5rem` in `normal`, `0.75rem` in `medium`, `1rem` in `large`.
+ - `Space` is sized with `h` and `w`: a named size (the size of Bulma with that name), a number of pixels or a CSS value.
+
 ## Content display
 
- - **Icon** — Bootstrap Icons glyph *(see installation p.4)*
- - **Tag** — tag with colors, icons (including icon-only), outlined/light variants and a delete button
+ - **Icon** — Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`
+ - **Tag** — tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`
  - **TagGroup** — group of tags
- - **Chip** — compact tag with an inner delete button
+ - **Chip** — compact tag with an inner delete button named by `removeLabel`
  - **Badge** — small count/label badge
- - **Alert** — inline message block
+ - **Alert** — inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`
  - **Progress** — progress bar with percentage and indeterminate state
  - **Spinner** — loading indicator
  - **Skeleton** — loading placeholder
@@ -86,10 +106,10 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **DataList** *(new in v1.17)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
  - **List** *(new in v1.17)* — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
  - **Rating** — star rating (half stars, clearable, readonly)
- - **SegmentedControl** — segmented single-choice control
+ - **SegmentedControl** — segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`
  - **CircularMeter** *(new in v1.16)* — SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips
  - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable
- - **Avatar** — user avatar (image, initials or icon) with a status dot
+ - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar
  - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover
  - **ImageViewer** — image with a fullscreen viewer
  - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again
@@ -97,28 +117,64 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
 ## Data and files
 
  - **Table** — table with sortable headers and multi-row selection
- - **ComplexTable** — table with built-in pagination, search and sorting
+ - **ComplexTable** — table with built-in pagination, search and sorting; `rowActionsLabel` names the group with the actions of a row
  - **TreeView** — hierarchical tree with checkboxes and keyboard navigation
  - **DndList** *(new in v1.16)* — reorderable list via native drag-and-drop
- - **Search** — search bar with an optional search button
+ - **Search** — search bar with an optional search button; `clearTitle` names the clear button
  - **Multiselect** — dropdown with multiple selection (plain or chips result); controlled (`value`) or uncontrolled
  - **File** — file upload with type filtering and a boxed variant
  - **Dropzone** *(new in v1.16)* — drag-and-drop file area with idle/accept/reject slots
- - **OtpInput** — one-time password input
+ - **OtpInput** — one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell
 
 ## CSS utilities
 
- - `animations.scss` — reusable animation classes (`bbr-pulse`, `bbr-spin`, `bbr-bounce`, …) and **BorderBeam** *(new in v1.16)* — animated rotating border ring (`.bbr-border-beam--*`)
+ - `styles/tokens.scss` — the `--bbr-*` design tokens (colors and the focus ring); every component that uses a token imports it, so the tokens come together with the first imported component. Import it by hand only where the tokens are used without any component
+ - `animations.scss` — reusable animation classes (`bbr-pulse`, `bbr-spin`, `bbr-bounce`, …) and **BorderBeam** *(new in v1.16)* — animated rotating border ring (`.bbr-border-beam--*`); include it by hand (`@use "@bodynarf/react.components/animations.scss"`). A one-time animation (`bbr-fade-in`, `bbr-zoom-in`, `bbr-pop`, …) ends with `transform: none`, so an element that keeps it does not trap `position: fixed` layers opened inside it
 
 ## Hooks
 
+Import from `@bodynarf/react.components/hooks`.
+
+ - **useAnchoredPosition** — position of an element next to its anchor for `position: fixed`: flipped to the other side when there is no room, kept inside the viewport, followed on scroll and resize
+ - **useClipboard** — copy text to the clipboard and the `copied` flag
+ - **useComplexTable** — state of a `ComplexTable` with server-side pagination, search, sorting and selection
  - **useComponentOutsideClick** — invoke a handler on a click outside of a component
+ - **useControllableState** — the value of a field in the controlled (`value`) and uncontrolled (`defaultValue`) modes
+ - **useDebounce** — debounced copy of a value
  - **useDebounceHandler** — cooldown event handler
+ - **useDelayedVisibility** — show / hide with delays (`visible`, `show`, `hide`, `scheduleHide`, `cancel`)
+ - **useElementRef** — ref of a DOM element for the React 18 and React 19 types alike
  - **useEventListener** — window/document/element listener with automatic cleanup
+ - **useFocus** — `[ref, focused]`: whether an element has the focus
+ - **useHoverFocus** — mouse and focus handlers of the elements that keep a hover-opened layer open
  - **useInterval** — repeated callback with a fixed delay
+ - **useIsomorphicLayoutEffect** — `useLayoutEffect` that is safe on the server
+ - **useKeyboardNavigation** — roving tabindex by the WAI-ARIA pattern: the arrow keys, `Home` and `End` move the focus between the items of a container
  - **useLocalStorage** — state persisted in localStorage
- - **useMount** / **useUnmount** — mount/unmount lifecycle handlers
+ - **useMergeRefs** — one callback ref for several refs
+ - **useMount** / **useMountWithUnsubscribe** / **useUnmount** — mount/unmount lifecycle handlers
+ - **useOverlay** — the base of the overlays: the portal, the layer stack, the scroll lock, the focus trap and return
  - **usePagination** — pagination config bound to the Paginator component
+ - **useKeyPress** — whether a key is held down
  - **usePrevious** — previous value of a state or prop
+ - **useSessionStorage** — state persisted in sessionStorage
+ - **useStableId** — an `id` that stays the same between renders and is unique on the page: the given one or a generated one
  - **useTimeout** — delayed callback
  - **useUpdateEffect** — useEffect that skips the initial render
+ - **useWindowSize** — width and height of the window
+ - **Focus utilities** — `getTabbableElements`, `getTabStopIndex`, `focusElement`, `getTabNeighbour`, `isTabLeaving`, `moveFocusByTabFrom`
+
+## Utils
+
+Import from `@bodynarf/react.components/utils`.
+
+ - **getClickableElementProps** — `role`, Tab stop and Enter / Space for an element that works like a button
+ - **getInertAttributes** — hides a hidden element from the keyboard and screen readers (`inert`)
+ - **getFieldAriaAttributes** — `aria-describedby` and `aria-invalid` of a field from its `id`, `hint` and `validationState`
+ - **getSizeValue** — a size prop as a CSS value (a number in rem or px)
+ - **getElementColorClassName** / **getPositionClassName** / **getSizeClassName** — class modifiers from the `style`, `position` and `size` props
+ - **mapDataAttributes** — the `data` prop as `data-*` attributes
+ - **applyMask** / **getMaskCaret** — the mask engine of `MaskInput`
+ - **calculatePosition** — where a floating element goes next to its anchor
+ - **warnInDevelopment** — `console.warn` outside `production`
+ - **createLabelRouter** — the field variant with and without a label from one component pair

@@ -7,13 +7,16 @@ export type NotificationContextValue = {
     /** All current notification items (read by container) */
     items: NotificationItem[];
 
-    /** Add a new notification and receive its id */
+    /**
+     * Adds a notification and returns its generated `id`.
+     * Called with the options of the entry: `content`, `style`, `autoClose`, `closable`, `dismissLabel`
+     */
     add: (options: AddNotificationOptions) => string;
 
-    /** Remove a notification by id */
+    /** Called with the `id` of the notification to remove */
     remove: (id: string) => void;
 
-    /** Remove all notifications */
+    /** Called without arguments; removes every notification */
     clear: () => void;
 };
 

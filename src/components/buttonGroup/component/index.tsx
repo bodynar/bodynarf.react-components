@@ -5,6 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 import Button from "@bbr/components/button";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ButtonGroupProps } from "..";
@@ -18,6 +19,7 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
     rounded = false,
     light = false,
     vertical = false,
+    ariaLabel,
 
     className, title, data,
 }) => {
@@ -36,7 +38,9 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
         <div
             {...dataAttributes}
 
+            role="group"
             title={title}
+            aria-label={ariaLabel}
             className={containerClassName}
         >
             {items.map((item, index) => {

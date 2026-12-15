@@ -1,4 +1,4 @@
-import { FC, ReactNode } from "react";
+import { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -6,31 +6,34 @@ import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/
 import { ElementPosition, ElementSize } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BreadCrumb, BreadcrumbsProps } from "..";
+import { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "..";
 
-const DefaultElementGenerator: (bc: BreadCrumb) => ReactNode = (
-    (bc) => (
+const DefaultElementGenerator: BreadCrumbElementGenerator = (
+    (bc, isCurrent) => (
         <BreadCrumbItem
             item={bc}
+            isCurrent={isCurrent}
         />
     )
 );
 
 /**
- * Breadcrumbs navigation panel
- * @description If items are not specified, an empty component will be displayed.
+ * Breadcrumbs navigation panel.
+ * Renders nothing without `items`, with an empty array or with a single item: there is nowhere to navigate back.
+ * The last item reports itself as the current page with `aria-current`
 */
 const BreadCrumbs: FC<BreadcrumbsProps> = ({
     items,
     position = ElementPosition.Left, size = ElementSize.Normal, separator = "arrow",
     elementGenerator = DefaultElementGenerator,
-    ariaLabel = "breadcrumbs",
+    ariaLabel = "Breadcrumbs",
 
     className, title, data,
 }) => {
-    if (items.length <= 1) {
+    if (isNullish(items) || items.length <= 1) {
         return null;
     }
 
@@ -60,7 +63,7 @@ const BreadCrumbs: FC<BreadcrumbsProps> = ({
 
                         className={i === a.length - 1 ? "is-active" : undefined}
                     >
-                        {elementGenerator(breadCrumb)}
+                        {elementGenerator(breadCrumb, i === a.length - 1)}
                     </li>
                 )}
             </ul>
@@ -74,16 +77,20 @@ export default BreadCrumbs;
 type BreadCrumbItemProps = {
     /** Breadcrumb item */
     item: BreadCrumb;
+
+    /** Whether the item is the current page: it reports itself with `aria-current` */
+    isCurrent: boolean;
 };
 
 /** Template for single breadcrumb */
 const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
-    item
+    item, isCurrent
 }) => {
     if (isNullish(item.icon)) {
         return (
             <a
                 href={item.href}
+                aria-current={isCurrent ? "page" : undefined}
             >
                 {item.caption}
             </a>
@@ -94,6 +101,7 @@ const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
         return (
             <a
                 href={item.href}
+                aria-current={isCurrent ? "page" : undefined}
             >
                 {item.caption}
                 <Icon {...item.icon} />
@@ -104,6 +112,7 @@ const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
     return (
         <a
             href={item.href}
+            aria-current={isCurrent ? "page" : undefined}
         >
 
             <Icon {...item.icon} />

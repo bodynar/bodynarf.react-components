@@ -24,7 +24,10 @@ export enum AvatarStatus {
     Away = "away",
 }
 
-/** Avatar component props */
+/**
+ * Avatar component props.
+ * An avatar with `onClick` is rendered as a `<button>`, without it — as a `<div>`
+ */
 export type AvatarProps =
     & BaseElementProps
     & ClickableElement
@@ -67,4 +70,12 @@ export type AvatarProps =
          * @example "#4a90e2"
          */
         color?: string;
+
+        /**
+         * Accessible name of a clickable avatar.
+         * Works only with `onClick`: without it the name is taken from `alt`, then from `initials`,
+         * then from `title`. Set it when the avatar shows only an icon or when `alt` / `initials`
+         * do not say what the click does
+         */
+        ariaLabel?: string;
     };

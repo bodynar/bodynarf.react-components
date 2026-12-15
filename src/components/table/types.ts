@@ -25,7 +25,11 @@ export type TableHeading =
     }
     & (
         | {
-            /** Is column sortable */
+            /**
+             * Is column sortable.
+             * A sortable column is a `<button>` inside the heading: it is reached by Tab, activated by Enter / Space,
+             * and the cell reports the order with `aria-sort`
+             */
             sortable: boolean;
 
             /** Name of model column. Required when the column can be sorted */
@@ -109,10 +113,16 @@ export type TableProps = BaseElementProps & {
     /** Visual configuration for row selection checkboxes */
     rowCheckBoxConfig?: TableCheckBoxConfig;
 
-    /** Header click handler */
+    /**
+     * Sort handler of a column heading.
+     * Receives the heading whose sort button was activated: by a click or by Enter / Space on the focused button
+     */
     onHeaderClick?: (columnName: TableHeading) => void;
 
-    /** Callback when selected rows change */
+    /**
+     * Row selection change handler.
+     * Receives the keys of the currently selected rows
+     */
     onSelectedRowsChange?: (selectedRows: Array<string>) => void;
 };
 

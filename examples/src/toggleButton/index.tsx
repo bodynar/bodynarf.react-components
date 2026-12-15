@@ -13,8 +13,9 @@ const ToggleButtonExamples: FC = () => {
                 <h1 className="title is-3">Toggle Button</h1>
 
                 <p className="block help">
-                    Button that switches between an outlined (inactive) and a solid (active) state.
-                    Works in controlled (<code>active</code>) and uncontrolled (<code>defaultActive</code>) modes.
+                    Button that keeps a pressed state: solid when active, with <code>outlined</code> the inactive
+                    button is outlined, with <code>light</code> both are pale. Works in controlled
+                    (<code>active</code>) and uncontrolled (<code>defaultActive</code>) modes.
                 </p>
 
                 {/* Uncontrolled */}
@@ -81,7 +82,7 @@ const ToggleButtonExamples: FC = () => {
                         <ToggleButton caption="Warning" style={ButtonStyle.Warning} defaultActive />
                         <ToggleButton caption="Danger"  style={ButtonStyle.Danger}  defaultActive />
                     </div>
-                    <p className="help mt-2">Inactive buttons are outlined, active ones are solid.</p>
+                    <p className="help mt-2">Active buttons are solid; an inactive one is solid too until <code>outlined</code> is set.</p>
                 </div>
 
                 {/* Sizes */}
@@ -100,6 +101,8 @@ const ToggleButtonExamples: FC = () => {
                     <p className="subtitle is-5">Modifiers</p>
                     <div className="buttons">
                         <ToggleButton caption="Rounded"  rounded  defaultActive />
+                        <ToggleButton caption="Outlined inactive" outlined />
+                        <ToggleButton caption="Outlined active" outlined defaultActive />
                         <ToggleButton caption="Not outlined (always solid)" />
                         <ToggleButton caption="Disabled" disabled defaultActive />
                         <ToggleButton caption="Disabled inactive" disabled />
@@ -111,6 +114,38 @@ const ToggleButtonExamples: FC = () => {
                         <ToggleButton icon={{ name: "bell" }}        title="Notifications" />
                         <ToggleButton icon={{ name: "lock" }}        title="Locked" disabled defaultActive />
                     </div>
+                </div>
+
+                {/* Light */}
+                <div className="box">
+                    <p className="subtitle is-5">Light</p>
+                    <div className="buttons">
+                        <ToggleButton caption="Inactive" light />
+                        <ToggleButton caption="Active" light defaultActive />
+                        <ToggleButton caption="Outlined inactive" light outlined />
+                        <ToggleButton caption="Outlined active" light outlined defaultActive />
+                        <ToggleButton caption="Info" style={ButtonStyle.Info} light defaultActive />
+                    </div>
+                    <p className="help mt-2">
+                        <code>light</code> is the pale version of the color: the active button is a shade darker
+                        instead of solid. With <code>outlined</code> the inactive button keeps the pale background
+                    </p>
+                </div>
+
+                {/* Loading and static */}
+                <div className="box">
+                    <p className="subtitle is-5">Loading and static</p>
+                    <div className="buttons">
+                        <ToggleButton caption="Loading" isLoading defaultActive />
+                        <ToggleButton caption="Loading inactive" isLoading />
+                        <ToggleButton caption="Static" static />
+                        <ToggleButton caption="Static active" static defaultActive />
+                        <ToggleButton caption="Loading and disabled" isLoading disabled />
+                    </div>
+                    <p className="help mt-2">
+                        <code>isLoading</code> and <code>static</code> lock the button: it takes no focus and a click
+                        does nothing, the look stays. Together with <code>disabled</code> it looks disabled
+                    </p>
                 </div>
             </div>
         </section>

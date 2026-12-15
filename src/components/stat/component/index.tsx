@@ -7,6 +7,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import Skeleton from "@bbr/components/skeleton";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { StatProps, StatTrendDirection } from "../types";

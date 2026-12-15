@@ -1,7 +1,7 @@
-import { FC, useState } from "react";
+import { FC, FormEvent, useRef, useState } from "react";
 
 import Dropzone from "@bodynarf/react.components/components/dropzone";
-import { ElementColor, ElementSize, Icon } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, Icon, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 
 const formatBytes = (bytes: number): string => {
@@ -15,8 +15,21 @@ const formatBytes = (bytes: number): string => {
     return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
 };
 
+const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: ["The files could not be uploaded"] };
+
 const DropzoneExamples: FC = () => {
     const [files, setFiles] = useState<File[]>([]);
+    const [submittedNames, setSubmittedNames] = useState("");
+    const zoneRef = useRef<HTMLDivElement>(null);
+
+    const onFilesSubmit = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+
+        const names = Array.from(new FormData(event.currentTarget).getAll("attachments"))
+            .map(entry => (entry instanceof File ? entry.name : entry));
+
+        setSubmittedNames(names.join(", "));
+    };
 
     return (
         <section className="section">
@@ -151,6 +164,57 @@ const DropzoneExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Disabled</p>
                     <Dropzone disabled text="Disabled dropzone" onValueChange={() => {}} />
+                </div>
+
+                {/* Keyboard */}
+                <div className="box">
+                    <p className="subtitle is-5">Keyboard</p>
+                    <p className="help mb-2">
+                        The zone is a button: <kbd>Tab</kbd> to it, then <kbd>Enter</kbd> or <kbd>Space</kbd> opens
+                        the file dialog. A <code>disabled</code> zone leaves the Tab order and is announced as
+                        disabled. A file picked in the dialog is checked against <code>accept</code> and skipped
+                        when it does not match.
+                    </p>
+                    <Dropzone text="Tab here and press Enter" onValueChange={setFiles} />
+                </div>
+
+                {/* Field attributes, hint and validation */}
+                <div className="box">
+                    <p className="subtitle is-5">Field attributes, hint and validation</p>
+                    <p className="help mb-4">
+                        <code>id</code> ties the hint and the validation message to the zone, and <code>ref</code>
+                        points at the zone. <code>name</code> is the name of the hidden file input that a form
+                        submits; set it together with <code>id</code> so that the zone and the input get different
+                        identifiers. The hint is read through <code>aria-describedby</code>; validation messages
+                        replace it, and the <code>Invalid</code> status adds <code>aria-invalid</code>.
+                    </p>
+                    <form onSubmit={onFilesSubmit}>
+                        <Dropzone
+                            ref={zoneRef}
+                            id="demo-dropzone"
+                            name="attachments"
+                            multiple
+                            text="Drop files here or press Enter"
+                            hint={{ content: "Up to 10 files" }}
+                            onValueChange={setFiles}
+                        />
+                        <div className="buttons mt-2">
+                            <button type="submit" className="button is-small is-primary">Submit</button>
+                            <button type="button" className="button is-small" onClick={() => zoneRef.current?.focus()}>
+                                Focus the zone
+                            </button>
+                        </div>
+                    </form>
+                    <p className="help mt-2">
+                        Submitted <code>attachments</code>: <strong>{submittedNames || "(none)"}</strong>
+                    </p>
+                    <div className="mt-4">
+                        <Dropzone
+                            validationState={INVALID}
+                            text="Files with an error"
+                            onValueChange={() => {}}
+                        />
+                    </div>
                 </div>
             </div>
         </section>

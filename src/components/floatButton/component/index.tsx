@@ -7,6 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { FloatButtonProps } from "..";
@@ -22,6 +23,7 @@ const FloatButton: FC<FloatButtonProps> = ({
     size = ElementSize.Normal,
     position = DEFAULT_POSITION,
     tooltip,
+    ariaLabel,
     onClick,
 
     className, title, data,
@@ -44,6 +46,7 @@ const FloatButton: FC<FloatButtonProps> = ({
 
             type="button"
             onClick={onClick}
+            aria-label={ariaLabel}
             className={elClassName}
             title={tooltip ?? title}
         >

@@ -7,7 +7,7 @@ export type RatingProps =
     & {
         /**
          * Current rating value (0 – `max`).
-         * Supports half-steps (e.g. 3.5).
+         * Half-steps (e.g. 3.5) are supported only with `allowHalf`
          */
         value?: number;
 
@@ -18,7 +18,7 @@ export type RatingProps =
         max?: number;
 
         /**
-         * Render in read-only mode — no hover / click interactions.
+         * Render in read-only mode: no hover / click interactions, the component leaves the Tab order
          * @default false
          */
         readonly?: boolean;
@@ -35,6 +35,9 @@ export type RatingProps =
          */
         allowHalf?: boolean;
 
-        /** Called when the user selects a value */
+        /**
+         * Value change handler.
+         * Receives the new value: from a click on a star or from the arrows, Home and End on the focused component
+         */
         onChange?: (value: number) => void;
     };

@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 @mixin spinner-color($color) {
     border-color: $color $color $color transparent !important;
 }

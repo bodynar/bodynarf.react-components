@@ -1,9 +1,6 @@
-@use "../../../styles/variables";
-
+// The layer is rendered in a portal whose z-index is set by the overlay stack
 .bbr-modal {
     &.modal {
-        z-index: 1000;
-
         .modal-card {
             max-height: calc(100vh - 40px);
             width: auto;
@@ -53,7 +50,14 @@
         }
     }
 
+    // A plain button around the icon: the icon alone is not reachable by the keyboard
     &__maximize {
+        appearance: none;
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        line-height: 1;
         flex-shrink: 0;
         cursor: pointer;
         opacity: 0.55;
@@ -70,5 +74,20 @@
         gap: 0.35rem;
         margin-left: auto;
         flex-shrink: 0;
+    }
+
+    // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+    &__close,
+    &__maximize {
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    // The backdrop closes the modal by the keyboard too: the ring is drawn inside the viewport
+    .modal-background:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
     }
 }

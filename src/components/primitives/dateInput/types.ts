@@ -1,4 +1,4 @@
-import { BaseInputElementProps, BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement } from "@bbr/types";
+import { BaseInputElementProps, BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 import { CalendarProps } from "../../calendar";
 
 /** DateInput component props */
@@ -6,9 +6,20 @@ export type DateInputProps =
     & Omit<BaseNullableInputElementProps<Date>, "placeholder">
     & BlurableElement
     & KeyboardElement
+    & TextFieldElement
     & {
         /**
-         * Date format pattern.
+         * Date of the field kept by the parent. When the prop is passed, even as `undefined`,
+         * the field is controlled: the shown date follows it and changes only when it does;
+         * edits are reported through `onValueChange`.
+         * Without the prop the date is kept inside the field from `defaultValue`
+         */
+        value?: Date;
+
+        /**
+         * Date format pattern built of the `dd`, `MM` and `yyyy` tokens
+         * separated by a single character, like `dd.MM.yyyy` or `MM/dd/yyyy`.
+         * A pattern with another token throws
          * @default "dd.MM.yyyy"
          */
         format?: string;

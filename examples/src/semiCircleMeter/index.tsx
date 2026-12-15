@@ -123,7 +123,7 @@ const SemiCircleMeterExamples: FC = () => {
                                 </div>
                                 <p className="help">
                                     The arc shows the share of the range that the value covers; how the number
-                                    itself is displayed is set by <code>step</code>.
+                                    inside is displayed is set by <code>step</code>.
                                 </p>
                             </div>
 
@@ -138,7 +138,7 @@ const SemiCircleMeterExamples: FC = () => {
                                     With the range <code>50 – 100</code> the value <code>60</code> fills a
                                     fifth of the arc. With the maximum of <code>50</code> it is above the
                                     maximum and the arc is full; below the minimum it is empty. The number
-                                    inside stays as it is.
+                                    inside stays the value itself.
                                 </p>
                             </div>
 

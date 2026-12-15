@@ -12,8 +12,7 @@ export type BadgeProps =
 
         /**
          * Numeric value to display.
-         * When provided, renders a numeric badge.
-         * Mutually exclusive with `dot`.
+         * Mutually exclusive with `dot`. Without either of them an empty pill is rendered
          */
         value?: number;
 

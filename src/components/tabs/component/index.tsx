@@ -6,6 +6,7 @@ import { ElementPosition, ElementSize } from "@bbr/types";
 import { useUpdateEffect } from "@bbr/hooks";
 import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { TabItem, TabsProps, TabsStyle } from "..";

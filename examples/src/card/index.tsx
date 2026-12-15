@@ -1,8 +1,54 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 
 import Card from "@bodynarf/react.components/components/card";
 import Button from "@bodynarf/react.components/components/button";
-import { ButtonStyle } from "@bodynarf/react.components";
+import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
+
+/** Two collapsible cards: with the state of their own and with the state kept by the parent */
+const CollapsibleCards: FC = () => {
+    const [expanded, setExpanded] = useState(true);
+
+    return (
+        <div className="columns">
+            <div className="column is-5">
+                <Card collapsible>
+                    <Card.Header>
+                        <p className="card-header-title">State of its own</p>
+                    </Card.Header>
+                    <Card.Body>
+                        <p>
+                            The card keeps the state itself and starts collapsed. <code>defaultExpanded</code>{" "}
+                            starts it open.
+                        </p>
+                    </Card.Body>
+                </Card>
+            </div>
+            <div className="column is-7">
+                <Card collapsible expanded={expanded} onExpandedChange={setExpanded}>
+                    <Card.Header>
+                        <p className="card-header-title">Controlled by the parent</p>
+                    </Card.Header>
+                    <Card.Body>
+                        <p>
+                            The parent stores <code>expanded</code> and updates it in{" "}
+                            <code>onExpandedChange</code> — here the button in the footer does it too.
+                        </p>
+                    </Card.Body>
+                    <Card.Footer>
+                        <div className="card-footer-item">
+                            <Button
+                                style={ButtonStyle.Default}
+                                size={ElementSize.Small}
+                                caption="Toggle from outside"
+                                onClick={() => setExpanded(!expanded)}
+                            />
+                        </div>
+                    </Card.Footer>
+                </Card>
+            </div>
+        </div>
+    );
+};
 
 const CardExamples: FC = () => (
     <section className="section">
@@ -112,6 +158,17 @@ const CardExamples: FC = () => (
                 </div>
             </div>
 
+            {/* Collapsible */}
+            <div className="box">
+                <p className="subtitle is-5">Collapsible</p>
+                <p className="help mb-4">
+                    With <code>collapsible</code> the header toggles the body: a click on it, or Enter or Space
+                    after Tab to it. A control inside the header keeps its click to itself. While collapsed the
+                    body is hidden and inert, so Tab skips it; <code>Card.Footer</code> stays in place.
+                </p>
+                <CollapsibleCards />
+            </div>
+
             {/* Clickable header */}
             <div className="box">
                 <p className="subtitle is-5">Clickable Header</p>
@@ -127,7 +184,10 @@ const CardExamples: FC = () => (
                                 </button>
                             </Card.Header>
                             <Card.Body>
-                                <p>The card header has an <code>onClick</code> handler via <code>Card.Header</code>.</p>
+                                <p>
+                                    The card header has an <code>onClick</code> handler via <code>Card.Header</code> —
+                                    it is reachable with Tab and reacts to Enter and Space.
+                                </p>
                             </Card.Body>
                         </Card>
                     </div>

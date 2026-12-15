@@ -2,6 +2,8 @@
     "name": "@bodynarf/react.components",
     "version": "1.17.0",
     "type": "module",
+    "main": "./index.js",
+    "types": "./index.d.ts",
     "sideEffects": [
         "**/*.scss",
         "**/*.css"
@@ -30,7 +32,7 @@
         "dev": "cd examples && npm run dev",
         "build": "node scripts/clean-dist.mjs && npx tsc && tsc-alias -p tsconfig.json && npm run copy_styles",
         "copy_styles": "copyfiles -u 1 src/**/*.scss dist",
-        "copy_main": "copyfiles package.json readme.md changelog.md .npmignore dist && cd dist && npm pkg delete scripts devDependencies",
+        "copy_main": "copyfiles package.json readme.md changelog.md .npmignore dist && cd dist && npm pkg delete scripts devDependencies && cd .. && node scripts/generate-exports.mjs dist",
         "transfer": "npm run copy_styles && npm run copy_main",
         "build_transfer": "npm run build && npm run transfer",
         "pack:dist": "npm run lint && npm run validate:scss && npm run build_transfer && cd dist && npm pack",
@@ -51,6 +53,7 @@
         "copyfiles": "^2.4.1",
         "eslint": "^9.32.0",
         "eslint-plugin-import": "^2.32.0",
+        "eslint-plugin-jsx-a11y": "^6.10.2",
         "eslint-plugin-react": "^7.37.5",
         "eslint-plugin-react-hooks": "^5.2.0",
         "eslint-plugin-react-refresh": "^0.4.20",
@@ -67,6 +70,7 @@
         "@bodynarf/utils": "latest",
         "bulma": ">=0.9.4",
         "react": ">=18.1.0",
-        "react-dom": ">=18.1.0"
+        "react-dom": ">=18.1.0",
+        "sass": ">=1.23.0"
     }
 }

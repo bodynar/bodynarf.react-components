@@ -30,7 +30,10 @@ export type TagIconProps = {
     iconRight?: never;
 };
 
-/** Tag item prop types */
+/**
+ * Tag item prop types.
+ * A tag with `onClick` is rendered as a `<button>`, without it — as a `<span>`
+ */
 export type TagProps =
     & BaseElementProps
     & ClickableElement
@@ -46,7 +49,7 @@ export type TagProps =
 
         /**
          * Is element has light color.
-         * Soft-deprecated in favor of `light`
+         * @deprecated [Will be removed in v1.18] Use `light` prop instead.
         */
         lightColor?: boolean;
 
@@ -63,7 +66,14 @@ export type TagProps =
         };
 
         /**
-         * Called when the remove (×) button is clicked.
+         * `aria-label` of the delete (×) button.
+         * Works only with `onRemove`
+         * @default "Remove"
+        */
+        removeLabel?: string;
+
+        /**
+         * Called without arguments when the delete (×) button is clicked.
          * When provided, a delete button is rendered alongside the tag.
          */
         onRemove?: () => void;

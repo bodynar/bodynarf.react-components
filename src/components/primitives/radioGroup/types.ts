@@ -1,4 +1,13 @@
-import { BaseElementProps, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
+import { FocusEventHandler } from "react";
+
+import {
+    BaseElementProps,
+    DisableableElement,
+    HintConfiguration,
+    SizableElement,
+    StylableElement,
+    ValidationState,
+} from "@bbr/types";
 
 /** Single radio item */
 export interface RadioItem {
@@ -40,8 +49,39 @@ export type RadioGroupProps =
          */
         defaultValue?: string;
 
-        /** Name attribute for all radio inputs in the group */
+        /** Name attribute for all radio inputs in the group. When omitted — the group `id` */
         name?: string;
+
+        /**
+         * Id of the group element. The ids of the radio inputs are built from it.
+         * When omitted — generated
+         */
+        id?: string;
+
+        /**
+         * Label of the whole group: rendered above the options
+         * and used as the accessible name of the group
+         */
+        label?: string;
+
+        /**
+         * Accessible name of the group.
+         * Works only without `label`: the visible label names the group when it is set
+         */
+        ariaLabel?: string;
+
+        /** Marks the group as required: in a native form the browser blocks the submit until an option is selected */
+        required?: boolean;
+
+        /** Messages under the options. Replaced by the validation messages when `validationState` has them */
+        hint?: HintConfiguration;
+
+        /**
+         * Validation state of the group: its messages are shown under the options instead of the hint.
+         * The selected option takes the state color (red or green) instead of the `style` color;
+         * an invalid state is also reported through `aria-invalid`
+         */
+        validationState?: ValidationState;
 
         /**
          * Display radio buttons in a row (horizontal).
@@ -68,15 +108,22 @@ export type RadioGroupProps =
         withoutBorder?: boolean;
 
         /**
-         * Radio has background color.
-         * Only works if style is set.
+         * Background of the radio. Without `style`: a light grey tint when unchecked, a light tint
+         * of the primary color when checked. With `style`: the radio is filled with the `style` color
+         * and the dot inside is of the opposite color
          * @default false
          */
         hasBackgroundColor?: boolean;
 
+        /** Called when the focus comes to any option. The event target is the `<input>` of that option */
+        onFocus?: FocusEventHandler<HTMLElement>;
+
+        /** Called when the focus leaves the group. Moving between the options does not call it */
+        onBlur?: FocusEventHandler<HTMLElement>;
+
         /**
-         * Handler of selection change
-         * @param item Selected item
+         * Called with the selected item: its `id`, `value` and `displayValue`.
+         * Works in both modes; in the controlled one the parent sets `value` in it
          */
         onValueChange?: (item: RadioItem) => void;
     };

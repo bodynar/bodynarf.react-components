@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 // Colors
 $grey: var(--bbr-grey);
 $grey-lighter: var(--bbr-grey-lighter);
@@ -51,6 +49,12 @@ $grey-lighter: var(--bbr-grey-lighter);
         &:focus:not(.is-disabled) {
             color: var(--bbr-text-strong);
             background-color: var(--bbr-background);
+        }
+
+        // The keyboard focus ring goes inside the item: the items stretch edge to edge of the panel
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
         }
 
         &.is-disabled {

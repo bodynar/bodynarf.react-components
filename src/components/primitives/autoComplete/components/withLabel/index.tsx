@@ -1,158 +1,34 @@
-import { FC } from "react";
+import { forwardRef } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
-
-import { mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
-import InternalHint from "@bbr/internalComponent/hint";
+import { ElementSize, LabeledElement } from "@bbr/types";
+import { useStableId } from "@bbr/hooks";
+import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
 import { AutoCompleteProps } from "../..";
-import { useAutoComplete } from "../../component/useAutoComplete";
-import AutoCompleteDropdown from "../dropdown";
-import AutoCompleteInputControl from "../inputControl";
+import AutoCompleteField from "../field";
 
-import "../../component/style.scss";
-
-/** Props for {@link AutoCompleteWithLabel} component */
-type AutoCompleteWithLabelProps =
-    & Omit<AutoCompleteProps, "label">
-    & Required<Pick<AutoCompleteProps, "label">>;
+/** Props of the autocomplete with a label */
+type AutoCompleteWithLabelProps = Omit<AutoCompleteProps, "label"> & LabeledElement;
 
 /** AutoComplete with a describing label */
-const AutoCompleteWithLabel: FC<AutoCompleteWithLabelProps> = ({
-    label,
-    placeholder,
-    disabled = false,
-    readonly = false,
-    rounded = false,
-    size,
-    style,
-    noResultsText = "No results",
-    clearTitle,
-    hint,
-    validationState,
-    className, title, data,
-    addonLeft, addonRight,
-    ...hookProps
-}) => {
-    const {
-        inputId,
-        inputValue,
-        isOpen,
-        isSearching,
-        isInvalid,
-        activeIndex,
-        suggestions,
-        showClearButton,
-        containerRef,
-        handleInputChange,
-        handleKeyDown,
-        handleBlur,
-        handleClear,
-        openDropdown,
-        selectItem,
-    } = useAutoComplete(hookProps);
-
-    const dataAttributes = mapDataAttributes(data);
-
-    const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
-
-    const inputControl = renderControlWithAddons(
-        <AutoCompleteInputControl
-            size={size}
-            style={style}
-            isOpen={isOpen}
-            rounded={rounded}
-            inputId={inputId}
-            onBlur={handleBlur}
-            disabled={disabled}
-            readonly={readonly}
-            onClear={handleClear}
-            isInvalid={isInvalid}
-            onFocus={openDropdown}
-            isExpanded={hasAddons}
-            clearTitle={clearTitle}
-            inputValue={inputValue}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            onChange={handleInputChange}
-            showClearButton={showClearButton}
-            isLoading={isSearching || !!hookProps.loading}
-        />,
-        addonLeft,
-        addonRight
-    );
-
-    const dropdown = isOpen ? (
-        <AutoCompleteDropdown
-            selectItem={selectItem}
-            activeIndex={activeIndex}
-            suggestions={suggestions}
-            noResultsText={noResultsText}
-        />
-    ) : null;
-
-    if (label.horizontal) {
-        const innerClassName = getClassName([
-            "bbr-autocomplete",
-            isOpen ? "is-active" : "",
-        ]);
-
-        return (
-            <div
-                {...dataAttributes}
-
-                title={title}
-                ref={containerRef}
-                className={getClassName(["field", "is-horizontal", className])}
-            >
-                <div className={getClassName(["field-label", "is-normal", label.horizontalContainerClassName])}>
-                    <label
-                        htmlFor={inputId}
-                        title={label.title}
-                        className={getClassName(["label", label.className])}
-                    >
-                        {label.caption}
-                    </label>
-                </div>
-                <div className={getClassName(["field-body", label.horizontalFieldContainerClassName])}>
-                    <div className="field">
-                        <div className={innerClassName}>
-                            {inputControl}
-                            {dropdown}
-                        </div>
-                        <InternalHint
-                            hint={hint}
-                            validationState={validationState}
-                        />
-                    </div>
-                </div>
-            </div>
-        );
-    }
+const AutoCompleteWithLabel = forwardRef<HTMLInputElement, AutoCompleteWithLabelProps>(function AutoCompleteWithLabel({ id, size = ElementSize.Normal, label, ...props }, ref) {
+    const elementId = useStableId(id);
 
     return (
-        <div
-            {...dataAttributes}
-
-            title={title}
-            ref={containerRef}
-            className={getClassName(["bbr-autocomplete", isOpen ? "is-active" : "", className])}
+        <ComponentWithLabel
+            size={size}
+            label={label}
+            id={elementId}
         >
-            <label
-                htmlFor={inputId}
-                title={label.title}
-                className={getClassName(["label", label.className])}
-            >
-                {label.caption}
-            </label>
-            {inputControl}
-            {dropdown}
-            <InternalHint
-                hint={hint}
-                validationState={validationState}
+            <AutoCompleteField
+                {...props}
+
+                ref={ref}
+                size={size}
+                id={elementId}
             />
-        </div>
+        </ComponentWithLabel>
     );
-};
+});
 
 export default AutoCompleteWithLabel;

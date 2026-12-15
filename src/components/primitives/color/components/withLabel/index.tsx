@@ -1,8 +1,9 @@
-import { ChangeEvent, FC, useCallback, useState } from "react";
+import { forwardRef } from "react";
 
-import { generateGuid, getClassName, hexToRgb, isNullish, rgbToHex, whiteHex } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
 import { BaseInputWithLabel, ElementSize } from "@bbr/types";
+import { useStableId } from "@bbr/hooks";
 import { getSizeClassName, getStyleClassName } from "@bbr/utils";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
@@ -10,64 +11,60 @@ import { ColorPickerProps } from "../..";
 import ColorPickerControl from "../picker";
 
 /** Color picker component with form label */
-const ColorPickerWithLabel: FC<BaseInputWithLabel<ColorPickerProps>> = ({
+const ColorPickerWithLabel = forwardRef<HTMLInputElement, BaseInputWithLabel<ColorPickerProps>>(({
     preview,
-    name = generateGuid(),
-    defaultValue, onValueChange,
+    name, id, required,
+    defaultValue, value, onValueChange,
     validationState,
     disabled = false, rounded = false, size = ElementSize.Normal,
-    autoFocus = false,
+    autoFocus = false, autoComplete, onFocus, onBlur,
     label,
 
     hint,
     className, title, data,
-}) => {
-    const defaultColor = isNullish(defaultValue)
-        ? whiteHex
-        : rgbToHex(defaultValue);
-
-    const [value, setValue] = useState(defaultColor);
-
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>): void => {
-            const color = event.target.value;
-
-            setValue(color);
-            onValueChange?.(hexToRgb(color)!);
-        },
-        [onValueChange]
-    );
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
 
     const elClassName = getClassName([
         className,
         rounded ? "is-rounded" : "",
         getStyleClassName(undefined, validationState),
-        getSizeClassName(size),
+        getSizeClassName(size, ElementSize.Normal),
         "input",
     ]);
 
     return (
         <ComponentWithLabel
-            id={name}
             size={size}
             label={label}
+            id={elementId}
         >
             <ColorPickerControl
-                id={name}
+                ref={ref}
+                size={size}
                 hint={hint}
                 data={data}
                 value={value}
                 title={title}
+                id={elementId}
+                onBlur={onBlur}
+                name={inputName}
+                preview={preview}
+                onFocus={onFocus}
+                required={required}
                 disabled={disabled}
                 autoFocus={autoFocus}
-                previewConfig={preview}
-                onValueChange={onChange}
-                defaultValue={defaultColor}
+                autoComplete={autoComplete}
+                defaultValue={defaultValue}
+                onValueChange={onValueChange}
                 elementClassName={elClassName}
                 validationState={validationState}
             />
         </ComponentWithLabel>
     );
-};
+});
+
+ColorPickerWithLabel.displayName = "ColorPickerWithLabel";
 
 export default ColorPickerWithLabel;

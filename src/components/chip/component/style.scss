@@ -3,6 +3,16 @@
     align-items: center;
     gap: 0.35em;
 
+    &.is-clickable {
+        cursor: pointer;
+    }
+
+    &:focus-visible,
+    .bbr-chip__delete:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+
     .bbr-chip__delete {
         margin-left: 0.25em;
         margin-right: -0.35em;

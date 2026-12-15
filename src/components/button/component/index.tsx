@@ -5,6 +5,7 @@ import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/
 
 import { getSizeClassName, warnInDevelopment } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ButtonContentRequirement, ButtonProps } from "..";

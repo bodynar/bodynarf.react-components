@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 // Set on <body> while a window is dragged: the pointer is captured by the window and
 // may travel anywhere on the page, so the cursor and text selection are managed page-wide
 .bbr-floating-window-dragging,
@@ -9,7 +7,7 @@
 }
 
 .bbr-floating-window {
-    width: var(--floating-window-width, 20rem);
+    width: var(--bbr-floating-window-width, 20rem);
     transition: box-shadow 0.15s ease;
 
     // Header is the drag handle (and shows it) unless `dragHandleSelector` is passed

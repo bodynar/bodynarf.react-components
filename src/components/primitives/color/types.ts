@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import { CSSProperties, FocusEventHandler } from "react";
 
 import { Color } from "@bodynarf/utils";
 
@@ -12,9 +12,31 @@ export interface ColorPickerProps extends Omit<BaseNotNullableInputElementProps<
 > {
     /**
      * Preview text configuration.
-     * If provided - outlined button-like element will be rendered near picker according to configuration
+     * If provided - outlined button-like element will be rendered near picker according to configuration.
+     * A click on it opens the picker
      */
     preview?: ColorPickerPreviewConfig;
+
+    /**
+     * Current color of the picker. Makes the component controlled: the picked color follows
+     * this prop and changes only when it changes; picks are reported via `onValueChange`.
+     *
+     * When omitted — component works in uncontrolled mode (`defaultValue` is read once on mount,
+     * white when it is not set)
+     */
+    value?: Color;
+
+    /**
+     * Hint for the browser autofill, like `off`.
+     * `pattern` and `inputMode` are left out: a color input ignores them
+     */
+    autoComplete?: string;
+
+    /**
+     * Called when the focus leaves the field.
+     * Moving between the input and the swatch button of `preview` does not call it
+     */
+    onBlur?: FocusEventHandler<HTMLElement>;
 }
 
 /** Color picker custom css properties */

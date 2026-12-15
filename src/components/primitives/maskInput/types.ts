@@ -6,6 +6,7 @@ import {
     MaskPattern,
     MaskTokens,
     MaskTransform,
+    TextFieldElement,
 } from "@bbr/types";
 
 /** MaskInput component props type */
@@ -14,6 +15,7 @@ export type MaskInputProps =
     & BlurableElement
     & KeyboardElement
     & ElementWithAddons
+    & TextFieldElement
     & {
         /** Mask of the field: tokens (`9`, `a`, `A`, `*`), literals, `\` and `?`, or an array of literals and RegExp tokens */
         mask: MaskPattern;
@@ -30,7 +32,7 @@ export type MaskInputProps =
         /** Show a clear (×) button that empties the field */
         clearable?: boolean;
 
-        /** Title attribute for the clear button. @default "Clear" */
+        /** Title of the clear button; also its accessible name. @default "Clear" */
         clearTitle?: string;
 
         /** Converts each entered character before it is checked against the mask */

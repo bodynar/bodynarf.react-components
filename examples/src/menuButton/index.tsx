@@ -53,6 +53,7 @@ const SIZES = [
 const MenuButtonExamples: FC = () => {
     const [lastAction, setLastAction] = useState("none");
     const [disabled, setDisabled] = useState(false);
+    const [toggleLabel, setToggleLabel] = useState("Row actions");
 
     return (
         <section className="section">
@@ -61,14 +62,43 @@ const MenuButtonExamples: FC = () => {
 
                 <p className="block help">
                     The dropdown is rendered through the DropdownMenu component: it opens upward
-                    automatically when there is no space below. Last action: <strong>{lastAction}</strong>.
+                    automatically when there is no space below. The toggle shows an icon only, so it
+                    takes an accessible name from <code>toggleLabel</code> or <code>title</code>. Last
+                    action: <strong>{lastAction}</strong>.
                 </p>
+
+                {/* Toggle label */}
+                <div className="box">
+                    <p className="subtitle is-5">Toggle label</p>
+                    <MenuButton
+                        style={ButtonStyle.Default}
+                        toggleLabel={toggleLabel}
+                        actions={basicActions(setLastAction)}
+                    />
+                    <div className="field mt-4">
+                        <label className="label">Accessible name of the toggle (<code>toggleLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                value={toggleLabel}
+                                onChange={e => setToggleLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            A screen reader announces it for the toggle button. <code>title</code> names the
+                            toggle when <code>toggleLabel</code> is not set; without both the toggle has no
+                            accessible name and the console warns in development.
+                        </p>
+                    </div>
+                </div>
 
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Row actions"
                         actions={basicActions(setLastAction)}
                     />
                 </div>
@@ -78,6 +108,7 @@ const MenuButtonExamples: FC = () => {
                     <p className="subtitle is-5">Actions with Icons</p>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Actions with icons"
                         actions={actionsWithIcons(setLastAction)}
                     />
                 </div>
@@ -87,6 +118,7 @@ const MenuButtonExamples: FC = () => {
                     <p className="subtitle is-5">With Divider</p>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Actions with a divider"
                         actions={actionsWithDivider(setLastAction)}
                     />
                 </div>
@@ -96,6 +128,7 @@ const MenuButtonExamples: FC = () => {
                     <p className="subtitle is-5">Disabled Actions</p>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Actions with disabled items"
                         actions={actionsWithDisabled(setLastAction)}
                     />
                 </div>
@@ -106,6 +139,7 @@ const MenuButtonExamples: FC = () => {
                     <p className="help mb-3">Hover an item to see its <code>title</code> tooltip.</p>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Edit or copy"
                         actions={actionsWithTooltips(setLastAction)}
                     />
                 </div>
@@ -118,6 +152,7 @@ const MenuButtonExamples: FC = () => {
                     </p>
                     <MenuButton
                         style={ButtonStyle.Primary}
+                        toggleLabel="Row actions"
                         hideOnOuterClick={false}
                         actions={basicActions(setLastAction)}
                     />
@@ -142,6 +177,7 @@ const MenuButtonExamples: FC = () => {
                     </div>
                     <MenuButton
                         style={ButtonStyle.Default}
+                        toggleLabel="Row actions"
                         actions={basicActions(setLastAction)}
                         disabled={disabled}
                     />
@@ -233,16 +269,19 @@ const MenuButtonExamples: FC = () => {
                         <MenuButton
                             style={ButtonStyle.Primary}
                             icon="gear"
+                            toggleLabel="Settings"
                             actions={basicActions(setLastAction)}
                         />
                         <MenuButton
                             style={ButtonStyle.Info}
                             icon="chevron-down"
+                            toggleLabel="More options"
                             actions={basicActions(setLastAction)}
                         />
                         <MenuButton
                             style={ButtonStyle.Success}
                             icon="list"
+                            toggleLabel="List actions"
                             actions={basicActions(setLastAction)}
                         />
                     </div>

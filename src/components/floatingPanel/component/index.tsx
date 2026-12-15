@@ -1,11 +1,12 @@
-import { CSSProperties, FC } from "react";
-import { createPortal } from "react-dom";
+import { CSSProperties, FC, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
+import { useOverlay } from "@bbr/hooks";
 import { ElementSize, FloatPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { FloatingPanelProps } from "..";
@@ -49,19 +50,38 @@ const resolveHorizontal = (position: FloatingPanelProps["position"]): PinnedSide
 const toOffset = ({ side, offset }: PinnedSide) =>
     ({ [`--bbr-floating-panel-${side}`]: isNotNullish(offset) ? `${offset}px` : undefined });
 
+/** A panel does not cover the page: it takes the Escape key only, the keys pressed on the page stay theirs */
+const handledKeys: ReadonlyArray<string> = ["Escape"];
+
 /** Card with any content pinned to the viewport, without an overlay */
 const FloatingPanel: FC<FloatingPanelProps> = ({
     children,
     opened,
     position,
     withCloseButton = false,
-    closeLabel = "close",
+    closeLabel = "Close",
     zIndex,
     size,
     onClose,
 
     className, title, data,
 }) => {
+    // The key reaches the handler only while the panel is the top overlay
+    const handleKeyDown = useCallback((event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+            onClose?.();
+        }
+    }, [onClose]);
+
+    const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
+        open: opened,
+        returnFocus: true,
+        initialFocus: "first",
+        zIndex,
+        onKeyDown: handleKeyDown,
+        handledKeys,
+    });
+
     const vertical = resolveVertical(position);
     const horizontal = resolveHorizontal(position);
 
@@ -77,16 +97,19 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
     ]);
 
     const elStyle = {
-        zIndex,
         ...toOffset(vertical),
         ...toOffset(horizontal),
     } as CSSProperties;
 
-    return createPortal(
+    return renderPortal(
         <div
             {...mapDataAttributes(data)}
+            {...getInertAttributes(!opened)}
 
+            tabIndex={-1}
             title={title}
+            ref={overlayRef}
+
             style={elStyle}
             className={elClassName}
         >
@@ -101,7 +124,6 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
 
             {children}
         </div>,
-        document.body,
     );
 };
 

@@ -1,17 +1,21 @@
-@use "../../../styles/variables";
-
 .bbr-context-menu {
     position: relative;
     display: contents;
 
     &__dropdown {
         position: fixed;
-        z-index: 9999;
         min-width: 10rem;
         padding: 0.35rem 0;
         border-radius: 4px;
         box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 15%, transparent);
+        overflow-y: auto;
         animation: bbr-context-menu-appear 0.1s ease;
+    }
+
+    // The element the menu is opened on, made focusable
+    &__trigger:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 
     &__item {
@@ -29,6 +33,12 @@
         &:hover {
             background-color: var(--bbr-background);
             color: var(--bbr-text-strong);
+        }
+
+        // Inside the item: the menu clips what is drawn outside of it
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
         }
 
         &.is-disabled {

@@ -1,9 +1,14 @@
 import { DependencyList, useCallback, useEffect } from "react";
 
-import { isNullish, isNull, ActionFn } from "@bodynarf/utils";
+import { isNull, ActionFn } from "@bodynarf/utils";
+
+const outsideClickEvents: Array<keyof DocumentEventMap> = ["pointerdown", "click"];
 
 /**
  * Subscribe to component outside click
+ * Listens to `pointerdown` in the capture phase, so an inner handler that stops the propagation
+ * of the click does not hide the fact that the press happened outside the component.
+ * A click without a pointer (Enter or Space on a focused element) is caught by the `click` event
  * @param selector Component root selector
  * @param clickHandleCondition Condition to handle document click
  * @param clickHandleChange Handler of outside component click
@@ -18,37 +23,48 @@ export const useComponentOutsideClick = (
     dependencies: DependencyList = []
 ): void => {
     const onDocumentClick = useCallback(
-        (event: MouseEvent): void => {
-            if (clickHandleCondition) {
-                const target: HTMLElement = event.target as HTMLElement;
+        (event: Event): void => {
+            if (!clickHandleCondition) {
+                return;
+            }
 
-                if (isNullish(target)) {
-                    return;
-                }
+            // A pointer press is handled once, by the `pointerdown` event; the `click` that follows it is skipped
+            if (event instanceof MouseEvent && event.detail !== 0) {
+                return;
+            }
 
-                // If the target was removed from DOM during React re-render
-                // (e.g. a calendar header button replaced on view switch),
-                // closest() would always return null for a detached node —
-                // treating it as an outside click incorrectly. Skip such events.
-                if (!document.contains(target)) {
-                    return;
-                }
+            const target = event.target;
 
-                const relatedComponent: Element | null =
-                    target.closest(selector);
+            if (!(target instanceof Element)) {
+                return;
+            }
 
-                if (isNull(relatedComponent)) {
-                    clickHandleChange();
-                }
+            // If the target was removed from DOM during React re-render
+            // (e.g. a calendar header button replaced on view switch),
+            // closest() would always return null for a detached node —
+            // treating it as an outside click incorrectly. Skip such events.
+            if (!document.contains(target)) {
+                return;
+            }
+
+            const relatedComponent: Element | null =
+                target.closest(selector);
+
+            if (isNull(relatedComponent)) {
+                clickHandleChange();
             }
         // eslint-disable-next-line react-hooks/exhaustive-deps
         }, [clickHandleCondition, selector, clickHandleChange, dependencies]);
 
     useEffect(() => {
         if (clickListenCondition) {
-            document.addEventListener("click", onDocumentClick);
+            outsideClickEvents.forEach(event =>
+                document.addEventListener(event, onDocumentClick, true)
+            );
 
-            return (): void => document.removeEventListener("click", onDocumentClick);
+            return (): void => outsideClickEvents.forEach(event =>
+                document.removeEventListener(event, onDocumentClick, true)
+            );
         }
 
         return () => { };

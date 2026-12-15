@@ -1,6 +1,10 @@
-@use "../../../styles/variables";
-
 .bbr-confirm-dialog {
+    // The backdrop cancels the dialog by the keyboard too: the ring is drawn inside the viewport
+    .modal-background:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
+    }
+
     &__card {
         max-width: 420px;
         width: 100%;

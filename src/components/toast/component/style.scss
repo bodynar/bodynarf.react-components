@@ -1,4 +1,10 @@
 .bbr-toast {
+    // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+    .delete:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+
     &__container {
         position: fixed;
         top: 1.5rem;

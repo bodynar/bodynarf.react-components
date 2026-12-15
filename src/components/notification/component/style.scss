@@ -1,3 +1,16 @@
+// The keyframes live here, not in `animations.scss`: the entry must animate without that file
+@keyframes bbr-notification-fade-in {
+    from {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .bbr-notification-container {
     position: fixed;
     top: 1.5rem;
@@ -19,6 +32,12 @@
 
     .bbr-notification-entry {
         pointer-events: all;
-        animation: bbr-fade-in 0.2s ease;
+        animation: bbr-notification-fade-in 0.2s ease;
+
+        // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+        .delete:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 }

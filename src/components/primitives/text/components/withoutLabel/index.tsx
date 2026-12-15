@@ -1,35 +1,39 @@
-import { ChangeEvent, FC, useCallback } from "react";
+import { ChangeEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import { TextProps } from "../..";
 
 /** Textual input without describing label */
-const TextWithoutLabel: FC<TextProps> = ({
+const TextWithoutLabel = forwardRef<HTMLInputElement, TextProps>(({
     onValueChange = emptyFn, defaultValue, value, validationState,
     readonly = false, disabled = false,
-    name = generateGuid(),
+    name, id, required,
     size = ElementSize.Normal, style,
     rounded = false, loading = false, autoFocus = false,
     placeholder,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
+    autoComplete, pattern, inputMode,
+    onBlur, onFocus,
+    onKeyDown, onKeyUp,
 
     className, title, data,
     hint,
     addonLeft, addonRight,
-}) => {
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.value),
-        [onValueChange]
-    );
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
 
-    const isControlled = isNotNullish(value);
+    const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
+
+    const onChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => setValue(event.target.value),
+        [setValue]
+    );
 
     const elClassName = getClassName([
         className,
@@ -49,6 +53,7 @@ const TextWithoutLabel: FC<TextProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     return (
         <div
@@ -58,22 +63,28 @@ const TextWithoutLabel: FC<TextProps> = ({
                 <div className={containerClassName}>
                     <input
                         {...dataAttributes}
+                        {...fieldAriaAttributes}
 
-                        id={name}
+                        ref={ref}
                         type="text"
-                        name={name}
                         title={title}
+                        id={elementId}
                         onBlur={onBlur}
+                        name={inputName}
                         onKeyUp={onKeyUp}
+                        onFocus={onFocus}
+                        pattern={pattern}
                         readOnly={readonly}
+                        required={required}
                         disabled={disabled}
                         onChange={onChange}
                         onKeyDown={onKeyDown}
+                        inputMode={inputMode}
                         autoFocus={autoFocus}
                         className={elClassName}
+                        value={shownValue ?? ""}
                         placeholder={placeholder}
-                        value={isNotNullish(value) ? value : undefined}
-                        defaultValue={isControlled ? undefined : defaultValue}
+                        autoComplete={autoComplete}
                     />
                 </div>,
                 addonLeft,
@@ -81,10 +92,13 @@ const TextWithoutLabel: FC<TextProps> = ({
             )}
             <InternalHint
                 hint={hint}
+                id={getFieldHintId(elementId)}
                 validationState={validationState}
             />
         </div>
     );
-};
+});
+
+TextWithoutLabel.displayName = "TextWithoutLabel";
 
 export default TextWithoutLabel;

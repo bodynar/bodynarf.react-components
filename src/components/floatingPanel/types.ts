@@ -1,25 +1,13 @@
 import { ReactNode } from "react";
 
-import { BaseElementProps, FloatPosition, SizableElement } from "@bbr/types";
+import { BaseElementProps, EdgeOffsets, FloatPosition, SizableElement } from "@bbr/types";
 
 /**
  * Distance in px between the {@link FloatingPanel} and the viewport edges.
  * One side is applied on each axis: `top` over `bottom`, `left` over `right`.
  * An axis without any value falls back to its default side — `bottom` / `right`.
  */
-export type FloatingPanelPosition = {
-    /** Distance from the top viewport edge */
-    top?: number;
-
-    /** Distance from the left viewport edge */
-    left?: number;
-
-    /** Distance from the bottom viewport edge */
-    bottom?: number;
-
-    /** Distance from the right viewport edge */
-    right?: number;
-};
+export type FloatingPanelPosition = EdgeOffsets;
 
 /** Card with any content pinned to the viewport */
 export type FloatingPanelProps =
@@ -32,7 +20,8 @@ export type FloatingPanelProps =
         /**
          * Is the panel visible.
          * A closed panel is not unmounted, so the exit transition is played
-         * and the content keeps its state.
+         * and the content keeps its state. It leaves the Tab order and the accessibility tree.
+         * Opening the panel moves the focus to the first element inside that can take it
          */
         opened: boolean;
 
@@ -51,21 +40,24 @@ export type FloatingPanelProps =
         position?: FloatingPanelPosition | FloatPosition;
 
         /**
-         * Stacking order (CSS `z-index`).
-         * @default 100
+         * Stacking order of the panel among the other overlays.
+         * Without it every overlay is a step above the ones opened before it; the overlays
+         * of the library get `1001` and higher, so a lower value puts the panel under them.
+         * @default a step above the overlays opened before
          */
         zIndex?: number;
 
         /**
          * Accessible label of the close (×) button.
          * Works only with `withCloseButton`.
-         * @default "close"
+         * @default "Close"
          */
         closeLabel?: string;
 
         /**
-         * Close (×) button click handler.
-         * The button is rendered only when `withCloseButton` is `true`.
+         * Called when the panel is to be closed: by the close (×) button, which is rendered only
+         * when `withCloseButton` is `true`, and by the Escape key while the panel is the top overlay —
+         * a menu or a dialog opened from the panel takes the key first.
          */
         onClose?: () => void;
     };

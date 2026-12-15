@@ -27,6 +27,13 @@ const ConfirmDialogExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">ConfirmDialog</h1>
 
+                <p className="block help">
+                    When the dialog opens, the focus lands on the Cancel button; <kbd>Tab</kbd> stays inside
+                    the dialog and after it closes the focus returns to the button that opened it.{" "}
+                    <kbd>Escape</kbd> and the backdrop act like the Cancel button while <code>cancellable</code>{" "}
+                    is <code>false</code>.
+                </p>
+
                 {result && (
                     <div className="notification is-success is-light mb-4">
                         {result}
@@ -89,9 +96,10 @@ const ConfirmDialogExamples: FC = () => {
 
                 {/* Cancellable (no outside-click close) */}
                 <div className="box">
-                    <p className="subtitle is-5">cancellable=false</p>
+                    <p className="subtitle is-5">cancellable is true</p>
                     <p className="help mb-4">
                         Clicking outside or pressing Escape does <strong>not</strong> close the dialog.
+                        It keeps <kbd>Escape</kbd> to itself: the window it was opened from stays open too.
                     </p>
                     <button type="button" className="button is-info is-light" onClick={() => setVisible4(true)}>
                         Non-dismissible dialog

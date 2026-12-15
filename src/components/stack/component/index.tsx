@@ -1,8 +1,9 @@
 import { CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
-import { mapDataAttributes } from "@bbr/utils";
+import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { StackProps } from "..";
@@ -25,7 +26,7 @@ const Stack: FC<StackProps> = ({
     const elStyle = {
         "--bbr-stack-align": align,
         "--bbr-stack-justify": justify,
-        "--bbr-stack-gap": typeof gap === "number" ? `${gap}rem` : gap,
+        "--bbr-stack-gap": getSizeValue(gap),
     } as CSSProperties;
 
     return (

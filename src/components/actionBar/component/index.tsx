@@ -3,9 +3,10 @@ import { FC } from "react";
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Button, { ButtonStyle } from "@bbr/components/button";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ActionBarPosition, ActionBarProps } from "..";
@@ -22,6 +23,7 @@ const ActionBar: FC<ActionBarProps> = ({
     size,
     position = DEFAULT_POSITION,
     closable = true,
+    closeLabel = "Close",
 
     className, title, data,
 }) => {
@@ -41,6 +43,7 @@ const ActionBar: FC<ActionBarProps> = ({
     return (
         <div
             {...dataAttributes}
+            {...getInertAttributes(!open)}
 
             title={title}
             className={elClassName}
@@ -74,8 +77,8 @@ const ActionBar: FC<ActionBarProps> = ({
             {closable
                 ? <Button
                     size={size}
-                    title="Close"
                     onClick={onClose}
+                    title={closeLabel}
                     icon={{ name: "x-lg" }}
                     style={ButtonStyle.Default}
                     className="bbr-action-bar__close"

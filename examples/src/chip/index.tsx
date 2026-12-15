@@ -5,6 +5,7 @@ import { ElementColor, ElementSize } from "@bodynarf/react.components";
 
 const ChipExamples: FC = () => {
     const [chips, setChips] = useState(["React", "TypeScript", "Vite", "Bulma", "BBR"]);
+    const [removeLabel, setRemoveLabel] = useState("Remove");
 
     const removeChip = (c: string) => setChips(prev => prev.filter(x => x !== c));
 
@@ -38,6 +39,16 @@ const ChipExamples: FC = () => {
                         <Chip content="Danger light"  lightColor style={ElementColor.Danger}  />
                         <Chip content="Primary light" lightColor style={ElementColor.Primary} />
                     </div>
+                    <p className="help mt-3">
+                        <code>light</code> is a synonym of <code>lightColor</code> — both add the <code>is-light</code> modifier.
+                        <code>lightColor</code> is deprecated and will be removed in v1.18.
+                    </p>
+                    <div className="tags">
+                        <Chip content="Default light" light />
+                        <Chip content="Info light"    light style={ElementColor.Info}    />
+                        <Chip content="Success light" light style={ElementColor.Success} />
+                        <Chip content="Danger light"  light style={ElementColor.Danger}  />
+                    </div>
                 </div>
 
                 {/* Sizes */}
@@ -69,11 +80,28 @@ const ChipExamples: FC = () => {
                                 key={c}
                                 content={c}
                                 style={ElementColor.Primary}
+                                removeLabel={removeLabel}
                                 onRemove={() => removeChip(c)}
                             />
                         ))}
                     </div>
                     {chips.length === 0 && <p className="help">All chips removed. Refresh to reset.</p>}
+
+                    <div className="field mt-4">
+                        <label className="label">Remove button label (<code>removeLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                value={removeLabel}
+                                onChange={e => setRemoveLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            Accessible name of the × button, <code>Remove</code> by default. Works only with{" "}
+                            <code>onRemove</code>.
+                        </p>
+                    </div>
                 </div>
 
                 {/* Removable + light */}
@@ -115,6 +143,10 @@ const ChipExamples: FC = () => {
                         <Chip content="And me"     style={ElementColor.Success} onClick={() => alert("Clicked: Success")} />
                         <Chip content="Or me too"  style={ElementColor.Warning} onClick={() => alert("Clicked: Warning")} />
                     </div>
+                    <p className="help mt-3">
+                        A clickable chip stays a <code>&lt;span&gt;</code> — the × button sits inside it — and
+                        gets <code>role="button"</code>: Tab to it, then Enter or Space.
+                    </p>
                 </div>
 
                 {/* Clickable + removable */}

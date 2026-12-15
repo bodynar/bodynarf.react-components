@@ -1,44 +1,34 @@
-import { ChangeEvent, FC, useCallback, useState } from "react";
+import { forwardRef } from "react";
 
-import { generateGuid, getClassName, hexToRgb, isNullish, rgbToHex, whiteHex } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
-import { getSizeClassName } from "@bbr/utils";
+import { ElementSize } from "@bbr/types";
+import { useStableId } from "@bbr/hooks";
+import { getSizeClassName, getStyleClassName } from "@bbr/utils";
 
 import { ColorPickerProps } from "../..";
 import ColorPickerControl from "../picker";
 
 /** Color picker component without form label */
-const ColorPickerWithoutLabel: FC<ColorPickerProps> = ({
+const ColorPickerWithoutLabel = forwardRef<HTMLInputElement, ColorPickerProps>(({
     preview,
-    name = generateGuid(),
-    defaultValue, onValueChange,
+    name, id, required,
+    defaultValue, value, onValueChange,
     validationState,
-    disabled = false, rounded = false, size,
-    autoFocus = false,
+    disabled = false, rounded = false, size = ElementSize.Normal,
+    autoFocus = false, autoComplete, onFocus, onBlur,
 
     className, title, data,
     hint,
-}) => {
-    const defaultColor = isNullish(defaultValue)
-        ? whiteHex
-        : rgbToHex(defaultValue);
-
-    const [value, setValue] = useState(defaultColor);
-
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>): void => {
-            const color = event.target.value;
-
-            setValue(color);
-            onValueChange?.(hexToRgb(color)!);
-        },
-        [onValueChange]
-    );
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
 
     const elClassName = getClassName([
         className,
         rounded ? "is-rounded" : "",
-        getSizeClassName(size),
+        getStyleClassName(undefined, validationState),
+        getSizeClassName(size, ElementSize.Normal),
         "input",
     ]);
 
@@ -47,21 +37,30 @@ const ColorPickerWithoutLabel: FC<ColorPickerProps> = ({
             className="bbr-color-picker"
         >
             <ColorPickerControl
-                id={name}
-                data={data}
+                ref={ref}
+                size={size}
                 hint={hint}
+                data={data}
                 value={value}
                 title={title}
+                id={elementId}
+                onBlur={onBlur}
+                name={inputName}
+                preview={preview}
+                onFocus={onFocus}
+                required={required}
                 disabled={disabled}
                 autoFocus={autoFocus}
-                previewConfig={preview}
-                onValueChange={onChange}
-                defaultValue={defaultColor}
+                autoComplete={autoComplete}
+                defaultValue={defaultValue}
+                onValueChange={onValueChange}
                 elementClassName={elClassName}
                 validationState={validationState}
             />
         </div>
     );
-};
+});
+
+ColorPickerWithoutLabel.displayName = "ColorPickerWithoutLabel";
 
 export default ColorPickerWithoutLabel;

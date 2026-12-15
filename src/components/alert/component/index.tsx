@@ -1,10 +1,11 @@
 import { FC } from "react";
 
-import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementColor } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { AlertProps } from "..";
@@ -16,8 +17,8 @@ const Alert: FC<AlertProps> = ({
     style,
     header,
     closable = true,
-    onClose = emptyFn,
-    closeLabel = "close",
+    onClose,
+    closeLabel = "Close",
 
     className, title, data,
 }) => {
@@ -43,7 +44,7 @@ const Alert: FC<AlertProps> = ({
                         {header}
                     </p>
 
-                    {closable ? (
+                    {closable && isNotNullish(onClose) ? (
                         <button
                             type="button"
                             onClick={onClose}

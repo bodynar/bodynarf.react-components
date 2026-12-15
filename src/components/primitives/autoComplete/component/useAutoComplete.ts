@@ -1,8 +1,8 @@
-import { ChangeEvent, KeyboardEvent, RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
+import { ChangeEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { isNotNullish, isNullish, isNotNullOrEmpty, isUndefined } from "@bodynarf/utils";
+import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
-import { useDebounce, useEventListener } from "@bbr/hooks";
+import { useControllableState, useDebounce, useEventListener, useElementRef, ElementRef } from "@bbr/hooks";
 
 import { AutoCompleteItem, AutoCompleteProps } from "..";
 
@@ -16,6 +16,9 @@ type SearchRequest = {
 export type UseAutoCompleteResult = {
     /** Unique HTML `id` for the `<input>` element */
     inputId: string;
+
+    /** Unique HTML `id` for the suggestions listbox */
+    listboxId: string;
 
     /** Current text inside the input */
     inputValue: string;
@@ -42,7 +45,7 @@ export type UseAutoCompleteResult = {
     showClearButton: boolean;
 
     /** Ref to attach to the root container element (used for outside-click detection) */
-    containerRef: RefObject<HTMLDivElement>;
+    containerRef: ElementRef<HTMLDivElement>;
 
     /** Handler for `<input onChange>` — updates value, triggers debounced search */
     handleInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
@@ -66,6 +69,8 @@ export type UseAutoCompleteResult = {
 /** Options accepted by {@link useAutoComplete} — a subset of {@link AutoCompleteProps} */
 export type UseAutoCompleteOptions = Pick<
     AutoCompleteProps,
+    | "id"
+    | "value"
     | "items"
     | "onSearch"
     | "debounce"
@@ -100,6 +105,8 @@ const filterStaticItems = (
 
 /** Shared logic for AutoComplete variants */
 export const useAutoComplete = ({
+    id,
+    value,
     items: staticItems,
     onSearch,
     debounce: debounceMs = 300,
@@ -111,7 +118,6 @@ export const useAutoComplete = ({
     defaultValue = "",
     loading,
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
-    const [inputValue, setInputValue] = useState(defaultValue);
     const [suggestions, setSuggestions] = useState<AutoCompleteItem[]>([]);
     const [isOpen, setIsOpen] = useState(false);
     const [isInternalSearching, setIsInternalSearching] = useState(false);
@@ -119,9 +125,13 @@ export const useAutoComplete = ({
     const [selectedItem, setSelectedItem] = useState<AutoCompleteItem | undefined>(undefined);
     const [isInvalid, setIsInvalid] = useState(false);
 
-    const containerRef = useRef<HTMLDivElement>(null);
-    const id = useId();
-    const inputId = `autocomplete-input-${id.replace(/:/g, "")}`;
+    const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
+
+    const containerRef = useElementRef<HTMLDivElement>();
+
+    const generatedId = useId();
+    const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;
+    const listboxId = `${inputId}-listbox`;
 
     // New object per keystroke: searching for the same text again must trigger the debounced effect
     const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
@@ -196,11 +206,12 @@ export const useAutoComplete = ({
         search(debouncedSearchRequest.query);
     }, [debouncedSearchRequest, search]);
 
+    const inputValue = shownValue ?? "";
+
     const handleInputChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         const query = e.target.value;
 
-        setInputValue(query);
-        onValueChange?.(query);
+        setValue(query);
 
         setActiveIndex(-1);
         setSelectedItem(undefined);
@@ -215,29 +226,28 @@ export const useAutoComplete = ({
 
         wantedQueryRef.current = query;
         setSearchRequest({ query });
-    }, [onValueChange, onSelect, resetDropdown]);
+    }, [setValue, onSelect, resetDropdown]);
 
     const selectItem = useCallback((item: AutoCompleteItem) => {
         if (selectedItem?.id !== item.id) {
-            setInputValue(item.label);
-            onValueChange?.(item.label);
+            setValue(item.label);
             onSelect?.(item);
             setSelectedItem(item);
         }
 
         resetDropdown();
-    }, [selectedItem, onSelect, onValueChange, resetDropdown]);
+    }, [selectedItem, onSelect, setValue, resetDropdown]);
 
     const handleClear = useCallback(() => {
+        // An empty field is not reported as changed
         if (inputValue !== "") {
-            onValueChange?.("");
+            setValue("");
         }
 
-        setInputValue("");
         setSelectedItem(undefined);
         resetDropdown();
         onSelect?.(undefined);
-    }, [inputValue, onSelect, onValueChange, resetDropdown]);
+    }, [inputValue, onSelect, setValue, resetDropdown]);
 
     const handleKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
         if (!isOpen) {
@@ -250,6 +260,12 @@ export const useAutoComplete = ({
         } else if (e.key === "ArrowUp") {
             e.preventDefault();
             setActiveIndex(prev => Math.max(prev - 1, -1));
+        } else if (e.key === "Home") {
+            e.preventDefault();
+            setActiveIndex(suggestions.length > 0 ? 0 : -1);
+        } else if (e.key === "End") {
+            e.preventDefault();
+            setActiveIndex(suggestions.length - 1);
         } else if (e.key === "Enter" && activeIndex >= 0) {
             e.preventDefault();
             selectItem(suggestions[activeIndex]);
@@ -318,12 +334,10 @@ export const useAutoComplete = ({
             return;
         }
 
-        if (!isUndefined(selectedItem)) {
-            setIsInvalid(true);
+        // Text that matches nothing is left in the field as invalid
+        setIsInvalid(true);
 
-            onSelect?.(undefined);
-        }
-
+        onSelect?.(undefined);
     }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, cancelSearch]);
 
     const onDocumentClick = useCallback((event: MouseEvent) => {
@@ -335,14 +349,15 @@ export const useAutoComplete = ({
             setIsOpen(false);
             setActiveIndex(-1);
         }
-    }, [isOpen]);
+    }, [isOpen, containerRef]);
 
-    useEventListener("click", onDocumentClick, document);
+    useEventListener("click", onDocumentClick, "document");
 
     const showClearButton = clearable && isNotNullish(selectedItem) && !isSearching && !loading;
 
     return {
         inputId,
+        listboxId,
         inputValue,
         isOpen,
         isSearching,

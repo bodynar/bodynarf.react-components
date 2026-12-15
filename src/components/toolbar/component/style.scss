@@ -1,13 +1,13 @@
-@use "../../../styles/variables";
-
 // The rules are plain (no `!important`) so that Bulma helpers passed in `className`
-// (`is-justify-content-*`, `is-flex-wrap-nowrap`, `p-*`, …) keep the priority
+// (`is-justify-content-*`, `is-flex-wrap-nowrap`, `p-*`, …) keep the priority.
+// The `align`, `gap` and `justify` props come as CSS variables; the fallbacks are the defaults
 .bbr-toolbar {
     --bbr-toolbar-gap: 0.5rem;
     --bbr-toolbar-padding: 0.5rem;
 
     display: flex;
-    align-items: center;
+    align-items: var(--bbr-toolbar-align, center);
+    justify-content: var(--bbr-toolbar-justify, flex-start);
     flex-wrap: wrap;
     gap: var(--bbr-toolbar-gap);
 
@@ -30,9 +30,9 @@
     }
 
     // The buttons of a loose group (without `has-addons`) are spaced with that margin when the
-    // group wraps: the distance between its lines is kept with a row gap
+    // group wraps: the distance between its lines is kept with a row gap of the toolbar size
     > .buttons:not(.has-addons):not(.is-vertical) {
-        row-gap: 0.5rem;
+        row-gap: var(--bbr-toolbar-gap);
     }
 
     &__divider {
@@ -61,7 +61,7 @@
 
     &--vertical {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: var(--bbr-toolbar-align, flex-start);
         width: fit-content;
 
         // The divider line turns across the column

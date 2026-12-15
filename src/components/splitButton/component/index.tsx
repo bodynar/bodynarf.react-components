@@ -1,13 +1,14 @@
 import { FC, useCallback, useRef, useState } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition, ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { getSizeClassName, mapDataAttributes, shouldOpenUpward, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 import { PopoverPosition } from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SplitButtonAction, SplitButtonProps } from "..";
@@ -16,6 +17,7 @@ import { SplitButtonAction, SplitButtonProps } from "..";
 const SplitButton: FC<SplitButtonProps> = ({
     style,
     caption,
+    toggleLabel,
     icon,
     size,
     light = false,
@@ -45,6 +47,13 @@ const SplitButton: FC<SplitButtonProps> = ({
 
         onClick();
     }, [disabled, isLoading, onClick]);
+
+    // The title of the component names the toggle when the dedicated label is not set
+    const toggleName = toggleLabel || title || undefined;
+
+    if (isNullish(toggleName)) {
+        warnInDevelopment("[SplitButton] The toggle has no accessible name: set toggleLabel or title");
+    }
 
     const menuItems: DropdownMenuItem[] = actions.map((action: SplitButtonAction) => ({
         key: action.id,
@@ -140,6 +149,7 @@ const SplitButton: FC<SplitButtonProps> = ({
                         <button
                             type="button"
                             disabled={disabled}
+                            aria-label={toggleName}
                             className={toggleClassName}
                         >
                             <Icon

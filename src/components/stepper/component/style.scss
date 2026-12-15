@@ -1,5 +1,4 @@
 @use "sass:list";
-@use "../../../styles/variables";
 
 // Colors
 $primary: var(--bbr-primary);
@@ -168,6 +167,11 @@ $panel-colors: (
         // Clickable step
         &.is-clickable {
             cursor: pointer;
+
+            &:focus-visible {
+                outline: 2px solid var(--bbr-focus-ring);
+                outline-offset: 2px;
+            }
 
             .bbr-stepper-marker {
                 transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -494,6 +498,11 @@ $panel-colors: (
             // chevron shape replaces the default connector
             .bbr-stepper-connector {
                 display: none;
+            }
+
+            // the flag shape clips everything outside the step: the ring is drawn inside
+            &.is-clickable:focus-visible {
+                outline-offset: -2px;
             }
 
             // marker becomes a plain inline label

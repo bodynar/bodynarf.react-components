@@ -7,6 +7,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import Button from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { EmptyStateProps } from "..";

@@ -1,15 +1,19 @@
-import { FC, useCallback, useState } from "react";
+import { FC, KeyboardEvent, useCallback, useState } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { RatingProps } from "..";
 
-/** Star rating component */
+/**
+ * Star rating component.
+ * The stars are a mouse target only: from the keyboard the value changes by the arrows, Home and End on the focused component
+ */
 const Rating: FC<RatingProps> = ({
     value = 0,
     max = 5,
@@ -21,17 +25,53 @@ const Rating: FC<RatingProps> = ({
 
     className, title, data,
 }) => {
+    // Without `onChange` the value cannot change: the rating is shown as is and is not focusable
+    const isInteractive = !readonly && !isNullish(onChange);
+
     const [hovered, setHovered] = useState<number | undefined>(undefined);
 
     const handleStarClick = useCallback((starValue: number) => {
-        if (readonly || !onChange) { return; }
+        if (!isInteractive) { return; }
 
         if (clearable && starValue === value) {
-            onChange(0);
+            onChange!(0);
         } else {
-            onChange(starValue);
+            onChange!(starValue);
         }
-    }, [readonly, clearable, value, onChange]);
+    }, [isInteractive, clearable, value, onChange]);
+
+    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        if (!isInteractive) {
+            return;
+        }
+
+        const step = allowHalf ? 0.5 : 1;
+
+        let nextValue: number;
+
+        switch (event.key) {
+            case "ArrowUp":
+            case "ArrowRight":
+                nextValue = Math.min(max, value + step);
+                break;
+            case "ArrowDown":
+            case "ArrowLeft":
+                nextValue = Math.max(0, value - step);
+                break;
+            case "Home":
+                nextValue = 0;
+                break;
+            case "End":
+                nextValue = max;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+
+        onChange!(nextValue);
+    }, [isInteractive, onChange, allowHalf, max, value]);
 
     const handleMouseEnter = useCallback((starValue: number) => {
         if (!readonly) {
@@ -64,24 +104,25 @@ const Rating: FC<RatingProps> = ({
 
         return (
             <span
-                
-              key={starNumber}
+                key={starNumber}
 
-              onMouseLeave={handleMouseLeave}
-              className="bbr-rating__star-wrap"
-            
+                aria-hidden="true"
+                onMouseLeave={handleMouseLeave}
+                className="bbr-rating__star-wrap"
             >
-                {allowHalf ? <span
-                        
-                               className="bbr-rating__half-trigger"
-                               onClick={() => handleStarClick(halfNumber)}
-                               onMouseEnter={() => handleMouseEnter(halfNumber)}
-                             /> : null}
+                {allowHalf ? (
+                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a mouse target only: the keyboard changes the value on the rating itself
+                    <span
+                        className="bbr-rating__half-trigger"
+                        onClick={() => handleStarClick(halfNumber)}
+                        onMouseEnter={() => handleMouseEnter(halfNumber)}
+                    />
+                ) : null}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a mouse target only: the keyboard changes the value on the rating itself */}
                 <i
-                    
-                  onClick={() => handleStarClick(starNumber)}
-                  onMouseEnter={() => handleMouseEnter(starNumber)}
-                  className={getClassName([
+                    onClick={() => handleStarClick(starNumber)}
+                    onMouseEnter={() => handleMouseEnter(starNumber)}
+                    className={getClassName([
                         "bbr-rating__star",
                         "bi",
                         isFull
@@ -90,7 +131,6 @@ const Rating: FC<RatingProps> = ({
                                 ? "bi-star-half bbr-rating__star--half"
                                 : "bi-star bbr-rating__star--empty",
                     ])}
-                
                 />
             </span>
         );
@@ -98,17 +138,18 @@ const Rating: FC<RatingProps> = ({
 
     return (
         <div
-            
-          {...dataAttributes}
+            {...dataAttributes}
 
-          title={title}
-          role="slider"
-          aria-valuemin={0}
-          aria-valuemax={max}
-          aria-valuenow={value}
-          aria-readonly={readonly}
-          className={wrapperClassName}
-        
+            role="slider"
+            title={title}
+            aria-valuemin={0}
+            aria-valuemax={max}
+            aria-valuenow={value}
+            className={wrapperClassName}
+            aria-readonly={!isInteractive}
+            aria-valuetext={`${value} / ${max}`}
+            tabIndex={isInteractive ? 0 : undefined}
+            onKeyDown={isInteractive ? handleKeyDown : undefined}
         >
             {stars}
         </div>

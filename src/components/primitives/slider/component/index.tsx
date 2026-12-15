@@ -1,10 +1,14 @@
-import { ChangeEvent, FC, useCallback, useMemo, useState } from "react";
+import { ChangeEvent, forwardRef, useCallback, useMemo } from "react";
 
-import { emptyFn, generateGuid, getClassName } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize, ElementColor } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import InternalHint from "@bbr/internalComponent/hint";
+import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SliderProps } from "../types";
@@ -19,11 +23,11 @@ const getThumbSize = (size: ElementSize): number => {
     }
 };
 
-/** Slider/Range input component */
-const Slider: FC<SliderProps> = ({
+/** Slider/Range input component. `ref` points at the `<input>` element */
+const Slider = forwardRef<HTMLInputElement, SliderProps>(({
     onValueChange = emptyFn,
-    defaultValue,
-    name,
+    defaultValue, value,
+    name, id, required,
     size = ElementSize.Normal,
     style = ElementColor.Primary,
     disabled = false,
@@ -34,32 +38,34 @@ const Slider: FC<SliderProps> = ({
     showProgress = true,
     verticalHeight = "200px",
     valueFormatter,
-    onBlur,
+    label,
+    hint, validationState,
+    autoFocus, onBlur, onFocus,
 
     className,
     data,
     title,
-}) => {
-    const [value, setValue] = useState<number>(defaultValue ?? min);
+}, ref) => {
+    const elementId = useStableId(id);
+    const [shownValue, setValue] = useControllableState<number>({ value, defaultValue: defaultValue ?? min, onValueChange });
 
-    const elementId = useMemo(() => name ?? generateGuid(), [name]);
+    const currentValue = shownValue ?? min;
+
     const thumbSize = useMemo(() => getThumbSize(size), [size]);
 
     const progressPercent = useMemo(() => {
         if (max === min) {
             return 0;
         }
-        return ((value - min) / (max - min)) * 100;
-    }, [value, min, max]);
+        return ((currentValue - min) / (max - min)) * 100;
+    }, [currentValue, min, max]);
 
     const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            const newValue = Number(event.target.value);
-            setValue(newValue);
-            onValueChange(newValue);
-        },
-        [onValueChange]
+        (event: ChangeEvent<HTMLInputElement>) => setValue(Number(event.target.value)),
+        [setValue]
     );
+
+    const inputName = name ?? elementId;
 
     const elClassName = getClassName([
         "slider",
@@ -78,6 +84,7 @@ const Slider: FC<SliderProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     const outputClassName = getClassName([
         "bbr-slider-output",
@@ -91,7 +98,7 @@ const Slider: FC<SliderProps> = ({
         vertical ? "is-vertical" : "",
     ]);
 
-    return (
+    const slider = (
         <div
             className={containerClassName}
             style={vertical ? { height: verticalHeight } : undefined}
@@ -99,6 +106,7 @@ const Slider: FC<SliderProps> = ({
             <div className={wrapperClassName}>
                 {showValue === true && (
                     <output
+                        htmlFor={elementId}
                         className={outputClassName}
                         style={vertical
                             ? {
@@ -113,23 +121,28 @@ const Slider: FC<SliderProps> = ({
                             }
                         }
                     >
-                        {valueFormatter ? valueFormatter(value) : value}
+                        {valueFormatter ? valueFormatter(currentValue) : currentValue}
                     </output>
                 )}
                 <input
                     {...dataAttributes}
+                    {...fieldAriaAttributes}
 
+                    ref={ref}
                     min={min}
                     max={max}
                     step={step}
                     type="range"
                     title={title}
-                    value={value}
                     id={elementId}
                     onBlur={onBlur}
-                    name={elementId}
-                    disabled={disabled}
+                    name={inputName}
+                    onFocus={onFocus}
                     onChange={onChange}
+                    disabled={disabled}
+                    required={required}
+                    value={currentValue}
+                    autoFocus={autoFocus}
                     className={elClassName}
                     style={{
                         ["--progress-percent" as string]: `${progressPercent}%`,
@@ -149,6 +162,33 @@ const Slider: FC<SliderProps> = ({
             )}
         </div>
     );
-};
+
+    const content = (
+        <>
+            {slider}
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(elementId)}
+                validationState={validationState}
+            />
+        </>
+    );
+
+    if (isNotNullish(label)) {
+        return (
+            <ComponentWithLabel
+                size={size}
+                label={label}
+                id={elementId}
+            >
+                {content}
+            </ComponentWithLabel>
+        );
+    }
+
+    return content;
+});
+
+Slider.displayName = "Slider";
 
 export default Slider;

@@ -11,6 +11,12 @@ const ProgressExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">Progress</h1>
 
+                <p className="block help">
+                    The bar has <code>role="progressbar"</code> with <code>aria-valuenow</code>,{" "}
+                    <code>aria-valuemin</code> and <code>aria-valuemax</code>. An indeterminate one reports{" "}
+                    <code>aria-busy="true"</code> and is named by its <code>loadingText</code>.
+                </p>
+
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>
@@ -86,6 +92,7 @@ const ProgressExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Loading Text</p>
                     <Progress indeterminate loadingText="Loading data..." color={ElementColor.Warning} />
+                    <p className="help mt-2"><code>loadingText</code> also names the bar for assistive technology.</p>
                 </div>
 
                 {/* Interactive */}
@@ -95,6 +102,7 @@ const ProgressExamples: FC = () => {
                     <div className="mt-3">
                         <input
                             type="range"
+                            aria-label="Progress value"
                             min={0}
                             max={100}
                             value={value}

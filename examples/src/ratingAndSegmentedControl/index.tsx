@@ -30,6 +30,7 @@ const RatingAndSegmentedControlExamples: FC = () => {
     const [rating1, setRating1] = useState<number | undefined>(undefined);
     const [rating2, setRating2] = useState<number | undefined>(3);
     const [rating3, setRating3] = useState<number | undefined>(2.5);
+    const [ratingMax, setRatingMax] = useState<number | undefined>(7);
     const [view,     setView]     = useState("grid");
     const [freq,     setFreq]     = useState("weekly");
     const [priority, setPriority] = useState("medium");
@@ -41,6 +42,13 @@ const RatingAndSegmentedControlExamples: FC = () => {
 
                 {/* ── Rating ───────────────────────────────────────────── */}
                 <h1 className="title is-3">Rating</h1>
+
+                <p className="block help">
+                    The stars are a mouse target only. From the keyboard the focused rating changes by the arrow
+                    keys: <kbd>Right</kbd> / <kbd>Up</kbd> raise the value, <kbd>Left</kbd> / <kbd>Down</kbd> lower
+                    it, <kbd>Home</kbd> resets it to zero, <kbd>End</kbd> sets the maximum — by a half with{" "}
+                    <code>allowHalf</code>. A <code>readonly</code> rating leaves the Tab order.
+                </p>
 
                 {/* Basic */}
                 <div className="box">
@@ -73,7 +81,8 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 {/* Max */}
                 <div className="box">
                     <p className="subtitle is-5">Custom max (max=10)</p>
-                    <Rating max={10} value={7} onChange={() => {}} />
+                    <Rating max={10} value={ratingMax} onChange={setRatingMax} />
+                    <p className="help mt-2">Value: {ratingMax ?? "none"}</p>
                 </div>
 
                 {/* Sizes */}
@@ -92,36 +101,43 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 {/* ── SegmentedControl ─────────────────────────────────── */}
                 <h1 className="title is-3 mt-6">SegmentedControl</h1>
 
+                <p className="block help">
+                    The control is a radio group with a single Tab stop: an arrow key moves the focus to the next
+                    enabled segment, the disabled ones are skipped, and selects it at once. A segment with an
+                    empty <code>label</code> is named by its <code>value</code>; the group itself is named
+                    with <code>ariaLabel</code>.
+                </p>
+
                 {/* With icons */}
                 <div className="box">
                     <p className="subtitle is-5">View switcher (with icons)</p>
-                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} />
+                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} ariaLabel="View" />
                     <p className="help mt-2">Active view: <strong>{view}</strong></p>
                 </div>
 
                 {/* Text only */}
                 <div className="box">
                     <p className="subtitle is-5">Text-only options</p>
-                    <SegmentedControl options={FREQ_OPTIONS} value={freq} onChange={setFreq} />
+                    <SegmentedControl options={FREQ_OPTIONS} value={freq} onChange={setFreq} ariaLabel="Frequency" />
                     <p className="help mt-2">Frequency: <strong>{freq}</strong></p>
                 </div>
 
                 {/* Disabled option */}
                 <div className="box">
                     <p className="subtitle is-5">With disabled option</p>
-                    <SegmentedControl options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} />
+                    <SegmentedControl options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} ariaLabel="Priority" />
                 </div>
 
                 {/* Fully disabled */}
                 <div className="box">
                     <p className="subtitle is-5">Fully disabled</p>
-                    <SegmentedControl options={FREQ_OPTIONS} value="weekly" onChange={() => {}} disabled />
+                    <SegmentedControl options={FREQ_OPTIONS} value="weekly" onChange={() => {}} ariaLabel="Frequency" disabled />
                 </div>
 
                 {/* Full width */}
                 <div className="box">
                     <p className="subtitle is-5">Full width</p>
-                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} fullWidth />
+                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} ariaLabel="View" fullWidth />
                 </div>
 
                 {/* Colors */}
@@ -147,7 +163,7 @@ const RatingAndSegmentedControlExamples: FC = () => {
                             </button>
                         ))}
                     </div>
-                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} color={segColor} />
+                    <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} color={segColor} ariaLabel="View" />
                 </div>
 
                 {/* Sizes */}
@@ -157,7 +173,7 @@ const RatingAndSegmentedControlExamples: FC = () => {
                         {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
                             <div key={s} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                                 <span className="has-text-grey is-size-7" style={{ width: 60 }}>{s}</span>
-                                <SegmentedControl options={VIEW_OPTIONS} value="grid" onChange={() => {}} size={s} />
+                                <SegmentedControl options={VIEW_OPTIONS} value="grid" onChange={() => {}} size={s} ariaLabel="View" />
                             </div>
                         ))}
                     </div>

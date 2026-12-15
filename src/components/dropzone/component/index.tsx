@@ -2,20 +2,22 @@ import {
     ChangeEvent,
     Children,
     DragEvent,
-    FC,
+    forwardRef,
+    isValidElement,
     MouseEvent,
     ReactNode,
-    isValidElement,
-    useId,
     useRef,
     useState,
 } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getClickableElementProps, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
+import { useElementRef, useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
+import InternalHint from "@bbr/components/primitives/internal/hint";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import {
@@ -34,7 +36,6 @@ const DEFAULT_ICON_NAME = "cloud-arrow-up";
 
 /** Default main text shown inside the drop area. */
 const DEFAULT_TEXT = "Drop files here or click to browse";
-
 
 /**
  * Split an `accept` attribute value into normalized lower-cased tokens.
@@ -134,29 +135,46 @@ const collectAccepted = (fileList: FileList, tokens: string[]): File[] => {
     return files.filter(({ type, name }) => matchesAccept(type, name, tokens));
 };
 
-/** Dropzone component for collecting files via drag-and-drop or click. */
-const Dropzone: FC<DropzoneProps> = ({
-    children,
-    accept,
-    disabled = false,
-    size,
-    style,
-    name,
-    multiple = false,
-    text,
-    description,
-    onValueChange = emptyFn,
+/**
+ * Dropzone component for collecting files via drag-and-drop or click.
+ * The zone is a button for the keyboard and assistive technology: Enter and Space open the file dialog
+ */
+const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(props, ref) {
+    const {
+        children,
+        accept,
+        id,
+        disabled = false,
+        size,
+        style,
+        name,
+        multiple = false,
+        text,
+        description,
+        onValueChange = emptyFn,
 
-    className, title, data,
-}) => {
+        validationState,
+
+        className, title, data,
+        hint,
+    } = props;
+
     const [dragState, setDragState] = useState<DropzoneDragState>("idle");
     const dragCounterRef = useRef(0);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const autoId = useId();
+    const inputRef = useElementRef<HTMLInputElement>();
+    const elementId = useStableId(id);
 
     const tokens = tokenizeAccept(accept);
-    const inputName = name ?? `bbr-dropzone-${autoId.replace(/:/g, "")}`;
+    const inputName = name ?? elementId;
+    // The hidden input has an id of its own: the same one would duplicate the id of the zone
+    const inputId = `${elementId}-input`;
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+
+    // `role="button"`, a place in the Tab order and the Enter / Space activation through a click on the zone
+    const {
+        role, tabIndex, onKeyDown, "aria-disabled": ariaDisabled,
+    } = getClickableElementProps<HTMLDivElement>({ disabled });
 
     const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
         const fileList = event.target.files;
@@ -249,7 +267,7 @@ const Dropzone: FC<DropzoneProps> = ({
         dragState === "accept" ? "is-drag-accept" : "",
         dragState === "reject" ? "is-drag-reject" : "",
         getSizeClassName(size),
-        getStyleClassName(style),
+        getStyleClassName(style, validationState),
         disabled ? "is-disabled" : "",
         className,
     ]);
@@ -282,9 +300,11 @@ const Dropzone: FC<DropzoneProps> = ({
                 {text ?? DEFAULT_TEXT}
             </span>
             {isNotNullish(description)
-                ? <span className="bbr-dropzone__description">
-{description}
-                  </span>
+                ? (
+                    <span className="bbr-dropzone__description">
+                        {description}
+                    </span>
+                )
                 : null
             }
         </>
@@ -298,32 +318,46 @@ const Dropzone: FC<DropzoneProps> = ({
                 : idleContent ?? defaultContent;
 
     return (
-        <div
-            {...dataAttributes}
+        <>
+            <div
+                {...dataAttributes}
+                {...fieldAriaAttributes}
 
-            title={title}
-            onDrop={onDrop}
-            onDragOver={onDragOver}
-            onDragEnter={onDragEnter}
-            onDragLeave={onDragLeave}
-            onClick={onContainerClick}
-            className={containerClassName}
-        >
-            {content}
-            <input
-                type="file"
+                ref={ref}
+                role={role}
+                title={title}
+                id={elementId}
+                onDrop={onDrop}
+                tabIndex={tabIndex}
+                onKeyDown={onKeyDown}
+                onDragOver={onDragOver}
+                onDragEnter={onDragEnter}
+                onDragLeave={onDragLeave}
+                onClick={onContainerClick}
+                aria-disabled={ariaDisabled}
+                className={containerClassName}
+            >
+                {content}
+                <input
+                    type="file"
 
-                ref={inputRef}
-                id={inputName}
-                accept={accept}
-                name={inputName}
-                multiple={multiple}
-                disabled={disabled}
-                onChange={onInputChange}
-                className="bbr-dropzone__input"
+                    id={inputId}
+                    ref={inputRef}
+                    accept={accept}
+                    name={inputName}
+                    disabled={disabled}
+                    multiple={multiple}
+                    onChange={onInputChange}
+                    className="bbr-dropzone__input"
+                />
+            </div>
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(elementId)}
+                validationState={validationState}
             />
-        </div>
+        </>
     );
-};
+});
 
 export default Dropzone;

@@ -1,36 +1,40 @@
-import { ChangeEvent, FC, useCallback } from "react";
+import { ChangeEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import { MultilineProps } from "../..";
 
 /** Multiline textual input component without describing label*/
-const MultilineWithoutLabel: FC<MultilineProps> = ({
+const MultilineWithoutLabel = forwardRef<HTMLTextAreaElement, MultilineProps>(({
     defaultValue, onValueChange = emptyFn, value, validationState,
-    name = generateGuid(),
+    name, id, required,
     size = ElementSize.Normal, style,
     placeholder,
     readonly = false, disabled = false,
     loading = false, fixed = false, autoFocus = false,
     rows,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
+    autoComplete, inputMode,
+    onBlur, onFocus,
+    onKeyDown, onKeyUp,
 
     className, title, data,
     hint,
     addonLeft, addonRight,
-}) => {
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLTextAreaElement>) => onValueChange(event.target.value),
-        [onValueChange]
-    );
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
 
-    const isControlled = isNotNullish(value);
+    const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
+
+    const onChange = useCallback(
+        (event: ChangeEvent<HTMLTextAreaElement>) => setValue(event.target.value),
+        [setValue]
+    );
 
     const elClassName = getClassName([
         className,
@@ -50,6 +54,7 @@ const MultilineWithoutLabel: FC<MultilineProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     return (
         <div
@@ -59,23 +64,27 @@ const MultilineWithoutLabel: FC<MultilineProps> = ({
                 <div className={inputContainerClassName}>
                     <textarea
                         {...dataAttributes}
+                        {...fieldAriaAttributes}
 
-                        id={name}
-                        name={name}
+                        ref={ref}
                         rows={rows}
                         title={title}
+                        id={elementId}
                         onBlur={onBlur}
+                        name={inputName}
                         onKeyUp={onKeyUp}
+                        onFocus={onFocus}
                         disabled={disabled}
                         onChange={onChange}
+                        required={required}
                         readOnly={readonly}
-
                         autoFocus={autoFocus}
                         onKeyDown={onKeyDown}
+                        inputMode={inputMode}
                         className={elClassName}
+                        value={shownValue ?? ""}
                         placeholder={placeholder}
-                        value={isNotNullish(value) ? value : undefined}
-                        defaultValue={isControlled ? undefined : defaultValue}
+                        autoComplete={autoComplete}
                     />
                 </div>,
                 addonLeft,
@@ -83,10 +92,13 @@ const MultilineWithoutLabel: FC<MultilineProps> = ({
             )}
             <InternalHint
                 hint={hint}
+                id={getFieldHintId(elementId)}
                 validationState={validationState}
             />
         </div>
     );
-};
+});
+
+MultilineWithoutLabel.displayName = "MultilineWithoutLabel";
 
 export default MultilineWithoutLabel;

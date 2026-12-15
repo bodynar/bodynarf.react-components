@@ -2,9 +2,8 @@ import { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/types
 
 /** Checkbox component props type */
 export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
-    | "readonly" | "validationState"
+    | "readonly"
     | "loading" | "placeholder"
-    | "hint" | "autofocus"
     | "label"
 > & {
     /** Label configuration */
@@ -17,15 +16,16 @@ export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
     withoutBorder?: boolean;
 
     /**
-     * Checkbox has background color.
-     * Only works if style is set
+     * Background of the box. Without `style`: a light grey tint when unchecked, a light tint
+     * of the primary color when checked. With `style`: the box is filled with the `style` color
+     * and the checkmark inside is of the opposite color
     */
     hasBackgroundColor?: boolean;
 
     /**
-     * Set unchecked background as transparent.
-     * Only used with `hasBackgroundColor` set as `true`
-     * @example `{ style: ElementColor.Info, hasBackgroundColor: true, fixBackgroundColor: true }` -
+     * The background appears only in the checked box, the unchecked one stays transparent.
+     * Works with `hasBackgroundColor` only, with and without `style`
+     * @example `{ style: ElementColor.Info, hasBackgroundColor: true, fixBackgroundColor: true }` - the box is outlined until it is checked
     */
     fixBackgroundColor?: boolean;
 

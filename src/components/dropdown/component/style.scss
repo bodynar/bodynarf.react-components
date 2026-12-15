@@ -1,5 +1,3 @@
-@use "../../../styles/variables";
-
 .bbr-dropdown {
     min-width: 7.5rem;
 
@@ -84,6 +82,11 @@
             color: var(--bbr-white);
         }
 
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
+        }
+
         &__icon {
             padding-left: 0.05rem;
         }
@@ -153,6 +156,9 @@
             border-color: var(--bbr-background);
             box-shadow: none;
             color: var(--bbr-grey);
+
+            /* Keeps the custom disabled look over the translucent one of a disabled Bulma button */
+            opacity: 1;
 
             cursor: not-allowed;
 

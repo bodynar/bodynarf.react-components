@@ -1,12 +1,13 @@
-import { FC, useCallback, useMemo, useRef, useState } from "react";
+import { FC, useMemo } from "react";
 
 import { generateGuid, getClassName } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { mapDataAttributes } from "@bbr/utils";
 import Avatar, { AvatarShape } from "@bbr/components/avatar";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { AvatarGroupProps } from "..";
@@ -21,23 +22,12 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
 
     className, title, data,
 }) => {
-    const overflowCount = Math.max(items.length - maxVisible, 0);
-
     // AvatarProps has no id field — generate a stable unique key per item,
     // recomputed when the items array identity changes
     const itemsWithKeys = useMemo(
         () => items.map(item => ({ item, key: generateGuid() })),
         [items]
     );
-
-    const [isOpenUp, setIsOpenUp] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const onPopoverToggle = useCallback((next: boolean) => {
-        if (next && containerRef.current) {
-            setIsOpenUp(shouldOpenUpward(containerRef.current, overflowCount));
-        }
-    }, [overflowCount]);
 
     const visibleItems = itemsWithKeys.slice(0, maxVisible);
     const overflowItems = itemsWithKeys.slice(maxVisible);
@@ -54,7 +44,6 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
             {...dataAttributes}
 
             title={title}
-            ref={containerRef}
             className={elClassName}
         >
             {visibleItems.map(({ item, key }) => (
@@ -69,12 +58,8 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
             ))}
             {overflowItems.length > 0
                 ? (
-                    <Popover
-
-                        onToggle={onPopoverToggle}
-                        position={isOpenUp ? PopoverPosition.Top : PopoverPosition.Bottom}
-
-                    >
+                    // The panel flips to the top by itself when there is no room below
+                    <Popover position={PopoverPosition.Bottom}>
                         <Popover.Trigger>
                             <Avatar
                                 initials={`+${overflowItems.length}`}

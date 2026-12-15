@@ -1,11 +1,13 @@
 /* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
-import { DragEvent, useState } from "react";
+import { DragEvent, FocusEvent, KeyboardEvent, ReactElement, useEffect, useMemo, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
+import { focusElement, useElementRef, useIsomorphicLayoutEffect, useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { DndListItem, DndListProps } from "..";
@@ -33,7 +35,17 @@ const arrayMove = <TItem,>(items: TItem[], from: number, to: number): TItem[] =>
     return next;
 };
 
-/** Drag-and-drop list that reorders its items via native HTML5 DnD. */
+/** Keyboard move in progress: the lifted item and the position it is moved to */
+type KeyboardMove = {
+    fromId: DndListItem["id"];
+
+    toIndex: number;
+};
+
+/**
+ * Drag-and-drop list that reorders its items via native HTML5 DnD.
+ * From the keyboard Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move
+ */
 const DndList = <T extends DndListItem>({
     items,
     children,
@@ -41,9 +53,118 @@ const DndList = <T extends DndListItem>({
     withHandle = false,
 
     className, title, data,
-}: DndListProps<T>): JSX.Element => {
+}: DndListProps<T>): ReactElement => {
     const [draggedId, setDraggedId] = useState<T["id"] | null>(null);
     const [dragOverId, setDragOverId] = useState<T["id"] | null>(null);
+    const [keyboardMove, setKeyboardMove] = useState<KeyboardMove | null>(null);
+    const [announcement, setAnnouncement] = useState("");
+    const instructionsId = useStableId();
+    const statusId = useStableId();
+    const containerRef = useElementRef<HTMLDivElement>();
+
+    const fromIndex = useMemo(
+        () => keyboardMove === null ? -1 : items.findIndex(item => item.id === keyboardMove.fromId),
+        [items, keyboardMove]
+    );
+
+    // While a keyboard move is in progress the list is shown in the order that is applied on drop
+    const displayItems = useMemo(
+        () => keyboardMove !== null && fromIndex !== -1 ? arrayMove(items, fromIndex, keyboardMove.toIndex) : items,
+        [items, keyboardMove, fromIndex]
+    );
+
+    useEffect(() => {
+        // The lifted item is gone from the list: there is nothing left to move
+        if (keyboardMove !== null && fromIndex === -1) {
+            setKeyboardMove(null);
+        }
+    }, [keyboardMove, fromIndex]);
+
+    // The list is re-ordered after every arrow. Moving the element in the DOM can make the browser drop
+    // the focus: the lifted item takes it back. A focus that went to another element is left there
+    useIsomorphicLayoutEffect(() => {
+        if (keyboardMove === null || fromIndex === -1 || document.activeElement !== document.body) {
+            return;
+        }
+
+        focusElement(containerRef.current?.querySelector<HTMLElement>(".bbr-dnd-list__item.is-lifted"));
+    }, [keyboardMove, fromIndex, containerRef]);
+
+    // The lifted item has lost the focus: the move is cancelled, the list returns to its order
+    const onItemBlur = (id: T["id"]) => (event: FocusEvent<HTMLDivElement>) => {
+        if (keyboardMove?.fromId !== id || event.currentTarget.contains(event.relatedTarget)) {
+            return;
+        }
+
+        const element = event.currentTarget;
+
+        // The decision waits for the end of the current task: after a re-order the item gets the focus back there
+        queueMicrotask(() => {
+            if (document.activeElement !== element) {
+                setKeyboardMove(null);
+                setAnnouncement("Move cancelled.");
+            }
+        });
+    };
+
+    const onItemKeyDown = (id: T["id"]) => (event: KeyboardEvent<HTMLDivElement>) => {
+        // The key belongs to a nested control: it acts on its own
+        if (event.target !== event.currentTarget) {
+            return;
+        }
+
+        const currentIndex = displayItems.findIndex(item => item.id === id);
+
+        if (currentIndex === -1) {
+            return;
+        }
+
+        if (keyboardMove === null) {
+            if (event.key === " ") {
+                event.preventDefault();
+
+                setKeyboardMove({ fromId: id, toIndex: currentIndex });
+                setAnnouncement("Item lifted. Use the up and down arrow keys to move it, Space to drop it, Escape to cancel.");
+            }
+
+            return;
+        }
+
+        if (keyboardMove.fromId !== id) {
+            return;
+        }
+
+        switch (event.key) {
+            case "ArrowUp":
+            case "ArrowDown": {
+                event.preventDefault();
+
+                const toIndex = event.key === "ArrowUp"
+                    ? Math.max(0, keyboardMove.toIndex - 1)
+                    : Math.min(items.length - 1, keyboardMove.toIndex + 1);
+
+                setKeyboardMove({ fromId: id, toIndex });
+                setAnnouncement(`Item at position ${toIndex + 1} of ${items.length}.`);
+                break;
+            }
+            case " ":
+                event.preventDefault();
+
+                if (keyboardMove.toIndex !== fromIndex) {
+                    onReorder(displayItems);
+                }
+
+                setKeyboardMove(null);
+                setAnnouncement(keyboardMove.toIndex === fromIndex ? "Item is back at its place." : "Item dropped.");
+                break;
+            case "Escape":
+                setKeyboardMove(null);
+                setAnnouncement("Move cancelled.");
+                break;
+            default:
+                break;
+        }
+    };
 
     const onItemDragStart = (id: T["id"]) => (event: DragEvent<HTMLDivElement>) => {
         setDraggedId(id);
@@ -87,7 +208,7 @@ const DndList = <T extends DndListItem>({
 
     const containerClassName = getClassName([
         "bbr-dnd-list",
-        draggedId !== null ? "is-drag-active" : "",
+        draggedId !== null || keyboardMove !== null ? "is-drag-active" : "",
         className,
     ]);
 
@@ -98,15 +219,31 @@ const DndList = <T extends DndListItem>({
             {...dataAttributes}
 
             title={title}
+            ref={containerRef}
             className={containerClassName}
         >
-            {items.map((item, index) => {
+            <span
+                id={instructionsId}
+                className="is-sr-only"
+            >
+                Press Space to lift an item, move it with the up and down arrow keys, press Space again to drop it or Escape to cancel.
+            </span>
+            <span
+                id={statusId}
+                aria-live="polite"
+                className="is-sr-only"
+            >
+                {announcement}
+            </span>
+
+            {displayItems.map((item, index) => {
                 const itemId = item.id;
 
                 const itemClassName = getClassName([
                     "bbr-dnd-list__item",
                     withHandle ? "has-handle" : "",
                     draggedId === itemId ? "is-dragging" : "",
+                    keyboardMove?.fromId === itemId ? "is-lifted" : "",
                     dragOverId === itemId ? "is-drag-over" : "",
                 ]);
 
@@ -115,9 +252,13 @@ const DndList = <T extends DndListItem>({
                         key={itemId}
 
                         draggable
+                        tabIndex={0}
                         className={itemClassName}
                         onDragEnd={onItemDragEnd}
                         onDrop={onItemDrop(itemId)}
+                        onBlur={onItemBlur(itemId)}
+                        aria-describedby={instructionsId}
+                        onKeyDown={onItemKeyDown(itemId)}
                         onDragOver={onItemDragOver(itemId)}
                         onDragStart={onItemDragStart(itemId)}
                     >

@@ -20,6 +20,10 @@ const BreadcrumbsExamples: FC = () => (
         <div className="container">
             <h1 className="title is-3">Breadcrumbs</h1>
 
+            <p className="block help">
+                The last item is the current page: it reports itself with <code>aria-current="page"</code>.
+            </p>
+
             {/* Basic */}
             <div className="box">
                 <p className="subtitle is-5">Basic</p>
@@ -43,6 +47,41 @@ const BreadcrumbsExamples: FC = () => (
                 <Breadcrumbs items={BASIC_ITEMS} separator="dot" />
                 <p className="help mb-2 mt-3">succeeds</p>
                 <Breadcrumbs items={BASIC_ITEMS} separator="succeeds" />
+            </div>
+
+            <div className="box">
+                <p className="subtitle is-5">Custom Element Generator</p>
+                <p className="help mb-2">
+                    <code>elementGenerator</code> renders every breadcrumb and receives whether it is the current
+                    page: here the current one is plain text. <code>ariaLabel</code> names the{" "}
+                    <code>&lt;nav&gt;</code> landmark, <code>"Breadcrumbs"</code> by default.
+                </p>
+                <Breadcrumbs
+                    ariaLabel="Catalog"
+                    items={BASIC_ITEMS}
+                    elementGenerator={(breadCrumb, isCurrent) => (
+                        isCurrent
+                            ? (
+                                <span aria-current="page">
+                                    {breadCrumb.caption}
+                                </span>
+                            )
+                            : (
+                                <a href={breadCrumb.href}>
+                                    {breadCrumb.caption}
+                                </a>
+                            )
+                    )}
+                />
+            </div>
+
+            <div className="box">
+                <p className="subtitle is-5">Optional Items</p>
+                <p className="help mb-2">
+                    <code>items</code> is optional. Without it, with an empty array or with a single item nothing
+                    is rendered: there is nowhere to navigate back. Two items are enough:
+                </p>
+                <Breadcrumbs items={BASIC_ITEMS.slice(0, 2)} />
             </div>
 
             {/* Sizes */}

@@ -19,7 +19,7 @@ export interface MenuButtonAction {
     /** Displaying text */
     caption: string;
 
-    /** Optional icon configuration */
+    /** Icon configuration */
     icon?: ElementIcon;
 
     /** Element title */
@@ -60,9 +60,18 @@ export type MenuButtonProps =
 
         /**
          * Icon to display inside the toggle button.
-         * Defaults to `three-dots-vertical`. An empty icon renders nothing
+         * Defaults to `three-dots-vertical`. An empty icon makes the component render nothing
+         * and warns in development
          */
         icon?: string;
+
+        /**
+         * Accessible name of the toggle button, which shows the icon only.
+         * Falls back to `title`. Set it when there is no `title` or when `title` describes
+         * the whole menu rather than the button that opens it; without both the button
+         * has no accessible name (a warning in development)
+         */
+        toggleLabel?: string;
 
         /** Is button uses light version of color */
         light?: boolean;

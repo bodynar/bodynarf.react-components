@@ -23,8 +23,8 @@ const FloatingPanelExamples: FC = () => {
     const [positionIndex, setPositionIndex] = useState(0);
     const [size, setSize] = useState<ElementSize>(ElementSize.Normal);
     const [withCloseButton, setWithCloseButton] = useState(false);
-    const [closeLabel, setCloseLabel] = useState("close");
-    const [stackOrder, setStackOrder] = useState(100);
+    const [closeLabel, setCloseLabel] = useState("Close");
+    const [stackOrder, setStackOrder] = useState<number | undefined>(undefined);
     const [tinted, setTinted] = useState(false);
     const [tagged, setTagged] = useState(true);
     const [clicks, setClicks] = useState(0);
@@ -43,6 +43,15 @@ const FloatingPanelExamples: FC = () => {
                             A card with any content pinned near a screen edge. There is no overlay: the page
                             behind it stays clickable. A closed panel is not unmounted — it slides behind its
                             edge, and the text typed into it is kept.
+                        </p>
+
+                        <p className="block help">
+                            The panel is rendered at the end of <code>body</code>. Opening it moves the focus
+                            to the first control inside; a closed panel leaves the Tab order.{" "}
+                            <kbd>Escape</kbd> calls <code>onClose</code> while the panel is the top overlay —
+                            a menu or a dialog opened from the panel takes the key first. When the panel
+                            closes with the focus inside it, the focus returns to the element that had it
+                            before the opening.
                         </p>
 
                         <div className="box">
@@ -134,15 +143,18 @@ const FloatingPanelExamples: FC = () => {
                                     <span className="mr-2">z-index (<code>zIndex</code>)</span>
                                     <input
                                         className="input is-small"
-                                        style={{ width: "4rem" }}
+                                        style={{ width: "6rem" }}
                                         type="number"
-                                        value={stackOrder}
-                                        onChange={e => setStackOrder(Number(e.target.value))}
+                                        placeholder="auto"
+                                        value={stackOrder ?? ""}
+                                        onChange={e => setStackOrder(e.target.value === "" ? undefined : Number(e.target.value))}
                                     />
                                 </label>
 
                                 <p className="help">
-                                    A modal window is <code>1000</code>: a panel with a greater value is drawn over it.
+                                    Empty — a step above the overlays opened before it. Every overlay of the
+                                    library gets <code>1001</code> or higher, so a lower value puts the panel
+                                    under them.
                                 </p>
                             </div>
 

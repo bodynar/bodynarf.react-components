@@ -1,9 +1,10 @@
-import { FC, PointerEvent as ReactPointerEvent } from "react";
+import { PointerEvent as ReactPointerEvent, forwardRef } from "react";
 
-import { generateGuid, getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useMergeRefs, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import Icon from "@bbr/components/icon";
@@ -11,22 +12,23 @@ import Icon from "@bbr/components/icon";
 import { MaskInputProps } from "..";
 import { useMaskInput } from "./useMaskInput";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Keeps the focus in the field when the clear button is pressed */
-const keepFocus = (event: ReactPointerEvent<HTMLSpanElement>): void => event.preventDefault();
+const keepFocus = (event: ReactPointerEvent<HTMLButtonElement>): void => event.preventDefault();
 
-/** Text input that keeps the entered characters within a mask */
-const MaskInput: FC<MaskInputProps> = ({
+/** Text input that keeps the entered characters within a mask. `ref` points at the `<input>` element */
+const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(({
     defaultValue, value, onValueChange, validationState,
-    name = generateGuid(),
+    name, id, required,
     style, size = ElementSize.Normal,
     readonly = false, disabled = false,
     rounded = false, loading = false, autoFocus = false,
     label, placeholder,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
+    autoComplete, pattern, inputMode,
+    onBlur, onFocus,
+    onKeyDown, onKeyUp,
     mask, tokens, transform, modify,
     clearable = false, clearTitle = "Clear",
     onRawValueChange,
@@ -34,14 +36,19 @@ const MaskInput: FC<MaskInputProps> = ({
     className, title, data,
     hint,
     addonLeft, addonRight,
-}) => {
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
+
     const {
-        ref, text,
+        inputRef, text,
         onChange, onClear, onCompositionStart, onCompositionEnd,
     } = useMaskInput({
         defaultValue, value,
         mask, modify, onRawValueChange, onValueChange, tokens, transform,
     });
+
+    const mergedRef = useMergeRefs([ref, inputRef]);
 
     const sizeClassName = getSizeClassName(size, ElementSize.Normal);
     const showClear = clearable && text !== "" && !disabled && !loading;
@@ -65,39 +72,45 @@ const MaskInput: FC<MaskInputProps> = ({
 
     const clearClassName = getClassName(["icon", "is-right", sizeClassName, "bbr-mask-input__clear"]);
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     const control = (
         <div className={controlClassName}>
             <input
                 {...dataAttributes}
+                {...fieldAriaAttributes}
 
-                ref={ref}
-                id={name}
                 type="text"
-                name={name}
                 value={text}
                 title={title}
-                autoComplete="off"
+                id={elementId}
+                onBlur={onBlur}
+                ref={mergedRef}
+                name={inputName}
+                pattern={pattern}
+                onFocus={onFocus}
+                onKeyUp={onKeyUp}
                 readOnly={readonly}
+                required={required}
                 disabled={disabled}
+                onChange={onChange}
+                inputMode={inputMode}
+                onKeyDown={onKeyDown}
                 autoFocus={autoFocus}
                 placeholder={placeholder}
                 className={inputClassName}
-
-                onBlur={onBlur}
-                onKeyUp={onKeyUp}
-                onChange={onChange}
-                onKeyDown={onKeyDown}
                 onCompositionEnd={onCompositionEnd}
+                autoComplete={autoComplete ?? "off"}
                 onCompositionStart={onCompositionStart}
             />
 
             {showClear
                 ? (
-                    <span
-                        role="button"
+                    <button
+                        type="button"
                         onClick={onClear}
                         title={clearTitle}
+                        aria-label={clearTitle}
                         onPointerDown={keepFocus}
                         className={clearClassName}
                     >
@@ -105,7 +118,7 @@ const MaskInput: FC<MaskInputProps> = ({
                             name="x-lg"
                             size={size}
                         />
-                    </span>
+                    </button>
                 )
                 : null}
         </div>
@@ -116,6 +129,7 @@ const MaskInput: FC<MaskInputProps> = ({
             {renderControlWithAddons(control, addonLeft, addonRight)}
             <InternalHint
                 hint={hint}
+                id={getFieldHintId(elementId)}
                 validationState={validationState}
             />
         </>
@@ -124,9 +138,9 @@ const MaskInput: FC<MaskInputProps> = ({
     if (isNotNullish(label)) {
         return (
             <ComponentWithLabel
-                id={name}
                 size={size}
                 label={label}
+                id={elementId}
             >
                 {field}
             </ComponentWithLabel>
@@ -138,6 +152,8 @@ const MaskInput: FC<MaskInputProps> = ({
             {field}
         </div>
     );
-};
+});
+
+MaskInput.displayName = "MaskInput";
 
 export default MaskInput;

@@ -1,5 +1,4 @@
-@use "../../../styles/variables";
-
+// The layer is rendered in a portal whose z-index is set by the overlay stack
 .bbr-side-panel {
     position: fixed;
     top: 0;
@@ -9,8 +8,11 @@
     box-shadow: none;
     display: flex;
     flex-direction: column;
-    z-index: 1001;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    // A closed panel leaves the Tab order. `visibility` changes after the slide-out,
+    // so the transition is played to the end
+    visibility: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, visibility 0s 0.3s;
 
     &--left {
         left: 0;
@@ -25,7 +27,9 @@
     }
 
     &--open {
+        visibility: visible;
         transform: translateX(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, visibility 0s;
 
         &.bbr-side-panel--left  { box-shadow:  2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
         &.bbr-side-panel--right { box-shadow: -2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
@@ -53,6 +57,12 @@
 
     &__close {
         flex-shrink: 0;
+
+        // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 
     &__body {
@@ -65,14 +75,22 @@
         position: fixed;
         inset: 0;
         background-color: color-mix(in srgb, var(--bbr-black) 45%, transparent);
-        z-index: 1000;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.3s ease, visibility 0s 0.3s;
 
         &--open {
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
+            transition: opacity 0.3s ease, visibility 0s;
+        }
+
+        // The overlay closes the panel by the keyboard too: the ring is drawn inside the viewport
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
         }
     }
 }

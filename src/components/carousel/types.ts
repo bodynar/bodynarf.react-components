@@ -86,6 +86,11 @@ export type CarouselProps = BaseElementProps & {
      */
     goToSlideLabel?: string;
 
-    /** Called when the active slide changes */
+    /**
+     * Called with the index of the slide that was picked: by a dot (the dot of the current slide included),
+     * by an arrow or by auto-play moving on to the next slide. In the controlled mode (`activeIndex` is set)
+     * the parent receives the index here and passes it back. A change of `activeIndex` itself is not
+     * reported, and neither is the mount
+     */
     onChange?: (index: number) => void;
 };

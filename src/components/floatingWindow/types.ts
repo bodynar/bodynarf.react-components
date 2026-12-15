@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 
 import { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps } from "@bbr/types";
+import { BaseElementProps, EdgeOffsets } from "@bbr/types";
 
 /**
  * Axis the {@link FloatingWindow} can be dragged along.
@@ -12,30 +12,24 @@ export type FloatingWindowAxis = "x" | "y";
 /**
  * Initial position of the {@link FloatingWindow}, in px from the viewport edges.
  * `top` / `left` take precedence over `bottom` / `right`;
- * an axis without any value starts at the viewport edge.
+ * an axis without any value starts at the viewport edge
  */
-export type FloatingWindowPosition = {
-    /** Distance from the top viewport edge */
-    top?: number;
+export type FloatingWindowPosition = EdgeOffsets;
 
-    /** Distance from the left viewport edge */
-    left?: number;
-
-    /** Distance from the bottom viewport edge */
-    bottom?: number;
-
-    /** Distance from the right viewport edge */
-    right?: number;
-};
-
-/** Draggable window pinned to the viewport */
+/**
+ * Draggable window pinned to the viewport.
+ * The window is rendered at the end of `body`, like every overlay of the library: it is not clipped
+ * by the containers around its place in the tree and does not depend on their `transform`
+ */
 export type FloatingWindowProps =
     & BaseElementProps
     & {
         /**
          * Window content.
          * Without the `FloatingWindow.Header` slot the default header is rendered: the `title` and the close button.
-         * Content outside the `FloatingWindow.Body` slot is wrapped into the body.
+         * Content outside the `FloatingWindow.Body` slot is wrapped into the body only as long as the window
+         * has no `Body` slot at all: with one, every piece of content is rendered as it is.
+         * The slots are also found when they are nested into other elements.
          */
         children: ReactNode;
 
@@ -53,7 +47,7 @@ export type FloatingWindowProps =
 
         /**
          * Accessible label for the close (×) button: the one of the default header and the `FloatingWindow.Close` part.
-         * @default "close"
+         * @default "Close"
          */
         closeLabel?: string;
 
@@ -64,10 +58,18 @@ export type FloatingWindowProps =
         enabled?: boolean;
 
         /**
-         * Stacking order of the window (CSS `z-index`): the window with the greater value is drawn on top.
+         * Stacking order of the window among the other overlays: the one with the greater value is drawn on top.
+         * Without it every overlay is a step above the ones opened before it; the overlays
+         * of the library get `1001` and higher, so the window by default stays under them.
          * @default 111
          */
         index?: number;
+
+        /**
+         * Width of the window; a number is taken in px, a string is any CSS value.
+         * @default 20rem
+         */
+        width?: number | string;
 
         /**
          * Initial position. Applied once, when the window is mounted.
@@ -101,7 +103,9 @@ export type FloatingWindowProps =
         excludeDragHandleSelector?: string;
 
         /**
-         * Close (×) button click handler.
+         * Close (×) button click handler. It is also called by the Escape key while the window is the top overlay —
+         * a menu or a dialog opened from the window takes the key first. Without the handler the window
+         * does not react to the key.
          * The default header renders the button only when the handler is provided.
          * In a custom `FloatingWindow.Header` the window adds nothing — render `FloatingWindow.Close` for the button.
          */

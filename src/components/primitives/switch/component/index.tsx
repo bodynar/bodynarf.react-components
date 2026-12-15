@@ -1,38 +1,49 @@
-import { ChangeEvent, FC, useCallback } from "react";
+import { ChangeEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
+import InternalHint from "@bbr/internalComponent/hint";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SwitchProps } from "..";
 
-/** Switch/Toggle input component */
-const Switch: FC<SwitchProps> = ({
-    onValueChange = emptyFn, defaultValue,
+/** Switch/Toggle input component. `ref` points at the `<input>` element */
+const Switch = forwardRef<HTMLInputElement, SwitchProps>(({
+    onValueChange = emptyFn, defaultValue, checked,
     label,
-    name = generateGuid(),
+    name, id, required,
     size = ElementSize.Normal, style = ElementColor.Primary,
     disabled = false,
     rounded = false, outlined = false, thin = false, rtl = false,
     isFormLabel = false,
+    autoFocus, onFocus,
+    hint, validationState,
 
     className, data, title
-}) => {
-    const onChecked = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.checked),
-        [onValueChange]
+}, ref) => {
+    const elementId = useStableId(id);
+    const inputName = name ?? elementId;
+
+    const [shownChecked, setChecked] = useControllableState<boolean>({ value: checked, defaultValue, onValueChange });
+
+    const onToggle = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => setChecked(event.target.checked),
+        [setChecked]
     );
 
+    // A validation state colors the switch red or green instead of the `style` color
     const elClassName = getClassName([
         "switch",
         "bbr-switch",
         className,
         getSizeClassName(size, ElementSize.Normal),
-        getElementColorClassName(style),
+        getStyleClassName(style, validationState),
         rounded ? "is-rounded" : "",
         outlined ? "is-outlined" : "",
         thin ? "is-thin" : "",
@@ -40,12 +51,21 @@ const Switch: FC<SwitchProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+
+    const hintElement = (
+        <InternalHint
+            hint={hint}
+            id={getFieldHintId(elementId)}
+            validationState={validationState}
+        />
+    );
 
     if (isNotNullish(label) && isFormLabel) {
         return (
             <ComponentWithLabel
-                id={name}
                 size={size}
+                id={elementId}
                 label={{
                     ...label,
                     horizontal: label.horizontal ?? false,
@@ -54,20 +74,28 @@ const Switch: FC<SwitchProps> = ({
             >
                 <input
                     {...dataAttributes}
+                    {...fieldAriaAttributes}
 
-                    id={name}
-                    name={name}
+                    ref={ref}
+                    role="switch"
+                    id={elementId}
                     type="checkbox"
+                    name={inputName}
+                    onFocus={onFocus}
+                    required={required}
                     disabled={disabled}
-                    onChange={onChecked}
+                    onChange={onToggle}
+                    autoFocus={autoFocus}
                     className={elClassName}
-                    defaultChecked={defaultValue}
+                    checked={shownChecked ?? false}
+                    aria-checked={shownChecked ?? false}
                 />
                 <label
                     title={title}
-                    htmlFor={name}
+                    htmlFor={elementId}
                     className="is-empty"
                 />
+                {hintElement}
             </ComponentWithLabel>
         );
     }
@@ -88,26 +116,37 @@ const Switch: FC<SwitchProps> = ({
         >
             <input
                 {...dataAttributes}
+                {...fieldAriaAttributes}
 
-                id={name}
-                name={name}
+                ref={ref}
+                role="switch"
+                id={elementId}
                 type="checkbox"
+                name={inputName}
+                onFocus={onFocus}
+                required={required}
                 disabled={disabled}
-                onChange={onChecked}
+                onChange={onToggle}
+                autoFocus={autoFocus}
                 className={elClassName}
-                defaultChecked={defaultValue}
+                checked={shownChecked ?? false}
+                aria-checked={shownChecked ?? false}
+                aria-label={isEmptyLabel ? title : undefined}
             />
             <label
                 {...labelDataAttributes}
 
-                htmlFor={name}
+                htmlFor={elementId}
                 className={labelClassName}
                 title={isEmptyLabel ? title : label?.title}
             >
                 {label?.caption}
             </label>
+            {hintElement}
         </div>
     );
-};
+});
+
+Switch.displayName = "Switch";
 
 export default Switch;

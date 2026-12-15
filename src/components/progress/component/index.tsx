@@ -5,6 +5,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ProgressProps } from "../types";
@@ -35,13 +36,21 @@ const Progress: FC<ProgressProps> = ({
 
         const dataAttributes = mapDataAttributes(data);
 
+        // The visible text is the only name of the bar
+        const indeterminateLabel = showValue ? loadingText : undefined;
+
         return (
             <div>
                 <div
                     {...dataAttributes}
 
                     title={title}
+                    aria-busy="true"
+                    role="progressbar"
+                    aria-valuemin={min}
+                    aria-valuemax={max}
                     className={elClassName}
+                    aria-label={indeterminateLabel}
                 />
                 {!!showValue && (
                     <div className="bbr-progress-value">
@@ -84,8 +93,12 @@ const Progress: FC<ProgressProps> = ({
                     title={title}
                     data-min={min}
                     data-max={max}
+                    role="progressbar"
+                    aria-valuemin={min}
+                    aria-valuemax={max}
                     className={elClassName}
                     data-value={progressValue}
+                    aria-valuenow={clampedValue}
                 >
                     <div
                         className="bbr-progress-fill"
@@ -101,8 +114,11 @@ const Progress: FC<ProgressProps> = ({
                     title={title}
                     data-min={min}
                     max={nativeMax}
+                    aria-valuemin={min}
+                    aria-valuemax={max}
                     value={progressValue}
                     className={elClassName}
+                    aria-valuenow={clampedValue}
                 />
             )}
             {!!showValue && (

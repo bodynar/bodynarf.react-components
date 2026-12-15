@@ -31,6 +31,14 @@ const DropdownMenuExamples: FC = () => {
                 {/* ── DropdownMenu ─────────────────────────────────────── */}
                 <h1 className="title is-3">DropdownMenu</h1>
 
+                <p className="block help">
+                    <kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger opens the menu and moves the focus to
+                    its first enabled item. The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between the items,{" "}
+                    <kbd>Enter</kbd> or <kbd>Space</kbd> activates one, <kbd>Escape</kbd> closes the menu and
+                    returns the focus to the trigger. The trigger reports the menu to screen readers with{" "}
+                    <code>aria-haspopup</code>, <code>aria-expanded</code> and <code>aria-controls</code>.
+                </p>
+
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>

@@ -11,6 +11,7 @@ const ButtonGroupExamples: FC = () => (
 
             <p className="block help">
                 A set of attached buttons sharing one style, size, and variant. Use <code>vertical</code> to stack them.
+                The group has <code>role="group"</code>; <code>ariaLabel</code> names it — what its buttons do together.
             </p>
 
             {/* Horizontal */}
@@ -49,6 +50,7 @@ const ButtonGroupExamples: FC = () => (
                     <ButtonGroup
                         outlined
                         style={ButtonStyle.Info}
+                        ariaLabel="Text alignment"
                         items={[
                             { caption: "Left" },
                             { caption: "Center" },

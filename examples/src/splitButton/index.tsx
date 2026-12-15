@@ -24,6 +24,7 @@ const exportActions = (log: (caption: string) => void): [SplitButtonAction, ...S
 const SplitButtonExamples: FC = () => {
     const [lastAction, setLastAction] = useState("none");
     const [locked, setLocked] = useState(false);
+    const [toggleLabel, setToggleLabel] = useState("More save options");
 
     return (
         <section className="section">
@@ -32,8 +33,48 @@ const SplitButtonExamples: FC = () => {
 
                 <p className="block help">
                     The dropdown is rendered through the DropdownMenu component: it opens upward
-                    automatically when there is no space below. Last action: <strong>{lastAction}</strong>.
+                    automatically when there is no space below. The <code>caption</code> names the main
+                    button, so the toggle takes its accessible name from <code>toggleLabel</code>{" "}
+                    or <code>title</code>. Last action: <strong>{lastAction}</strong>.
                 </p>
+
+                {/* Toggle label */}
+                <div className="box">
+                    <p className="subtitle is-5">Toggle label</p>
+                    <div className="is-flex is-flex-wrap-wrap" style={{ columnGap: "1rem", rowGap: "0.75rem" }}>
+                        <SplitButton
+                            style={ButtonStyle.Primary}
+                            caption="Save"
+                            toggleLabel={toggleLabel}
+                            actions={saveActions(setLastAction)}
+                            onClick={() => setLastAction("Save (primary)")}
+                        />
+                        <SplitButton
+                            style={ButtonStyle.Info}
+                            caption="Export"
+                            title="Export options"
+                            actions={exportActions(setLastAction)}
+                            onClick={() => setLastAction("Export (primary)")}
+                        />
+                    </div>
+                    <div className="field mt-4">
+                        <label className="label">Accessible name of the toggle (<code>toggleLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                value={toggleLabel}
+                                onChange={e => setToggleLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            A screen reader announces it for the toggle of the first split button. The
+                            second one has no <code>toggleLabel</code>: its <code>title</code> names the
+                            toggle and shows a tooltip over the whole button. Without both the toggle has
+                            no accessible name and the console warns in development.
+                        </p>
+                    </div>
+                </div>
 
                 {/* Basic */}
                 <div className="box">
@@ -41,6 +82,7 @@ const SplitButtonExamples: FC = () => {
                     <SplitButton
                         style={ButtonStyle.Primary}
                         caption="Save"
+                        toggleLabel="More save options"
                         actions={saveActions(setLastAction)}
                         onClick={() => setLastAction("Save (primary)")}
                     />
@@ -52,6 +94,7 @@ const SplitButtonExamples: FC = () => {
                     <SplitButton
                         style={ButtonStyle.Info}
                         caption="Actions"
+                        toggleLabel="More actions"
                         actions={actionsWithIcons(setLastAction)}
                         onClick={() => setLastAction("Default action")}
                     />
@@ -64,6 +107,7 @@ const SplitButtonExamples: FC = () => {
                         style={ButtonStyle.Success}
                         caption="Export"
                         icon={{ name: "download" }}
+                        toggleLabel="Export options"
                         actions={exportActions(setLastAction)}
                         onClick={() => setLastAction("Export (primary)")}
                     />
@@ -78,6 +122,7 @@ const SplitButtonExamples: FC = () => {
                     <SplitButton
                         style={ButtonStyle.Primary}
                         caption="Save"
+                        toggleLabel="More save options"
                         hideOnOuterClick={false}
                         actions={saveActions(setLastAction)}
                         onClick={() => setLastAction("Save (primary)")}
@@ -93,6 +138,7 @@ const SplitButtonExamples: FC = () => {
                                 key={style}
                                 style={style}
                                 caption={style}
+                                toggleLabel={`More ${style} options`}
                                 actions={[
                                     { id: "a1", caption: "Option 1", onClick: () => setLastAction(`${style}: Option 1`) },
                                     { id: "a2", caption: "Option 2", onClick: () => setLastAction(`${style}: Option 2`) },
@@ -113,6 +159,7 @@ const SplitButtonExamples: FC = () => {
                                 style={ButtonStyle.Primary}
                                 caption={size}
                                 size={size}
+                                toggleLabel="More options"
                                 actions={[{ id: "a1", caption: "Option 1", onClick: () => setLastAction(`${size}: Option 1`) }] as [SplitButtonAction, ...SplitButtonAction[]]}
                                 onClick={() => setLastAction(`${size} (primary)`)}
                             />
@@ -127,6 +174,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Outlined"
+                            toggleLabel="More save options"
                             outlined
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Outlined (primary)")}
@@ -134,6 +182,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Rounded"
+                            toggleLabel="More save options"
                             rounded
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Rounded (primary)")}
@@ -141,6 +190,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Light"
+                            toggleLabel="More save options"
                             light
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Light (primary)")}
@@ -148,6 +198,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Loading"
+                            toggleLabel="More save options"
                             isLoading
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Loading (primary)")}
@@ -155,6 +206,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Disabled"
+                            toggleLabel="More save options"
                             disabled
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Disabled (primary)")}
@@ -182,6 +234,7 @@ const SplitButtonExamples: FC = () => {
                         <SplitButton
                             style={ButtonStyle.Primary}
                             caption="Save"
+                            toggleLabel="More save options"
                             disabled={locked}
                             actions={saveActions(setLastAction)}
                             onClick={() => setLastAction("Save (primary)")}

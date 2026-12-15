@@ -62,14 +62,17 @@ export type TreeViewProps = BaseElementProps & {
 
     /**
      * Allow selecting multiple nodes simultaneously.
-     * Enables Ctrl+Click (toggle individual) and Shift+Click (range select).
+     * A click toggles the node with all its descendants, Shift+Click selects a range of visible nodes
      * @default false
      */
     multiSelect?: boolean;
 
     /**
      * Show a checkbox next to each node label.
-     * Recommended together with `multiSelect`.
+     * A checkbox shows the state of its node: checked, unchecked, or indeterminate when only some
+     * of its descendants are selected.
+     * Works with `multiSelect`: there a click on a checkbox or on a row toggles the node with all its descendants.
+     * Without `multiSelect` the selection stays single: one node at a time, the other checkboxes are cleared.
      * When `checkboxConfig` is provided, checkboxes are shown automatically.
      * @default false
      */
@@ -87,10 +90,18 @@ export type TreeViewProps = BaseElementProps & {
      */
     selectionColor?: ElementColor;
 
-    /** Called when a node's expand/collapse state changes */
+    /**
+     * Expand handler.
+     * Receives the id of the node and its new state: `true` when it is expanded.
+     * Called when the expander is clicked or Left / Right is pressed on the focused row
+     */
     onToggleExpand?: (id: string, expanded: boolean) => void;
 
-    /** Called when a node is selected / deselected */
+    /**
+     * Selection handler.
+     * Receives the id of the node and its new state: `true` when it is selected.
+     * Called for every affected node: a click with `multiSelect` affects the descendants, Shift+Click — the range
+     */
     onSelect?: (id: string, selected: boolean) => void;
 };
 

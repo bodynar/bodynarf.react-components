@@ -10,7 +10,8 @@ type UseDelayedVisibilityParams = {
 
 /**
  * Visibility flag that changes with a delay: `show` opens after `openDelay`,
- * `scheduleHide` closes after `closeDelay`. A new call cancels the pending change.
+ * `scheduleHide` closes after `closeDelay`. A new call cancels the pending change,
+ * and so does `cancel`: it leaves the visibility as it is.
  * `onChange` receives the value every time it is set, even when it stays the same.
  *
  * @param params - Delays in milliseconds
@@ -73,7 +74,10 @@ export const useDelayedVisibility = (
         }
     }, [closeDelay, hide]);
 
+    /** Cancels a pending `show` or `scheduleHide`: the visibility stays as it is */
+    const cancel = useCallback(() => clearTimers(), [clearTimers]);
+
     useEffect(() => clearTimers, [clearTimers]);
 
-    return { visible, show, hide, scheduleHide };
+    return { visible, show, hide, scheduleHide, cancel };
 };

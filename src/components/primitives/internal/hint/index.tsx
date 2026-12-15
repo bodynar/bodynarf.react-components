@@ -3,33 +3,39 @@ import { FC } from "react";
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { BaseInputElementProps, ElementPosition, ElementSize, HintConfiguration, ValidationStatus } from "@bbr/types";
+import { hasValidationMessages } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Props of `InternalHint` */
-type HintProps = Pick<BaseInputElementProps<unknown>, "validationState" | "hint">;
+type HintProps = Pick<BaseInputElementProps<unknown>, "validationState" | "hint"> & {
+    /**
+     * Identifier of the element: the field refers to it through `aria-describedby`,
+     * see `getFieldHintId`
+     */
+    id: string;
+};
 
 /** Hint component for internal use (as form input elements hints) */
 const InternalHint: FC<HintProps> = ({
-    validationState, hint,
+    id, validationState, hint,
 }) => {
     if (isNullish(validationState) && isNullish(hint)) {
         return null;
     }
 
-    const validationStateDefined =
-        isNotNullish(validationState)
-        && validationState.status !== ValidationStatus.None
-        && (validationState.messages ?? []).length > 0;
-
-    if (validationStateDefined) {
+    if (isNotNullish(validationState) && hasValidationMessages(validationState)) {
         const validationClassName = validationState.status === ValidationStatus.Valid
             ? "is-success"
             : "is-danger";
 
         return (
-            <p className={`help m-help bbr-hint ${validationClassName}`}>
+            <p
+                id={id}
+                className={`help m-help bbr-hint ${validationClassName}`}
+            >
                 {(validationState.messages ?? []).join("\n")}
             </p>
         );
@@ -50,6 +56,7 @@ const InternalHint: FC<HintProps> = ({
     if (isNotNullish(hint.icon)) {
         return (
             <HintWithIcon
+                id={id}
                 icon={hint.icon}
                 className={className}
                 content={hint.content}
@@ -58,7 +65,10 @@ const InternalHint: FC<HintProps> = ({
     }
 
     return (
-        <p className={className}>
+        <p
+            id={id}
+            className={className}
+        >
             {hint.content}
         </p>
     );
@@ -75,11 +85,15 @@ type HintWithIconProps = Required<
 > & {
     /** Built element class name */
     className: string;
+
+    /** Identifier of the element */
+    id: string;
 };
 
 /** Hint element with icon */
 const HintWithIcon: FC<HintWithIconProps> = ({
     className,
+    id,
     content, icon,
 }) => {
     const iconClassName: string =
@@ -92,7 +106,10 @@ const HintWithIcon: FC<HintWithIconProps> = ({
 
     if (icon.position === ElementPosition.Right) {
         return (
-            <p className={className}>
+            <p
+                id={id}
+                className={className}
+            >
                 {content}
                 <Icon
                     name={icon.name}
@@ -104,7 +121,10 @@ const HintWithIcon: FC<HintWithIconProps> = ({
     }
 
     return (
-        <p className={className}>
+        <p
+            id={id}
+            className={className}
+        >
             <Icon
                 name={icon.name}
                 className={iconClassName}

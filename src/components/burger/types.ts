@@ -13,4 +13,10 @@ export type BurgerProps =
          * @default false
          */
         opened?: boolean;
+
+        /**
+         * Accessible name of the button: a burger shows no text of its own.
+         * Without it the name is taken from `title`, and is `Menu` when there is no title either @default "Menu"
+         */
+        ariaLabel?: string;
     };

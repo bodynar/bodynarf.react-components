@@ -1,10 +1,11 @@
-import { FC } from "react";
+import { FC, HTMLAttributes, MouseEvent, useCallback, useContext } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { mapDataAttributes } from "@bbr/utils";
+import { getClickableElementProps, INTERACTIVE_CONTENT_SELECTOR, mapDataAttributes } from "@bbr/utils";
 
 import { CardHeaderProps } from "../..";
+import { CardCollapseApiContext, CardCollapseStateContext } from "../../component/context";
 
 /** Card header section */
 const CardHeader: FC<CardHeaderProps> = ({
@@ -12,22 +13,56 @@ const CardHeader: FC<CardHeaderProps> = ({
     onClick,
     className, title, data,
 }) => {
+    const api = useContext(CardCollapseApiContext);
+    const state = useContext(CardCollapseStateContext);
+
+    const onHeaderClick = useCallback((event: MouseEvent<HTMLElement>) => {
+        onClick?.(event);
+
+        if (isNullish(state)) {
+            return;
+        }
+
+        // A control inside the header keeps its click to itself; `closest` stops on the header itself
+        const control = (event.target as Element).closest(INTERACTIVE_CONTENT_SELECTOR);
+
+        if (isNotNullish(control) && control !== event.currentTarget) {
+            return;
+        }
+
+        state.toggle();
+    }, [onClick, state]);
+
+    const isCollapsible = isNotNullish(state);
+    const isClickable = isCollapsible || isNotNullish(onClick);
+
     const elClassName = getClassName([
         "bbr-card__header",
         "card-header",
-        isNotNullish(onClick) ? "is-clickable" : "",
+        isClickable ? "is-clickable" : "",
         className,
     ]);
 
     const dataAttributes = mapDataAttributes(data);
 
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLElement> = isClickable
+        ? getClickableElementProps<HTMLElement>()
+        : {};
+
     return (
         <header
             {...dataAttributes}
 
+            role={role}
+            tabIndex={tabIndex}
+            onKeyDown={onKeyDown}
+
             title={title}
-            onClick={onClick}
+            id={api?.headerId}
+            onClick={onHeaderClick}
             className={elClassName}
+            aria-expanded={state?.expanded}
+            aria-controls={state?.bodyIds.length ? state.bodyIds.join(" ") : undefined}
         >
             {children}
         </header>

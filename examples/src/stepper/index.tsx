@@ -113,6 +113,11 @@ const StepperExamples: FC = () => {
                 {/* Clickable */}
                 <div className="box">
                     <p className="subtitle is-5">Clickable Steps</p>
+                    <p className="help mb-3">
+                        Every step is reached by Tab and activated by Enter / Space, the current and the upcoming
+                        ones included. Set <code>clickable: false</code> on a step to keep it out of the Tab order.
+                        The current step reports itself with <code>aria-current="step"</code>.
+                    </p>
                     <Stepper
                         steps={STEPS.map(s => ({ ...s, clickable: true }))}
                         currentStep={current1}

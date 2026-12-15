@@ -1,9 +1,9 @@
-﻿import { FC, ReactNode, useState } from "react";
+﻿import { FC, FormEvent, ReactNode, useRef, useState } from "react";
 
 import Stat, { StatProps, StatWrapper } from "@bodynarf/react.components/components/stat";
 import Icon from "@bodynarf/react.components/components/icon";
 import OtpInput from "@bodynarf/react.components/components/otpInput";
-import { ElementColor, ElementSize, StatTrendDirection } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, StatTrendDirection, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 /** Kind of the icon of the result stat */
 type IconKind = "none" | "name" | "node";
@@ -52,6 +52,10 @@ const BADGE_COLORS: Array<{ label: string; value: ElementColor }> = [
 ];
 
 const RESULT_TREND = { label: "+12% vs last month", direction: StatTrendDirection.Up };
+
+const VALID_CODE: ValidationState = { status: ValidationStatus.Valid, messages: ["Confirmed"] };
+
+const INVALID_CODE: ValidationState = { status: ValidationStatus.Invalid, messages: ["The code has expired, request a new one"] };
 
 /** A dashed frame that shows the bounds of a stat without a wrapper */
 const Frame: FC<{ children: ReactNode }> = ({ children }) => (
@@ -113,6 +117,14 @@ const StatAndOtpInputExamples: FC = () => {
     const [otpPwd,  setOtpPwd]  = useState("");
     const [otpAlph, setOtpAlph] = useState("");
     const [otpDis,  setOtpDis]  = useState("123456");
+    const [otpForm, setOtpForm] = useState("");
+    const [submittedCode, setSubmittedCode] = useState("");
+    const otpRef = useRef<HTMLInputElement>(null);
+
+    const onCodeSubmit = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+        setSubmittedCode(String(new FormData(event.currentTarget).get("code") ?? ""));
+    };
 
     return (
         <section className="section">
@@ -575,6 +587,74 @@ const StatAndOtpInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Disabled</p>
                     <OtpInput value={otpDis} onChange={setOtpDis} disabled />
+                </div>
+
+                {/* Label, uncontrolled value and form name */}
+                <div className="box">
+                    <p className="subtitle is-5">Label, uncontrolled value and form name</p>
+                    <OtpInput
+                        ref={otpRef}
+                        id="signup-code"
+                        label="Confirmation code"
+                        name="code"
+                        defaultValue="1234"
+                        onChange={setOtpForm}
+                        getCellLabel={(index, length) => `Code digit ${index + 1} of ${length}`}
+                    />
+                    <div className="buttons mt-2">
+                        <button type="button" className="button is-small" onClick={() => otpRef.current?.focus()}>Focus the first cell</button>
+                    </div>
+                    <p className="help">Value: <code>{otpForm || "—"}</code></p>
+                    <p className="help">
+                        <code>label</code> names the group and is bound to the first cell, <code>ref</code> points at
+                        it. <code>name</code> adds a hidden input with the whole value, so a native form submits
+                        the field. Every cell takes its accessible name from <code>getCellLabel</code>
+                    </p>
+                </div>
+
+                {/* Required, hint and validation */}
+                <div className="box">
+                    <p className="subtitle is-5">Required, hint and validation</p>
+
+                    <form onSubmit={onCodeSubmit}>
+                        <OtpInput
+                            id="demo-code"
+                            label="Verification code"
+                            name="code"
+                            length={4}
+                            required
+                            hint={{ content: "Four digits from the message" }}
+                        />
+                        <button type="submit" className="button is-small is-primary">Submit</button>
+                    </form>
+                    <p className="help mt-1">
+                        Submitted <code>code</code>: <strong>{submittedCode || "(not submitted)"}</strong>
+                    </p>
+                    <p className="help">
+                        <code>required</code> goes to every cell: the browser blocks the submit until all four
+                        are filled in. The hidden input of <code>name</code> carries the whole value; the hint
+                        is linked to the group with <code>aria-describedby</code>
+                    </p>
+
+                    <hr />
+                    <p className="help mb-2">Validation states — the cells take the state color:</p>
+                    <div className="columns">
+                        <div className="column is-6">
+                            <OtpInput label="Email code" defaultValue="482913" validationState={VALID_CODE} />
+                        </div>
+                        <div className="column is-6">
+                            <OtpInput label="SMS code" defaultValue="4829" validationState={INVALID_CODE} />
+                        </div>
+                    </div>
+                    <p className="help">An invalid state is reported through <code>aria-invalid</code></p>
+
+                    <hr />
+                    <p className="help mb-2">Without a visible label: <code>ariaLabel</code> names the group of cells</p>
+                    <OtpInput ariaLabel="One-time password" length={4} />
+                    <p className="help">
+                        Every cell keeps its own name from <code>getCellLabel</code>. With <code>label</code> set
+                        the visible label names the group and <code>ariaLabel</code> has no effect
+                    </p>
                 </div>
 
                 {/* Colors */}

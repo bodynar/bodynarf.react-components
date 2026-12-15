@@ -1,5 +1,4 @@
 @use "sass:list";
-@use "../../../../styles/variables";
 
 // Colors
 $primary: var(--bbr-primary);
@@ -33,7 +32,6 @@ $switch-paddle-background: $white !default;
 $switch-paddle-background-active: $primary !default;
 $switch-paddle-offset: 0.25rem !default;
 $switch-paddle-transition: all 0.25s ease-out !default;
-$switch-focus: 1px dotted $grey-light !default;
 
 @mixin switch-size($size) {
     $switch-height: $size * 1.5;
@@ -165,8 +163,10 @@ $switch-focus: 1px dotted $grey-light !default;
     position: absolute;
     opacity: 0;
 
-    &:focus + label::before {
-        outline: $switch-focus;
+    // The input is invisible, so the focus ring is drawn around its label
+    &:focus-visible + label {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 
     &[disabled] {

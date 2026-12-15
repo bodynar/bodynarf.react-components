@@ -1,28 +1,33 @@
-import { FC, useId } from "react";
+import { forwardRef } from "react";
 
-import { BaseInputWithLabel, ElementSize } from "@bbr/types";
-import LabelWrapper from "@bbr/internalComponent/componentWithLabel";
+import { ElementSize, LabeledElement } from "@bbr/types";
+import { useStableId } from "@bbr/hooks";
+import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
 import { DropdownProps } from "../..";
-import DropdownCompact from "../compact";
+import DropdownField from "../field";
 
-/** Dropdown component with label */
-const DropdownWithLabel: FC<BaseInputWithLabel<DropdownProps>> = ({ label, ...props }) => {
-    const id = useId();
+/** Props of the dropdown with a label */
+type DropdownWithLabelProps = Omit<DropdownProps, "label"> & LabeledElement;
+
+/** Dropdown with a describing label */
+const DropdownWithLabel = forwardRef<HTMLElement, DropdownWithLabelProps>(function DropdownWithLabel({ id, label, ...props }, ref) {
+    const elementId = useStableId(id);
 
     return (
-        <LabelWrapper
-            id={id}
+        <ComponentWithLabel
             label={label}
+            id={elementId}
             size={ElementSize.Normal}
         >
-            <DropdownCompact
+            <DropdownField
                 {...props}
 
-                id={id}
+                ref={ref}
+                id={elementId}
             />
-        </LabelWrapper>
+        </ComponentWithLabel>
     );
-};
+});
 
 export default DropdownWithLabel;

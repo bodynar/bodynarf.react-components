@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect, useRef, RefObject } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 
 import { isNotNullish } from "@bodynarf/utils";
 import { SortColumn } from "@bbr/components/table";
+import { ElementRef } from "./useElementRef";
 
 /** Default page size */
 const DEFAULT_PAGE_SIZE = 30;
@@ -56,7 +57,7 @@ export type UseComplexTableResult = {
     /** Props to spread onto `ComplexTable` */
     tableProps: {
         /** Reference to the table container for scroll management */
-        containerRef: RefObject<HTMLDivElement>;
+        containerRef: ElementRef<HTMLDivElement>;
 
         /** Total number of pages */
         pagesCount: number;

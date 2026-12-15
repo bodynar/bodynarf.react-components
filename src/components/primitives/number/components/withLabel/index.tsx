@@ -1,49 +1,51 @@
-import { ChangeEvent, FC, FocusEvent, useCallback } from "react";
+import { ChangeEvent, FocusEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish, isNullish, isStringEmpty } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish, isStringEmpty } from "@bodynarf/utils";
 
 import { ElementSize, LabeledElement } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useControllableState, useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import { NumberProps } from "../..";
 
 /** Number component with label */
-const NumberWithLabel: FC<
-    Omit<NumberProps, "label"> & LabeledElement
-> = ({
-    onValueChange = emptyFn, defaultValue, validationState,
-    name = generateGuid(),
+const NumberWithLabel = forwardRef<HTMLInputElement, Omit<NumberProps, "label"> & LabeledElement>(({
+    onValueChange = emptyFn, defaultValue, value, validationState,
+    name, id, required,
     label, placeholder,
     size = ElementSize.Normal, style, rounded = false, loading = false,
     readonly = false, disabled = false, autoFocus = false,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
+    autoComplete, pattern, inputMode,
+    onBlur, onFocus,
+    onKeyDown, onKeyUp,
     step = 1,
     resetToDefaultOnBlur = false,
 
     className, title, data,
     hint,
     addonLeft, addonRight,
-}) => {
+}, ref) => {
+        const elementId = useStableId(id);
+        const inputName = name ?? elementId;
+
+        const [shownValue, setValue] = useControllableState<number | undefined>({ value, defaultValue, onValueChange });
+
         const onChange = useCallback(
             (event: ChangeEvent<HTMLInputElement>) =>
-                onValueChange(isStringEmpty(event.target.value) ? undefined : +event.target.value),
-            [onValueChange]
+                setValue(isStringEmpty(event.target.value) ? undefined : +event.target.value),
+            [setValue]
         );
 
         const onInputBlur = useCallback(
             (event: FocusEvent<HTMLInputElement>) => {
                 if (resetToDefaultOnBlur && isStringEmpty(event.target.value)) {
-                    const resetValue = defaultValue ?? 0;
-                    event.target.value = resetValue.toString();
-                    onValueChange(resetValue);
+                    setValue(defaultValue ?? 0);
                 }
                 onBlur?.(event);
             },
-            [resetToDefaultOnBlur, defaultValue, onValueChange, onBlur]
+            [resetToDefaultOnBlur, defaultValue, setValue, onBlur]
         );
 
         const elClassName = getClassName([
@@ -62,36 +64,42 @@ const NumberWithLabel: FC<
             hasAddons ? "is-expanded" : "",
         ]);
 
-        const dataAttributes = isNullish(data)
-            ? undefined
-            : mapDataAttributes(data);
+        const dataAttributes = mapDataAttributes(data);
+        const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
         return (
             <ComponentWithLabel
-                id={name}
                 size={size}
                 label={label}
+                id={elementId}
             >
                 {renderControlWithAddons(
                     <div className={inputContainerClassName}>
                         <input
                             {...dataAttributes}
+                            {...fieldAriaAttributes}
 
-                            id={name}
+                            ref={ref}
                             step={step}
-                            name={name}
                             title={title}
                             type="number"
+                            id={elementId}
+                            name={inputName}
                             onKeyUp={onKeyUp}
+                            onFocus={onFocus}
+                            pattern={pattern}
                             onChange={onChange}
                             readOnly={readonly}
+                            required={required}
                             disabled={disabled}
                             onBlur={onInputBlur}
                             onKeyDown={onKeyDown}
+                            inputMode={inputMode}
                             autoFocus={autoFocus}
                             className={elClassName}
+                            value={shownValue ?? ""}
                             placeholder={placeholder}
-                            defaultValue={defaultValue}
+                            autoComplete={autoComplete}
                         />
                     </div>,
                     addonLeft,
@@ -99,10 +107,13 @@ const NumberWithLabel: FC<
                 )}
                 <InternalHint
                     hint={hint}
+                    id={getFieldHintId(elementId)}
                     validationState={validationState}
                 />
             </ComponentWithLabel>
         );
-    };
+    });
+
+NumberWithLabel.displayName = "NumberWithLabel";
 
 export default NumberWithLabel;

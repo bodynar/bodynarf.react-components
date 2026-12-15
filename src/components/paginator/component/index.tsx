@@ -9,6 +9,8 @@ import { PaginatorProps } from "../..";
 import { generatePageNumbers } from "../utils";
 import PaginatorNextButtons from "../components/nextButtons";
 import PaginatorNavButtons from "../components/navButtons";
+import "../../../styles/tokens.scss";
+import "./style.scss";
 
 /**
  * Paginator component.
@@ -20,7 +22,7 @@ const Paginator: FC<PaginatorProps> = ({
     rounded = false,
     nearPagesCount = 3, resources,
     nextButtonsConfig, pageButtonsConfig,
-    ariaLabel = "pagination",
+    ariaLabel = "Pagination",
 
     className, title, data,
 }) => {

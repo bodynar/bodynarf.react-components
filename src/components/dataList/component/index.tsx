@@ -4,6 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { DataListProps } from "..";

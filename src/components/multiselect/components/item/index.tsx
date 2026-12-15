@@ -1,8 +1,9 @@
-import { FC, useCallback } from "react";
+import { FC, MouseEventHandler, ReactNode, useCallback } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
+import { useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import Checkbox from "@bbr/components/primitives/checkbox";
 
@@ -10,6 +11,7 @@ import { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../..
 
 /** Multiselect item props */
 type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {
+    /** Identifier of the component root */
     rootId: string;
 
     /** Item to present in multiselect */
@@ -17,6 +19,9 @@ type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {
 
     /** Is item selected */
     selected: boolean;
+
+    /** Whether the item stays in the Tab order: the list keeps exactly one such item */
+    tabStop: boolean;
 
     /**
      * Handler of item selection change event
@@ -32,9 +37,12 @@ type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {
     onItemClick: (item: MultiselectItemModel) => void;
 };
 
-/** Single item in multiselect component */
+/**
+ * Single item in multiselect component: an option of the listbox and the focus target of the keyboard.
+ * The checkbox shows the state of the option; it is left out of the Tab order so that the item is a single stop
+ */
 const MultiselectItem: FC<MultiselectItemProps> = ({
-    item, selected, rootId,
+    item, selected, rootId, tabStop,
     onItemClick, onChange,
     checkboxConfig,
 }) => {
@@ -43,137 +51,92 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
         [item, onChange]
     );
 
-    const onClick = useCallback(
-        (event: React.MouseEvent<HTMLLIElement>) => {
-            if (event.target instanceof HTMLLIElement) {
+    // The checkbox component does not take `tabIndex`: the attribute is set on its input directly
+    const checkboxRef = useMergeRefs<HTMLInputElement>([], element => {
+        if (isNotNullish(element)) {
+            element.tabIndex = -1;
+        }
+    });
+
+    // A click on the row toggles the item; a click on the checkbox or its label is handled by the checkbox itself
+    const onClick = useCallback<MouseEventHandler<HTMLLIElement>>(
+        (event) => {
+            if (event.target === event.currentTarget) {
                 onItemClick(item);
-            } else {
-                event.stopPropagation();
             }
         },
         [item, onItemClick]
     );
 
-    if (isNotNullish(item.icon)) {
-        return (
-            <MultiselectItemWithIcon
-                item={item}
-                rootId={rootId}
-                onChange={onChange}
-                selected={selected}
-                onItemClick={onItemClick}
-            />
-        );
-    }
+    const icon = item.icon;
 
     const className = getClassName([
+        "bbr-multiselect__item",
         "bbr-dropdown-item",
-        "dropdown-item",
+        isNotNullish(icon) ? "bbr-dropdown-item--with-icon" : "",
+        isNotNullish(icon) ? "is-align-items-center" : "",
         "is-flex",
     ]);
 
-    return (
-        <li
-            onClick={onClick}
-            title={item.title}
-            className={className}
-            data-dropdown-id={rootId}
-        >
-            <Checkbox
-                {...checkboxConfig}
-
-                checked={selected}
-                onValueChange={onChecked}
-                label={{ caption: item.displayValue }}
-            />
-        </li>
-    );
-};
-
-export default MultiselectItem;
-
-/** Single item in multiselect component with icon */
-const MultiselectItemWithIcon: FC<MultiselectItemProps> = ({
-    item, selected, rootId,
-    onChange, onItemClick,
-    checkboxConfig,
-}) => {
-    const icon = item.icon!;
-
-    const listItemClassName = getClassName([
-        "bbr-dropdown-item",
-        "dropdown-item",
-        "bbr-dropdown-item--with-icon",
-        "is-flex",
-        "is-align-items-center",
-    ]);
-
-    const onChecked = useCallback(
-        (value?: boolean) => onChange(item, value ?? false),
-        [item, onChange]
-    );
-
-    const onClick = useCallback(
-        (event: React.MouseEvent<HTMLLIElement>) => {
-            if (event.target instanceof HTMLLIElement) {
-                onItemClick(item);
-            } else {
-                event.stopPropagation();
-            }
-        },
-        [item, onItemClick]
-    );
-
-    const checkboxClassName = getClassName([
-        checkboxConfig?.className,
-        "mb-1",
-        "mr-2",
-    ]);
-
-    if (icon.position === ElementPosition.Right) {
-        return (
-            <li
-                onClick={onClick}
-                title={item.title}
-                className={listItemClassName}
-            >
-                <Checkbox
-                    {...checkboxConfig}
-
-                    checked={selected}
-                    onValueChange={onChecked}
-                    className={checkboxClassName}
-                />
-                {item.displayValue}
-                <Icon
-                    name={icon.name}
-                    size={icon.size}
-                    className={icon.className}
-                />
-            </li>
-        );
-    }
-
-    return (
-        <li
-            onClick={onClick}
-            title={item.title}
-            data-dropdown-id={rootId}
-            className={listItemClassName}
-        >
-            <Checkbox
-                {...checkboxConfig}
-
-                checked={selected}
-                onValueChange={onChecked}
-                className={checkboxClassName}
-            />
+    const iconElement = isNotNullish(icon)
+        ? (
             <Icon
                 name={icon.name}
                 size={icon.size}
                 className={icon.className}
             />
-            {item.displayValue}
+        )
+        : null;
+
+    let content: ReactNode;
+
+    if (isNullish(icon)) {
+        content = null;
+    } else if (icon.position === ElementPosition.Right) {
+        content = (
+            <>
+                {item.displayValue}
+                {iconElement}
+            </>
+        );
+    } else {
+        content = (
+            <>
+                {iconElement}
+                {item.displayValue}
+            </>
+        );
+    }
+
+    // The caption next to the icon is not the label of the checkbox: it gets a hidden one for assistive technology
+    const checkboxClassName = isNullish(icon)
+        ? checkboxConfig?.className
+        : getClassName([checkboxConfig?.className, "mb-1", "mr-2"]);
+
+    return (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter and Space on the focused option are handled by the list
+        <li
+            role="option"
+            onClick={onClick}
+            title={item.title}
+            className={className}
+            aria-selected={selected}
+            data-dropdown-id={rootId}
+            tabIndex={tabStop ? 0 : -1}
+            data-multiselect-item-id={item.id}
+        >
+            <Checkbox
+                {...checkboxConfig}
+
+                ref={checkboxRef}
+                checked={selected}
+                onValueChange={onChecked}
+                className={checkboxClassName}
+                label={isNullish(icon) ? { caption: item.displayValue } : { caption: item.displayValue, className: "is-sr-only" }}
+            />
+            {content}
         </li>
     );
 };
+
+export default MultiselectItem;

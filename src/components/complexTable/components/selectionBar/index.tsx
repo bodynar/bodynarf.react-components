@@ -7,7 +7,8 @@ import SplitButton from "@bbr/components/splitButton";
 
 import { ComplexTableProps } from "@bbr/components/complexTable/types";
 
-import "./styles.scss";
+import "../../../../styles/tokens.scss";
+import "./style.scss";
 
 /** {@link SelectionBar} component props */
 export type SelectionBarProps = Pick<

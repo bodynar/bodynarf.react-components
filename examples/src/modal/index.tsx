@@ -15,6 +15,7 @@ const ModalExamples: FC = () => {
     const [compound, setCompound]     = useState(false);
     const [freeContent, setFreeContent] = useState(false);
     const [freeWithBody, setFreeWithBody] = useState(false);
+    const [untitled, setUntitled]     = useState(false);
     const [enterKey, setEnterKey]     = useState(false);
     const [enterCount, setEnterCount] = useState(0);
     const [buttonPresses, setButtonPresses] = useState(0);
@@ -23,6 +24,13 @@ const ModalExamples: FC = () => {
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">Modal</h1>
+
+                <p className="block help">
+                    The modal is rendered at the end of <code>body</code>: the page behind it does not scroll
+                    and <kbd>Tab</kbd> stays inside the dialog. The focus moves into the dialog when it opens
+                    and returns to the element that had it after the dialog closes. <kbd>Escape</kbd> closes
+                    the top layer only — a menu or a dialog opened from the modal takes the key first.
+                </p>
 
                 {/* Basic */}
                 <div className="box">
@@ -45,6 +53,10 @@ const ModalExamples: FC = () => {
                 {/* With footer compound */}
                 <div className="box">
                     <p className="subtitle is-5">Compound Header/Body/Footer</p>
+                    <p className="help mb-4">
+                        The header names the dialog. The × button of the modal is rendered at the end of{" "}
+                        <code>Modal.Header</code>.
+                    </p>
                     <Button style={ButtonStyle.Info} caption="Open compound modal" onClick={() => setCompound(true)} />
                     {compound && (
                         <Modal onCloseClick={() => setCompound(false)}>
@@ -189,6 +201,10 @@ const ModalExamples: FC = () => {
                 {/* Close on backdrop */}
                 <div className="box">
                     <p className="subtitle is-5">Close on Background Click</p>
+                    <p className="help mb-4">
+                        The backdrop is exposed as a button for assistive technologies as well, named by{" "}
+                        <code>closeLabel</code>.
+                    </p>
                     <Button style={ButtonStyle.Warning} caption="Open (click backdrop to close)" onClick={() => setBgClose(true)} />
                     {bgClose && (
                         <Modal
@@ -243,6 +259,30 @@ const ModalExamples: FC = () => {
                                     <input className="input" type="email" placeholder="jane@example.com" />
                                 </div>
                             </div>
+                        </Modal>
+                    )}
+                </div>
+
+                {/* Without a title: the dialog is named by ariaLabel */}
+                <div className="box">
+                    <p className="subtitle is-5">Without a title</p>
+                    <p className="help mb-4">
+                        The header stays for the buttons of the modal even without <code>title</code>.
+                        The dialog is named by <code>ariaLabel</code>. The × and maximize buttons are real
+                        buttons, named for screen readers by <code>closeLabel</code>, <code>maximizeLabel</code>{" "}
+                        and <code>restoreLabel</code>.
+                    </p>
+                    <Button style={ButtonStyle.Primary} caption="Open untitled modal" onClick={() => setUntitled(true)} />
+                    {untitled && (
+                        <Modal
+                            ariaLabel="Keyboard shortcuts"
+                            showMaximizeButton
+                            onCloseClick={() => setUntitled(false)}
+                            actions={[{ style: ButtonStyle.Default, caption: "Close", onClick: () => setUntitled(false) }]}
+                        >
+                            <p>
+                                <kbd>Ctrl+S</kbd> saves, <kbd>Ctrl+Z</kbd> undoes.
+                            </p>
                         </Modal>
                     )}
                 </div>

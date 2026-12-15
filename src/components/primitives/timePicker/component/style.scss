@@ -1,5 +1,3 @@
-@use "../../../../styles/variables";
-
 // Masked time input
 
 // Digits should not jump while typing
@@ -63,6 +61,12 @@
         color: var(--bbr-grey-light);
         cursor: not-allowed;
         opacity: 0.6;
+    }
+
+    // Negative offset keeps the ring inside the scrolled column
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
     }
 }
 
@@ -138,11 +142,25 @@
     }
 }
 
-// Clear button
+// Clear button.
+// The selector has to outrank `.control.has-icons-right .icon`, which makes the icon ignore the pointer
+.control.has-icons-right .icon.bbr-time-picker__clear,
 .bbr-time-picker__clear {
+    padding: 0;
+
+    border: none;
+
+    background-color: transparent;
+
     cursor: pointer;
+    pointer-events: auto;
 
     &:hover {
         color: var(--bbr-danger);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }

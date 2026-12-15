@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import { ElementRef, useElementRef } from "./useElementRef";
 
 /**
  * Tracks the focus state of a DOM element.
@@ -10,8 +12,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  * const [ref, focused] = useFocus<HTMLInputElement>();
  * <input ref={ref} className={focused ? "is-focused" : ""} />
  */
-export const useFocus = <T extends HTMLElement = HTMLElement>(): [React.RefObject<T>, boolean] => {
-    const ref = useRef<T>(null);
+export const useFocus = <T extends HTMLElement = HTMLElement>(): [ElementRef<T>, boolean] => {
+    const ref = useElementRef<T>();
     const [focused, setFocused] = useState(false);
 
     const onFocus = useCallback(() => setFocused(true),  []);
@@ -28,7 +30,7 @@ export const useFocus = <T extends HTMLElement = HTMLElement>(): [React.RefObjec
             el.removeEventListener("focus", onFocus);
             el.removeEventListener("blur",  onBlur);
         };
-    }, [onFocus, onBlur]);
+    }, [onFocus, onBlur, ref]);
 
     return [ref, focused];
 };

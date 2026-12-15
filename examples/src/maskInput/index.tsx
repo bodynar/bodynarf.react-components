@@ -240,18 +240,25 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Attributes</p>
                     <p className="help mb-2">
-                        <code>name</code>, <code>title</code> (hover the field), <code>placeholder</code> and <code>className</code>,
-                        which adds the tinted background here. <code>data</code> sets the <code>data-test-id</code> and
+                        <code>id</code>, <code>name</code>, <code>title</code> (hover the field), <code>placeholder</code> and <code>className</code>,
+                        which adds the tinted background here. <code>required</code> and <code>autoComplete</code> go to
+                        the input as is, <code>ref</code> points at it. <code>data</code> sets the <code>data-test-id</code> and
                         <code>data-source</code> attributes of the input
                     </p>
                     <MaskInput
+                        id="user-phone"
                         name="user-phone"
                         title="Phone number"
                         placeholder="Phone number"
+                        autoComplete="tel"
+                        required
                         className="has-background-warning-light"
                         data={{ "test-id": "mask-input-demo", source: "examples" }}
                         mask={PHONE_MASK}
                     />
+                    <p className="help mt-2">
+                        Without <code>name</code> the id of the field is used; without <code>id</code> a stable generated one
+                    </p>
                 </div>
 
                 {/* Events */}
@@ -296,7 +303,9 @@ const MaskInputExamples: FC = () => {
                     <p className="subtitle is-5">Clearable</p>
                     <p className="help mb-2">
                         <code>clearable</code> shows the clear button while the field has a value.
-                        Hover the second button to see its <code>clearTitle</code>
+                        Hover the second button to see its <code>clearTitle</code>.
+                        The button is a real button: it is reached with <kbd>Tab</kbd>, and a click on it keeps
+                        the focus in the field
                     </p>
                     <div className="columns">
                         <div className="column is-6">

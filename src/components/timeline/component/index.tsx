@@ -5,6 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { TimelineProps } from "../types";

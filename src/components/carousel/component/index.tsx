@@ -1,11 +1,12 @@
-import { FC, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { mapDataAttributes } from "@bbr/utils";
-import { useInterval } from "@bbr/hooks";
+import { getInertAttributes, mapDataAttributes } from "@bbr/utils";
+import { useInterval, useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { Icon } from "@bbr/components";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { CarouselProps, CarouselEffect } from "..";
@@ -109,7 +110,7 @@ const Carousel: FC<CarouselProps> = ({
     }, [trackIndex, count]);
 
     // A layout effect: the browser takes each position in the same task as the click, so a following click never sees the track between two
-    useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (pendingTrackIndex !== 0) {
             // the browser must take the unanimated position, otherwise the move starts from the clone
             void trackRef.current?.getBoundingClientRect();
@@ -252,6 +253,8 @@ const Carousel: FC<CarouselProps> = ({
             { key: `${items[0].key}--clone-start`, children: items[0].children },
         ]
         : items;
+    // position of the slide on the screen in that list: in slide+loop it is the track position, clones included
+    const visibleSlideIndex = isSlideLoop ? trackIndex : currentIndex;
 
     return (
         <div
@@ -271,6 +274,8 @@ const Carousel: FC<CarouselProps> = ({
                 {slideItems.map((item, i) => (
                     <div
                         key={item.key}
+
+                        {...getInertAttributes(i !== visibleSlideIndex)}
 
                         aria-hidden={isSlideLoop ? false : i !== currentIndex}
                         className={getClassName([
@@ -316,6 +321,7 @@ const Carousel: FC<CarouselProps> = ({
 
                             type="button"
                             onClick={() => goTo(i)}
+                            aria-current={i === currentIndex ? "true" : undefined}
                             aria-label={goToSlideLabel.replace("{0}", String(i + 1))}
                             className={getClassName([
                                 "bbr-carousel__dot",

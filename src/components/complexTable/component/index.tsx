@@ -1,11 +1,12 @@
 /* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
-import { FC, useCallback, useEffect, useMemo, useRef } from "react";
+import { FC, ReactElement, useCallback, useEffect, useMemo, useRef } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 import { Paginator, SortColumn, Spinner, Table, TableHeading } from "@bbr/components";
 import { ElementColor, ElementSize } from "@bbr/types";
 
-import "./styles.scss";
+import "../../../styles/tokens.scss";
+import "./style.scss";
 
 import { ComplexTableItem, ComplexTableItemProps, ComplexTableProps } from "../types";
 import EmptyComplexTable from "../components/emptyTable";
@@ -32,13 +33,14 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     onPageChange, onSearch, onSortChange, onSelectionChange,
 
     actions,
+    rowActionsLabel = "Row actions",
     itemComponent = ComplexTableItemDefaultComponent as unknown as FC<ComplexTableItemProps<TItem>>,
     pagesCount, currentPage,
     loading = false,
     hasActiveSearch = false,
     containerRef, tableRef,
     afterPageLoad,
-}: ComplexTableProps<TItem>): JSX.Element | null => {
+}: ComplexTableProps<TItem>): ReactElement | null => {
     const headingColumns = useMemo(() => {
         let result = headings;
 
@@ -149,6 +151,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                             actions={actions}
                             headings={headings}
                             onRowClick={onRowClick}
+                            rowActionsLabel={rowActionsLabel}
                         />
                     );
                 })}

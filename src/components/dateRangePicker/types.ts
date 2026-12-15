@@ -34,13 +34,17 @@ export type DateRangePickerProps =
         labelConfig?: DateRangePickerLabelConfig;
 
         /**
-         * Render the calendar inside a Popover that opens on label click.
-         * When `false` (default) the calendar is always visible below the label.
+         * Render the calendar inside a Popover that opens on a click on the label.
+         * When `false` the calendar is always visible below the label
          * @default true
          */
         asPopover?: boolean;
 
-        /** Called when both start and end are selected, or when cleared */
+        /**
+         * Called at every change of the range: after the first click with the start only
+         * (`end` is `undefined`), after the second click with the complete range,
+         * with both bounds `undefined` when the range is cleared
+         */
         onChange?: (range: DateRange) => void;
     };
 

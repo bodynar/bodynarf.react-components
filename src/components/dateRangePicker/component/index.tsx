@@ -7,6 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Calendar from "@bbr/components/calendar";
 import Popover from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { DateRangePickerProps } from "..";
@@ -87,21 +88,19 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         getSizeClassName(size),
     ]);
 
-    const labelContent = (
-        <>
-            <span className="bbr-date-range-picker__label-text">
-                {formatLabel(selectedStart, selectedEnd, draft, locale, labelConfig)}
-            </span>
-            {(isNotNullish(selectedStart) || isNotNullish(draft)) && (
-                <button
-                    type="button"
-                    onClick={handleClear}
-                    className="delete is-small"
-                    aria-label={labelConfig?.clearAriaLabel ?? "Clear range"}
-                />
-            )}
-        </>
-    );
+    const caption = formatLabel(selectedStart, selectedEnd, draft, locale, labelConfig);
+
+    // The clear button stays outside the popover trigger: its click does not open the calendar
+    const clearButton = isNotNullish(selectedStart) || isNotNullish(draft)
+        ? (
+            <button
+                type="button"
+                onClick={handleClear}
+                className="delete is-small"
+                aria-label={labelConfig?.clearAriaLabel ?? "Clear range"}
+            />
+        )
+        : null;
 
     const calendar = (
         <Calendar
@@ -130,21 +129,32 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         >
             {asPopover
                 ? (
-                    <Popover>
-                        <Popover.Trigger>
-                            <div className={labelClassName}>
-                                {labelContent}
-                            </div>
-                        </Popover.Trigger>
-                        <Popover.Content>
-                            {calendar}
-                        </Popover.Content>
-                    </Popover>
+                    <div className={labelClassName}>
+                        <Popover>
+                            <Popover.Trigger popupRole="dialog">
+                                <button
+                                    type="button"
+                                    className="bbr-date-range-picker__trigger"
+                                >
+                                    <span className="bbr-date-range-picker__label-text">
+                                        {caption}
+                                    </span>
+                                </button>
+                            </Popover.Trigger>
+                            <Popover.Content>
+                                {calendar}
+                            </Popover.Content>
+                        </Popover>
+                        {clearButton}
+                    </div>
                 )
                 : (
                     <>
                         <div className={labelClassName}>
-                            {labelContent}
+                            <span className="bbr-date-range-picker__label-text">
+                                {caption}
+                            </span>
+                            {clearButton}
                         </div>
                         {calendar}
                     </>
@@ -183,4 +193,3 @@ function formatLabel(
 }
 
 export default DateRangePicker;
-

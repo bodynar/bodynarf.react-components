@@ -2,6 +2,7 @@ import { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
+import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
 import { SidePanelTitleProps } from "../..";
@@ -11,10 +12,17 @@ import { useSidePanelContext } from "../../component/context";
 const SidePanelTitle: FC<SidePanelTitleProps> = ({
     children,
     showCloseButton = true,
-    closeLabel = "Close panel",
+    closeLabel,
     className, title, data,
 }) => {
-    const { onClose } = useSidePanelContext();
+    const { closeLabel: panelCloseLabel, onClose, registerTitle, titleId } = useSidePanelContext();
+
+    // The panel names itself by the title while the title is rendered
+    useIsomorphicLayoutEffect(() => {
+        registerTitle(true);
+
+        return () => registerTitle(false);
+    }, [registerTitle]);
 
     const elClassName = getClassName([
         "bbr-side-panel__title",
@@ -30,15 +38,18 @@ const SidePanelTitle: FC<SidePanelTitleProps> = ({
             title={title}
             className={elClassName}
         >
-            <span className="bbr-side-panel__title-text">
+            <span
+                id={titleId}
+                className="bbr-side-panel__title-text"
+            >
                 {children}
             </span>
             {!!showCloseButton && (
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label={closeLabel}
                     className="bbr-side-panel__close delete"
+                    aria-label={closeLabel ?? panelCloseLabel}
                 />
             )}
         </div>

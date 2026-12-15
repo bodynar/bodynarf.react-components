@@ -3,28 +3,17 @@ import { Children, FC, isValidElement, ReactNode, useCallback, useEffect, useRef
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import {
+    getElementColorClassName, getInertAttributes, getSizeClassName, INTERACTIVE_CONTENT_SELECTOR, mapDataAttributes,
+} from "@bbr/utils";
+import { useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { AccordionHeaderProps, AccordionProps } from "..";
 import AccordionHeader from "../components/header";
-
-/** Content inside the header that keeps its own click: it does not toggle the panel */
-const HEADER_CONTROLS = [
-    "a[href]",
-    "button",
-    "input",
-    "select",
-    "textarea",
-    "label",
-    "summary",
-    "[contenteditable]:not([contenteditable='false'])",
-    "[tabindex]",
-    "[role='button']",
-    "[role='link']",
-].join(", ");
 
 /** Accordion panel */
 const Accordion: FC<AccordionProps> = ({
@@ -38,6 +27,8 @@ const Accordion: FC<AccordionProps> = ({
     const [isExpanded, setIsExpanded] = useState(defaultExpanded);
     const [maxHeight, setMaxHeight] = useState<number | undefined>(defaultExpanded ? undefined : 0);
     const expandablePanelRef = useRef<HTMLDivElement>(null);
+    const panelId = useStableId();
+    const headerId = useStableId();
 
     const toggleCollapse = useCallback(
         () => {
@@ -51,8 +42,8 @@ const Accordion: FC<AccordionProps> = ({
 
     const onHeaderClick = useCallback(
         (event: React.MouseEvent<HTMLDivElement>) => {
-            // `closest` stops on the header itself: it has `tabindex` and `role="button"`
-            const control = (event.target as Element).closest(HEADER_CONTROLS);
+            // A control inside the header keeps its click to itself; `closest` stops on the header itself
+            const control = (event.target as Element).closest(INTERACTIVE_CONTENT_SELECTOR);
 
             if (control !== null && control !== event.currentTarget) {
                 return;
@@ -110,12 +101,13 @@ const Accordion: FC<AccordionProps> = ({
             {...dataAttributes}
 
             className={elClassName}
-            aria-expanded={isExpanded}
         >
             <div
                 tabIndex={0}
                 role="button"
+                id={headerId}
                 onClick={onHeaderClick}
+                aria-controls={panelId}
                 aria-expanded={isExpanded}
                 onKeyDown={onHeaderKeyDown}
                 className="message-header is-unselectable"
@@ -130,8 +122,13 @@ const Accordion: FC<AccordionProps> = ({
             </div>
 
             <div
+                {...getInertAttributes(!isExpanded)}
+
+                id={panelId}
+                role="region"
                 className="message-body"
                 ref={expandablePanelRef}
+                aria-labelledby={headerId}
                 style={{ maxHeight: `${maxHeight}px` }}
             >
                 <div className="message-body__content">

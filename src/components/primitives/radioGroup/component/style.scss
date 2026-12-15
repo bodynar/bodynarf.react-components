@@ -1,5 +1,4 @@
 @use "sass:list";
-@use "../../../../styles/variables";
 
 // Colors
 $primary: var(--bbr-primary);
@@ -7,8 +6,6 @@ $white: var(--bbr-white);
 $white-bis: var(--bbr-white-bis);
 $white-ter: var(--bbr-white-ter);
 $grey-lighter: var(--bbr-grey-lighter);
-$grey-light: var(--bbr-grey-light);
-$grey: var(--bbr-grey);
 $radius: var(--bulma-radius, 4px);
 
 // Sizes - Sass variables for calculations
@@ -44,7 +41,7 @@ $colors: (
     align-items: center;
 }
 
-.is-checkradio.bbr-radio[type="radio"] {
+.bbr-radio[type="radio"] {
     outline: 0;
     user-select: none;
     display: inline-block;
@@ -55,7 +52,15 @@ $colors: (
         position: relative;
         display: inline-flex;
         align-items: center;
-        padding-left: 1.75rem;
+
+        // The label stands apart from the neighbouring options by its own margin and padding
+        margin: 0.5em;
+        padding: 0.2rem 0.5rem 0.2rem 1.75rem;
+
+        &:first-of-type {
+            margin-left: 0;
+        }
+
         cursor: pointer;
         font-size: $size-normal;
         line-height: 1.25;
@@ -97,12 +102,15 @@ $colors: (
         border-color: $primary;
     }
 
-    &:focus + label::before {
-        border-color: $primary;
+    // The input itself is invisible, so the visible focus goes to the label
+    // and does not look like the checked state
+    &:focus-visible + label {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 
     &:hover:not(:disabled) + label::before {
-        border-color: $grey-light;
+        border-color: $primary;
     }
 
     &:disabled {
@@ -265,8 +273,13 @@ $colors: (
     // Color variations
     @each $name, $pair in $colors {
         $color: list.nth($pair, 1);
+        $color-invert: list.nth($pair, 2);
 
         &.is-#{$name} {
+            &:hover:not(:disabled) + label::before {
+                border-color: $color;
+            }
+
             &:checked + label::before {
                 border-color: $color;
             }
@@ -275,17 +288,18 @@ $colors: (
                 background: $color;
             }
 
-            &:focus + label::before {
+            // The radio filled with the color; the dot inside is of the opposite one
+            &.has-background-color + label::before {
                 border-color: $color;
+                background: $color;
+            }
+
+            &.has-background-color:checked + label::after {
+                background: $color-invert;
             }
 
             &.is-block:checked + label {
                 background: color-mix(in srgb, $color 10%, transparent);
-            }
-
-            &.has-background-color:checked + label::before {
-                background: color-mix(in srgb, $color 15%, transparent);
-                border-color: $color;
             }
 
             &.has-no-border:checked + label::before {

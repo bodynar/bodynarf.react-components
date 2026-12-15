@@ -1,6 +1,6 @@
 import { ReactElement, ReactNode } from "react";
 
-import { BaseElementProps, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
+import { BaseElementProps, BaseInputElementProps, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
 
 import type DropzoneAccept from "./components/accept";
 import type DropzoneIdle from "./components/idle";
@@ -23,6 +23,7 @@ export type DropzoneProps =
     & SizableElement
     & StylableElement
     & DisableableElement
+    & Pick<BaseInputElementProps<Array<File>>, "id" | "validationState" | "hint">
     & {
         /**
          * Optional drag-state slots ({@link DropzoneIdleElement}, {@link DropzoneAcceptElement},
@@ -39,7 +40,7 @@ export type DropzoneProps =
          */
         accept?: string;
 
-        /** Name of the underlying hidden file input (used as its id when omitted). */
+        /** Name of the underlying hidden file input. Defaults to the `id` of the zone */
         name?: string;
 
         /** Allow more than one file to be selected or dropped at once. */

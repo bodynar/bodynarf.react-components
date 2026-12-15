@@ -6,6 +6,9 @@ import { AutoCompleteItem } from "../..";
 
 /** Props for the dropdown suggestions list */
 type DropdownProps = {
+    /** Identifier of the listbox: the input refers to it through `aria-controls` */
+    listboxId: string;
+
     suggestions: AutoCompleteItem[];
     activeIndex: number;
     noResultsText: string;
@@ -14,6 +17,7 @@ type DropdownProps = {
 
 /** Dropdown suggestions list */
 const AutoCompleteDropdown: FC<DropdownProps> = ({
+    listboxId,
     suggestions,
     activeIndex,
     noResultsText,
@@ -21,6 +25,7 @@ const AutoCompleteDropdown: FC<DropdownProps> = ({
 }) => (
     <div
         role="listbox"
+        id={listboxId}
         className="bbr-autocomplete__dropdown"
     >
         {suggestions.length === 0
@@ -34,15 +39,17 @@ const AutoCompleteDropdown: FC<DropdownProps> = ({
                     key={item.id}
 
                     role="option"
+                    id={`${listboxId}-${idx}`}
                     aria-selected={idx === activeIndex}
-                    onMouseDown={e => {
-                        e.preventDefault();
-                        selectItem(item);
-                    }}
                     className={getClassName([
                         "bbr-autocomplete__item",
                         idx === activeIndex ? "is-active" : "",
                     ])}
+                    onMouseDown={e => {
+                        // Keeps the focus in the input: the blur handler would close the list before the click
+                        e.preventDefault();
+                        selectItem(item);
+                    }}
                 >
                     {item.label}
                 </div>

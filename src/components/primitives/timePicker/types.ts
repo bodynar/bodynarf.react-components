@@ -1,4 +1,4 @@
-import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement } from "@bbr/types";
+import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Time value representation */
 export interface TimeValue {
@@ -17,11 +17,14 @@ export type TimePickerProps =
     & BaseNullableInputElementProps<TimeValue>
     & BlurableElement
     & KeyboardElement
+    & TextFieldElement
     & {
         /**
          * Control variant.
          * - `input` — single masked text input with keyboard segment stepping.
-         * - `picker` — read-only display that opens a popover with scrollable time columns.
+         * - `picker` — read-only display that opens a popover with scrollable time columns
+         *   (Enter, Space or ArrowDown opens it from the keyboard; the arrows move through the cells;
+         *   Escape and Tab close it and bring the focus back to the field)
          * @default "input"
          */
         variant?: "input" | "picker";
@@ -41,18 +44,24 @@ export type TimePickerProps =
 
         /**
          * Minimum allowed time value (format: "HH:MM" or "HH:MM:SS").
-         * Typed and stepped values outside the bounds are rejected.
+         * Typed and stepped values outside the bounds are rejected;
+         * in the `picker` variant such cells are disabled
          */
         min?: string;
 
         /**
          * Maximum allowed time value (format: "HH:MM" or "HH:MM:SS").
-         * Typed and stepped values outside the bounds are rejected.
+         * Typed and stepped values outside the bounds are rejected;
+         * in the `picker` variant such cells are disabled
          */
         max?: string;
     }
     & {
-        /** Controlled value. When provided, the picker operates in controlled mode. */
+        /**
+         * Value of the field kept by the parent. Once provided, the field stays controlled:
+         * the shown time follows it and changes only when it does; edits are reported through `onValueChange`.
+         * Without it the time is kept inside the field from `defaultValue`
+         */
         value?: TimeValue;
 
         /**
@@ -61,10 +70,27 @@ export type TimePickerProps =
          */
         use12Hours?: boolean;
 
-        /** Show a clear (×) button that resets the value to `undefined`. */
+        /**
+         * Show a clear (×) button that resets the value to `undefined`.
+         * Hidden while the field is `readonly`, `disabled` or `loading`
+         */
         clearable?: boolean;
 
-        /** Title attribute for the clear button. @default "Clear" */
+        /** Title and accessible name of the clear button. @default "Clear" */
         clearTitle?: string;
+
+        /**
+         * Title and accessible name of the AM/PM toggle button.
+         * Works only with `use12Hours` in the `input` variant: the `picker` variant has an AM/PM column instead
+         * @default "Toggle AM/PM"
+         */
+        periodToggleLabel?: string;
+
+        /**
+         * Accessible names of the picker columns: `hours`, `minutes`, `seconds` and `period`.
+         * A column without a name keeps its default: `Hours`, `Minutes`, `Seconds`, `AM or PM`.
+         * Works only with `variant="picker"`
+         */
+        columnLabels?: Partial<Record<"hours" | "minutes" | "seconds" | "period", string>>;
     }
     & ElementWithAddons;

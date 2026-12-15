@@ -5,6 +5,7 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 import ToggleButton from "@bbr/components/toggleButton";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ToggleButtonGroupItem, ToggleButtonGroupProps } from "..";

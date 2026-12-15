@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement } from "@bbr/types";
+import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Text input component props type */
 export type TextProps =
@@ -6,6 +6,7 @@ export type TextProps =
     & BlurableElement
     & KeyboardElement
     & ElementWithAddons
+    & TextFieldElement
     & {
         /**
          * Current value of the field. Makes the component controlled: the

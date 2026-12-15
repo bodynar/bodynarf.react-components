@@ -11,10 +11,16 @@ export interface StepItem {
     /** Optional step description */
     description?: string;
 
-    /** Optional bootstrap icon name (e.g., "check", "person") */
+    /**
+     * Bootstrap icon name (without `bi-` prefix).
+     * Shown only with `showNumbers` set as `false`; a completed step shows the check icon instead
+     */
     icon?: string;
 
-    /** Is step clickable (can navigate to this step) */
+    /**
+     * Is step clickable (can navigate to this step).
+     * Works only with `clickable` of the component: the current and the upcoming steps are clickable too, unless this is `false`
+     */
     clickable?: boolean;
 }
 
@@ -41,18 +47,21 @@ export type StepperProps =
 
         /**
          * Display stepper vertically.
+         * Not styled with `variant` set as `panel`
          * @default false
          */
         vertical?: boolean;
 
         /**
-         * Show step numbers instead of icons.
+         * Show step numbers in the markers.
+         * Step icons are shown only with `false`
          * @default true
          */
         showNumbers?: boolean;
 
         /**
-         * Allow clicking on completed steps to navigate back.
+         * Make the steps clickable: every step with `clickable !== false`, the current and the upcoming ones included,
+         * is reached by Tab and activated by a click or by Enter / Space. Calls `onStepClick`
          * @default false
          */
         clickable?: boolean;
@@ -65,6 +74,7 @@ export type StepperProps =
 
         /**
          * Use animated connectors for completed steps.
+         * Has no effect with `variant` set as `panel`: the panel steps have no connectors
          * @default false
          */
         animated?: boolean;
@@ -72,6 +82,7 @@ export type StepperProps =
         /**
          * Show arrow connectors (line with arrowhead) between steps.
          * When enabled, replaces regular connectors with arrow-style connectors.
+         * Has no effect with `variant` set as `panel`: the panel steps have no connectors
          * @default false
          */
         showArrows?: boolean;
@@ -79,15 +90,15 @@ export type StepperProps =
         /**
          * Display variant.
          * - `default` — circles connected by lines.
-         * - `panel` — full-width attached chevron/flag steps.
+         * - `panel` — full-width attached chevron/flag steps; not styled with `vertical`
          * @default "default"
          */
         variant?: "default" | "panel";
 
         /**
-         * Handler when a step is clicked (only works with clickable=true).
-         * @param step The clicked step
-         * @param index Step index
+         * Step activation handler.
+         * Receives the activated step and its index: by a click or by Enter / Space on the focused step.
+         * Called only with `clickable` enabled
          */
         onStepClick?: (step: StepItem, index: number) => void;
     };

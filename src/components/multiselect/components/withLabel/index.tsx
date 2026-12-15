@@ -1,27 +1,33 @@
-import { FC, useId } from "react";
+import { forwardRef } from "react";
 
-import { BaseInputWithLabel, ElementSize } from "@bbr/types";
-import LabelWrapper from "@bbr/internalComponent/componentWithLabel";
+import { ElementSize, LabeledElement } from "@bbr/types";
+import { useStableId } from "@bbr/hooks";
+import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 
-import { MultiselectProps } from "../../types";
-import MultiselectWithoutLabel from "../withoutLabel";
+import { MultiselectProps } from "../..";
+import MultiselectField from "../field";
 
-/** Multiselect component with label */
-const MultiselectWithLabel: FC<BaseInputWithLabel<MultiselectProps>> = (props) => {
-    const id = useId();
+/** Props of the multiselect with a label */
+type MultiselectWithLabelProps = Omit<MultiselectProps, "label"> & LabeledElement;
+
+/** Multiselect with a describing label */
+const MultiselectWithLabel = forwardRef<HTMLElement, MultiselectWithLabelProps>(function MultiselectWithLabel({ id, label, ...props }, ref) {
+    const elementId = useStableId(id);
 
     return (
-        <LabelWrapper
-            id={id}
-            // eslint-disable-next-line react/destructuring-assignment
-            label={props.label}
+        <ComponentWithLabel
+            label={label}
+            id={elementId}
             size={ElementSize.Normal}
         >
-            <MultiselectWithoutLabel
+            <MultiselectField
                 {...props}
+
+                ref={ref}
+                id={elementId}
             />
-        </LabelWrapper>
+        </ComponentWithLabel>
     );
-};
+});
 
 export default MultiselectWithLabel;

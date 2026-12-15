@@ -1,13 +1,16 @@
-@use "../../../styles/variables";
-
 .bbr-rating {
     --bbr-rating-star-empty: var(--bbr-grey-lighter);
-    --bbr-rating-star-full: #f5a623;
+    --bbr-rating-star-full: var(--bbr-rating-star);
 
     display: inline-flex;
     align-items: center;
     gap: 0.1em;
     line-height: 1;
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
 
     &__star-wrap {
         position: relative;

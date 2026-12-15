@@ -1,21 +1,31 @@
-import { ChangeEvent, FC, useCallback, useState } from "react";
+import { ChangeEvent, FocusEvent, forwardRef, useCallback, useState } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { useStableId } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
+import InternalHint from "@bbr/internalComponent/hint";
 
+import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { RadioGroupProps } from "../types";
 
-/** RadioGroup component for selecting one option from multiple */
-const RadioGroup: FC<RadioGroupProps> = ({
+/**
+ * RadioGroup component for selecting one option from multiple.
+ * `ref` points at the `<input>` of the selected option, or at the first enabled one when nothing is selected
+ */
+const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(({
     items,
     value,
     defaultValue,
     onValueChange = emptyFn,
-    name = generateGuid(),
+    name,
+    id,
+    label,
+    ariaLabel,
+    required,
     size = ElementSize.Normal,
     style,
     disabled = false,
@@ -24,11 +34,14 @@ const RadioGroup: FC<RadioGroupProps> = ({
     circle = true,
     withoutBorder = false,
     hasBackgroundColor = false,
+    hint, validationState,
+    onFocus, onBlur,
 
     className,
     data,
     title,
-}) => {
+}, ref) => {
+    const elementId = useStableId(id);
     const [internalValue, setInternalValue] = useState(defaultValue);
 
     const onChange = useCallback(
@@ -44,7 +57,25 @@ const RadioGroup: FC<RadioGroupProps> = ({
         [items, onValueChange]
     );
 
+    // The focus moving between the options stays inside the group, so it is not a blur of the field
+    const onGroupBlur = useCallback(
+        (event: FocusEvent<HTMLDivElement>) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                onBlur?.(event);
+            }
+        },
+        [onBlur]
+    );
+
+    const groupName = name ?? elementId;
+    const labelId = `${elementId}-label`;
+
     const selectedId = isNotNullish(value) ? value : internalValue;
+
+    const refItemId = items.find(item => item.id === selectedId)?.id
+        ?? items.find(item => !item.disabled)?.id;
+
+    const hasMessages = !isNullish(hint) || hasValidationMessages(validationState);
 
     const containerClassName = getClassName([
         "bbr-radio-group",
@@ -53,10 +84,9 @@ const RadioGroup: FC<RadioGroupProps> = ({
     ]);
 
     const radioClassName = getClassName([
-        "is-checkradio",
         "bbr-radio",
         getSizeClassName(size, ElementSize.Normal),
-        getElementColorClassName(style),
+        getStyleClassName(style, validationState),
         circle ? "is-circle" : "",
         block ? "is-block" : "",
         withoutBorder ? "has-no-border" : "",
@@ -64,16 +94,27 @@ const RadioGroup: FC<RadioGroupProps> = ({
     ]);
 
     const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
-    return (
+    const group = (
         <div
             {...dataAttributes}
+            {...fieldAriaAttributes}
 
             title={title}
+            id={elementId}
+            role="radiogroup"
             className={containerClassName}
+
+            aria-label={ariaLabel}
+            aria-required={required || undefined}
+            aria-labelledby={label ? labelId : undefined}
+
+            onFocus={onFocus}
+            onBlur={onGroupBlur}
         >
             {items.map((item) => {
-                const itemId = `${name}-${item.id}`;
+                const itemId = `${elementId}-${item.id}`;
                 const isDisabled = disabled || item.disabled;
                 const isChecked = selectedId === item.id;
 
@@ -89,13 +130,16 @@ const RadioGroup: FC<RadioGroupProps> = ({
                     >
                         <input
                             id={itemId}
-                            name={name}
                             type="radio"
                             value={item.id}
+                            name={groupName}
                             checked={isChecked}
                             onChange={onChange}
+                            required={required}
                             disabled={isDisabled}
+
                             className={radioClassName}
+                            ref={item.id === refItemId ? ref : undefined}
                         />
                         <label
                             {...itemDataAttributes}
@@ -109,6 +153,43 @@ const RadioGroup: FC<RadioGroupProps> = ({
             })}
         </div>
     );
-};
+
+    const content = (
+        <>
+            {group}
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(elementId)}
+                validationState={validationState}
+            />
+        </>
+    );
+
+    // Without a label and without messages the group is the root, as it is in the simplest usage
+    if (isNullish(label) && !hasMessages) {
+        return content;
+    }
+
+    // The label names a group of inputs, so it is not bound to any of them with `htmlFor`
+    return (
+        <div
+            className="bbr-field bbr-input field"
+        >
+            {isNullish(label)
+                ? null
+                : (
+                    <div
+                        id={labelId}
+                        className="label"
+                    >
+                        {label}
+                    </div>
+                )}
+            {content}
+        </div>
+    );
+});
+
+RadioGroup.displayName = "RadioGroup";
 
 export default RadioGroup;

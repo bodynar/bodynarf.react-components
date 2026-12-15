@@ -25,9 +25,13 @@ export type DndListProps<T extends DndListItem> =
         /** When `true`, a drag handle icon is shown and the item body keeps the default cursor. */
         withHandle?: boolean;
 
-        /** Render prop: returns the content for a single item at a given index. */
+        /** Render prop: receives the item and its index in the current order, returns the content of the item. */
         children: (item: T, index: number) => ReactNode;
 
-        /** Called with the reordered items whenever the user finishes dragging an item to a new position. */
+        /**
+         * Reorder handler.
+         * Receives the items in their new order: after an item is dropped or moved with the keyboard
+         * (Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move)
+         */
         onReorder: (items: T[]) => void;
     };

@@ -49,6 +49,31 @@ export type ToggleButtonProps =
         defaultActive?: boolean;
 
         /**
+         * The button uses the light version of its color: a pale background with the text in the
+         * color of the `style`.
+         * The active button is then a shade darker instead of solid; with `outlined` the inactive
+         * button keeps the pale background instead of the transparent one
+         * @default false
+         */
+        light?: boolean;
+
+        /**
+         * Display the loading icon instead of the content.
+         * The button takes no input: it is rendered as disabled, reports `aria-busy`, keeps its
+         * look and changes neither the active state nor calls `onToggle`. Together with `disabled`
+         * it looks disabled
+         */
+        isLoading?: boolean;
+
+        /**
+         * Non-interactive button: it is rendered as disabled and takes no focus, so neither a click
+         * nor `Enter` / `Space` changes the active state or calls `onToggle`.
+         * Keeps its look: grey (`is-static`), unless the button is outlined. Together with
+         * `disabled` it looks disabled
+         */
+        static?: boolean;
+
+        /**
          * Called when the button active state changes.
          * Receives the next active state
         */

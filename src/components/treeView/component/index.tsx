@@ -1,14 +1,15 @@
-import { FC, FocusEvent, KeyboardEvent, useCallback, useId, useMemo, useRef, useState } from "react";
+import { FC, FocusEvent, KeyboardEvent, useCallback, useId, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
+import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { TreeNode, TreeViewProps } from "..";
 import TreeNodeItem from "../components";
-import { getTreeNodeDomId } from "../utils";
 
 // ─── Flat-visible list ────────────────────────────────────────────────────────
 
@@ -93,7 +94,14 @@ function isNodeSelected(nodes: TreeNode[], selectedIds: Set<string>, useCheckbox
 
 const emptySet = new Set<string>();
 
-/** Hierarchical tree view with expand/collapse and selection support */
+/** Selector of a node row: the element the roving tabindex lives on */
+const TREE_ITEM_SELECTOR = '[role="treeitem"]';
+
+/**
+ * Hierarchical tree view with expand/collapse and selection support.
+ * The rows form a single Tab stop: Up / Down, Home / End move between them, Right expands a collapsed node
+ * or goes to its first child, Left collapses an expanded node or goes to its parent, Enter / Space toggle the selection
+ */
 const TreeView: FC<TreeViewProps> = ({
     nodes,
     expandedIds: controlledExpanded,
@@ -116,7 +124,7 @@ const TreeView: FC<TreeViewProps> = ({
     const [focusedId, setFocusedId] = useState<string | undefined>(undefined);
     const [lastSelectedId, setLastSelectedId] = useState<string | undefined>(undefined);
 
-    const containerRef = useRef<HTMLDivElement>(null);
+    const containerRef = useElementRef<HTMLDivElement>();
     const idPrefix = useId();
 
     const expandedIds = useMemo(
@@ -240,51 +248,50 @@ const TreeView: FC<TreeViewProps> = ({
         }
     }, [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelect]);
 
-    // ── Keyboard navigation ────────────────────────────────────────────────────
+    // ── Keyboard navigation: roving tabindex ──────────────────────────────────
+
+    const { handleKeyDown: handleArrowKeys } = useKeyboardNavigation({
+        containerRef,
+        itemSelector: TREE_ITEM_SELECTOR,
+        orientation: "vertical",
+    });
+
+    // Moves the focus to a visible row by its index in the flat list: the rows are rendered in its order
+    const focusVisibleIndex = useCallback((index: number) => {
+        containerRef.current
+            ?.querySelectorAll<HTMLElement>(TREE_ITEM_SELECTOR)[index]
+            ?.focus();
+    }, [containerRef]);
 
     const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
-        if (!focusedId) {
+        handleArrowKeys(e);
+
+        if (e.defaultPrevented || !(e.target instanceof HTMLElement)) {
             return;
         }
 
-        const idx = flatVisible.findIndex(n => n.id === focusedId);
+        // The key belongs to a nested control, a checkbox: the control acts on its own
+        if (e.target.closest(TREE_ITEM_SELECTOR) !== e.target) {
+            return;
+        }
+
+        const idx = focusedId === undefined ? -1 : flatVisible.findIndex(n => n.id === focusedId);
 
         if (idx < 0) {
-            // The focused node can be hidden by a collapse; the keys continue from the first row
-            setFocusedId(flatVisible.find(n => !n.disabled)?.id ?? flatVisible[0]?.id);
-
             return;
         }
 
         const current = flatVisible[idx];
 
         switch (e.key) {
-            case "ArrowDown": {
-                e.preventDefault();
-                const next = flatVisible.slice(idx + 1).find(n => !n.disabled);
-
-                if (next) { setFocusedId(next.id); }
-
-                break;
-            }
-            case "ArrowUp": {
-                e.preventDefault();
-                const prev = [...flatVisible.slice(0, idx)].reverse().find(n => !n.disabled);
-
-                if (prev) { setFocusedId(prev.id); }
-
-                break;
-            }
             case "ArrowRight": {
                 e.preventDefault();
 
                 if (current.hasChildren && !expandedIds.has(current.id)) {
                     handleToggleExpand(current.id, true);
-                } else if (current.hasChildren && expandedIds.has(current.id)) {
-                    // Move to first visible child
-                    const firstChild = flatVisible[idx + 1];
-
-                    if (firstChild) { setFocusedId(firstChild.id); }
+                } else if (current.hasChildren && idx + 1 < flatVisible.length) {
+                    // The first child follows the expanded row
+                    focusVisibleIndex(idx + 1);
                 }
 
                 break;
@@ -295,7 +302,7 @@ const TreeView: FC<TreeViewProps> = ({
                 if (current.hasChildren && expandedIds.has(current.id)) {
                     handleToggleExpand(current.id, false);
                 } else if (current.parentId) {
-                    setFocusedId(current.parentId);
+                    focusVisibleIndex(flatVisible.findIndex(n => n.id === current.parentId));
                 }
 
                 break;
@@ -313,32 +320,31 @@ const TreeView: FC<TreeViewProps> = ({
             default:
                 break;
         }
-    }, [focusedId, flatVisible, expandedIds, handleToggleExpand, handleSelectWithModifiers]);
+    }, [handleArrowKeys, focusedId, flatVisible, expandedIds, handleToggleExpand, handleSelectWithModifiers, focusVisibleIndex]);
 
-    // Only clear focused node when focus truly leaves the tree (not to a child element)
+    // Only clear the focused node when focus truly leaves the tree (not to a child element)
     const handleBlur = useCallback((e: FocusEvent<HTMLDivElement>) => {
         if (!containerRef.current?.contains(e.relatedTarget as Node)) {
             setFocusedId(undefined);
         }
-    }, []);
+    }, [containerRef]);
 
-    // Focus bubbles from child controls and precedes the row click, so the node is set only for the container itself and when none is set
-    const handleFocus = useCallback((e: FocusEvent<HTMLDivElement>) => {
-        if (focusedId !== undefined || e.target !== e.currentTarget) {
-            return;
+    // The row that stays in the Tab order: the focused one, else the first enabled selected or the first enabled
+    const tabStopId = useMemo(() => {
+        const focused = focusedId === undefined ? undefined : flatVisible.find(n => n.id === focusedId);
+
+        if (focused !== undefined && !focused.disabled) {
+            return focused.id;
         }
 
-        const enabled = flatVisible.filter(n => !n.disabled);
+        const defaultIndex = getTabStopIndex(flatVisible.map(n => ({ disabled: n.disabled, selected: selectedIds.has(n.id) })));
 
-        setFocusedId((enabled.find(n => selectedIds.has(n.id)) ?? enabled[0] ?? flatVisible[0])?.id);
+        return defaultIndex === -1 ? undefined : flatVisible[defaultIndex].id;
     }, [focusedId, flatVisible, selectedIds]);
 
-    const dataAttributes = mapDataAttributes(data);
+    // ─────────────────────────────────────────────────────────────────────────────
 
-    // A focused node can be hidden by collapsing its parent; the reference must not point to a missing row
-    const activeDescendantId = focusedId !== undefined && flatVisible.some(n => n.id === focusedId)
-        ? getTreeNodeDomId(idPrefix, focusedId)
-        : undefined;
+    const dataAttributes = mapDataAttributes(data);
 
     const elClassName = getClassName([
         "bbr-tree-view",
@@ -350,30 +356,35 @@ const TreeView: FC<TreeViewProps> = ({
         <div
             {...dataAttributes}
 
-            tabIndex={0}
+            role="tree"
             title={title}
             ref={containerRef}
             onBlur={handleBlur}
-            onFocus={handleFocus}
             className={elClassName}
             onKeyDown={handleKeyDown}
-            aria-activedescendant={activeDescendantId}
+            aria-multiselectable={multiSelect || undefined}
         >
-            <ul className="bbr-tree-view__root">
-                {nodes.map(node => (
+            <ul
+                role="none"
+                className="bbr-tree-view__root"
+            >
+                {nodes.map((node, index) => (
                     <TreeNodeItem
                         key={node.id}
 
                         depth={0}
                         node={node}
+                        index={index}
                         idPrefix={idPrefix}
+                        tabStopId={tabStopId}
                         focusedId={focusedId}
                         expandedIds={expandedIds}
                         selectedIds={selectedIds}
                         multiSelect={multiSelect}
                         onFocusNode={setFocusedId}
-                        checkboxConfig={checkboxConfig}
+                        siblingsCount={nodes.length}
                         showCheckboxes={showCheckboxes}
+                        checkboxConfig={checkboxConfig}
                         onToggleExpand={handleToggleExpand}
                         onSelect={handleSelectWithModifiers}
                     />

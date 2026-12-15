@@ -2,14 +2,13 @@ import {
     PointerEvent as ReactPointerEvent,
     useCallback,
     useEffect,
-    useLayoutEffect,
     useRef,
     useState,
 } from "react";
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { useEventListener } from "@bbr/hooks";
+import { useElementRef, useEventListener, useIsomorphicLayoutEffect } from "@bbr/hooks";
 
 import { FloatingWindowPosition, FloatingWindowProps } from "../types";
 
@@ -101,8 +100,9 @@ export const useDraggableWindow = ({
     dragHandleSelector,
     excludeDragHandleSelector,
 }: DraggableOptions) => {
-    const ref = useRef<HTMLDivElement>(null);
+    const ref = useElementRef<HTMLDivElement>();
     const dragSessionRef = useRef<DragSession | undefined>(undefined);
+    const hasInitialPositionRef = useRef(false);
     const [position, setPosition] = useState<Coordinates>(ORIGIN);
     const [isDragging, setIsDragging] = useState(false);
 
@@ -122,20 +122,22 @@ export const useDraggableWindow = ({
         setIsDragging(false);
     }, []);
 
-    // Applied once on mount: a later change of the options must not reset a dragged window
-    useLayoutEffect(() => {
+    // Applied once, when the element appears in the page: the window is rendered in a portal, so the element
+    // appears after the first render. A later change of the options must not reset a dragged window
+    useIsomorphicLayoutEffect(() => {
         const element = ref.current;
 
-        if (isNullish(element)) {
+        if (hasInitialPositionRef.current || isNullish(element)) {
             return;
         }
+
+        hasInitialPositionRef.current = true;
 
         const { height, width } = element.getBoundingClientRect();
         const size = { height, width };
 
         move(resolveInitialPosition(initialPosition, size), size);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    });
 
     // A window left outside the viewport by a resize could not be dragged back
     useEventListener("resize", () => {
@@ -177,7 +179,7 @@ export const useDraggableWindow = ({
 
         dragSessionRef.current = { height, left, pointerLeft: event.clientX, pointerTop: event.clientY, top, width };
         setIsDragging(true);
-    }, [dragHandleSelector, enabled, excludeDragHandleSelector]);
+    }, [dragHandleSelector, enabled, excludeDragHandleSelector, ref]);
 
     const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
         const session = dragSessionRef.current;

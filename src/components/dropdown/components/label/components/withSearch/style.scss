@@ -1,5 +1,3 @@
-@use "../../../../../../styles/variables";
-
 .bbr-dropdown__search {
     input {
         border-left: 0;
@@ -28,4 +26,10 @@
 
 .bbr-dropdown.is-active .bbr-dropdown__search {
     background: color-mix(in srgb, var(--bbr-black) 5%, transparent);
+}
+
+/* The focus is on the inner field, the ring goes around the trigger styled as a button */
+.bbr-dropdown__search:has(input:focus-visible) {
+    outline: 2px solid var(--bbr-focus-ring);
+    outline-offset: 2px;
 }

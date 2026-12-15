@@ -4,26 +4,30 @@ import { BaseElementProps, BaseNullableInputElementProps, ElementFloatPosition, 
 export type FileUploadProps = BaseElementProps & Pick<
     BaseNullableInputElementProps<File>,
     | "onValueChange" | "disabled"
-    | "size" | "style"
-    | "name"
+    | "size" | "style" | "name"
+    | "id" | "required" | "autoFocus" | "onFocus"
+    | "validationState" | "hint" | "label"
 > & {
-    /** Input element placeholder */
+    /** Text of the upload button */
     placeholder: string;
 
     /**
-     * File types\extensions allowed to select via component
+     * File types\extensions allowed to select via component.
+     * Narrows the choice in the dialog of the browser; the picked file is not checked by the component
      * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept
      */
     accept?: string;
 
     /**
-     * Display file name after selection
+     * Show the name of the selected file next to the upload button.
+     * The clear (×) button is shown regardless of this flag whenever a file is selected
      * @default true
      */
     displayFileName?: boolean;
 
     /**
-     * Title for clear button. The button is not rendered in a disabled component
+     * Title and accessible name of the clear (×) button. The button is rendered only when a file is selected
+     * and the component is not disabled
      */
     clearSelectionTitle?: string;
 } & (

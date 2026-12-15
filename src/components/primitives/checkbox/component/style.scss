@@ -1,31 +1,291 @@
-@use "../../../../styles/variables";
+@use "sass:list";
 
-.is-checkradio.m-check-radio[type="checkbox"] {
-    &.has-background-color.m-has-background-color:not(:checked) + label::before {
-        border-color: var(--bbr-grey-lighter) !important;
-        background-color: transparent !important;
+// Colors
+$primary: var(--bbr-primary);
+$white: var(--bbr-white);
+$white-bis: var(--bbr-white-bis);
+$white-ter: var(--bbr-white-ter);
+$grey-lighter: var(--bbr-grey-lighter);
+$radius: var(--bulma-radius, 4px);
+
+// Font sizes of the label
+$size-small: 0.75rem;
+$size-normal: 1rem;
+$size-medium: 1.25rem;
+$size-large: 1.5rem;
+
+// Color map for variations: the color and the one opposite to it
+$colors: (
+    "primary": ($primary, $white),
+    "link": (var(--bbr-link), $white),
+    "info": (var(--bbr-info), $white),
+    "success": (var(--bbr-success), $white),
+    "warning": (var(--bbr-warning), color-mix(in srgb, var(--bbr-black) 70%, transparent)),
+    "danger": (var(--bbr-danger), $white)
+);
+
+// The input itself is invisible: the label that follows it draws the box and the checkmark.
+// Both scale with the CSS variables set here (`--bbr-checkbox-offset` is the left of the box
+// inside the label), so every size is a few lines long
+.m-check-radio[type="checkbox"] {
+    --bbr-checkbox-size: 1.25rem;
+    --bbr-checkbox-border: 0.1rem;
+
+    outline: 0;
+    user-select: none;
+    display: inline-block;
+    position: absolute;
+    opacity: 0;
+
+    + label {
+        --bbr-checkbox-offset: 0;
+
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+
+        // The label stands apart from the neighbouring fields by its own margin and padding
+        margin: 0.5em;
+        padding: 0.2rem 0.5rem 0.2rem 1.75rem;
+
+        &:first-of-type {
+            margin-left: 0;
+        }
+
+        cursor: pointer;
+        font-size: $size-normal;
+        line-height: 1.25;
+        min-height: 1.5rem;
+
+        // The box
+        &::before {
+            box-sizing: border-box;
+            position: absolute;
+            left: var(--bbr-checkbox-offset);
+            top: 50%;
+            transform: translateY(-50%);
+            width: var(--bbr-checkbox-size);
+            height: var(--bbr-checkbox-size);
+            border: var(--bbr-checkbox-border) solid $grey-lighter;
+            border-radius: $radius;
+            background: transparent;
+            content: "";
+            transition: background 0.15s ease-out, border-color 0.15s ease-out;
+        }
+
+        // The checkmark: an L-shaped border turned by 45 degrees.
+        // The shape is wider at the bottom, so it is lifted a little to sit in the middle of the box
+        &::after {
+            box-sizing: border-box;
+            position: absolute;
+            left: calc(var(--bbr-checkbox-offset) + var(--bbr-checkbox-size) * 0.35);
+            top: calc(50% - var(--bbr-checkbox-size) * 0.07);
+            width: calc(var(--bbr-checkbox-size) * 0.3);
+            height: calc(var(--bbr-checkbox-size) * 0.5);
+            border: 0 solid $primary;
+            border-right-width: var(--bbr-checkbox-border);
+            border-bottom-width: var(--bbr-checkbox-border);
+            transform: translateY(-50%) rotate(45deg) scale(0);
+            content: "";
+            transition: transform 0.15s ease-out;
+        }
+    }
+
+    &:checked + label {
+        &::before {
+            border-color: $primary;
+        }
+
+        &::after {
+            transform: translateY(-50%) rotate(45deg) scale(1);
+        }
+    }
+
+    // The dash of the indeterminate state takes the place of the checkmark
+    &:indeterminate + label::after {
+        top: 50%;
+        left: calc(var(--bbr-checkbox-offset) + var(--bbr-checkbox-size) * 0.25);
+        width: calc(var(--bbr-checkbox-size) * 0.5);
+        height: var(--bbr-checkbox-border);
+        border: 0;
+        background: $primary;
+        transform: translateY(-50%);
+    }
+
+    &:hover:not(:disabled) + label::before {
+        border-color: $primary;
+    }
+
+    // The input is invisible, so the focus ring is drawn around its label
+    &:focus-visible + label {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+
+        + label {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+
+    // No caption: the label is as small as the box
+    & + label.is-empty {
+        width: var(--bbr-checkbox-size);
+        min-height: var(--bbr-checkbox-size);
+        padding: 0;
+    }
+
+    // Rounded box
+    &.is-circle + label::before {
+        border-radius: 50%;
+    }
+
+    // Block style: the label is a tinted bar
+    &.is-block + label {
+        --bbr-checkbox-offset: 0.5rem;
+
+        padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+        background: $white-bis;
+        border-radius: $radius;
+        width: 100%;
+
+        &:hover {
+            background: $white-ter;
+        }
+    }
+
+    &.is-block:checked + label {
+        background: color-mix(in srgb, $primary 10%, transparent);
     }
 
     &.is-block + label.is-empty {
-        &::before {
-            left: 0.25rem !important;
-            top: 0.25rem !important;
+        --bbr-checkbox-offset: 0.25rem;
+
+        padding: 0.25rem 0.75rem 0.25rem 2rem;
+        width: 100%;
+    }
+
+    // Without border: the box is a filled square
+    &.has-no-border + label::before {
+        border: none;
+        background: $grey-lighter;
+    }
+
+    &.has-no-border:checked + label::before {
+        background: color-mix(in srgb, $primary 20%, transparent);
+    }
+
+    // Background color
+    &.has-background-color + label::before {
+        background: $white-ter;
+    }
+
+    &.has-background-color:checked + label::before {
+        background: color-mix(in srgb, $primary 15%, transparent);
+        border-color: $primary;
+    }
+
+    &.has-background-color.m-has-background-color:not(:checked) + label::before {
+        background: transparent;
+    }
+
+    // Size variations
+    &.is-small {
+        --bbr-checkbox-size: 1rem;
+
+        + label {
+            font-size: $size-small;
+            padding-left: 1.5rem;
         }
 
-        &::after {
-            top: 0.45rem;
-            left: 0.7rem;
+        &.is-block + label {
+            padding-left: 2rem;
         }
     }
 
-    &:not(.is-block) + label {
-        &::after {
-            top: 0.275rem;
+    &.is-medium {
+        --bbr-checkbox-size: 1.5rem;
+
+        + label {
+            font-size: $size-medium;
+            padding-left: 2rem;
+        }
+
+        &.is-block + label {
+            padding-left: 2.5rem;
         }
     }
 
-    & + label.is-empty {
-        padding-left: 1rem;
-        margin: 0 !important;
+    &.is-large {
+        --bbr-checkbox-size: 1.75rem;
+
+        + label {
+            font-size: $size-large;
+            padding-left: 2.25rem;
+        }
+
+        &.is-block + label {
+            padding-left: 2.75rem;
+        }
+    }
+
+    // Color variations
+    @each $name, $pair in $colors {
+        $color: list.nth($pair, 1);
+        $color-invert: list.nth($pair, 2);
+
+        &.is-#{$name} {
+            &:hover:not(:disabled) + label::before {
+                border-color: $color;
+            }
+
+            &:checked + label {
+                &::before {
+                    border-color: $color;
+                }
+
+                &::after {
+                    border-color: $color;
+                }
+            }
+
+            &:indeterminate + label {
+                &::before {
+                    border-color: $color;
+                }
+
+                &::after {
+                    background: $color;
+                }
+            }
+
+            // The box filled with the color; the checkmark inside is of the opposite one
+            &.has-background-color {
+                + label::before {
+                    border-color: $color;
+                    background: $color;
+                }
+
+                // The fill appears with the check: before it the box is only outlined
+                &.m-has-background-color:not(:checked) + label::before {
+                    background: transparent;
+                }
+
+                &:checked + label::after {
+                    border-color: $color-invert;
+                }
+            }
+
+            &.is-block:checked + label {
+                background: color-mix(in srgb, $color 10%, transparent);
+            }
+
+            &.has-no-border:checked + label::before {
+                background: color-mix(in srgb, $color 20%, transparent);
+            }
+        }
     }
 }

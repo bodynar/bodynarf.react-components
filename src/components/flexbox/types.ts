@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import { BaseElementProps, LayoutElement } from "@bbr/types";
 
 /** Flexbox component props */
 export type FlexboxProps = BaseElementProps & {
@@ -18,7 +18,7 @@ export type FlexboxProps = BaseElementProps & {
      * the item has its own size
      * @default "stretch"
      */
-    align?: CSSProperties["alignItems"];
+    align?: LayoutElement["align"];
 
     /**
      * Distance between the columns of the items (`column-gap`).
@@ -28,7 +28,7 @@ export type FlexboxProps = BaseElementProps & {
      * Overrides the column part of `gap`
      * @default "0"
      */
-    columnGap?: string | number;
+    columnGap?: LayoutElement["gap"];
 
     /**
      * Direction of the main axis (`flex-direction`).
@@ -48,7 +48,7 @@ export type FlexboxProps = BaseElementProps & {
      * A string is any CSS value used as is, a number is the gap in rem (`1` is `1rem`)
      * @default "0"
      */
-    gap?: string | number;
+    gap?: LayoutElement["gap"];
 
     /**
      * Items distribution on the main axis (`justify-content`).
@@ -59,7 +59,7 @@ export type FlexboxProps = BaseElementProps & {
      * With `row-reverse` / `column-reverse` it counts from the end edge
      * @default "flex-start"
      */
-    justify?: CSSProperties["justifyContent"];
+    justify?: LayoutElement["justify"];
 
     /**
      * Distance between the rows of the items (`row-gap`).
@@ -69,7 +69,7 @@ export type FlexboxProps = BaseElementProps & {
      * Overrides the row part of `gap`
      * @default "0"
      */
-    rowGap?: string | number;
+    rowGap?: LayoutElement["gap"];
 
     /**
      * Items wrapping behavior (`flex-wrap`): the items that do not fit move to a new line —

@@ -1,13 +1,14 @@
-import { FC, useCallback } from "react";
+import { FC, HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementColor } from "@bbr/types";
-import { mapDataAttributes } from "@bbr/utils";
-import { useEventListener } from "@bbr/hooks";
+import { getClickableElementProps, mapDataAttributes } from "@bbr/utils";
+import { useOverlay, useStableId } from "@bbr/hooks";
 import Button, { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ConfirmDialogProps } from "..";
@@ -28,13 +29,24 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
     className, title: elTitle, data,
 }) => {
-    const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        if (visible && !cancellable && e.key === "Escape") {
+    const titleId = useStableId();
+    const messageId = useStableId();
+
+    // The key reaches the handler only while the dialog is the top layer;
+    // a non-cancellable dialog keeps it to itself: the layer below stays open
+    const handleKeyDown = useCallback((event: KeyboardEvent) => {
+        if (event.key === "Escape" && !cancellable) {
             onCancel();
         }
-    }, [visible, cancellable, onCancel]);
+    }, [cancellable, onCancel]);
 
-    useEventListener("keydown", handleKeyDown, document);
+    const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
+        open: visible,
+        lockScroll: true,
+        trapFocus: true,
+        initialFocus: "first",
+        onKeyDown: handleKeyDown,
+    });
 
     if (!visible) {
         return null;
@@ -56,7 +68,12 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
         !isNotNullish(message) ? "bbr-confirm-dialog__card--compact" : "",
     ]);
 
-    return (
+    // The backdrop of a non-cancellable dialog is the way to close it, from the keyboard too
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = cancellable
+        ? {}
+        : getClickableElementProps<HTMLDivElement>();
+
+    return renderPortal(
         <div
             {...dataAttributes}
 
@@ -64,22 +81,43 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
             className={modalClassName}
         >
             <div
+                role={role}
+                tabIndex={tabIndex}
+                onKeyDown={onKeyDown}
+
                 className="modal-background"
                 onClick={cancellable ? undefined : onCancel}
+                aria-label={cancellable ? undefined : cancelLabel}
             />
-            <div className={cardClassName}>
+            <div
+                tabIndex={-1}
+                role="dialog"
+                ref={overlayRef}
+
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-describedby={isNotNullish(message) ? messageId : undefined}
+
+                className={cardClassName}
+            >
                 <header className="modal-card-head bbr-confirm-dialog__head">
                     <Icon
                         name={icon}
                         className="bbr-confirm-dialog__icon"
                     />
-                    <p className="modal-card-title">
+                    <p
+                        id={titleId}
+                        className="modal-card-title"
+                    >
                         {title}
                     </p>
                 </header>
 
                 {isNotNullish(message) && (
-                    <section className="modal-card-body bbr-confirm-dialog__body">
+                    <section
+                        id={messageId}
+                        className="modal-card-body bbr-confirm-dialog__body"
+                    >
                         {typeof message === "string"
                             ? (
                                 <p>
@@ -107,7 +145,7 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
                     />
                 </footer>
             </div>
-        </div>
+        </div>,
     );
 };
 

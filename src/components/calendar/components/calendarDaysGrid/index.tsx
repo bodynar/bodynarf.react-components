@@ -123,6 +123,11 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                 {days.map(cell => {
                     const rangeClass = computeRangeClass(cell.date, rangeStart, rangeEnd, hoverDate);
 
+                    // The ends of the range are the selected days of the range mode: announced as pressed, like the selected day
+                    const isRangeBound = rangeClass === "bbr-calendar__day--range-start"
+                        || rangeClass === "bbr-calendar__day--range-end"
+                        || rangeClass === "bbr-calendar__day--range-anchor";
+
                     const dayClassName = getClassName([
                         "bbr-calendar__day",
                         cell.isToday ? "bbr-calendar__day--today" : "",
@@ -139,9 +144,9 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                             type="button"
                             className={dayClassName}
                             disabled={cell.isDisabled}
-                            aria-pressed={cell.isSelected}
                             onClick={() => onDayClick(cell.date)}
                             onMouseEnter={() => onDayHover?.(cell.date)}
+                            aria-pressed={cell.isSelected || isRangeBound}
                             aria-current={cell.isToday ? "date" : undefined}
                         >
                             <span className="bbr-calendar__day-inner">

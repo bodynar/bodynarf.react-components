@@ -13,6 +13,7 @@ const FloatButtonExamples: FC = () => {
     const [style, setStyle] = useState<ButtonStyle>(ButtonStyle.Primary);
     const [size, setSize] = useState<ElementSize>(ElementSize.Normal);
     const [withCaption, setWithCaption] = useState(false);
+    const [ariaLabel, setAriaLabel] = useState("");
     const [clicks, setClicks] = useState(0);
 
     return (
@@ -88,6 +89,23 @@ const FloatButtonExamples: FC = () => {
                         </label>
                     </div>
 
+                    <div className="field">
+                        <label className="label">Accessible name (<code>ariaLabel</code>)</label>
+                        <div className="control" style={{ width: "16rem" }}>
+                            <input
+                                className="input is-small"
+                                type="text"
+                                placeholder="Add new item"
+                                value={ariaLabel}
+                                onChange={e => setAriaLabel(e.target.value)}
+                            />
+                        </div>
+                        <p className="help">
+                            Without it the name is the caption, or the <code>tooltip</code> for a button without
+                            a caption.
+                        </p>
+                    </div>
+
                     <p className="help">Clicks on the float button: <strong>{clicks}</strong></p>
                 </div>
 
@@ -99,6 +117,7 @@ const FloatButtonExamples: FC = () => {
                     style={style}
                     size={size}
                     tooltip="Add new item"
+                    ariaLabel={ariaLabel || undefined}
                     onClick={() => setClicks(c => c + 1)}
                 />
             </div>

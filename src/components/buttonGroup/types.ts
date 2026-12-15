@@ -38,4 +38,10 @@ export type ButtonGroupProps =
 
         /** Whether the group is laid out vertically (default `false`). */
         vertical?: boolean;
+
+        /**
+         * Accessible name of the group: what its buttons do together, e.g. `Text alignment`.
+         * Without it the group is unnamed and every button is announced on its own
+         */
+        ariaLabel?: string;
     };

@@ -125,12 +125,27 @@ const AvatarExamples: FC = () => {
                 {/* Clickable */}
                 <div className="box">
                     <p className="subtitle is-5">Clickable</p>
-                    <p className="help mb-4">Providing <code>onClick</code> makes the avatar interactive.</p>
-                    <Avatar
-                        src="https://i.pravatar.cc/80?img=11"
-                        alt="Click me"
-                        onClick={() => alert("Avatar clicked!")}
-                    />
+                    <p className="help mb-4">
+                        Providing <code>onClick</code> renders the avatar as a real <code>&lt;button&gt;</code>: Tab
+                        to it, then Enter or Space. Its accessible name is <code>ariaLabel</code>; without it —
+                        the <code>alt</code> of the image or the <code>initials</code>.
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
+                        <Avatar
+                            src="https://i.pravatar.cc/80?img=11"
+                            alt="Click me"
+                            onClick={() => alert("Avatar clicked!")}
+                        />
+                        <Avatar
+                            icon="person-fill"
+                            color="#607d8b"
+                            ariaLabel="Open profile"
+                            onClick={() => alert("Profile avatar clicked!")}
+                        />
+                    </div>
+                    <p className="help mt-3">
+                        An avatar with an icon only has no text to be announced: name it with <code>ariaLabel</code>.
+                    </p>
                 </div>
 
                 {/* Combined */}
@@ -148,7 +163,9 @@ const AvatarExamples: FC = () => {
                     <p className="subtitle is-5">Avatar group</p>
                     <p className="help mb-4">
                         Avatars beyond <code>maxVisible</code> collapse into a <code>+N</code> avatar —
-                        click it to open the popover with the hidden members.
+                        click it to open the popover with the hidden members. The popover is rendered at the
+                        end of <code>&lt;body&gt;</code>, flips up when there is no room below and closes on
+                        Escape or a click outside.
                     </p>
                     <div className="is-flex is-flex-direction-column" style={{ gap: "1.5rem" }}>
                         <AvatarGroup

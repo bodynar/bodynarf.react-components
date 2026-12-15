@@ -1,0 +1,169 @@
+import { ChangeEvent, forwardRef, useCallback, useState } from "react";
+
+import { emptyFn, getClassName, isNotNullish, Optional } from "@bodynarf/utils";
+
+import { ElementSize, ElementPosition } from "@bbr/types";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
+import { useElementRef, useMergeRefs } from "@bbr/hooks";
+import Icon from "@bbr/components/icon";
+import InternalHint from "@bbr/components/primitives/internal/hint";
+
+import { FileUploadProps } from "../../types";
+
+/** Props of the file upload field: everything of {@link FileUploadProps} but the label, which the wrapper renders */
+export type FileUploadFieldProps = Omit<FileUploadProps, "label"> & {
+    /** Identifier of the input: the label and the hint refer to it */
+    id: string;
+};
+
+/**
+ * File upload field: the input, the upload button and the name of the selected file.
+ * The boxed style cannot be combined with the right alignment: such props do not compile,
+ * and an invalid combination at runtime renders nothing and warns in development
+ */
+const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(function FileUploadField(props, ref) {
+    const {
+        onValueChange = emptyFn,
+        placeholder,
+        name,
+        disabled = false,
+        size = ElementSize.Normal, style,
+        displayFileName = true, boxed = false,
+        alignment = ElementPosition.Left,
+        clearSelectionTitle = "Remove file selection",
+        accept,
+        id, required, autoFocus, onFocus,
+
+        validationState,
+
+        className, title, data,
+        hint,
+    } = props;
+
+    const [selectedFileName, setSelectedFileName] = useState<Optional<string>>(undefined);
+    const inputRef = useElementRef<HTMLInputElement>();
+    const mergedRef = useMergeRefs<HTMLInputElement>([ref, inputRef]);
+
+    const onChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => {
+            const firstFile = event.target.files?.[0];
+
+            onValueChange(firstFile);
+
+            // The name follows the field: some browsers empty it when the user cancels the dialog
+            setSelectedFileName(firstFile?.name);
+        },
+        [onValueChange]
+    );
+
+    const onClearClick = useCallback(
+        (): void => {
+            if (isNotNullish(inputRef.current)) {
+                inputRef.current.value = "";
+            }
+
+            onValueChange(undefined);
+            setSelectedFileName(undefined);
+        },
+        [onValueChange, inputRef]
+    );
+
+    if (boxed && alignment === ElementPosition.Right) {
+        warnInDevelopment("[FileUpload] Boxed style cannot be used with the Right alignment");
+
+        return null;
+    }
+
+    const elementName = name ?? id;
+
+    const containerClassName = getClassName([
+        "bbr-fileUpload",
+        "file",
+        displayFileName ? "has-name" : "",
+        alignment === ElementPosition.Right ? "is-right" : "",
+        boxed ? "is-boxed" : "",
+        getStyleClassName(style, validationState),
+        getSizeClassName(size),
+        disabled ? "is-disabled" : "",
+        className,
+    ]);
+
+    const dataAttributes = mapDataAttributes(data);
+    const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
+
+    const hasSelectedFile = isNotNullish(selectedFileName);
+    const shouldDisplayFileName = displayFileName && hasSelectedFile;
+
+    const clearButton = hasSelectedFile && !disabled
+        ? (
+            <button
+                type="button"
+                onClick={onClearClick}
+                className="file-clear"
+                title={clearSelectionTitle}
+                aria-label={clearSelectionTitle}
+            >
+                <Icon
+                    name="x-lg"
+                    size={size}
+                />
+            </button>
+        )
+        : null;
+
+    return (
+        <>
+            <div className={containerClassName}>
+                {alignment === ElementPosition.Right ? clearButton : null}
+                <label className="file-label">
+                    <input
+                        {...dataAttributes}
+                        {...fieldAriaAttributes}
+
+                        id={id}
+                        type="file"
+                        title={title}
+                        accept={accept}
+                        ref={mergedRef}
+                        onFocus={onFocus}
+                        name={elementName}
+                        required={required}
+                        disabled={disabled}
+                        onChange={onChange}
+                        autoFocus={autoFocus}
+                        className="file-input"
+                    />
+                    <span className="file-cta">
+                        <span className="file-icon">
+                            <Icon
+                                size={size}
+                                name="upload"
+                            />
+                        </span>
+                        <span className="file-label">
+                            {placeholder}
+                        </span>
+                    </span>
+                    {shouldDisplayFileName
+                        ? (
+                            <span
+                                className="file-name"
+                                title={selectedFileName}
+                            >
+                                {selectedFileName}
+                            </span>
+                        )
+                        : null}
+                </label>
+                {alignment === ElementPosition.Left ? clearButton : null}
+            </div>
+            <InternalHint
+                hint={hint}
+                id={getFieldHintId(id)}
+                validationState={validationState}
+            />
+        </>
+    );
+});
+
+export default FileUploadField;
