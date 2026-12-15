@@ -42,18 +42,25 @@ const ColorPickerControl: FC<ColorPickerControlProps> = ({
 
     hint, validationState,
 }) => {
+    const dataAttributes = isNullish(data)
+        ? undefined
+        : mapDataAttributes(data);
+
     if (isNotNullish(previewConfig)) {
         return (
             <PickerWithPreview
                 id={id}
                 size={size}
                 data={data}
+                hint={hint}
                 value={value}
                 title={title}
                 disabled={disabled}
+                autoFocus={autoFocus}
                 defaultValue={defaultValue}
                 onValueChange={onValueChange}
                 previewConfig={previewConfig}
+                validationState={validationState}
                 elementClassName={elementClassName}
             />
         );
@@ -63,7 +70,7 @@ const ColorPickerControl: FC<ColorPickerControlProps> = ({
         <>
             <div className="control bbr-input">
                 <input
-                    {...data}
+                    {...dataAttributes}
 
                     id={id}
                     name={id}
@@ -84,8 +91,6 @@ const ColorPickerControl: FC<ColorPickerControlProps> = ({
     );
 };
 
-export default ColorPickerControl;
-
 /** Picker sub component with preview */
 const PickerWithPreview: FC<
     & Omit<ColorPickerControlProps, "previewConfig">
@@ -98,92 +103,81 @@ const PickerWithPreview: FC<
     previewConfig,
     hint, validationState,
 }) => {
-        const classNames = getClassName([
-            "bbr-color-picker__preview",
-            "button",
-            "is-outlined",
-            getSizeClassName(size)
-        ]);
+    const classNames = getClassName([
+        "bbr-color-picker__preview",
+        "button",
+        "is-outlined",
+        getSizeClassName(size)
+    ]);
 
-        const color = getFontColorFromString(value);
-        const dataAttributes = isNullish(data)
-            ? undefined
-            : mapDataAttributes(data);
+    const color = getFontColorFromString(value);
+    const dataAttributes = isNullish(data)
+        ? undefined
+        : mapDataAttributes(data);
 
-        const controlContainerClassName = getClassName([
-            "control",
-            "bbr-input",
-            "is-flex-grow-1",
-            previewConfig.position === ElementPosition.Left ? "ml-1" : "mr-1",
-        ]);
+    const isPreviewRight = previewConfig.position === ElementPosition.Right;
 
-        if (previewConfig.position === ElementPosition.Right) {
-            return (
-                <div className="is-flex is-flex-direction-row is-flex-wrap-nowrap is-justify-content-start">
-                    <div className={controlContainerClassName}>
-                        <input
-                            {...dataAttributes}
+    const controlContainerClassName = getClassName([
+        "control",
+        "bbr-input",
+        "is-flex-grow-1",
+        isPreviewRight ? "ml-1" : "mr-1",
+    ]);
 
-                            id={id}
-                            name={id}
-                            type="color"
-                            title={title}
-                            disabled={disabled}
-                            autoFocus={autoFocus}
-                            onChange={onValueChange}
-                            defaultValue={defaultValue}
-                            className={elementClassName}
-                        />
-                    </div>
-                    <button
-                        type="button"
-                        className={classNames}
-                        style={{
-                            "--color-picker__background-color": value,
-                            "--color-picker__color": color,
-                        } as ColorPickerCssProperties}
-                    >
-                        {value}
-                    </button>
-                    <InternalHint
-                        hint={hint}
-                        validationState={validationState}
-                    />
-                </div>
-            );
-        }
+    const previewButton = (
+        <button
+            type="button"
+            className={classNames}
+            style={{
+                "--color-picker__background-color": value,
+                "--color-picker__color": color,
+            } as ColorPickerCssProperties}
+        >
+            {value}
+        </button>
+    );
 
-        return (
+    const input = (
+        <div className={controlContainerClassName}>
+            <input
+                {...dataAttributes}
+
+                id={id}
+                name={id}
+                type="color"
+                title={title}
+                disabled={disabled}
+                autoFocus={autoFocus}
+                onChange={onValueChange}
+                defaultValue={defaultValue}
+                className={elementClassName}
+            />
+        </div>
+    );
+
+    return (
+        <>
             <div className="is-flex is-flex-direction-row is-flex-wrap-nowrap is-justify-content-start">
-                <button
-                    type="button"
-                    className={classNames}
-                    style={{
-                        "--color-picker__background-color": value,
-                        "--color-picker__color": color,
-                    } as ColorPickerCssProperties}
-                >
-                    {value}
-                </button>
-                <div className={controlContainerClassName}>
-                    <input
-                        {...dataAttributes}
-
-                        id={id}
-                        name={id}
-                        type="color"
-                        title={title}
-                        disabled={disabled}
-                        autoFocus={autoFocus}
-                        onChange={onValueChange}
-                        defaultValue={defaultValue}
-                        className={elementClassName}
-                    />
-                </div>
-                <InternalHint
-                    hint={hint}
-                    validationState={validationState}
-                />
+                {isPreviewRight
+                    ? (
+                        <>
+                            {input}
+                            {previewButton}
+                        </>
+                    )
+                    : (
+                        <>
+                            {previewButton}
+                            {input}
+                        </>
+                    )}
             </div>
-        );
-    };
+            <InternalHint
+                hint={hint}
+                validationState={validationState}
+            />
+        </>
+    );
+};
+
+export default ColorPickerControl;

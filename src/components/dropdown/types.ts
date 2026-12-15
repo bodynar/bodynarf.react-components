@@ -75,7 +75,11 @@ export interface DropdownProps extends BaseElementProps, StylableElement, Disabl
     noDataByQuery?: string;
 
     /**
-     * Action to update selected value, which stored outside
+     * Action to update selected value, which stored outside.
+     *
+     * Called with the picked item and with `undefined` when the selection is cleared:
+     * by the deselect icon of a `deselectable` component or by an emptied search field of a `searchable` one.
+     * Typing in the search field keeps the current selection
     */
     onSelect: (item?: SelectableItem) => void;
 }

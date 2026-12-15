@@ -57,6 +57,8 @@ export type AutoCompleteProps =
          * Called when the user types (after debounce).
          * Use this for async/server-side search.
          * Return value is set as the suggestion list.
+         * Only the result of the latest call is shown: a response that comes when its text
+         * is no longer in the field, or after the field is left or cleared, is dropped.
          */
         onSearch?: (query: string) => Promise<AutoCompleteItem[]> | AutoCompleteItem[];
 

@@ -61,7 +61,9 @@ export default {
         } else if (spec.type === "ImportSpecifier") {
           specifiers.named.push({
             imported: spec.imported.name,
-            local: spec.local.name
+            local: spec.local.name,
+            // `import { type A }`: тип внутри обычного импорта
+            isType: spec.importKind === "type"
           });
         }
       }
@@ -80,7 +82,6 @@ export default {
      * @returns {string} строка с объединенным импортом
      */
     function generateCombinedImport(imports) {
-      const source = imports[0].source;
       const parts = [];
 
       // Собираем все типы импортов
@@ -114,46 +115,67 @@ export default {
         );
 
         const namedStr = uniqueNamed
-          .map(spec => spec.imported === spec.local ? spec.imported : `${spec.imported} as ${spec.local}`)
+          .map(spec => `${spec.isType ? "type " : ""}${spec.imported}${spec.imported === spec.local ? "" : ` as ${spec.local}`}`)
           .join(", ");
 
         parts.push(`{ ${namedStr} }`);
       }
 
-      return `import ${parts.join(", ")} from "${source}";`;
+      // Кавычки, точка с запятой и атрибуты — как у первого импорта
+      const first = imports[0];
+      const firstText = sourceCode.getText(first.node);
+      const tail = firstText.slice(first.node.source.range[1] - first.node.range[0]);
+      const clause = parts.length > 0 ? `${parts.join(", ")} from ` : "";
+
+      return `import${first.node.importKind === "type" ? " type" : ""} ${clause}${sourceCode.getText(first.node.source)}${tail}`;
     }
 
     /**
      * Проверяет и сообщает о дублирующихся импортах
      */
     function checkDuplicateImports() {
-      for (const [module, imports] of importMap) {
-        if (imports.length > 1) {
-          const combinedSuggestion = generateCombinedImport(imports);
+      const duplicates = [...importMap.values()].filter(imports => imports.length > 1);
 
-          // Сообщаем об ошибке для каждого дублирующегося импорта (кроме первого)
-          for (let i = 1; i < imports.length; i++) {
-            context.report({
-              node: imports[i].node,
-              messageId: "duplicateImport",
-              data: {
-                module: module
-              },
-              fix(fixer) {
-                const fixes = [];
+      if (duplicates.length === 0) return;
 
-                // Удаляем все импорты кроме первого
-                for (let j = 1; j < imports.length; j++) {
-                  fixes.push(fixer.remove(imports[j].node));
-                }
+      // Типовый и обычный импорты не объединяются: объединение сделало бы тип обычным импортом
+      const canMerge = imports => imports.every(imp => imp.node.importKind === imports[0].node.importKind);
 
-                // Заменяем первый импорт на объединенный
-                fixes.push(fixer.replaceText(imports[0].node, combinedSuggestion));
+      // Исправление одно на все сообщения: у перемешанных модулей (`m`, `x`, `m`, `x`) правки разных модулей
+      // пересекаются, и ESLint применяет за проход только непересекающиеся. Одинаковый набор правок
+      // у каждого сообщения даёт готовый результат за один проход — так работает автофикс в редакторе
+      const fixAll = fixer => {
+        const fixes = [];
 
-                return fixes;
-              }
-            });
+        for (const imports of duplicates) {
+          if (!canMerge(imports)) continue;
+
+          // Удаляем все импорты кроме первого — вместе с пустотой перед ними, но не с комментариями
+          for (let j = 1; j < imports.length; j++) {
+            const node = imports[j].node;
+            const start = sourceCode.getCommentsBefore(node).length > 0
+              ? node.range[0]
+              : sourceCode.getTokenBefore(node).range[1];
+
+            fixes.push(fixer.removeRange([start, node.range[1]]));
           }
+
+          fixes.push(fixer.replaceText(imports[0].node, generateCombinedImport(imports)));
+        }
+
+        return fixes;
+      };
+
+      for (const imports of duplicates) {
+        for (let i = 1; i < imports.length; i++) {
+          context.report({
+            node: imports[i].node,
+            messageId: "duplicateImport",
+            data: {
+              module: imports[0].source
+            },
+            ...(canMerge(imports) ? { fix: fixAll } : {})
+          });
         }
       }
     }

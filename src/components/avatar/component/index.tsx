@@ -2,6 +2,7 @@ import { FC, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
+import { useUpdateEffect } from "@bbr/hooks";
 import { ElementSize } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
@@ -23,6 +24,11 @@ const Avatar: FC<AvatarProps> = ({
     onClick,
 }) => {
     const [imageError, setImageError] = useState(false);
+
+    // The failure belongs to the address that failed: a new `src` is loaded again
+    useUpdateEffect(() => {
+        setImageError(false);
+    }, [src]);
 
     const classNames = getClassName([
         "bbr-avatar",

@@ -30,7 +30,6 @@ type InputControlProps = {
     onBlur: () => void;
     onFocus: () => void;
     onClear: () => void;
-    setClearPending: () => void;
 };
 
 /** Input control with optional clear button for AutoComplete */
@@ -52,7 +51,6 @@ const AutoCompleteInputControl: FC<InputControlProps> = ({
     onBlur,
     onFocus,
     onClear,
-    setClearPending,
     clearTitle = "Clear",
     isExpanded = false,
 }) => {
@@ -100,11 +98,8 @@ const AutoCompleteInputControl: FC<InputControlProps> = ({
                         role="button"
                         onClick={onClear}
                         title={clearTitle}
+                        onPointerDown={e => e.preventDefault()}
                         className="icon is-right bbr-autocomplete__clear"
-                        onPointerDown={e => {
-                            e.preventDefault();
-                            setClearPending();
-                        }}
                     >
                         <Icon name="x-lg" />
                     </span>

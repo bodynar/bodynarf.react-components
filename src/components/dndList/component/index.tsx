@@ -54,29 +54,33 @@ const DndList = <T extends DndListItem>({
     const onItemDragOver = (id: T["id"]) => (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
 
-        if (draggedId === null || draggedId === id) {
+        if (draggedId === null) {
             return;
         }
 
-        setDragOverId(id);
+        setDragOverId(draggedId === id ? null : id);
 
         event.dataTransfer.dropEffect = "move";
     };
 
-    const onItemDrop = (event: DragEvent<HTMLDivElement>) => {
+    /** The target is the item that got the drop: a drop outside the items never reorders whatever item was hovered last */
+    const onItemDrop = (id: T["id"]) => (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
-    };
 
-    const onItemDragEnd = () => {
-        if (draggedId !== null && dragOverId !== null && draggedId !== dragOverId) {
+        if (draggedId !== null && draggedId !== id) {
             const from = items.findIndex(item => item.id === draggedId);
-            const to = items.findIndex(item => item.id === dragOverId);
+            const to = items.findIndex(item => item.id === id);
 
             if (from !== -1 && to !== -1) {
                 onReorder(arrayMove(items, from, to));
             }
         }
 
+        setDraggedId(null);
+        setDragOverId(null);
+    };
+
+    const onItemDragEnd = () => {
         setDraggedId(null);
         setDragOverId(null);
     };
@@ -111,9 +115,9 @@ const DndList = <T extends DndListItem>({
                         key={itemId}
 
                         draggable
-                        onDrop={onItemDrop}
                         className={itemClassName}
                         onDragEnd={onItemDragEnd}
+                        onDrop={onItemDrop(itemId)}
                         onDragOver={onItemDragOver(itemId)}
                         onDragStart={onItemDragStart(itemId)}
                     >

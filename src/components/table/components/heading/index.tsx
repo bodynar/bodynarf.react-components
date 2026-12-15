@@ -47,11 +47,11 @@ const TableHeader: FC<TableHeaderProps> = ({
             <span>
                 {caption}
             </span>
-            {!!sortable && sortColumn?.columnName === name!
+            {!!sortable && isNotNullish(name) && sortColumn?.columnName === name
                 &&
                 <Icon
                     className="ml-1"
-                    name={`sort-alpha-down${sortColumn!.ascending ? "" : "-alt"}`}
+                    name={`sort-alpha-down${sortColumn.ascending ? "" : "-alt"}`}
                 />
             }
         </th>

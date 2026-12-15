@@ -14,6 +14,7 @@ import RadioGroup from "@bodynarf/react.components/components/primitives/radioGr
 import TimePicker from "@bodynarf/react.components/components/primitives/timePicker";
 import {
     ElementColor,
+    ElementPosition,
     ElementSize,
     LabelConfiguration,
     RadioItem,
@@ -213,6 +214,27 @@ const PrimitivesExamples: FC = () => {
                             {colorCss ?? "(none)"}
                         </strong>
                     </p>
+
+                    <hr />
+                    <p className="help mb-2">With preview (<code>preview</code>) and hint:</p>
+                    <div className="columns">
+                        <div className="column is-4">
+                            <ColorPicker
+                                label={LABEL("Preview left:")}
+                                preview={{ position: ElementPosition.Left }}
+                                hint={{ content: "The swatch shows the selected color" }}
+                                onValueChange={() => {}}
+                            />
+                        </div>
+                        <div className="column is-4">
+                            <ColorPicker
+                                label={LABEL("Preview right:")}
+                                preview={{ position: ElementPosition.Right }}
+                                validationState={VALID}
+                                onValueChange={() => {}}
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 {/* Checkbox */}
@@ -304,6 +326,10 @@ const PrimitivesExamples: FC = () => {
                     <hr />
                     <p className="help mb-2">Horizontal:</p>
                     <RadioGroup items={RADIO_ITEMS} horizontal onValueChange={() => {}} />
+
+                    <hr />
+                    <p className="help mb-2">Uncontrolled (<code>defaultValue</code> without <code>value</code>):</p>
+                    <RadioGroup items={RADIO_ITEMS} defaultValue="opt2" onValueChange={() => {}} />
 
                     <hr />
                     <p className="help mb-2">Colors:</p>

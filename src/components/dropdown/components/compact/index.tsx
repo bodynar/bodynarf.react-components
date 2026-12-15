@@ -1,6 +1,6 @@
 import { useCallback, useId, useState, MouseEvent, FC, useMemo, useRef } from "react";
 
-import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
 import { getElementColorClassName, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
 import { useComponentOutsideClick } from "@bbr/hooks";
@@ -45,19 +45,25 @@ const DropdownCompact: FC<DropdownCompactProps> = ({
         [items, searchValue]
     );
 
+    // The search field shows the caption of a selected item, so a typed search must not outlive the open list
+    const closeList = useCallback(
+        (): void => {
+            setListVisible(false);
+
+            if (isNotNullish(value)) {
+                setSearchValue("");
+            }
+        },
+        [setListVisible, setSearchValue, value]
+    );
+
     const onItemClick = useCallback(
         (event: React.MouseEvent<HTMLLIElement>) => {
             if (disabled) {
                 return;
             }
 
-            const target = event.target as HTMLLIElement;
-
-            if (isNullish(target)) {
-                return;
-            }
-
-            const dataValue = target.dataset["dropdownItemValue"];
+            const dataValue = event.currentTarget.dataset["dropdownItemValue"];
 
             if (isNullish(dataValue)) {
                 return;
@@ -70,14 +76,14 @@ const DropdownCompact: FC<DropdownCompactProps> = ({
             }
 
             if (value === item) {
-                setListVisible(false);
+                closeList();
                 return;
             }
 
             onSelect(item);
             setSearchValue("");
             setListVisible(false);
-        }, [setListVisible, value, items, onSelect, disabled]);
+        }, [setListVisible, closeList, value, items, onSelect, disabled]);
 
     const onLabelClick = useCallback(
         (event: MouseEvent<HTMLElement>): void => {
@@ -94,28 +100,32 @@ const DropdownCompact: FC<DropdownCompactProps> = ({
             if (target.classList.contains("bi-plus-lg")) {
                 onSelect(undefined);
                 setSearchValue("");
+            } else if (isListVisible) {
+                closeList();
             } else {
                 if (containerRef.current) {
                     const openUp = shouldOpenUpward(containerRef.current, items.length);
                     setIsOpenUp(openUp);
                 }
 
-                setListVisible(state => !state);
+                setListVisible(true);
             }
-        }, [onSelect, setListVisible, disabled, items.length]);
+        }, [onSelect, setListVisible, closeList, disabled, items.length, isListVisible]);
 
     const onSearchChange = useCallback(
         (value: string) => {
             setSearchValue(value);
 
-            onSelect(undefined);
+            if (isNullOrEmpty(value)) {
+                onSelect(undefined);
+            }
         },
         [setSearchValue, onSelect]
     );
 
     useComponentOutsideClick(
         `[data-dropdown-id="${propsId ?? generatedId}"]`, isListVisible,
-        () => setListVisible(false),
+        closeList,
         hideOnOuterClick,
     );
 

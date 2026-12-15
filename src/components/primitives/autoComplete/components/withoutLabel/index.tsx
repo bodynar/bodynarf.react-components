@@ -44,7 +44,6 @@ const AutoCompleteWithoutLabel: FC<AutoCompleteProps> = ({
         handleClear,
         openDropdown,
         selectItem,
-        setClearPending,
     } = useAutoComplete(hookProps);
 
     const dataAttributes = mapDataAttributes(data);
@@ -78,7 +77,6 @@ const AutoCompleteWithoutLabel: FC<AutoCompleteProps> = ({
                     placeholder={placeholder}
                     onKeyDown={handleKeyDown}
                     onChange={handleInputChange}
-                    setClearPending={setClearPending}
                     showClearButton={showClearButton}
                     isLoading={isSearching || !!hookProps.loading}
                 />,

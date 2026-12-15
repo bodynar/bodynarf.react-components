@@ -36,6 +36,13 @@ export type SemiCircleMeterProps =
         max?: number;
 
         /**
+         * Step the value changes by. The text shows the value with as many digits after the decimal point
+         * as the step has: with the default step it is rounded to an integer
+         * @default 1
+         */
+        step?: number;
+
+        /**
          * Side of the baseline the arc is drawn on: `up` — an arch, the caption goes under it;
          * `down` — a bowl, the caption goes over it
          * @default "up"

@@ -1,4 +1,4 @@
-import { ChangeEvent, FC, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, FC, useCallback, useState } from "react";
 
 import { generateGuid, getClassName, hexToRgb, isNullish, rgbToHex, whiteHex } from "@bodynarf/utils";
 
@@ -29,13 +29,13 @@ const ColorPickerWithLabel: FC<BaseInputWithLabel<ColorPickerProps>> = ({
     const [value, setValue] = useState(defaultColor);
 
     const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>): void => setValue(event.target.value),
-        [setValue]
-    );
+        (event: ChangeEvent<HTMLInputElement>): void => {
+            const color = event.target.value;
 
-    useEffect(
-        () => onValueChange?.(hexToRgb(value)!),
-        [onValueChange, value]
+            setValue(color);
+            onValueChange?.(hexToRgb(color)!);
+        },
+        [onValueChange]
     );
 
     const elClassName = getClassName([

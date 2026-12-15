@@ -1,3 +1,5 @@
+import { isNotNullish, isNullish } from "@bodynarf/utils";
+
 import { DateFormatDescriptor, DateFormatPart } from "../types";
 
 const FORMAT_TOKENS: Record<string, DateFormatPart["type"]> = {
@@ -122,6 +124,90 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
     }
 
     return date;
+};
+
+/**
+ * Highest digit a day or a month can start with (`3` and `1`); other positions have no cap
+ */
+const getFirstDigitCap = (position: number, desc: DateFormatDescriptor): number | undefined => {
+    const part = desc.parts.find(p => position === p.start);
+
+    if (isNullish(part)) {
+        return undefined;
+    }
+
+    switch (part.type) {
+        case "day": return 3;
+        case "month": return 1;
+        default: return undefined;
+    }
+};
+
+/** Whether the position is the second digit of a day or a month started with a non-zero digit */
+const isSingleDigitDayOrMonthEnd = (
+    position: number,
+    text: string,
+    desc: DateFormatDescriptor
+): boolean =>
+    text[position - 1] !== "0" && desc.parts.some(part =>
+        (part.type === "day" || part.type === "month") && position === part.start + 1
+    );
+
+/**
+ * Whether the text has a character other than a digit and the format separator
+ */
+export const hasForeignCharacters = (raw: string, desc: DateFormatDescriptor): boolean =>
+    Array.from(raw).some(char => char !== desc.separator && !/^\d$/.test(char));
+
+/**
+ * Apply the format mask to the raw input text: insert separators and add the leading zero.
+ * The zero is added when the typed digit is above the day or month first digit cap
+ * (`5` becomes `05`), or when the typed separator completes a day or a month started
+ * with a single digit (`1.` becomes `01.`). A digit typed at a separator position goes
+ * to the next part: `0105` becomes `01.05`
+ *
+ * @example applyMask("5.4.2024", desc) => "05.04.2024"
+ * @example applyMask("1.3.2024", desc) => "01.03.2024"
+ */
+export const applyMask = (raw: string, desc: DateFormatDescriptor): string => {
+    const maxLen = getFormatLength(desc);
+    const separatorPositions = desc.parts.slice(0, -1).map(part => part.end);
+
+    let validated = "";
+    let srcIdx = 0;
+
+    while (validated.length < maxLen && srcIdx < raw.length) {
+        const position = validated.length;
+
+        if (separatorPositions.includes(position)) {
+            if (raw[srcIdx] === desc.separator) {
+                srcIdx++;
+            }
+
+            validated += desc.separator;
+            continue;
+        }
+
+        const char = raw[srcIdx];
+        const firstDigitCap = getFirstDigitCap(position, desc);
+
+        if (char === desc.separator && isSingleDigitDayOrMonthEnd(position, validated, desc)) {
+            validated = `${validated.slice(0, -1)}0${validated.slice(-1)}${desc.separator}`;
+            srcIdx++;
+            continue;
+        }
+
+        if (isNotNullish(firstDigitCap) && /^\d$/.test(char) && parseInt(char, 10) > firstDigitCap) {
+            validated += "0";
+            continue;
+        }
+
+        srcIdx++;
+
+        validated += validateCharAtPosition(char, position, validated, desc);
+    }
+
+    return validated;
 };
 
 /**

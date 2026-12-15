@@ -62,6 +62,16 @@ export const getRingSectionArcs = (shares: number[], gap: number): Array<RingSec
     });
 };
 
-/** Format the value using a `{value}` template. */
-export const formatMeterValue = (value: number, template?: string): string =>
-    (template ?? "{value}").replace("{value}", Math.round(value).toString());
+/** Number of digits after the decimal point that `step` has */
+const getStepDecimals = (step: number): number => String(step).split(".")[1]?.length ?? 0;
+
+/**
+ * Format the value using a `{value}` template. The value keeps as many digits after the decimal point as
+ * `step` has; an integer `step` rounds it to an integer
+ */
+export const formatMeterValue = (value: number, template?: string, step = 1): string => {
+    const decimals = getStepDecimals(step);
+    const text = (decimals > 0 ? Number(value.toFixed(decimals)) : Math.round(value)).toString();
+
+    return (template ?? "{value}").replace("{value}", text);
+};

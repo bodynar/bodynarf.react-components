@@ -38,6 +38,12 @@ const STROKE_WIDTHS: Array<{ label: string; value: number | undefined }> = [
     { label: "10", value: 10 },
 ];
 
+const STEPS: Array<{ label: string; value: number | undefined }> = [
+    { label: "1 (default)", value: undefined },
+    { label: "0.1", value: 0.1 },
+    { label: "0.01", value: 0.01 },
+];
+
 const labels = (items: Array<{ label: string }>): Array<string> => items.map(item => item.label);
 
 /** A row of toggle buttons: one setting of the meter */
@@ -60,6 +66,7 @@ const Choices: FC<{ items: Array<string>; active: number; disabled?: boolean; on
 const SemiCircleMeterExamples: FC = () => {
     const [value, setValue] = useState(60);
     const [rangeIndex, setRangeIndex] = useState(0);
+    const [stepIndex, setStepIndex] = useState(0);
     const [orientationIndex, setOrientationIndex] = useState(0);
     const [fillDirectionIndex, setFillDirectionIndex] = useState(0);
     const [colorIndex, setColorIndex] = useState(0);
@@ -73,6 +80,7 @@ const SemiCircleMeterExamples: FC = () => {
     const [tagged, setTagged] = useState(true);
 
     const { min, max } = RANGES[rangeIndex];
+    const step = STEPS[stepIndex].value ?? 1;
     // An empty or a full arc looks the same from both ends
     const canTurn = value > min && value < max;
 
@@ -100,6 +108,7 @@ const SemiCircleMeterExamples: FC = () => {
                                         type="range"
                                         min={0}
                                         max={100}
+                                        step={step}
                                         value={value}
                                         onChange={e => setValue(Number(e.target.value))}
                                         style={{ width: "16rem" }}
@@ -113,8 +122,8 @@ const SemiCircleMeterExamples: FC = () => {
                                     </button>
                                 </div>
                                 <p className="help">
-                                    The arc shows the share of the range that the value covers; the number
-                                    itself is displayed as it is, rounded.
+                                    The arc shows the share of the range that the value covers; how the number
+                                    itself is displayed is set by <code>step</code>.
                                 </p>
                             </div>
 
@@ -130,6 +139,20 @@ const SemiCircleMeterExamples: FC = () => {
                                     fifth of the arc. With the maximum of <code>50</code> it is above the
                                     maximum and the arc is full; below the minimum it is empty. The number
                                     inside stays as it is.
+                                </p>
+                            </div>
+
+                            <div className="field">
+                                <label className="label">Step (<code>step</code>)</label>
+                                <Choices
+                                    items={labels(STEPS)}
+                                    active={stepIndex}
+                                    onSelect={setStepIndex}
+                                />
+                                <p className="help">
+                                    The number inside has as many digits after the decimal point as the step
+                                    has; with the default step of <code>1</code> it is rounded to an integer.
+                                    The value slider moves by the same step.
                                 </p>
                             </div>
 
@@ -300,6 +323,7 @@ const SemiCircleMeterExamples: FC = () => {
                                     max={max}
                                     orientation={ORIENTATIONS[orientationIndex]}
                                     fillDirection={FILL_DIRECTIONS[fillDirectionIndex]}
+                                    step={STEPS[stepIndex].value}
                                     size={SIZES[sizeIndex].value}
                                     style={COLORS[colorIndex].value}
                                     trackColor={customTrack ? "var(--bbr-grey)" : undefined}

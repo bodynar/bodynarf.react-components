@@ -2,8 +2,10 @@ import {
     BaseElementProps,
     ButtonStylableElement,
     DisableableElement,
+    ElementIcon,
     ElementWithIcon,
     OutlinedElement,
+    RequireContent,
     RoundedElement,
     SizableElement,
 } from "@bbr/types";
@@ -25,7 +27,10 @@ export type ToggleButtonProps =
          */
         tabIndex?: number;
 
-        /** Button displaying text */
+        /**
+         * Button displaying text.
+         * Either `caption` or `icon` must be set
+         */
         caption?: string;
 
         /**
@@ -49,3 +54,15 @@ export type ToggleButtonProps =
         */
         onToggle?: (active: boolean) => void;
     };
+
+/** Content that must be set when the button props are written inline in JSX */
+export type ToggleButtonContent =
+    | { caption: string }
+    | { icon: ElementIcon };
+
+/**
+ * Requires {@link ToggleButtonContent} for the props written inline in JSX.
+ * Props objects typed as {@link ToggleButtonProps} are checked at runtime
+ */
+export type ToggleButtonContentRequirement<TProps> =
+    RequireContent<TProps, "caption" | "icon", ToggleButtonContent>;

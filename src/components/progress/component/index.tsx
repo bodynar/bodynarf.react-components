@@ -52,10 +52,18 @@ const Progress: FC<ProgressProps> = ({
         );
     }
 
-    const percentage = isNullish(value) ? 0 : Math.min(max, Math.max(min, value));
-    const displayValue = Math.round(((percentage - min) / (max - min)) * 100);
+    const clampedValue = isNullish(value) ? 0 : Math.min(max, Math.max(min, value));
 
-    const progressValue = ((percentage - min) / (max - min)) * max;
+    // A range without room (`max` not greater than `min`) is either reached or not
+    const ratio = max > min
+        ? (clampedValue - min) / (max - min)
+        : Number((value ?? 0) >= max);
+
+    const displayValue = Math.round(ratio * 100);
+
+    // The native bar cannot show a share with a non-positive `max`: such a range is stretched to 1
+    const nativeMax = max > 0 ? max : 1;
+    const progressValue = ratio * nativeMax;
 
     const elClassName = getClassName([
         "bbr-progress",
@@ -82,7 +90,7 @@ const Progress: FC<ProgressProps> = ({
                     <div
                         className="bbr-progress-fill"
                         style={{
-                            width: `${(progressValue / max) * 100}%`
+                            width: `${ratio * 100}%`
                         }}
                     />
                 </div>
@@ -90,9 +98,9 @@ const Progress: FC<ProgressProps> = ({
                 <progress
                     {...dataAttributes}
 
-                    max={max}
                     title={title}
                     data-min={min}
+                    max={nativeMax}
                     value={progressValue}
                     className={elClassName}
                 />

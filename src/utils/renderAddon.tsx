@@ -1,7 +1,7 @@
 /* eslint-disable custom/component-pascal-case */ // Render utilities, not React components
 import { ReactNode } from "react";
 
-import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, InputAddon } from "@bbr/types";
 import Button, { ButtonStyle } from "@bbr/components/button";
@@ -35,24 +35,33 @@ const getAddonColorClassName = (color?: ElementColor): string =>
  *
  * - `text`  → static button with the text.
  * - `icon`  → static button wrapping the icon.
- * - `button`→ interactive {@link Button}.
+ * - `button`→ interactive {@link Button}; renders nothing when it has neither caption nor icon.
  *
  * @param addon Addon configuration.
- * @returns React node wrapped in `<p class="control">`.
+ * @returns React node wrapped in `<p class="control">`, or `null` for a button addon without content.
  */
 export const renderAddon = (addon: InputAddon): ReactNode => {
     if (addon.type === "button") {
         const handleClick = addon.onClick;
 
+        const button = (
+            <Button
+                icon={addon.icon}
+                onClick={handleClick}
+                caption={addon.caption}
+                disabled={addon.disabled}
+                style={colorToButtonStyle(addon.style)}
+            />
+        );
+
+        if (!isNotNullOrEmpty(addon.caption) && isNullish(addon.icon)) {
+            // Without the content the button renders nothing, so the control is not rendered either
+            return button;
+        }
+
         return (
             <p className="control">
-                <Button
-                    icon={addon.icon}
-                    onClick={handleClick}
-                    caption={addon.caption}
-                    disabled={addon.disabled}
-                    style={colorToButtonStyle(addon.style)}
-                />
+                {button}
             </p>
         );
     }

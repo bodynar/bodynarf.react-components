@@ -51,6 +51,8 @@ export default {
     const ignoreDataAttributes = options.ignoreDataAttributes || false;
     const ignoreAriaAttributes = options.ignoreAriaAttributes || false;
     const sourceCode = context.getSourceCode();
+    // Перенос строки в файле: фиксер не должен оставлять в CRLF-файле одиночные LF
+    const eol = /\r\n|\n|\r/.exec(sourceCode.text)?.[0] ?? "\n";
 
     function getAttributeText(attribute) {
       return sourceCode.getText(attribute);
@@ -237,9 +239,16 @@ export default {
 
         if (issues.length === 0) return;
 
-        context.report({
-          node: openingElement,
-          message: issues.join("; "),
+        // Блок атрибутов начинается после имени тега или его аргументов типа: `<Foo<T> a="1" />`
+        const blockStart = (openingElement.typeArguments ?? openingElement.typeParameters ?? openingElement.name).range[1];
+
+        // Комментарий между атрибутами пропал бы при пересборке блока — тогда правило только сообщает
+        const hasCommentInside = sourceCode.getAllComments().some(comment =>
+          comment.range[0] > blockStart &&
+          comment.range[1] <= attributes[attributes.length - 1].range[1]
+        );
+
+        const fix = hasCommentInside ? undefined : {
           fix(fixer) {
             const attributeData = attributes.map(attr => ({
               node: attr,
@@ -287,42 +296,41 @@ export default {
               group.push(...sortable, ...ignored);
             }
 
-            // Собираем финальный порядок
-            const baseIndent = " ".repeat(openingElement.loc.start.column);
-            const propIndent = baseIndent + "  ";
-            const parts = [];
+            // Собираем финальный порядок: пустая строка — это промежуток между группами
+            const lines = [];
 
             if (keyAttr) {
-              parts.push(propIndent + keyAttr.text);
+              lines.push(keyAttr.text);
             }
 
             if (spreadAttrs.length > 0) {
-              if (parts.length > 0) parts.push(""); // пустая строка после key
+              if (lines.length > 0) lines.push(""); // пустая строка после key
               for (const s of spreadAttrs) {
-                parts.push(propIndent + s.text);
+                lines.push(s.text);
               }
             }
 
             for (const group of groups) {
-              if (parts.length > 0) parts.push(""); // пустая строка перед группой
+              if (lines.length > 0) lines.push(""); // пустая строка перед группой
               for (const attr of group) {
-                parts.push(propIndent + attr.text);
+                lines.push(attr.text);
               }
             }
 
-            const newText = parts.join("\n");
-
-            const firstAttr = attributes[0];
+            // Каждый атрибут, кроме первого, начинает свою строку: отступ берётся у последнего, как он написан
             const lastAttr = attributes[attributes.length - 1];
-            const start = firstAttr.range[0];
-            const end = lastAttr.range[1];
+            const indent = " ".repeat(lastAttr.loc.start.column);
+            const newText = lines.map(line => line === "" ? "" : indent + line).join(eol);
 
-            // Убираем лишние пробелы/переносы перед первым атрибутом
-            const beforeFirst = sourceCode.getText().slice(openingElement.range[0], start);
-            const lineBreakBeforeFirst = beforeFirst.includes("\n") ? "\n" : " ";
-
-            return fixer.replaceTextRange([start, end], lineBreakBeforeFirst + newText + "\n" + baseIndent);
+            // Текст после последнего атрибута не трогается: закрывающая скобка остаётся там, где была
+            return fixer.replaceTextRange([blockStart, lastAttr.range[1]], eol + newText);
           }
+        };
+
+        context.report({
+          node: openingElement,
+          message: issues.join("; "),
+          ...fix
         });
       }
     };

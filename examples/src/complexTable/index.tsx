@@ -1,4 +1,4 @@
-import { FC, useState, useCallback } from "react";
+import { FC, useState, useCallback, useEffect, useRef } from "react";
 
 import ComplexTable from "@bodynarf/react.components/components/complexTable";
 import { ComplexTableItem, ComplexTableItemProps, TableHeading, useComplexTable } from "@bodynarf/react.components";
@@ -45,8 +45,8 @@ const SEARCH_DEBOUNCE_MS = 400;
 type QueryParams = { offset: number; limit: number; search?: string; sortBy?: string; sortOrder?: "asc" | "desc" };
 
 // Simulates a server-side filtering, sorting and pagination
-const queryEmployees = async (params: QueryParams) => {
-    let data = [...ALL_EMPLOYEES];
+const queryEmployees = async (params: QueryParams, source: Array<Employee> = ALL_EMPLOYEES) => {
+    let data = [...source];
 
     if (params.search) {
         const q = params.search.toLowerCase();
@@ -94,6 +94,11 @@ const ComplexTableExamples: FC = () => {
     const [items, setItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
     const [restoredItems, setRestoredItems] = useState<Array<Employee>>(RESTORED_MATCHES.slice(0, PAGE_SIZE));
     const [lastQuery, setLastQuery] = useState(RESTORED_QUERY);
+    const [buttonItems, setButtonItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
+    const [buttonQuery, setButtonQuery] = useState("(none)");
+    const [buttonRequests, setButtonRequests] = useState(0);
+    const [shrinkingPool, setShrinkingPool] = useState<Array<Employee>>(ALL_EMPLOYEES);
+    const [shrinkingItems, setShrinkingItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
 
     const loadPage = useCallback(async (params: QueryParams) => {
         const { page, total } = await queryEmployees(params);
@@ -110,6 +115,22 @@ const ComplexTableExamples: FC = () => {
         return total;
     }, []);
 
+    const loadButtonPage = useCallback(async (params: QueryParams) => {
+        const { page, total } = await queryEmployees(params);
+
+        setButtonItems(page);
+        setButtonQuery(params.search ?? "(empty)");
+        setButtonRequests(count => count + 1);
+        return total;
+    }, []);
+
+    const loadShrinkingPage = useCallback(async (params: QueryParams) => {
+        const { page, total } = await queryEmployees(params, shrinkingPool);
+
+        setShrinkingItems(page);
+        return total;
+    }, [shrinkingPool]);
+
     const { tableProps, selectedRows } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
@@ -121,6 +142,33 @@ const ComplexTableExamples: FC = () => {
         pageSize: PAGE_SIZE,
         loadPage: loadRestoredPage,
     });
+
+    const { tableProps: buttonTableProps } = useComplexTable({
+        totalCount: ALL_EMPLOYEES.length,
+        pageSize: PAGE_SIZE,
+        loadPage: loadButtonPage,
+    });
+
+    const { tableProps: shrinkingTableProps } = useComplexTable({
+        totalCount: shrinkingPool.length,
+        pageSize: PAGE_SIZE,
+        loadPage: loadShrinkingPage,
+    });
+
+    const requestedPoolRef = useRef(shrinkingPool);
+
+    // After records are removed the current page is requested again; a page that no longer exists is replaced by the hook
+    useEffect(() => {
+        if (requestedPoolRef.current === shrinkingPool) {
+            return;
+        }
+
+        requestedPoolRef.current = shrinkingPool;
+
+        if (shrinkingTableProps.currentPage <= Math.ceil(shrinkingPool.length / PAGE_SIZE)) {
+            shrinkingTableProps.onPageChange(shrinkingTableProps.currentPage);
+        }
+    }, [shrinkingPool, shrinkingTableProps]);
 
     return (
         <section className="section">
@@ -173,6 +221,69 @@ const ComplexTableExamples: FC = () => {
                             debounceTime: SEARCH_DEBOUNCE_MS,
                             searchProps: { defaultValue: RESTORED_QUERY, searchType: "byTyping" },
                         }}
+                        tableConfig={{
+                            hoverable: true,
+                            hasBorder: true,
+                            fullWidth: true,
+                            zebra: true,
+                        }}
+                    />
+                </div>
+
+                <div className="box">
+                    <p className="subtitle is-5">Search by Button</p>
+                    <p className="help mb-3">
+                        Typing sends nothing, and every click on the button searches at once with the text in the field.
+                        <code>debounceTime</code> is set to {SEARCH_DEBOUNCE_MS} ms here: it works
+                        with <code>searchType: "byTyping"</code> only.
+                        Last query sent: <strong>{buttonQuery}</strong>, requests: <strong>{buttonRequests}</strong>
+                    </p>
+
+                    <ComplexTable
+                        {...buttonTableProps}
+                        items={buttonItems}
+                        headings={HEADINGS}
+                        noItemsCaption="No employees found"
+                        itemComponent={EmployeeRow}
+                        searchConfig={{
+                            searchPlaceholder: "Search by name, department, role...",
+                            noItemsFoundBySearchCaption: "No employees match the search query",
+                            debounceTime: SEARCH_DEBOUNCE_MS,
+                            searchProps: { searchType: "byButton" },
+                        }}
+                        tableConfig={{
+                            hoverable: true,
+                            hasBorder: true,
+                            fullWidth: true,
+                            zebra: true,
+                        }}
+                    />
+                </div>
+
+                {/* The current page stops existing when totalCount shrinks */}
+                <div className="box">
+                    <p className="subtitle is-5">Fewer Pages Than the Current One</p>
+                    <p className="help mb-3">
+                        {shrinkingPool.length} records. Go to the last page and remove the last {PAGE_SIZE} records:
+                        the current page no longer exists, so the last existing one is loaded.
+                    </p>
+                    <div className="buttons mb-3">
+                        <button
+                            type="button"
+                            className="button is-light"
+                            disabled={shrinkingPool.length <= PAGE_SIZE}
+                            onClick={() => setShrinkingPool(prev => prev.slice(0, prev.length - PAGE_SIZE))}
+                        >
+                            Remove the last {PAGE_SIZE} records
+                        </button>
+                    </div>
+
+                    <ComplexTable
+                        {...shrinkingTableProps}
+                        items={shrinkingItems}
+                        headings={HEADINGS}
+                        noItemsCaption="No employees found"
+                        itemComponent={EmployeeRow}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,

@@ -186,6 +186,8 @@ export type ComplexTableSearchConfig = {
 
     /**
      * Debounce delay in milliseconds before the search handler is called.
+     * Works only with `searchType: "byTyping"` in `searchProps` (the default type): the handler is called after the user stops typing.
+     * With `searchType: "byButton"` the search starts at once on every click of the button, the delay is not applied.
      * When not provided or `<= 0`, the search handler is called immediately on every input change.
      */
     debounceTime?: number;

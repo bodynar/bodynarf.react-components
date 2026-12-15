@@ -13,6 +13,11 @@ const ModalExamples: FC = () => {
     const [noClose, setNoClose]       = useState(false);
     const [bgClose, setBgClose]       = useState(false);
     const [compound, setCompound]     = useState(false);
+    const [freeContent, setFreeContent] = useState(false);
+    const [freeWithBody, setFreeWithBody] = useState(false);
+    const [enterKey, setEnterKey]     = useState(false);
+    const [enterCount, setEnterCount] = useState(0);
+    const [buttonPresses, setButtonPresses] = useState(0);
 
     return (
         <section className="section">
@@ -55,6 +60,88 @@ const ModalExamples: FC = () => {
                                 <Button style={ButtonStyle.Success} caption="Confirm"  onClick={() => setCompound(false)} />
                                 <Button style={ButtonStyle.Default} caption="Dismiss"  onClick={() => setCompound(false)} />
                             </Modal.Footer>
+                        </Modal>
+                    )}
+                </div>
+
+                {/* Slots next to content typed without a wrapper: the content is shown in the body */}
+                <div className="box">
+                    <p className="subtitle is-5">Slots and free content</p>
+                    <p className="help mb-4">
+                        Content typed next to <code>Modal.Header</code> and <code>Modal.Footer</code> without{" "}
+                        <code>Modal.Body</code> is shown in a body of its own. Content typed next to{" "}
+                        <code>Modal.Body</code> is shown in that body. <code>actions</code> are not rendered next
+                        to the sub-components: the buttons belong in <code>Modal.Footer</code>.
+                    </p>
+                    <div className="buttons">
+                        <Button style={ButtonStyle.Info} caption="Without Modal.Body" onClick={() => setFreeContent(true)} />
+                        <Button style={ButtonStyle.Info} caption="Next to Modal.Body" onClick={() => setFreeWithBody(true)} />
+                    </div>
+                    {freeContent && (
+                        <Modal onCloseClick={() => setFreeContent(false)}>
+                            <Modal.Header>
+                                <strong>No Modal.Body here</strong>
+                            </Modal.Header>
+                            <p>
+                                This paragraph is typed between <code>Modal.Header</code> and <code>Modal.Footer</code>.
+                                It is shown in a body of its own.
+                            </p>
+                            <Modal.Footer>
+                                <Button style={ButtonStyle.Default} caption="Close" onClick={() => setFreeContent(false)} />
+                            </Modal.Footer>
+                        </Modal>
+                    )}
+                    {freeWithBody && (
+                        <Modal onCloseClick={() => setFreeWithBody(false)}>
+                            <Modal.Header>
+                                <strong>Content next to Modal.Body</strong>
+                            </Modal.Header>
+                            <p>This paragraph is typed before <code>Modal.Body</code>.</p>
+                            <Modal.Body>
+                                <p>This one is typed inside <code>Modal.Body</code>.</p>
+                            </Modal.Body>
+                            <p>And this one is typed after it.</p>
+                            <Modal.Footer>
+                                <Button style={ButtonStyle.Default} caption="Close" onClick={() => setFreeWithBody(false)} />
+                            </Modal.Footer>
+                        </Modal>
+                    )}
+                </div>
+
+                {/* Enter key: onEnterPress stands back for fields and buttons */}
+                <div className="box">
+                    <p className="subtitle is-5">Enter key</p>
+                    <p className="help mb-4">
+                        <code>onEnterPress</code> is called by <kbd>Enter</kbd> pressed outside fields and buttons.
+                        In the text area the key makes a new line, on the button it presses the button.
+                    </p>
+                    <Button
+                        style={ButtonStyle.Primary}
+                        caption="Open modal with onEnterPress"
+                        onClick={() => { setEnterCount(0); setButtonPresses(0); setEnterKey(true); }}
+                    />
+                    {enterKey && (
+                        <Modal
+                            title="Press Enter"
+                            onCloseClick={() => setEnterKey(false)}
+                            onEnterPress={() => setEnterCount(count => count + 1)}
+                        >
+                            <p>
+                                <code>onEnterPress</code> is called <strong>{enterCount}</strong>{" "}
+                                {enterCount === 1 ? "time" : "times"}.
+                            </p>
+                            <div className="field">
+                                <label className="label" htmlFor="modal-enter-demo-note">Note</label>
+                                <div className="control">
+                                    <textarea id="modal-enter-demo-note" className="textarea" rows={2} placeholder="Enter makes a new line here" />
+                                </div>
+                            </div>
+                            <div className="buttons">
+                                <button type="button" className="button" onClick={() => setButtonPresses(count => count + 1)}>
+                                    Enter presses the button ({buttonPresses})
+                                </button>
+                            </div>
+                            <p className="help">Press Enter on the dialog itself, outside the field and the button, to call the handler.</p>
                         </Modal>
                     )}
                 </div>

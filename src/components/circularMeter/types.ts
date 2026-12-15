@@ -18,7 +18,9 @@ export type CircularMeterProps =
     & SizableElement
     & StylableElement
     & {
-        /** Current value. */
+        /**
+         * Current value. The text in the center keeps as many digits after the decimal point as `step` has
+         */
         value: number;
 
         /** Minimum value. @default 0 */
@@ -27,7 +29,11 @@ export type CircularMeterProps =
         /** Maximum value. @default 100 */
         max?: number;
 
-        /** Step used in the interactive mode (drag / arrow keys). @default 1 */
+        /**
+         * Step of the value. As the step of dragging and the arrow keys it works only with `readonly={false}`;
+         * its digits after the decimal point set the precision of the text in the center in both modes
+         * @default 1
+         */
         step?: number;
 
         /**

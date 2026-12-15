@@ -131,7 +131,7 @@ const TreeViewExamples: FC = () => {
                 {/* Single select */}
                 <div className="box">
                     <p className="subtitle is-5">Single select</p>
-                    <p className="help mb-4">Click a node to select it. "README.md" is disabled.</p>
+                    <p className="help mb-4">Click a node to select it, or Tab into the tree and use the arrow keys and Space / Enter. "README.md" is disabled.</p>
                     <div className="columns">
                         <div className="column is-6">
                             <TreeView
@@ -172,7 +172,7 @@ const TreeViewExamples: FC = () => {
                 {/* Checkboxes */}
                 <div className="box">
                     <p className="subtitle is-5">Checkboxes</p>
-                    <p className="help mb-4"><code>showCheckboxes</code> renders a checkbox next to every node.</p>
+                    <p className="help mb-4"><code>showCheckboxes</code> renders a checkbox next to every node. A click on a folder checks or unchecks the whole branch.</p>
                     <div className="columns">
                         <div className="column is-6">
                             <TreeView

@@ -80,6 +80,20 @@ const DropzoneExamples: FC = () => {
                     />
                 </div>
 
+                {/* Accept by extensions */}
+                <div className="box">
+                    <p className="subtitle is-5">Accept by extensions</p>
+                    <p className="help mb-2">
+                        PDF or DOCX only (<code>accept=&quot;.pdf,.docx&quot;</code>). Files are checked after the drop:
+                        nothing is rejected while dragging, and a file that does not match is skipped.
+                    </p>
+                    <Dropzone
+                        accept=".pdf,.docx"
+                        text="Drop a PDF or DOCX here"
+                        onValueChange={setFiles}
+                    />
+                </div>
+
                 {/* Custom slots */}
                 <div className="box">
                     <p className="subtitle is-5">Custom slots (Idle / Accept / Reject)</p>

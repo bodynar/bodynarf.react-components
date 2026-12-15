@@ -1,4 +1,4 @@
-﻿import { FC } from "react";
+﻿import { FC, useState } from "react";
 
 import Avatar from "@bodynarf/react.components/components/avatar";
 import AvatarGroup from "@bodynarf/react.components/components/avatarGroup";
@@ -6,6 +6,8 @@ import { AvatarShape, AvatarStatus, ElementSize } from "@bodynarf/react.componen
 
 /** All Avatar component variations */
 const AvatarExamples: FC = () => {
+    const [srcBroken, setSrcBroken] = useState(true);
+
     return (
         <section className="section">
             <div className="container">
@@ -42,6 +44,26 @@ const AvatarExamples: FC = () => {
                         <Avatar icon="person-fill" color="#607d8b" />
                         <Avatar icon="robot" color="#8e24aa" />
                         <Avatar icon="building" color="#0288d1" />
+                    </div>
+                </div>
+
+                {/* Image loaded again */}
+                <div className="box">
+                    <p className="subtitle is-5">Image loaded again after a failure</p>
+                    <p className="help mb-4">
+                        After a failed load the fallback stays until <code>src</code> changes: a new address is
+                        loaded again.
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
+                        <Avatar
+                            src={srcBroken ? "/missing-avatar.png" : "https://i.pravatar.cc/80?img=15"}
+                            alt="Retry"
+                            initials="RD"
+                            color="#00897b"
+                        />
+                        <button className="button is-small" type="button" onClick={() => setSrcBroken(!srcBroken)}>
+                            {srcBroken ? "Set a working src" : "Set a broken src"}
+                        </button>
                     </div>
                 </div>
 

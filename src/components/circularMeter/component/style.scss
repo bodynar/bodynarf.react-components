@@ -24,6 +24,11 @@
     }
 
     // The color modifiers of a section set the color on the section itself
+    &.is-primary,
+    &__section.is-primary {
+        --bbr-meter-arc: var(--bbr-primary);
+    }
+
     &.is-link,
     &__section.is-link {
         --bbr-meter-arc: var(--bbr-link);

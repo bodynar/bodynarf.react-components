@@ -28,7 +28,8 @@ const DndListExamples: FC = () => {
                 <h1 className="title is-3">Drag &amp; Drop List</h1>
 
                 <p className="block">
-                    Reorder items with native HTML5 drag-and-drop. <code>onReorder</code> receives the new array.
+                    Reorder items with native HTML5 drag-and-drop. <code>onReorder</code> receives the new array
+                    when an item is dropped on another one; dropping outside the list or pressing Esc cancels the drag.
                 </p>
 
                 {/* Whole-item draggable */}

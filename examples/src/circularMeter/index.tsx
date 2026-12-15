@@ -27,6 +27,7 @@ const CircularMeterExamples: FC = () => {
     const [volume, setVolume] = useState(40);
     const [transitionValue, setTransitionValue] = useState(40);
     const [usage, setUsage] = useState<number[]>([40, 25, 15]);
+    const [rating, setRating] = useState(3.5);
 
     const shuffleUsage = () => {
         const first = Math.round(Math.random() * 60);
@@ -95,6 +96,40 @@ const CircularMeterExamples: FC = () => {
                     />
                 </div>
 
+                {/* Fractional step */}
+                <div className="box">
+                    <p className="subtitle is-5">Fractional step</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "2.5rem" }}>
+                        <div className="has-text-centered">
+                            <CircularMeter value={4.3} min={0} max={5} step={0.1} valueTemplate="{value} / 5" label="step 0.1" />
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter value={72.5} step={0.1} valueTemplate="{value}%" label="step 0.1" />
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter value={72.5} valueTemplate="{value}%" label="step 1 (default)" />
+                        </div>
+                        <div className="has-text-centered">
+                            <p className="help mb-2">Rating (step 0.5)</p>
+                            <CircularMeter
+                                value={rating}
+                                min={0}
+                                max={5}
+                                readonly={false}
+                                step={0.5}
+                                style={ElementColor.Warning}
+                                valueTemplate="{value} / 5"
+                                onChange={setRating}
+                                size={ElementSize.Medium}
+                            />
+                        </div>
+                    </div>
+                    <p className="help mt-3">
+                        The number in the center has as many digits after the decimal point as <code>step</code> has.
+                        With the default step of <code>1</code> the value is rounded to an integer.
+                    </p>
+                </div>
+
                 {/* Interactive */}
                 <div className="box">
                     <p className="subtitle is-5">Interactive (drag / arrow keys)</p>
@@ -154,6 +189,16 @@ const CircularMeterExamples: FC = () => {
                                 label="points"
                             />
                             <p className="help"><code>max=&#123;250&#125;</code>: 100 / 50 / 25</p>
+                        </div>
+                        <div className="has-text-centered">
+                            <CircularMeter
+                                value={65}
+                                style={ElementColor.Danger}
+                                sections={[{ value: 40, color: ElementColor.Primary }, { value: 25, color: ElementColor.Info }]}
+                                valueTemplate="{value}%"
+                                label="used"
+                            />
+                            <p className="help">a <code>Primary</code> section on a <code>danger</code> meter</p>
                         </div>
                     </div>
                     <p className="help mt-3">

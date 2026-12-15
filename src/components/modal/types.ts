@@ -14,6 +14,9 @@ export type ModalWrapperProps =
          * Modal window content.
          * Can be plain `ReactNode` (legacy) or a combination of
          * `ModalWrapper.Header`, `ModalWrapper.Body` and `ModalWrapper.Footer` sub-components.
+         * Any of the sub-components turns the plain layout off: the slots structure the content themselves,
+         * and the children placed outside them are shown in the body — inside `ModalWrapper.Body`
+         * when there is one, otherwise in a body of their own.
          */
         children: ReactNode;
 
@@ -78,6 +81,8 @@ export type ModalWrapperProps =
 
         /**
          * Handler for Enter key press.
+         * Not called when the key is pressed on a field or on a button: a text field takes Enter
+         * for its value, a button for its own click.
          * If not provided - Enter key will not be handled
          */
         onEnterPress?: ActionFn;

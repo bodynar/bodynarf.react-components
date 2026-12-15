@@ -13,6 +13,13 @@ export type CalendarProps =
         /** Currently selected date */
         value?: Date;
 
+        /**
+         * Allows to select the already selected day again: a click on the day equal to `value` calls `onChange` with it.
+         * Works only when `value` is set — without a selected day every click already calls `onChange`
+         * @default false
+         */
+        allowSameDaySelect?: boolean;
+
         /** Minimum selectable date (inclusive). Days before this date are rendered as disabled */
         minDate?: Date;
 

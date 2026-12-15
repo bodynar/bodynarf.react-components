@@ -39,7 +39,10 @@ export interface TabItem {
 
 /** Tabs component props type */
 export interface TabsProps extends BaseElementProps, SizableElement {
-    /** Tabs */
+    /**
+     * Tabs.
+     * An empty array renders an empty container; the first item that arrives later becomes active
+     */
     items: Array<TabItem>;
 
     /**
@@ -59,8 +62,8 @@ export interface TabsProps extends BaseElementProps, SizableElement {
 
     /**
      * Handler of changing current active item.
-     * Called when a tab is clicked or reached with ← / →, Home or End.
-     * Not called on the mount, except once in development under `StrictMode`
+     * Called when a tab is clicked or reached with ← / →, Home or End, and when the first item arrives after the mount.
+     * Not called on the mount
      */
     onActiveItemChange: (item: TabItem) => void;
 }

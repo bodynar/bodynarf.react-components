@@ -18,6 +18,8 @@ Small library with react components based on Bulma CSS framework&nbsp; <a href="
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
 
+`npm run demo:publish` builds `examples` and publishes the result to the demo; `npm run demo:build` only builds it into a temporary folder.
+
 ## Components
 The full catalog of components, CSS utilities and hooks lives in [COMPONENTS.md](./COMPONENTS.md).
 

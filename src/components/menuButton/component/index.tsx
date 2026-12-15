@@ -1,9 +1,9 @@
 import { FC, useCallback, useRef, useState } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { getSizeClassName, mapDataAttributes, shouldOpenUpward, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 import { PopoverPosition } from "@bbr/components/popover";
@@ -12,7 +12,10 @@ import "./style.scss";
 
 import { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "..";
 
-/** Button that opens a dropdown list of actions, without a primary action */
+/**
+ * Button that opens a dropdown list of actions, without a primary action.
+ * An empty `icon` renders nothing and warns in development
+ */
 const MenuButton: FC<MenuButtonProps> = ({
     style,
     actions,
@@ -34,6 +37,12 @@ const MenuButton: FC<MenuButtonProps> = ({
             setIsOpenUp(shouldOpenUpward(containerRef.current, actions.length));
         }
     }, [actions.length]);
+
+    if (isNullOrEmpty(icon)) {
+        warnInDevelopment("[MenuButton] No content provided: set the icon");
+
+        return null;
+    }
 
     const menuItems: DropdownMenuItem[] = actions.map(entry =>
         isMenuButtonDivider(entry)

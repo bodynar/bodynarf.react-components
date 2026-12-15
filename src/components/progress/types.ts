@@ -9,7 +9,10 @@ export type ProgressProps =
         /** Current progress value (0-100) */
         value?: number;
 
-        /** Maximum value (100 by default) */
+        /**
+         * Maximum value (100 by default). A range without room (`max` not greater than `min`)
+         * shows the full bar when the value has reached `max` and the empty one otherwise
+         */
         max?: number;
 
         /** Minimum value (0 by default) */

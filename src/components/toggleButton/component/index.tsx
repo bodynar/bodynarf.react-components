@@ -1,27 +1,22 @@
-/* eslint-disable react/destructuring-assignment */
 import { ReactNode, useCallback, useState, FC } from "react";
 
 import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
 import "./style.scss";
 
-import { ToggleButtonProps } from "..";
+import { ToggleButtonContentRequirement, ToggleButtonProps } from "..";
 
 /**
- * ToggleButton component.
+ * ToggleButton view: requires `caption` or `icon`, an empty one renders nothing.
  * Solid when active, outlined when inactive (if `outlined` is set)
- * @throws Caption is not defined and icon configuration is not defined at the same time
+ * @see ToggleButton
  */
-const ToggleButton: FC<ToggleButtonProps> = (props) => {
-    if (isNullOrEmpty(props.caption) && isNullish(props.icon)) {
-        throw new Error("No button content provided.");
-    }
-
+const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
     const {
         caption, icon,
         active: controlledActive,
@@ -49,6 +44,12 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
 
         onToggle?.(next);
     }, [isControlled, controlledActive, internalActive, onToggle]);
+
+    if (isNullOrEmpty(caption) && isNullish(icon)) {
+        warnInDevelopment("[ToggleButton] No content provided: set caption or icon");
+
+        return null;
+    }
 
     const isActive = isControlled ? controlledActive! : internalActive;
 
@@ -115,5 +116,17 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
         </button>
     );
 };
+
+/**
+ * ToggleButton component.
+ * Solid when active, outlined when inactive (if `outlined` is set)
+ *
+ * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
+ * A props object without both renders nothing and warns in development
+ */
+const ToggleButton = <TProps extends ToggleButtonProps>(
+    props: TProps & ToggleButtonContentRequirement<TProps>
+): ReactNode =>
+    ToggleButtonView(props);
 
 export default ToggleButton;

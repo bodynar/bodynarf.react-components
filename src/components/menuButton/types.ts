@@ -60,7 +60,7 @@ export type MenuButtonProps =
 
         /**
          * Icon to display inside the toggle button.
-         * Defaults to `three-dots-vertical`.
+         * Defaults to `three-dots-vertical`. An empty icon renders nothing
          */
         icon?: string;
 

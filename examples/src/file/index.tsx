@@ -7,6 +7,7 @@ import { ElementColor, ElementPosition, ElementSize } from "@bodynarf/react.comp
 
 const FileExamples: FC = () => {
     const [file1, setFile1] = useState<File | undefined>();
+    const [locked, setLocked] = useState(false);
 
     return (
         <section className="section">
@@ -119,6 +120,27 @@ const FileExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Disabled</p>
                     <FileUpload placeholder="Disabled upload" disabled onValueChange={() => {}} />
+                </div>
+
+                {/* Disabled with a selected file */}
+                <div className="box">
+                    <p className="subtitle is-5">Disabled with a selected file</p>
+                    <p className="help mb-2">
+                        Select a file, then lock the component: the file name stays and the clear button disappears.
+                    </p>
+                    <FileUpload
+                        placeholder="Choose file..."
+                        displayFileName
+                        disabled={locked}
+                        onValueChange={() => {}}
+                    />
+                    <button
+                        type="button"
+                        className={`button ml-2 ${locked ? "is-warning" : "is-light"}`}
+                        onClick={() => setLocked(state => !state)}
+                    >
+                        {locked ? "Unlock" : "Lock"}
+                    </button>
                 </div>
 
                 {/* Clear selection */}

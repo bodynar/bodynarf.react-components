@@ -1,6 +1,6 @@
 import { FC } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, Optional } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
 import Icon from "@bbr/components/icon";
@@ -12,8 +12,11 @@ export type TabItemProps = {
     /** Tab item */
     item: Item;
 
-    /** Active item identifier */
-    activeItem: string;
+    /**
+     * Active item identifier.
+     * Not set when there are no items
+     */
+    activeItem: Optional<string>;
 };
 
 /** Tabs panel single tab item component */

@@ -11,19 +11,34 @@ export type TableCheckBoxConfig = Pick<CheckBoxProps,
     | "hasBackgroundColor" | "fixBackgroundColor"
 >;
 
-export interface TableHeading {
-    /** Caption to display */
-    caption: string;
+/**
+ * Table heading.
+ * A column that can be sorted must have a `name`: the current sort is stored by it
+ */
+export type TableHeading =
+    & {
+        /** Caption to display */
+        caption: string;
 
-    /** Is column sortable  */
-    sortable: boolean;
+        /** Class names */
+        className?: string;
+    }
+    & (
+        | {
+            /** Is column sortable */
+            sortable: boolean;
 
-    /** Class names */
-    className?: string;
+            /** Name of model column. Required when the column can be sorted */
+            name: string;
+        }
+        | {
+            /** Is column sortable. Only `false` is allowed for a column without `name` */
+            sortable: false;
 
-    /** Name of model column*/
-    name?: string;
-}
+            /** Name of model column */
+            name?: string;
+        }
+    );
 
 /** Generic sort column model */
 export interface SortColumn {

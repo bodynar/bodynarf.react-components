@@ -207,7 +207,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 dominantBaseline="central"
                 className="bbr-circular-meter__value"
             >
-                {formatMeterValue(value, valueTemplate)}
+                {formatMeterValue(value, valueTemplate, step)}
             </text>
             {label
                 ? (

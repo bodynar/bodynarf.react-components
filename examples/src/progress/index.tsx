@@ -33,6 +33,21 @@ const ProgressExamples: FC = () => {
                     <Progress value={250} min={100} max={500} showValue />
                 </div>
 
+                {/* Range without room */}
+                <div className="box">
+                    <p className="subtitle is-5">Equal or zero range</p>
+                    <p className="help mb-2">value=3, min=5, max=5 — the value has not reached <code>max</code></p>
+                    <Progress value={3} min={5} max={5} showValue />
+                    <p className="help mt-3 mb-2">value=5, min=5, max=5</p>
+                    <Progress value={5} min={5} max={5} showValue />
+                    <p className="help mt-3 mb-2">value=0, max=0, without <code>animated</code> (the native <code>&lt;progress&gt;</code>)</p>
+                    <Progress value={0} max={0} showValue animated={false} />
+                    <p className="help mt-3">
+                        When <code>max</code> is not greater than <code>min</code>, the bar is full if the value has
+                        reached <code>max</code> and empty otherwise.
+                    </p>
+                </div>
+
                 {/* Colors */}
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>

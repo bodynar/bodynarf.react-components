@@ -9,13 +9,13 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Checkbox** — checkbox based on [bulma-checkradio](https://www.npmjs.com/package/bulma-checkradio) *(see installation p.5)*
  - **ColorPicker** — color picking with an optional preview element
  - **DateInput** — masked manual date entry with a calendar popover, configurable format and min/max bounds
- - **DateRangePicker** — calendar-based date range selector with a live hover preview
+ - **DateRangePicker** — calendar-based date range selector with a live hover preview; a range of one day can be picked
  - **MaskInput** *(new in v1.17)* — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
  - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
  - **Number** — numeric input with step and reset-on-blur
  - **Password** — password input with an optional visibility toggle
  - **RadioCardGroup** *(new in v1.16)* — single selection from card-like options laid out in a grid
- - **RadioGroup** — group of radio buttons, vertical or horizontal
+ - **RadioGroup** — group of radio buttons, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`)
  - **Slider** — range input with value, min/max labels and a progress track
  - **Switch** — toggle switch (rounded, outlined, thin, RTL variants)
  - **Text** — single line text input; controlled (`value`) or uncontrolled
@@ -88,11 +88,11 @@ Live demo of every component: https://bodynar.github.io/bodynarf.react-component
  - **Rating** — star rating (half stars, clearable, readonly)
  - **SegmentedControl** — segmented single-choice control
  - **CircularMeter** *(new in v1.16)* — SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips
- - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction and the range are configurable
+ - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable
  - **Avatar** — user avatar (image, initials or icon) with a status dot
  - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover
  - **ImageViewer** — image with a fullscreen viewer
- - **Calendar** — standalone month calendar with footer buttons
+ - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again
 
 ## Data and files
 

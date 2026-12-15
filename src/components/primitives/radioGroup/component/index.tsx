@@ -1,6 +1,6 @@
-import { ChangeEvent, FC, useCallback } from "react";
+import { ChangeEvent, FC, useCallback, useState } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNullish } from "@bodynarf/utils";
+import { emptyFn, generateGuid, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -13,6 +13,7 @@ import { RadioGroupProps } from "../types";
 const RadioGroup: FC<RadioGroupProps> = ({
     items,
     value,
+    defaultValue,
     onValueChange = emptyFn,
     name = generateGuid(),
     size = ElementSize.Normal,
@@ -28,17 +29,22 @@ const RadioGroup: FC<RadioGroupProps> = ({
     data,
     title,
 }) => {
+    const [internalValue, setInternalValue] = useState(defaultValue);
+
     const onChange = useCallback(
         (event: ChangeEvent<HTMLInputElement>) => {
             const selectedId = event.target.value;
             const selectedItem = items.find(item => item.id === selectedId);
 
             if (selectedItem) {
+                setInternalValue(selectedId);
                 onValueChange(selectedItem);
             }
         },
         [items, onValueChange]
     );
+
+    const selectedId = isNotNullish(value) ? value : internalValue;
 
     const containerClassName = getClassName([
         "bbr-radio-group",
@@ -69,7 +75,7 @@ const RadioGroup: FC<RadioGroupProps> = ({
             {items.map((item) => {
                 const itemId = `${name}-${item.id}`;
                 const isDisabled = disabled || item.disabled;
-                const isChecked = value === item.id;
+                const isChecked = selectedId === item.id;
 
                 const itemDataAttributes = isNullish(item.title)
                     ? undefined

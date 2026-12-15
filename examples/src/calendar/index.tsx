@@ -38,6 +38,30 @@ const CalendarDemo: FC<{
     );
 };
 
+const APRIL_10 = new Date(2026, 3, 10);
+
+/** Counts the `onChange` calls made by clicks on the already selected day */
+const SameDayClicks: FC<{ allowSameDaySelect?: boolean }> = ({ allowSameDaySelect }) => {
+    const [calls, setCalls] = useState(0);
+
+    return (
+        <div style={{ display: "inline-flex", flexDirection: "column", gap: "0.5rem" }}>
+            <Calendar
+                allowSameDaySelect={allowSameDaySelect}
+                value={APRIL_10}
+                onChange={date => {
+                    if (date?.toDateString() === APRIL_10.toDateString()) {
+                        setCalls(count => count + 1);
+                    }
+                }}
+            />
+            <p className="has-text-grey is-size-7">
+                Clicks on April 10: {calls}
+            </p>
+        </div>
+    );
+};
+
 /** All Calendar component variations */
 const CalendarExamples: FC = () => {
     return (
@@ -83,6 +107,31 @@ Pre-selected date
 Opens with April 10, 2026 highlighted.
                     </p>
                     <CalendarDemo initialValue={new Date(2026, 3, 10)} />
+                </div>
+
+                {/* ── Select the selected day again ───────────────── */}
+                <div className="box">
+                    <p className="subtitle is-5">
+Select the selected day again
+                    </p>
+                    <p className="help mb-4">
+                        A click on the selected day is ignored by default.
+                        With <code>allowSameDaySelect</code> it calls <code>onChange</code> again.
+                    </p>
+                    <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+Default
+                            </p>
+                            <SameDayClicks />
+                        </div>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+allowSameDaySelect
+                            </p>
+                            <SameDayClicks allowSameDaySelect />
+                        </div>
+                    </div>
                 </div>
 
                 {/* ── Locale ────────────────────────────────────────── */}

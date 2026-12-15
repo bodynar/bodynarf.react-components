@@ -15,7 +15,7 @@ type TextWithLabelProps =
 
 /** Textual input with describing label */
 const TextWithLabel: FC<TextWithLabelProps> = ({
-    onValueChange = emptyFn, readonly, disabled, defaultValue, validationState,
+    onValueChange = emptyFn, readonly, disabled, defaultValue, value, validationState,
     name = generateGuid(),
     size = ElementSize.Normal, style,
     rounded = false, loading = false, autoFocus = false,
@@ -32,6 +32,8 @@ const TextWithLabel: FC<TextWithLabelProps> = ({
         (event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.value),
         [onValueChange]
     );
+
+    const isControlled = isNotNullish(value);
 
     const elClassName = getClassName([
         className,
@@ -75,7 +77,8 @@ const TextWithLabel: FC<TextWithLabelProps> = ({
                         autoFocus={autoFocus}
                         className={elClassName}
                         placeholder={placeholder}
-                        defaultValue={defaultValue}
+                        value={isNotNullish(value) ? value : undefined}
+                        defaultValue={isControlled ? undefined : defaultValue}
                     />
                 </div>,
                 addonLeft,

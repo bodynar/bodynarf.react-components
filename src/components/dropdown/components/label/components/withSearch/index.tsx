@@ -80,7 +80,7 @@ const DropdownLabelWithSearch: FC<DropdownLabelWithSearchProps> = ({
                 onChange={onChange}
                 placeholder={caption}
                 className={inputClassName}
-                value={selectedItem?.displayValue ?? lastSearch}
+                value={lastSearch || selectedItem?.displayValue || ""}
             />
             <Icon
                 name="arrow-down"

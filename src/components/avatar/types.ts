@@ -30,7 +30,10 @@ export type AvatarProps =
     & ClickableElement
     & SizableElement
     & {
-        /** Image source URL */
+        /**
+         * Image source URL. After a failed load the fallback is shown until `src` changes:
+         * a new address is loaded again
+         */
         src?: string;
 
         /** Alt text for the image */

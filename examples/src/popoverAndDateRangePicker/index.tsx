@@ -217,6 +217,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                     <p className="subtitle is-5">Basic</p>
                     <p className="help mb-4">
                         Click once for start, click again for end.
+                        Click the same day twice to pick a single day.
                         Hovering shows a live range preview.
                     </p>
                     <DateRangePicker value={range1} onChange={setRange1} />

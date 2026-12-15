@@ -1,6 +1,6 @@
-﻿import { Children, FC, ReactElement, ReactNode, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { Children, cloneElement, FC, ReactElement, ReactNode, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getClassName, isNotNullish, isNotNullOrEmpty } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -10,13 +10,119 @@ import Icon from "@bbr/components/icon";
 
 import "./style.scss";
 
-import { ModalWrapperProps } from "..";
-import ModalWrapperBody from "../components/body";
+import { ModalWrapperBodyProps, ModalWrapperProps } from "..";
+import ModalWrapperBody, { modalBodyClassName } from "../components/body";
 import ModalWrapperFooter from "../components/footer";
 import ModalWrapperHeader from "../components/header";
 import { ModalWrapperContext } from "./context";
 
 const emptyActions: ModalWrapperProps["actions"] = [];
+
+/** Types of `input` that are buttons */
+const buttonInputTypes: ReadonlyArray<string> = ["button", "submit", "reset", "image"];
+
+/** Types of `input` that handle no keys of their own */
+const plainInputTypes: ReadonlyArray<string> = ["checkbox", "file", "hidden", "color"];
+
+/** Roles of the widgets that move inside their own value or list by the pressed keys */
+const selfNavigatingRoles: ReadonlyArray<string> = ["textbox", "searchbox", "combobox", "spinbutton", "slider"];
+
+/**
+ * Whether Enter pressed on the element belongs to the element itself: a field takes the key
+ * for its value, a button for its own click
+ */
+const handlesEnterByItself = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) {
+        return false;
+    }
+
+    if (target instanceof HTMLButtonElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+        return true;
+    }
+
+    if (target.isContentEditable) {
+        return true;
+    }
+
+    const roles = target.getAttribute("role")?.split(/\s+/) ?? [];
+
+    if (target instanceof HTMLInputElement) {
+        return buttonInputTypes.includes(target.type) || !plainInputTypes.includes(target.type);
+    }
+
+    return roles.includes("button") || roles.some(role => selfNavigatingRoles.includes(role));
+};
+
+/** Kind of the sub-component, when the node is one placed among the direct children */
+const getDirectSlot = (node: ReactNode): "header" | "body" | "footer" | undefined => {
+    if (!isValidElement(node)) {
+        return undefined;
+    }
+
+    if (node.type === ModalWrapperHeader) {
+        return "header";
+    } else if (node.type === ModalWrapperBody) {
+        return "body";
+    } else if (node.type === ModalWrapperFooter) {
+        return "footer";
+    }
+
+    return undefined;
+};
+
+/**
+ * Content of the compound layout: the children placed outside the sub-components are shown in the body,
+ * inside `ModalWrapper.Body` when there is one and otherwise in a body of their own at the place
+ * of the first free child. The header is left out: the modal renders it on top of the content
+ */
+const withContentInBody = (children: ReactNode): ReactNode => {
+    // Flattened into a keyed array: the list is rebuilt around the body
+    const nodes = Children.toArray(children).filter(node => getDirectSlot(node) !== "header");
+    const isFree = (node: ReactNode): boolean =>
+        isNullish(getDirectSlot(node)) && (typeof node !== "string" || node.trim() !== "");
+
+    const freeNodes = nodes.filter(isFree);
+
+    if (freeNodes.length === 0) {
+        return nodes;
+    }
+
+    const bodyIndex = nodes.findIndex(node => getDirectSlot(node) === "body");
+
+    if (bodyIndex >= 0) {
+        const body = nodes[bodyIndex] as ReactElement<ModalWrapperBodyProps>;
+
+        return nodes.map((node, index) => {
+            if (node === body) {
+                return cloneElement(
+                    body, {},
+                    ...nodes.slice(0, index).filter(isFree), body.props.children, ...nodes.slice(index + 1).filter(isFree),
+                );
+            }
+
+            return isFree(node) ? null : node;
+        });
+    }
+
+    const firstFreeIndex = nodes.findIndex(isFree);
+
+    return nodes.map((node, index) => {
+        if (index === firstFreeIndex) {
+            // A plain section, not `ModalWrapperBody`: a body of the modal itself is not a slot of the content
+            return (
+                <section
+                    key="free-content"
+
+                    className={modalBodyClassName}
+                >
+                    {freeNodes}
+                </section>
+            );
+        }
+
+        return isFree(node) ? null : node;
+    });
+};
 
 /** Modal window wrapper component */
 const ModalWrapper: FC<ModalWrapperProps> = ({
@@ -59,7 +165,7 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         if (event.key === "Escape" && closeOnEscape) {
             onCloseClick();
-        } else if (event.key === "Enter" && isNotNullish(onEnterPress)) {
+        } else if (event.key === "Enter" && isNotNullish(onEnterPress) && !handlesEnterByItself(event.target)) {
             onEnterPress();
         }
     }, [closeOnEscape, onCloseClick, onEnterPress]);
@@ -78,7 +184,11 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
         else if (child.type === ModalWrapperFooter) { slotFooter = child; }
     });
 
-    const isCompound = slotBody !== null;
+    // Any of the sub-components turns the compound mode on
+    const isCompound = slotHeader !== null || slotBody !== null || slotFooter !== null;
+
+    // The children placed outside the sub-components are shown in the body
+    const content = withContentInBody(children);
 
     const elClassName = getClassName([
         "bbr-modal",
@@ -148,8 +258,7 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
                                     )
                                     : null
                                 }
-                                {slotBody}
-                                {slotFooter}
+                                {content}
                             </>
                         )
                         : (

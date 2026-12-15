@@ -46,6 +46,7 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
     value,
     min = 0,
     max = 100,
+    step = 1,
     orientation = "up",
     fillDirection = "left-to-right",
     size = ElementSize.Normal,
@@ -132,7 +133,7 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
                     dominantBaseline="central"
                     className="bbr-circular-meter__value"
                 >
-                    {formatMeterValue(value, valueTemplate)}
+                    {formatMeterValue(value, valueTemplate, step)}
                 </text>
             </svg>
 

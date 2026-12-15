@@ -1,6 +1,6 @@
-import { useCallback, useState, MouseEvent, KeyboardEvent, FC } from "react";
+import { useCallback, useEffect, useState, MouseEvent, KeyboardEvent, FC } from "react";
 
-import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
+import { getClassName, isNullOrEmpty, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition, ElementSize } from "@bbr/types";
 import { useUpdateEffect } from "@bbr/hooks";
@@ -14,23 +14,20 @@ import TabItemComponent from "../components/item";
 /**
  * Tabs panel
  *
+ * An empty `items` renders an empty container. The first item that arrives after the mount becomes active.
+ *
  * The active tab is the single Tab stop; ← / →, Home and End move to another tab and activate it
- * @throws Items are empty
  */
 const Tabs: FC<TabsProps> = ({
     items, onActiveItemChange,
-    defaultActive = items[0],
+    defaultActive,
     size,
     position = ElementPosition.Left,
     style = TabsStyle.default, fullWidth = false,
 
     className, title, data,
 }) => {
-    if (items.length === 0) {
-        throw new Error("Invalid configuration. Tab items must be defined");
-    }
-
-    const [activeItem, setActiveItem] = useState<TabItem>(defaultActive);
+    const [activeItem, setActiveItem] = useState<TabItem | undefined>(defaultActive ?? items[0]);
 
     const onTabsClick = useCallback(
         (event: MouseEvent<HTMLElement>) => {
@@ -82,7 +79,18 @@ const Tabs: FC<TabsProps> = ({
         [items]
     );
 
-    useUpdateEffect(() => onActiveItemChange(activeItem), [activeItem]);
+    useEffect(() => {
+        // Items may arrive after the mount, when there was nothing to activate
+        if (isNullish(activeItem) && items.length > 0) {
+            setActiveItem(items[0]);
+        }
+    }, [activeItem, items]);
+
+    useUpdateEffect(() => {
+        if (isNotNullish(activeItem)) {
+            onActiveItemChange(activeItem);
+        }
+    }, [activeItem]);
 
     const elClassName = getClassName([
         "bbr-tabs",
@@ -111,7 +119,7 @@ const Tabs: FC<TabsProps> = ({
                         key={item.id}
 
                         item={item}
-                        activeItem={activeItem.id}
+                        activeItem={activeItem?.id}
                     />
                 )}
             </ul>

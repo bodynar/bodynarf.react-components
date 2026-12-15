@@ -56,6 +56,7 @@ export type TreeViewProps = BaseElementProps & {
     /**
      * Set of selected node ids.
      * When provided the component is fully controlled.
+     * With checkboxes a parent counts as selected when all its descendants are in the set, even without its own id.
      */
     selectedIds?: Set<string>;
 

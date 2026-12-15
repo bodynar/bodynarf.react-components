@@ -28,8 +28,17 @@ export type RadioGroupProps =
         /** Radio items to display */
         items: Array<RadioItem>;
 
-        /** Currently selected item id */
+        /**
+         * Currently selected item id.
+         * When set, the selection is controlled: the component changes only when this prop changes.
+         */
         value?: string;
+
+        /**
+         * Initially selected item id.
+         * Works only when `value` is not set: then the component keeps the selection itself.
+         */
+        defaultValue?: string;
 
         /** Name attribute for all radio inputs in the group */
         name?: string;

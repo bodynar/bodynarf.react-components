@@ -35,6 +35,7 @@ const DEFAULT_ICON_NAME = "cloud-arrow-up";
 /** Default main text shown inside the drop area. */
 const DEFAULT_TEXT = "Drop files here or click to browse";
 
+
 /**
  * Split an `accept` attribute value into normalized lower-cased tokens.
  * @param accept Raw `accept` attribute value (e.g. `"image/*,.pdf"`).
@@ -53,9 +54,11 @@ const tokenizeAccept = (accept?: string): string[] => {
 
 /**
  * Check whether a file matches the given accept tokens.
- * @param mimeType File MIME type (may be empty for extension-based tokens).
- * @param fileName File name (used for extension-based tokens).
+ * @param mimeType File MIME type.
+ * @param fileName File name, used by the extension tokens. An empty name means it is not known yet: during a drag.
  * @param tokens Normalized accept tokens from {@link tokenizeAccept}. Empty array means "accept everything".
+ * @returns `false` only when the file is known not to match: during a drag the file name is empty,
+ * so with extensions among the tokens the file is never rejected
  */
 const matchesAccept = (mimeType: string, fileName: string, tokens: string[]): boolean => {
     if (tokens.length === 0) {
@@ -65,7 +68,7 @@ const matchesAccept = (mimeType: string, fileName: string, tokens: string[]): bo
     const type = mimeType.toLowerCase();
     const name = fileName.toLowerCase();
 
-    return tokens.some(token => {
+    const matched = tokens.some(token => {
         if (token === "*/*" || token === "*") {
             return true;
         }
@@ -80,6 +83,14 @@ const matchesAccept = (mimeType: string, fileName: string, tokens: string[]): bo
 
         return type === token;
     });
+
+    if (matched) {
+        return true;
+    }
+
+    // The name is unknown during a drag, and a file with an allowed extension can have a type
+    // of its own (`.pdf` is `application/pdf`): only the drop, where the name is known, rejects it
+    return name === "" && tokens.some(token => token.startsWith("."));
 };
 
 /**
@@ -101,6 +112,7 @@ const resolveDragState = (dataTransfer: DataTransfer | null, tokens: string[]): 
         return "idle";
     }
 
+    // The file name is not available during a drag
     const allAccepted = fileItems.every(({ type }) => matchesAccept(type, "", tokens));
 
     return allAccepted ? "accept" : "reject";
@@ -108,6 +120,7 @@ const resolveDragState = (dataTransfer: DataTransfer | null, tokens: string[]): 
 
 /**
  * Collect accepted files from a file list, respecting the accept tokens.
+ * The final check: the file names are known here.
  * @param fileList Native file list (from input change or drop).
  * @param tokens Normalized accept tokens. Empty array means "accept everything".
  */

@@ -19,10 +19,16 @@ export type DateInputProps =
          */
         locale?: string;
 
-        /** Minimum selectable date */
+        /**
+         * Minimum selectable date. The day of this date is selectable too, as in the calendar;
+         * a typed date before it is not accepted and is replaced on blur
+         */
         minDate?: Date;
 
-        /** Maximum selectable date */
+        /**
+         * Maximum selectable date. The day of this date is selectable too, as in the calendar;
+         * a typed date after it is not accepted and is replaced on blur
+         */
         maxDate?: Date;
 
         /** Calendar appearance configuration */

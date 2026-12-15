@@ -6,14 +6,16 @@ import { mapDataAttributes } from "@bbr/utils";
 
 import { ModalWrapperBodyProps } from "../..";
 
+/** Classes of the body section. The modal gives them to the body it creates around free content */
+export const modalBodyClassName = "modal-card-body bbr-modal__body";
+
 /** ModalWrapper scrollable body section */
 const ModalWrapperBody: FC<ModalWrapperBodyProps> = ({
     children,
     className, title, data,
 }) => {
     const elClassName = getClassName([
-        "modal-card-body",
-        "bbr-modal__body",
+        modalBodyClassName,
         className,
     ]);
 

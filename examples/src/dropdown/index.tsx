@@ -55,7 +55,7 @@ const DropdownExamples: FC = () => {
                 {/* Deselectable */}
                 <div className="box">
                     <p className="subtitle is-5">Deselectable</p>
-                    <p className="help mb-2">A selected item can be clicked again to deselect it.</p>
+                    <p className="help mb-2">The plus icon next to the field clears the selection.</p>
                     <Dropdown
                         items={FRUITS}
                         value={value2}
@@ -90,6 +90,7 @@ const DropdownExamples: FC = () => {
                 {/* With icons */}
                 <div className="box">
                     <p className="subtitle is-5">Items with Icons</p>
+                    <p className="help mb-2">The icon of an item is clickable too: it selects the item like its caption.</p>
                     <Dropdown
                         items={FRUITS_WITH_ICONS}
                         value={value5}
@@ -101,7 +102,10 @@ const DropdownExamples: FC = () => {
                 {/* Searchable */}
                 <div className="box">
                     <p className="subtitle is-5">Searchable</p>
-                    <p className="help mb-2">Type to filter items.</p>
+                    <p className="help mb-2">
+                        Type to filter items. Typing keeps the selected value until another item is picked;
+                        emptying the search clears the selection.
+                    </p>
                     <Dropdown
                         items={MANY_ITEMS}
                         value={value6}
@@ -111,6 +115,7 @@ const DropdownExamples: FC = () => {
                         noDataByQuery="No items match your search"
                         onSelect={setValue6}
                     />
+                    <p className="help mt-2">Selected: <strong>{value6?.displayValue ?? "none"}</strong></p>
                 </div>
 
                 {/* Colors & Disabled */}

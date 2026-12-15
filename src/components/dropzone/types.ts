@@ -31,7 +31,10 @@ export type DropzoneProps =
         children?: DropzoneSlotElement | DropzoneSlotElement[];
 
         /**
-         * File types\extensions allowed to be dropped or selected.
+         * File types\extensions allowed to be dropped or selected. A dropped or picked file is checked
+         * by its MIME type and its name, a dragged one by the MIME type only — its name is known
+         * after the drop. With extensions in this list no dragged file is rejected: a file that does
+         * not match is skipped on the drop
          * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept
          */
         accept?: string;
@@ -50,8 +53,8 @@ export type DropzoneProps =
 
         /**
          * Value change handler.
-         * Called with the collected files whenever the user drops files
-         * or picks them through the native file dialog.
+         * Called with the files that match `accept` whenever the user drops files
+         * or picks them through the native file dialog; not called when none of them matches.
          */
         onValueChange?: (files: File[]) => void;
     };

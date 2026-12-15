@@ -1,6 +1,6 @@
-import { FC, FocusEvent, KeyboardEvent, useCallback, useMemo, useRef, useState } from "react";
+import { FC, FocusEvent, KeyboardEvent, useCallback, useId, useMemo, useRef, useState } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 
@@ -8,6 +8,7 @@ import "./style.scss";
 
 import { TreeNode, TreeViewProps } from "..";
 import TreeNodeItem from "../components";
+import { getTreeNodeDomId } from "../utils";
 
 // ─── Flat-visible list ────────────────────────────────────────────────────────
 
@@ -75,6 +76,19 @@ function getAllDescendantIds(nodes: TreeNode[], targetId: string): string[] {
     return result;
 }
 
+/** A parent with checkboxes is selected when all its descendants are, the same rule its checkbox follows */
+function isNodeSelected(nodes: TreeNode[], selectedIds: Set<string>, useCheckboxes: boolean, id: string): boolean {
+    if (useCheckboxes) {
+        const descendants = getAllDescendantIds(nodes, id);
+
+        if (descendants.length > 0) {
+            return descendants.every(descendantId => selectedIds.has(descendantId));
+        }
+    }
+
+    return selectedIds.has(id);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 const emptySet = new Set<string>();
@@ -95,6 +109,7 @@ const TreeView: FC<TreeViewProps> = ({
 }) => {
     const isControlledExpand = controlledExpanded !== undefined;
     const isControlledSelect = controlledSelected !== undefined;
+    const useCheckboxes = showCheckboxes || isNotNullish(checkboxConfig);
 
     const [internalExpanded, setInternalExpanded] = useState<Set<string>>(emptySet);
     const [internalSelected, setInternalSelected] = useState<Set<string>>(emptySet);
@@ -102,6 +117,7 @@ const TreeView: FC<TreeViewProps> = ({
     const [lastSelectedId, setLastSelectedId] = useState<string | undefined>(undefined);
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const idPrefix = useId();
 
     const expandedIds = useMemo(
         () => isControlledExpand ? controlledExpanded! : internalExpanded,
@@ -146,7 +162,7 @@ const TreeView: FC<TreeViewProps> = ({
 
         if (!multiSelect) {
             // Single-select: toggle clicked node, clear others
-            const isNowSelected = !selectedIds.has(id);
+            const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
 
             if (!isControlledSelect) {
                 setInternalSelected(isNowSelected ? new Set([id]) : emptySet);
@@ -179,7 +195,7 @@ const TreeView: FC<TreeViewProps> = ({
                     ),
                 ];
 
-                const clickedIsSelected = selectedIds.has(id);
+                const clickedIsSelected = isNodeSelected(nodes, selectedIds, useCheckboxes, id);
 
                 if (!isControlledSelect) {
                     setInternalSelected(prev => {
@@ -187,7 +203,7 @@ const TreeView: FC<TreeViewProps> = ({
 
                         if (clickedIsSelected) {
                             // Clicked is already selected → toggle every node in the range
-                            allIds.forEach(rid => next.has(rid) ? next.delete(rid) : next.add(rid));
+                            allIds.forEach(rid => isNodeSelected(nodes, selectedIds, useCheckboxes, rid) ? next.delete(rid) : next.add(rid));
                         } else {
                             // Clicked is not selected → select all in range
                             allIds.forEach(rid => next.add(rid));
@@ -198,7 +214,7 @@ const TreeView: FC<TreeViewProps> = ({
                 }
 
                 if (clickedIsSelected) {
-                    allIds.forEach(rid => onSelect?.(rid, !selectedIds.has(rid)));
+                    allIds.forEach(rid => onSelect?.(rid, !isNodeSelected(nodes, selectedIds, useCheckboxes, rid)));
                 } else {
                     allIds.forEach(rid => onSelect?.(rid, true));
                 }
@@ -206,8 +222,9 @@ const TreeView: FC<TreeViewProps> = ({
             // Anchor (lastSelectedId) stays unchanged on Shift-click
         } else {
             // Plain click: toggle clicked + all its descendants
-            const isNowSelected = !selectedIds.has(id);
-            const affectedIds = [id, ...getAllDescendantIds(nodes, id)];
+            const descendants = getAllDescendantIds(nodes, id);
+            const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+            const affectedIds = [id, ...descendants];
 
             if (!isControlledSelect) {
                 setInternalSelected(prev => {
@@ -221,7 +238,7 @@ const TreeView: FC<TreeViewProps> = ({
             affectedIds.forEach(rid => onSelect?.(rid, isNowSelected));
             setLastSelectedId(id);
         }
-    }, [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, onSelect]);
+    }, [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelect]);
 
     // ── Keyboard navigation ────────────────────────────────────────────────────
 
@@ -233,6 +250,9 @@ const TreeView: FC<TreeViewProps> = ({
         const idx = flatVisible.findIndex(n => n.id === focusedId);
 
         if (idx < 0) {
+            // The focused node can be hidden by a collapse; the keys continue from the first row
+            setFocusedId(flatVisible.find(n => !n.disabled)?.id ?? flatVisible[0]?.id);
+
             return;
         }
 
@@ -302,7 +322,23 @@ const TreeView: FC<TreeViewProps> = ({
         }
     }, []);
 
+    // Focus bubbles from child controls and precedes the row click, so the node is set only for the container itself and when none is set
+    const handleFocus = useCallback((e: FocusEvent<HTMLDivElement>) => {
+        if (focusedId !== undefined || e.target !== e.currentTarget) {
+            return;
+        }
+
+        const enabled = flatVisible.filter(n => !n.disabled);
+
+        setFocusedId((enabled.find(n => selectedIds.has(n.id)) ?? enabled[0] ?? flatVisible[0])?.id);
+    }, [focusedId, flatVisible, selectedIds]);
+
     const dataAttributes = mapDataAttributes(data);
+
+    // A focused node can be hidden by collapsing its parent; the reference must not point to a missing row
+    const activeDescendantId = focusedId !== undefined && flatVisible.some(n => n.id === focusedId)
+        ? getTreeNodeDomId(idPrefix, focusedId)
+        : undefined;
 
     const elClassName = getClassName([
         "bbr-tree-view",
@@ -318,8 +354,10 @@ const TreeView: FC<TreeViewProps> = ({
             title={title}
             ref={containerRef}
             onBlur={handleBlur}
+            onFocus={handleFocus}
             className={elClassName}
             onKeyDown={handleKeyDown}
+            aria-activedescendant={activeDescendantId}
         >
             <ul className="bbr-tree-view__root">
                 {nodes.map(node => (
@@ -328,10 +366,12 @@ const TreeView: FC<TreeViewProps> = ({
 
                         depth={0}
                         node={node}
+                        idPrefix={idPrefix}
                         focusedId={focusedId}
                         expandedIds={expandedIds}
                         selectedIds={selectedIds}
                         multiSelect={multiSelect}
+                        onFocusNode={setFocusedId}
                         checkboxConfig={checkboxConfig}
                         showCheckboxes={showCheckboxes}
                         onToggleExpand={handleToggleExpand}

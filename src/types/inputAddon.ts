@@ -1,6 +1,7 @@
 import {
     ClickableElement,
     DisableableElement,
+    ElementIcon,
     ElementWithIcon,
     StylableElement,
 } from "@bbr/types";
@@ -27,20 +28,35 @@ export type InputIconAddon =
 
 /**
  * Interactive button addon attached to an input.
- * `onClick` comes from {@link ClickableElement} and stays required — a button addon must do something
+ * `onClick` comes from {@link ClickableElement} and stays required — a button addon must do something,
+ * as well as have content: `caption` or `icon` must be set
  */
 export type InputButtonAddon =
-    & ElementWithIcon
     & DisableableElement
     & Required<ClickableElement>
     & StylableElement
-    & {
-        /** Discriminator for a button addon. */
-        type: "button";
+    & (
+        | {
+            /** Discriminator for a button addon. */
+            type: "button";
 
-        /** Button caption. */
-        caption?: string;
-    };
+            /** Button caption. */
+            caption: string;
+
+            /** Icon configuration. */
+            icon?: ElementIcon;
+        }
+        | {
+            /** Discriminator for a button addon. */
+            type: "button";
+
+            /** Icon configuration. */
+            icon: ElementIcon;
+
+            /** Button caption. */
+            caption?: string;
+        }
+    );
 
 /**
  * Addon that can be attached to the left or right of an input primitive.

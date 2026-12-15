@@ -20,6 +20,7 @@ const YEARS_PER_PAGE = 12;
 /** Calendar panel component */
 const Calendar: FC<CalendarProps> = ({
     value,
+    allowSameDaySelect = false,
     onChange,
     style,
     size = ElementSize.Normal,
@@ -160,12 +161,12 @@ const Calendar: FC<CalendarProps> = ({
     }, []);
 
     const handleDayClick = useCallback((date: Date) => {
-        if (isNotNullish(value) && isSameDay(date, value)) {
+        if (!allowSameDaySelect && isNotNullish(value) && isSameDay(date, value)) {
             return;
         }
 
         onChange?.(date);
-    }, [onChange, value]);
+    }, [allowSameDaySelect, onChange, value]);
 
     const handleTodayClick = useCallback(() => {
         const todayDate = getToday();

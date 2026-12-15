@@ -26,7 +26,8 @@ export type ImageViewerProps = BaseElementProps & {
     visible: boolean;
 
     /**
-     * Index of the initially visible image.
+     * Index of the initially visible image. An index outside the list shows the nearest image: the first
+     * or the last one
      * @default 0
      */
     initialIndex?: number;

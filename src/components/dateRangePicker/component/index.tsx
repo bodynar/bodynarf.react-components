@@ -106,6 +106,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     const calendar = (
         <Calendar
             value={calValue}
+            allowSameDaySelect
 
             size={size}
             style={style}

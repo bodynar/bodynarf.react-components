@@ -26,7 +26,10 @@ export type PagedRequest = {
 
 /** Options for the `useComplexTable` hook */
 export type UseComplexTableOptions = {
-    /** Total number of available items (known at initialization) */
+    /**
+     * Total number of available items (known at initialization).
+     * When a new value leaves the current page out of range, the last existing page is loaded
+     */
     totalCount: number;
 
     /** Number of items per page */
@@ -34,7 +37,7 @@ export type UseComplexTableOptions = {
 
     /**
      * Function to load a page of items.
-     * @returns Total number of available items
+     * @returns Total number of available items. When it leaves the requested page out of range, the last existing page is loaded
      */
     loadPage: (params: PagedRequest) => Promise<number>;
 
@@ -122,10 +125,6 @@ export function useComplexTable({
     const [sort, setSort] = useState<SortColumn | undefined>();
     const [selectedIds, setSelectedIds] = useState<Array<string>>([]);
 
-    useEffect(() => {
-        setTotal(totalCount);
-    }, [totalCount]);
-
     const tableContainerRef = useRef<HTMLDivElement>(null);
     const requestIdRef = useRef(0);
 
@@ -143,7 +142,7 @@ export function useComplexTable({
         tableContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, []);
 
-    const handleLoadPage = useCallback(async (page: number) => {
+    const handleLoadPage = useCallback(async (page: number): Promise<void> => {
         const requestId = ++requestIdRef.current;
         setLoading(true);
 
@@ -160,6 +159,12 @@ export function useComplexTable({
                 return;
             }
 
+            const lastPage = Math.max(1, Math.ceil(newTotal / pageSize));
+
+            if (page > lastPage) {
+                return handleLoadPageRef.current(lastPage);
+            }
+
             setTotal(newTotal);
             setCurrentPage(page);
             (afterPageLoadRef.current ?? scrollToTop)();
@@ -169,6 +174,25 @@ export function useComplexTable({
             }
         }
     }, [loadPage, pageSize, scrollToTop]);
+
+    const currentPageRef = useRef(currentPage);
+    const pageSizeRef = useRef(pageSize);
+    const handleLoadPageRef = useRef(handleLoadPage);
+
+    currentPageRef.current = currentPage;
+    pageSizeRef.current = pageSize;
+    handleLoadPageRef.current = handleLoadPage;
+
+    useEffect(() => {
+        setTotal(totalCount);
+
+        const lastPage = Math.max(1, Math.ceil(totalCount / pageSizeRef.current));
+
+        if (currentPageRef.current > lastPage) {
+            setCurrentPage(lastPage);
+            handleLoadPageRef.current(lastPage);
+        }
+    }, [totalCount]);
 
     const onSearch = useCallback((query: string) => {
         const searchValue = query.length > 0 ? query : undefined;

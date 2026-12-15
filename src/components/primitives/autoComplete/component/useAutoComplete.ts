@@ -6,6 +6,12 @@ import { useDebounce, useEventListener } from "@bbr/hooks";
 
 import { AutoCompleteItem, AutoCompleteProps } from "..";
 
+/** Search request created by the input change handler and executed after the debounce delay */
+type SearchRequest = {
+    /** Text to search for */
+    query: string;
+};
+
 /** Return type of {@link useAutoComplete} */
 export type UseAutoCompleteResult = {
     /** Unique HTML `id` for the `<input>` element */
@@ -44,7 +50,7 @@ export type UseAutoCompleteResult = {
     /** Handler for `<input onKeyDown>` — arrow navigation, Enter, Escape */
     handleKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
 
-    /** Handler for `<input onBlur>` — blur validation and auto-selection */
+    /** Handler for `<input onBlur>` — closes the dropdown, cancels the pending search and auto-selects */
     handleBlur: () => void;
 
     /** Clears the input and resets selection */
@@ -55,9 +61,6 @@ export type UseAutoCompleteResult = {
 
     /** Confirms selection of a suggestion item */
     selectItem: (item: AutoCompleteItem) => void;
-
-    /** Marks the next blur as caused by the clear button (prevents blur validation) */
-    setClearPending: () => void;
 };
 
 /** Options accepted by {@link useAutoComplete} — a subset of {@link AutoCompleteProps} */
@@ -74,6 +77,26 @@ export type UseAutoCompleteOptions = Pick<
     | "defaultValue"
     | "loading"
 >;
+
+const filterStaticItems = (
+    items: AutoCompleteItem[] | undefined,
+    query: string,
+    maxSuggestions: number
+): AutoCompleteItem[] => {
+    if (isNullish(items)) {
+        return [];
+    }
+
+    if (!isNotNullOrEmpty(query)) {
+        return items.slice(0, maxSuggestions);
+    }
+
+    const lower = query.toLowerCase();
+
+    return items
+        .filter(item => item.label.toLowerCase().includes(lower))
+        .slice(0, maxSuggestions);
+};
 
 /** Shared logic for AutoComplete variants */
 export const useAutoComplete = ({
@@ -97,61 +120,81 @@ export const useAutoComplete = ({
     const [isInvalid, setIsInvalid] = useState(false);
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const clearPendingRef = useRef(false);
     const id = useId();
     const inputId = `autocomplete-input-${id.replace(/:/g, "")}`;
 
-    const [searchQuery, setSearchQuery] = useState<string | null>(null);
-    const debouncedSearchQuery = useDebounce(searchQuery, debounceMs);
+    // New object per keystroke: searching for the same text again must trigger the debounced effect
+    const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
+    const debouncedSearchRequest = useDebounce(searchRequest, debounceMs);
+
+    /**
+     * Text the suggestions are wanted for. It changes at the keystroke, before the new search starts
+     * after the debounce, so a response to the previous text is not shown under the new one
+     */
+    const wantedQueryRef = useRef("");
+
+    const latestSearchConfig = useRef({ onSearch, staticItems, maxSuggestions });
+    useEffect(() => {
+        latestSearchConfig.current = { onSearch, staticItems, maxSuggestions };
+    }, [onSearch, staticItems, maxSuggestions]);
+
+    /** Number of the latest started search; a response to any other search is outdated */
+    const searchNumber = useRef(0);
 
     const isSearching = externalSearching || isInternalSearching;
 
-    const filterStatic = useCallback((query: string): AutoCompleteItem[] => {
-        if (!isNotNullOrEmpty(query) || isNullish(staticItems)) {
-            return staticItems?.slice(0, maxSuggestions) ?? [];
+    /** Cancels the search in flight and the request waiting for the debounce */
+    const cancelSearch = useCallback(() => {
+        searchNumber.current += 1;
+        wantedQueryRef.current = "";
+        setIsInternalSearching(false);
+        setSearchRequest(null);
+    }, []);
+
+    const search = useCallback((query: string): void => {
+        const { onSearch: searchFn, staticItems: items, maxSuggestions: max } = latestSearchConfig.current;
+        const currentSearchNumber = ++searchNumber.current;
+
+        if (isNullish(searchFn)) {
+            setSuggestions(filterStaticItems(items, query, max));
+            setIsOpen(true);
+
+            return;
         }
 
-        const lower = query.toLowerCase();
+        setIsInternalSearching(true);
 
-        return staticItems
-            .filter(item => item.label.toLowerCase().includes(lower))
-            .slice(0, maxSuggestions);
-    }, [staticItems, maxSuggestions]);
+        Promise.resolve(searchFn(query))
+            .then(results => {
+                if (currentSearchNumber !== searchNumber.current || query !== wantedQueryRef.current) {
+                    return;
+                }
+
+                setSuggestions(results.slice(0, max));
+                setIsOpen(true);
+            })
+            .finally(() => {
+                if (currentSearchNumber === searchNumber.current) {
+                    setIsInternalSearching(false);
+                }
+            });
+    }, []);
 
     const resetDropdown = useCallback(() => {
+        cancelSearch();
         setSuggestions([]);
         setIsOpen(false);
         setActiveIndex(-1);
         setIsInvalid(false);
-    }, []);
+    }, [cancelSearch]);
 
     useEffect(() => {
-        if (!isNotNullOrEmpty(debouncedSearchQuery)) {
+        if (isNullish(debouncedSearchRequest)) {
             return;
         }
 
-        const query = debouncedSearchQuery!;
-        let cancelled = false;
-
-        if (isNotNullish(onSearch)) {
-            setIsInternalSearching(true);
-
-            Promise.resolve(onSearch(query)).then(results => {
-                if (cancelled) { return; }
-
-                setSuggestions(results.slice(0, maxSuggestions));
-                setIsOpen(true);
-            }).finally(() => {
-                if (!cancelled) { setIsInternalSearching(false); }
-            });
-        } else {
-            const filtered = filterStatic(query);
-            setSuggestions(filtered);
-            setIsOpen(true);
-        }
-
-        return () => { cancelled = true; };
-    }, [debouncedSearchQuery, onSearch, filterStatic, maxSuggestions]);
+        search(debouncedSearchRequest.query);
+    }, [debouncedSearchRequest, search]);
 
     const handleInputChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         const query = e.target.value;
@@ -164,26 +207,26 @@ export const useAutoComplete = ({
         setIsInvalid(false);
 
         if (!isNotNullOrEmpty(query)) {
-            setSearchQuery(null);
             resetDropdown();
             onSelect?.(undefined);
 
             return;
         }
 
-        setSearchQuery(query);
+        wantedQueryRef.current = query;
+        setSearchRequest({ query });
     }, [onValueChange, onSelect, resetDropdown]);
 
     const selectItem = useCallback((item: AutoCompleteItem) => {
-        if (item.label !== inputValue) {
-            onValueChange?.(item.label);
+        if (selectedItem?.id !== item.id) {
             setInputValue(item.label);
+            onValueChange?.(item.label);
             onSelect?.(item);
             setSelectedItem(item);
         }
 
         resetDropdown();
-    }, [inputValue, onSelect, onValueChange, resetDropdown]);
+    }, [selectedItem, onSelect, onValueChange, resetDropdown]);
 
     const handleClear = useCallback(() => {
         if (inputValue !== "") {
@@ -211,13 +254,15 @@ export const useAutoComplete = ({
             e.preventDefault();
             selectItem(suggestions[activeIndex]);
         } else if (e.key === "Escape") {
+            // The found suggestions stay, so the next focus opens the list without a new request
+            cancelSearch();
             setIsOpen(false);
             setActiveIndex(-1);
         }
-    }, [isOpen, suggestions, activeIndex, selectItem]);
+    }, [isOpen, suggestions, activeIndex, selectItem, cancelSearch]);
 
     const openDropdown = useCallback(() => {
-        if (isOpen || !isNotNullOrEmpty(inputValue)) {
+        if (isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
             return;
         }
 
@@ -227,32 +272,13 @@ export const useAutoComplete = ({
             return;
         }
 
-        if (isNullish(onSearch)) {
-            const filtered = filterStatic(inputValue);
-            setSuggestions(filtered);
-            setIsOpen(true);
-
-            return;
-        }
-
-        setIsInternalSearching(true);
-
-        Promise.resolve(onSearch(inputValue))
-            .then(results => {
-                setSuggestions(results.slice(0, maxSuggestions));
-                setIsOpen(true);
-            })
-            .finally(() => setIsInternalSearching(false));
-    }, [isOpen, inputValue, suggestions, filterStatic, onSearch, maxSuggestions]);
+        // The debounced search gets the text at the keystroke; this one starts at once
+        wantedQueryRef.current = inputValue;
+        search(inputValue);
+    }, [isOpen, isInternalSearching, inputValue, suggestions, search]);
 
     const handleBlur = useCallback(() => {
-        if (clearPendingRef.current) {
-            clearPendingRef.current = false;
-
-            return;
-        }
-
-        setSearchQuery(null);
+        cancelSearch();
         setIsOpen(false);
         setActiveIndex(-1);
 
@@ -298,7 +324,7 @@ export const useAutoComplete = ({
             onSelect?.(undefined);
         }
 
-    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect]);
+    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, cancelSearch]);
 
     const onDocumentClick = useCallback((event: MouseEvent) => {
         if (!isOpen) {
@@ -314,10 +340,6 @@ export const useAutoComplete = ({
     useEventListener("click", onDocumentClick, document);
 
     const showClearButton = clearable && isNotNullish(selectedItem) && !isSearching && !loading;
-
-    const setClearPending = useCallback(() => {
-        clearPendingRef.current = true;
-    }, []);
 
     return {
         inputId,
@@ -337,6 +359,5 @@ export const useAutoComplete = ({
         handleClear,
         openDropdown,
         selectItem,
-        setClearPending,
     };
 };

@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+﻿import { FC, useRef, useState } from "react";
 
 import ImageViewer from "@bodynarf/react.components/components/imageViewer";
 import Menu from "@bodynarf/react.components/components/menu";
@@ -54,7 +54,22 @@ const ImageViewerAndMenuExamples: FC = () => {
     const [singleOpen,  setSingleOpen]  = useState(false);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [initIndex,   setInitIndex]   = useState(0);
+    const [gallery,     setGallery]     = useState(GALLERY);
     const [activeItem,  setActiveItem]  = useState("dashboard");
+    const shrinkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    const closeGallery = () => {
+        clearTimeout(shrinkTimer.current);
+        setGalleryOpen(false);
+        setGallery(GALLERY);
+    };
+
+    // The third image is gone while the viewer shows it
+    const openShrinkingGallery = () => {
+        setInitIndex(2);
+        setGalleryOpen(true);
+        shrinkTimer.current = setTimeout(() => setGallery(GALLERY.slice(0, 2)), 1500);
+    };
 
     return (
         <section className="section">
@@ -82,7 +97,7 @@ const ImageViewerAndMenuExamples: FC = () => {
                     <p className="subtitle is-5">Gallery (3 images)</p>
                     <p className="help mb-4">Click a thumbnail to open the viewer at that image.</p>
                     <div className="is-flex" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
-                        {GALLERY.map((img, idx) => (
+                        {gallery.map((img, idx) => (
                             <img
                                 key={idx}
                                 src={img.src}
@@ -92,11 +107,24 @@ const ImageViewerAndMenuExamples: FC = () => {
                             />
                         ))}
                     </div>
+                    <div className="buttons mt-4">
+                        <button type="button" className="button is-light" onClick={() => { setInitIndex(5); setGalleryOpen(true); }}>
+                            Open at index 5
+                        </button>
+                        <button type="button" className="button is-light" onClick={openShrinkingGallery}>
+                            Remove the last image while open
+                        </button>
+                    </div>
+                    <p className="help">
+                        An <code>initialIndex</code> beyond the list and a list that grows shorter while the viewer
+                        is open both show the last image that is left: the second button removes an image
+                        1.5&nbsp;s after the opening.
+                    </p>
                     <ImageViewer
-                        images={GALLERY}
+                        images={gallery}
                         visible={galleryOpen}
                         initialIndex={initIndex}
-                        onClose={() => setGalleryOpen(false)}
+                        onClose={closeGallery}
                     />
                 </div>
 

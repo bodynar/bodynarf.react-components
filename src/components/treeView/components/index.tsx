@@ -5,6 +5,7 @@ import { getClassName, isNotNullish } from "@bodynarf/utils";
 import CheckBox from "@bbr/components/primitives/checkbox";
 
 import { Icon, TreeNode, TreeViewCheckboxConfig } from "../..";
+import { getTreeNodeDomId } from "../utils";
 
 // ─── Aggregate checkbox state ─────────────────────────────────────────────────
 
@@ -66,6 +67,9 @@ type TreeNodeItemProps = {
     /** The depth of the node in the tree */
     depth: number;
 
+    /** Prefix of the DOM `id` of the node row, one per tree instance */
+    idPrefix: string;
+
     /** Set of expanded node IDs */
     expandedIds: Set<string>;
 
@@ -89,12 +93,16 @@ type TreeNodeItemProps = {
 
     /** Called with (id, shiftKey) */
     onSelect: (id: string, shiftKey: boolean) => void;
+
+    /** Called with the node id when its checkbox receives focus */
+    onFocusNode: (id: string) => void;
 };
 
 /** Renders a single tree node with its children */
 const TreeNodeItem: FC<TreeNodeItemProps> = ({
     node,
     depth,
+    idPrefix,
     expandedIds,
     selectedIds,
     focusedId,
@@ -103,6 +111,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
     checkboxConfig,
     onToggleExpand,
     onSelect,
+    onFocusNode,
 }) => {
     const isExpanded = expandedIds.has(node.id);
     const isSelected = selectedIds.has(node.id);
@@ -152,6 +161,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
             <div
                 className={rowClassName}
                 onClick={handleRowClick}
+                id={getTreeNodeDomId(idPrefix, node.id)}
                 style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
             >
                 {/* Expand toggle */}
@@ -174,6 +184,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
                 {useCheckboxes ? (
                     <span
                         onClick={e => e.stopPropagation()}
+                        onFocus={() => onFocusNode(node.id)}
                         className="bbr-tree-view__checkbox-wrapper"
                     >
                         <CheckBox
@@ -213,11 +224,13 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
 
                             node={child}
                             depth={depth + 1}
+                            idPrefix={idPrefix}
                             onSelect={onSelect}
                             focusedId={focusedId}
                             expandedIds={expandedIds}
                             selectedIds={selectedIds}
                             multiSelect={multiSelect}
+                            onFocusNode={onFocusNode}
                             checkboxConfig={checkboxConfig}
                             showCheckboxes={showCheckboxes}
                             onToggleExpand={onToggleExpand}

@@ -10,6 +10,12 @@ import "./style.scss";
 
 import { ImageViewerProps } from "..";
 
+/**
+ * Index of the image to show. `initialIndex` can point outside the list, and the list can grow shorter
+ * while the viewer is open
+ */
+const fitIndex = (index: number, length: number): number => Math.min(Math.max(index, 0), length - 1);
+
 /** Lightbox-style image viewer with gallery navigation */
 const ImageViewer: FC<ImageViewerProps> = ({
     images,
@@ -22,11 +28,11 @@ const ImageViewer: FC<ImageViewerProps> = ({
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
     const prev = useCallback(() => {
-        setCurrentIndex(i => (i - 1 + images.length) % images.length);
+        setCurrentIndex(i => (fitIndex(i, images.length) - 1 + images.length) % images.length);
     }, [images.length]);
 
     const next = useCallback(() => {
-        setCurrentIndex(i => (i + 1) % images.length);
+        setCurrentIndex(i => (fitIndex(i, images.length) + 1) % images.length);
     }, [images.length]);
 
     const onKeyDown = useCallback((e: globalThis.KeyboardEvent) => {
@@ -60,7 +66,8 @@ const ImageViewer: FC<ImageViewerProps> = ({
         return null;
     }
 
-    const image = images[currentIndex];
+    const index = fitIndex(currentIndex, images.length);
+    const image = images[index];
     const dataAttributes = mapDataAttributes(data);
 
     const elClassName = getClassName([
@@ -130,7 +137,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
                 {/* Counter */}
                 {hasMultiple ? (
                     <div className="bbr-image-viewer__counter">
-                        {currentIndex + 1}
+                        {index + 1}
                         {' '}
                         /
                         {' '}

@@ -80,11 +80,9 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
             data-dropdown-id={rootId}
         >
             <Checkbox
-                key={item.id + selected}
-
                 {...checkboxConfig}
 
-                defaultValue={selected}
+                checked={selected}
                 onValueChange={onChecked}
                 label={{ caption: item.displayValue }}
             />
@@ -140,11 +138,9 @@ const MultiselectItemWithIcon: FC<MultiselectItemProps> = ({
                 className={listItemClassName}
             >
                 <Checkbox
-                    key={item.id + selected}
-
                     {...checkboxConfig}
 
-                    defaultValue={selected}
+                    checked={selected}
                     onValueChange={onChecked}
                     className={checkboxClassName}
                 />
@@ -166,11 +162,9 @@ const MultiselectItemWithIcon: FC<MultiselectItemProps> = ({
             className={listItemClassName}
         >
             <Checkbox
-                key={item.id + selected}
-
                 {...checkboxConfig}
 
-                defaultValue={selected}
+                checked={selected}
                 onValueChange={onChecked}
                 className={checkboxClassName}
             />

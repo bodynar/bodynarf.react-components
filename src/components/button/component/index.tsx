@@ -1,24 +1,26 @@
 /* eslint-disable react/destructuring-assignment */
 import { FC } from "react";
 
-import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { getSizeClassName } from "@bbr/utils";
+import { getSizeClassName, warnInDevelopment } from "@bbr/utils";
 
 import "./style.scss";
 
-import { ButtonProps } from "..";
+import { ButtonContentRequirement, ButtonProps } from "..";
 
 import ButtonWithIcon from "../components/buttonWithIcon";
 import SimpleButton from "../components/simpleButton";
 
 /**
- * Button component
- * @throws Caption is not defined and icon configuration is not defined at the same time
+ * Button view: requires `caption` or `icon`, an empty one renders nothing
+ * @see Button
  */
-const Button: FC<ButtonProps> = (props) => {
+const ButtonView: FC<ButtonProps> = (props) => {
     if (isNullOrEmpty(props.caption) && isNullish(props.icon)) {
-        throw new Error("No button content provided.");
+        warnInDevelopment("[Button] No content provided: set caption or icon");
+
+        return null;
     }
 
     const {
@@ -63,5 +65,14 @@ const Button: FC<ButtonProps> = (props) => {
         );
     }
 };
+
+/**
+ * Button component
+ *
+ * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
+ * A props object without both renders nothing and warns in development
+ */
+const Button = <TProps extends ButtonProps>(props: TProps & ButtonContentRequirement<TProps>) =>
+    ButtonView(props);
 
 export default Button;

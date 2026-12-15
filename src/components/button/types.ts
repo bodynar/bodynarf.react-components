@@ -6,6 +6,7 @@ import {
     ElementIcon,
     ElementWithIcon,
     OutlinedElement,
+    RequireContent,
     RoundedElement,
     SizableElement,
 } from "@bbr/types";
@@ -25,7 +26,10 @@ export type ButtonProps =
         /** Style */
         style: ButtonStyle;
 
-        /** Button displaying text */
+        /**
+         * Button displaying text.
+         * Either `caption` or `icon` must be set
+         */
         caption?: string;
 
         /** Is button uses light version of color  */
@@ -44,6 +48,17 @@ export type ButtonProps =
          */
         static?: boolean;
     };
+
+/** Content that must be set when the button props are written inline in JSX */
+export type ButtonContent =
+    | { caption: string }
+    | { icon: ElementIcon };
+
+/**
+ * Requires {@link ButtonContent} for the props written inline in JSX.
+ * Props objects typed as {@link ButtonProps} are checked at runtime
+ */
+export type ButtonContentRequirement<TProps> = RequireContent<TProps, "caption" | "icon", ButtonContent>;
 
 /** Simple button props type */
 export type SimpleButtonProps = Omit<ButtonProps, "className"> & {
