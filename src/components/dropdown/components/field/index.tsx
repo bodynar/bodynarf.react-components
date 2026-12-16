@@ -248,11 +248,12 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         setPendingFocus(null);
     }, [isListVisible, pendingFocus, listRef]);
 
-    useComponentOutsideClick(
-        `[data-dropdown-id="${id}"]`, isListVisible,
-        closeList,
-        hideOnOuterClick,
-    );
+    useComponentOutsideClick({
+        selector: `[data-dropdown-id="${id}"]`,
+        enabled: isListVisible,
+        onOutsideClick: closeList,
+        listening: hideOnOuterClick,
+    });
 
     const listboxId = `${id}-listbox`;
 

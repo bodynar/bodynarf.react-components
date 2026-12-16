@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { ComponentProps, useCallback, useEffect, useRef, useState } from "react";
 
 import { isNotNullish } from "@bodynarf/utils";
-import { SortColumn } from "@bbr/components/table";
-import { ElementRef } from "./useElementRef";
+
+// Types only: a value import would make the hooks and the components import each other
+import type { ComplexTable, SortColumn } from "@bbr/components";
 
 /** Default page size */
 const DEFAULT_PAGE_SIZE = 30;
@@ -44,10 +45,31 @@ export type UseComplexTableOptions = {
 
     /**
      * Callback invoked after a page has successfully loaded (page change, search, or sort).
-     * When provided, replaces the default scroll-to-top behavior.
+     * When provided, replaces the default scroll-to-top behavior
      */
     afterPageLoad?: () => void;
+
+    /**
+     * Handler of a failed `loadPage`. Receives the error the promise was rejected with.
+     * A request superseded by a newer one is not reported
+     */
+    onError?: (error: unknown) => void;
 };
+
+/** Props of `ComplexTable` that the hook gives ready to spread onto the table */
+type UseComplexTableProps = Pick<
+    ComponentProps<typeof ComplexTable>,
+    | "containerRef"
+    | "pagesCount"
+    | "currentPage"
+    | "hasActiveSearch"
+    | "loading"
+    | "currentSortColumn"
+    | "onPageChange"
+    | "onSearch"
+    | "onSortChange"
+    | "onSelectionChange"
+>;
 
 /** Result of the `useComplexTable` hook */
 export type UseComplexTableResult = {
@@ -55,37 +77,22 @@ export type UseComplexTableResult = {
     selectedRows: Array<string>;
 
     /** Props to spread onto `ComplexTable` */
-    tableProps: {
-        /** Reference to the table container for scroll management */
-        containerRef: ElementRef<HTMLDivElement>;
+    tableProps: UseComplexTableProps;
 
-        /** Total number of pages */
-        pagesCount: number;
+    /**
+     * Error of the last failed `loadPage`, `undefined` while none has failed and after a load has succeeded.
+     * The page, the search and the sorting stay as they were before the failed request
+     */
+    error: unknown;
+};
 
-        /** Current page */
-        currentPage: number;
+/** What the loaded page is filtered and ordered with */
+type ComplexTableFilter = {
+    /** Search query, `undefined` when there is none */
+    search?: string;
 
-        /** Whether an active search query is present */
-        hasActiveSearch: boolean;
-
-        /** Data loading flag */
-        loading: boolean;
-
-        /** Current sort column */
-        currentSortColumn?: SortColumn;
-
-        /** Page change handler */
-        onPageChange: (page: number) => void;
-
-        /** Search handler */
-        onSearch: (query: string) => void;
-
-        /** Sort change handler */
-        onSortChange: (sortColumn?: SortColumn) => void;
-
-        /** Selection change handler */
-        onSelectionChange: (selectedIds: Array<string>) => void;
-    };
+    /** Current sort, `undefined` when there is none */
+    sort?: SortColumn;
 };
 
 /**
@@ -96,7 +103,7 @@ export type UseComplexTableResult = {
  *
  * @example
  * ```tsx
- * const { tableProps, selectedIds } = useComplexTable({
+ * const { tableProps, selectedRows, error } = useComplexTable({
  *     totalCount: agents.totalCount,
  *     loadPage: async (params) => {
  *         const result = await api.getItems(params);
@@ -118,10 +125,12 @@ export function useComplexTable({
     totalCount,
     pageSize = DEFAULT_PAGE_SIZE,
     afterPageLoad,
+    onError,
 }: UseComplexTableOptions): UseComplexTableResult {
     const [total, setTotal] = useState(totalCount);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<unknown>();
     const [search, setSearch] = useState<string | undefined>();
     const [sort, setSort] = useState<SortColumn | undefined>();
     const [selectedIds, setSelectedIds] = useState<Array<string>>([]);
@@ -134,26 +143,31 @@ export function useComplexTable({
     const searchRef = useRef(search);
     const sortRef = useRef(sort);
     const afterPageLoadRef = useRef(afterPageLoad);
+    const onErrorRef = useRef(onError);
 
     searchRef.current = search;
     sortRef.current = sort;
     afterPageLoadRef.current = afterPageLoad;
+    onErrorRef.current = onError;
 
     const scrollToTop = useCallback(() => {
         tableContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, []);
 
-    const handleLoadPage = useCallback(async (page: number): Promise<void> => {
+    /** Loads one page and applies what it has returned; a request superseded by a newer one is ignored */
+    const load = useCallback(async (page: number, { search, sort }: ComplexTableFilter): Promise<void> => {
         const requestId = ++requestIdRef.current;
+
         setLoading(true);
+        setError(undefined);
 
         try {
             const newTotal = await loadPage({
                 offset: (page - 1) * pageSize,
                 limit: pageSize,
-                search: searchRef.current,
-                sortBy: sortRef.current?.columnName,
-                sortOrder: sortRef.current ? (sortRef.current.ascending ? "asc" : "desc") : undefined,
+                search,
+                sortBy: sort?.columnName,
+                sortOrder: sort ? (sort.ascending ? "asc" : "desc") : undefined,
             });
 
             if (requestId !== requestIdRef.current) {
@@ -163,12 +177,19 @@ export function useComplexTable({
             const lastPage = Math.max(1, Math.ceil(newTotal / pageSize));
 
             if (page > lastPage) {
-                return handleLoadPageRef.current(lastPage);
+                return loadRef.current(lastPage, { search, sort });
             }
 
             setTotal(newTotal);
             setCurrentPage(page);
             (afterPageLoadRef.current ?? scrollToTop)();
+        } catch (reason) {
+            if (requestId !== requestIdRef.current) {
+                return;
+            }
+
+            setError(reason);
+            onErrorRef.current?.(reason);
         } finally {
             if (requestId === requestIdRef.current) {
                 setLoading(false);
@@ -178,11 +199,11 @@ export function useComplexTable({
 
     const currentPageRef = useRef(currentPage);
     const pageSizeRef = useRef(pageSize);
-    const handleLoadPageRef = useRef(handleLoadPage);
+    const loadRef = useRef(load);
 
     currentPageRef.current = currentPage;
     pageSizeRef.current = pageSize;
-    handleLoadPageRef.current = handleLoadPage;
+    loadRef.current = load;
 
     useEffect(() => {
         setTotal(totalCount);
@@ -191,68 +212,25 @@ export function useComplexTable({
 
         if (currentPageRef.current > lastPage) {
             setCurrentPage(lastPage);
-            handleLoadPageRef.current(lastPage);
+            loadRef.current(lastPage, { search: searchRef.current, sort: sortRef.current });
         }
     }, [totalCount]);
 
-    const onSearch = useCallback((query: string) => {
+    const onPageChange = useCallback((page: number): void => {
+        load(page, { search: searchRef.current, sort: sortRef.current });
+    }, [load]);
+
+    const onSearch = useCallback((query: string): void => {
         const searchValue = query.length > 0 ? query : undefined;
-        const requestId = ++requestIdRef.current;
 
         setSearch(searchValue);
-        setLoading(true);
+        load(1, { search: searchValue, sort: sortRef.current });
+    }, [load]);
 
-        loadPage({
-            offset: 0,
-            limit: pageSize,
-            search: searchValue,
-            sortBy: sortRef.current?.columnName,
-            sortOrder: sortRef.current ? (sortRef.current.ascending ? "asc" : "desc") : undefined
-        })
-            .then(newTotal => {
-                if (requestId !== requestIdRef.current) {
-                    return;
-                }
-
-                setTotal(newTotal);
-                setCurrentPage(1);
-                (afterPageLoadRef.current ?? scrollToTop)();
-            })
-            .finally(() => {
-                if (requestId === requestIdRef.current) {
-                    setLoading(false);
-                }
-            });
-    }, [loadPage, pageSize, scrollToTop]);
-
-    const onSortChange = useCallback((sortColumn?: SortColumn) => {
-        const requestId = ++requestIdRef.current;
-
+    const onSortChange = useCallback((sortColumn?: SortColumn): void => {
         setSort(sortColumn);
-        setLoading(true);
-
-        loadPage({
-            offset: 0,
-            limit: pageSize,
-            search: searchRef.current,
-            sortBy: sortColumn?.columnName,
-            sortOrder: sortColumn ? (sortColumn.ascending ? "asc" : "desc") : undefined
-        })
-            .then(newTotal => {
-                if (requestId !== requestIdRef.current) {
-                    return;
-                }
-
-                setTotal(newTotal);
-                setCurrentPage(1);
-                (afterPageLoadRef.current ?? scrollToTop)();
-            })
-            .finally(() => {
-                if (requestId === requestIdRef.current) {
-                    setLoading(false);
-                }
-            });
-    }, [loadPage, pageSize, scrollToTop]);
+        load(1, { search: searchRef.current, sort: sortColumn });
+    }, [load]);
 
     const onSelectionChange = useCallback((ids: Array<string>) => {
         setSelectedIds(ids);
@@ -260,13 +238,14 @@ export function useComplexTable({
 
     return {
         selectedRows: selectedIds,
+        error,
         tableProps: {
             containerRef: tableContainerRef,
             pagesCount,
             currentPage,
             hasActiveSearch: isNotNullish(search),
             loading,
-            onPageChange: handleLoadPage,
+            onPageChange,
             onSearch,
             onSortChange,
             onSelectionChange,

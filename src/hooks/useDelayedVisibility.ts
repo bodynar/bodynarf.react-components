@@ -63,16 +63,14 @@ export const useDelayedVisibility = (
     }, [clearTimers, onChange]);
 
     const scheduleHide = useCallback(() => {
-        if (closeTimerRef.current !== null) {
-            clearTimeout(closeTimerRef.current);
-        }
+        clearTimers();
 
         if (closeDelay > 0) {
             closeTimerRef.current = setTimeout(hide, closeDelay);
         } else {
             hide();
         }
-    }, [closeDelay, hide]);
+    }, [clearTimers, closeDelay, hide]);
 
     /** Cancels a pending `show` or `scheduleHide`: the visibility stays as it is */
     const cancel = useCallback(() => clearTimers(), [clearTimers]);

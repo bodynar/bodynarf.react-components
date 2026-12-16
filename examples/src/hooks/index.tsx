@@ -490,7 +490,7 @@ const PAGE_SIZES: Array<number> = [3, 5, 8];
 
 const PaginationDemo: FC = () => {
     const [pageSize, setPageSize] = useState(3);
-    const [{ currentPage, pagesCount, onPageChange }, paginate] = usePagination(
+    const [{ currentPage, pagesCount, onPageChange }, paginate] = usePagination<string>(
         PAGINATION_ITEMS.length,
         pageSize,
         2,
@@ -503,7 +503,8 @@ const PaginationDemo: FC = () => {
                 Keeps the current page of a list and slices the data for it. The list starts at page 2
                 (<code>initPage</code>): the doubled mount of StrictMode (this app runs in it) does not reset
                 it to the first page. The page size is passed as a dependency, so its change returns the list
-                to the first page.
+                to the first page. When the list becomes shorter, a page that no longer exists is replaced
+                with the last existing one.
             </p>
             <div className="is-flex is-align-items-center is-flex-wrap-wrap" style={{ gap: "1rem" }}>
                 <Paginator
@@ -547,9 +548,18 @@ const HooksExamples: FC = () => {
 
     // useDebounceHandler — debounces a button click (no-arg async handler)
     const [reloaded, setReloaded] = useState(0);
-    const [canReload, debounceReload] = useDebounceHandler(
-        async () => { await new Promise<void>(r => setTimeout(r, 800)); setReloaded(n => n + 1); },
-        3
+    const [failReload, setFailReload] = useState(false);
+    const [canReload, debounceReload, reloadError] = useDebounceHandler(
+        async () => {
+            await new Promise<void>(r => setTimeout(r, 800));
+
+            if (failReload) {
+                throw new Error("The request has failed");
+            }
+
+            setReloaded(n => n + 1);
+        },
+        3000
     );
 
     // useTimeout — controlled via delay state
@@ -572,7 +582,12 @@ const HooksExamples: FC = () => {
 
     // useComponentOutsideClick — uses a CSS selector
     const [dropOpen, setDropOpen] = useState(false);
-    useComponentOutsideClick(".bbr-drop-demo", dropOpen, () => setDropOpen(false), true);
+    useComponentOutsideClick({
+        selector: ".bbr-drop-demo",
+        enabled: dropOpen,
+        onOutsideClick: () => setDropOpen(false),
+        listening: true,
+    });
 
     // useEventListener — listens on window by default
     const [lastKey, setLastKey] = useState("(press a key)");
@@ -655,8 +670,10 @@ const HooksExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">useDebounceHandler (3 s cooldown)</p>
                     <p className="help mb-3">
-                        The button triggers an async action and then enters a 3-second cooldown.
-                        Returns <code>[canFire, debouncedHandler]</code>.
+                        The button runs an async action and then enters a 3-second cooldown
+                        (<code>debounceTime</code> is in milliseconds). A click made while the action is running
+                        or during the cooldown is ignored. Returns <code>[canFire, debouncedHandler, error]</code>:
+                        when the action fails, there is no cooldown and the error comes in the third element.
                     </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                         <button
@@ -665,10 +682,21 @@ const HooksExamples: FC = () => {
                             disabled={!canReload}
                             onClick={debounceReload}
                         >
-                            {canReload ? "Reload data" : "Cooling down..."}
+                            {!canReload ? "Running..." : "Reload data"}
                         </button>
+                        <label className="checkbox is-size-7">
+                            <input
+                                type="checkbox"
+                                checked={failReload}
+                                onChange={e => setFailReload(e.target.checked)}
+                            />
+                            {" "}fail the request
+                        </label>
                         <span className="is-size-7 has-text-grey">Fired: <strong>{reloaded}</strong> time(s)</span>
                     </div>
+                    {reloadError !== undefined && (
+                        <p className="help has-text-danger mt-2">Error: {(reloadError as Error).message}</p>
+                    )}
                 </div>
 
                 {/* useTimeout */}
@@ -713,6 +741,7 @@ const HooksExamples: FC = () => {
                         Persisted under <code>bbr-example-name</code>. Refresh the page to see it survive.
                         A missing or corrupted record gives the initial value; <code>setValue(undefined)</code>{" "}
                         removes the record. On the server the hook returns the initial value and stores nothing.
+                        A change made in another tab of this browser is picked up here.
                     </p>
                     <input
                         className="input is-small"
@@ -817,7 +846,10 @@ const HooksExamples: FC = () => {
                 {/* useKeyPress */}
                 <div className="box">
                     <p className="subtitle is-5">useKeyPress</p>
-                    <p className="help mb-3">Detects if the Escape key is currently held down.</p>
+                    <p className="help mb-3">
+                        Detects if the Escape key is currently held down. Hold it and switch the window with
+                        <kbd>Alt</kbd>+<kbd>Tab</kbd>: the key counts as released once the window has lost the focus.
+                    </p>
                     <p>
                         Escape pressed:{" "}
                         <span className={`tag ${isEscPressed ? "is-danger" : "is-light"}`}>
@@ -912,7 +944,9 @@ const HooksExamples: FC = () => {
                         Keeps the state of <code>ComplexTable</code> with the data loaded page by page: the
                         page, the search, the sorting and the selected rows. Pass <code>loadPage</code> that
                         returns the total count of items, spread the returned <code>tableProps</code> onto the
-                        table and read <code>selectedRows</code>. The ComplexTable page uses it with its tables.
+                        table and read <code>selectedRows</code>. A failed <code>loadPage</code> is reported
+                        through the <code>onError</code> option and the <code>error</code> field of the result.
+                        The ComplexTable page uses it with its tables.
                     </p>
                 </div>
             </div>

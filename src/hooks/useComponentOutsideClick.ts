@@ -1,30 +1,52 @@
-import { DependencyList, useCallback, useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-import { isNull, ActionFn } from "@bodynarf/utils";
+import { ActionFn, isNull } from "@bodynarf/utils";
 
 const outsideClickEvents: Array<keyof DocumentEventMap> = ["pointerdown", "click"];
 
+/** Parameters of {@link useComponentOutsideClick} */
+export type UseComponentOutsideClickParams = {
+    /** CSS selector of the component: a press inside an element that matches it is not an outside one */
+    selector: string;
+
+    /** Whether an outside press must be handled now, for example while the component is open. Works only while `listening` is `true` */
+    enabled: boolean;
+
+    /**
+     * Whether the presses on the page are listened to at all
+     * @default false
+     */
+    listening?: boolean;
+
+    /** Handler of an outside press */
+    onOutsideClick: ActionFn;
+};
+
 /**
- * Subscribe to component outside click
+ * Calls `onOutsideClick` on a press outside of the component
  * Listens to `pointerdown` in the capture phase, so an inner handler that stops the propagation
  * of the click does not hide the fact that the press happened outside the component.
  * A click without a pointer (Enter or Space on a focused element) is caught by the `click` event
- * @param selector Component root selector
- * @param clickHandleCondition Condition to handle document click
- * @param clickHandleChange Handler of outside component click
- * @param clickListenCondition Condition to start listening document clicks
- * @param dependencies Additional dependencies to update hook
+ * @param params Selector, flags and the handler
  */
 export const useComponentOutsideClick = (
-    selector: string,
-    clickHandleCondition: boolean,
-    clickHandleChange: ActionFn,
-    clickListenCondition = false,
-    dependencies: DependencyList = []
+    { selector, enabled, listening = false, onOutsideClick }: UseComponentOutsideClickParams
 ): void => {
-    const onDocumentClick = useCallback(
-        (event: Event): void => {
-            if (!clickHandleCondition) {
+    const paramsRef = useRef({ selector, enabled, onOutsideClick });
+
+    useEffect(() => {
+        paramsRef.current = { selector, enabled, onOutsideClick };
+    }, [selector, enabled, onOutsideClick]);
+
+    useEffect(() => {
+        if (!listening) {
+            return undefined;
+        }
+
+        const onDocumentPress = (event: Event): void => {
+            const { selector, enabled, onOutsideClick } = paramsRef.current;
+
+            if (!enabled) {
                 return;
             }
 
@@ -51,22 +73,16 @@ export const useComponentOutsideClick = (
                 target.closest(selector);
 
             if (isNull(relatedComponent)) {
-                clickHandleChange();
+                onOutsideClick();
             }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [clickHandleCondition, selector, clickHandleChange, dependencies]);
+        };
 
-    useEffect(() => {
-        if (clickListenCondition) {
-            outsideClickEvents.forEach(event =>
-                document.addEventListener(event, onDocumentClick, true)
-            );
+        outsideClickEvents.forEach(event =>
+            document.addEventListener(event, onDocumentPress, true)
+        );
 
-            return (): void => outsideClickEvents.forEach(event =>
-                document.removeEventListener(event, onDocumentClick, true)
-            );
-        }
-
-        return () => { };
-    }, [clickListenCondition, onDocumentClick]);
+        return (): void => outsideClickEvents.forEach(event =>
+            document.removeEventListener(event, onDocumentPress, true)
+        );
+    }, [listening]);
 };

@@ -211,7 +211,12 @@ const ContextMenu: FC<ContextMenuProps> = ({
         return () => document.removeEventListener("scroll", onScroll, true);
     }, [anchorPoint, close, menuRef]);
 
-    useComponentOutsideClick(menuSelector, !isNullish(anchorPoint), close, !isNullish(anchorPoint));
+    useComponentOutsideClick({
+        selector: menuSelector,
+        enabled: !isNullish(anchorPoint),
+        onOutsideClick: close,
+        listening: !isNullish(anchorPoint),
+    });
 
     const handleContextMenu = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
         if (disabled) {

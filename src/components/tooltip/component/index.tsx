@@ -93,7 +93,12 @@ const Tooltip: FC<TooltipProps> = ({
         offset: tooltipOffset,
     });
 
-    useComponentOutsideClick(`#${wrapperId}, #${contentId}`, visible && closeOn === TooltipCloseOn.OutsideClick, hide, true);
+    useComponentOutsideClick({
+        selector: `#${wrapperId}, #${contentId}`,
+        enabled: visible && closeOn === TooltipCloseOn.OutsideClick,
+        onOutsideClick: hide,
+        listening: true,
+    });
 
     useTimeout(hide, visible && isNotNullish(lifetime) ? lifetime : null);
 

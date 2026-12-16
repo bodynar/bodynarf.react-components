@@ -1,12 +1,17 @@
 import { isNullish, isUndefined } from "@bodynarf/utils";
 
+import { warnInDevelopment } from "@bbr/utils";
+
+/** Kind of the web storage: `localStorage` or `sessionStorage` */
+export type WebStorageKind = "local" | "session";
+
 /**
  * Storage instance by kind, or `undefined` when there is none: on the server
  * or when the browser blocks the storage for the page
  *
  * @param kind - `local` or `session`
  */
-export const getWebStorage = (kind: "local" | "session"): Storage | undefined => {
+export const getWebStorage = (kind: WebStorageKind): Storage | undefined => {
     if (typeof window === "undefined") {
         return undefined;
     }
@@ -44,6 +49,7 @@ export const readStoredValue = <T>(storage: Storage | undefined, key: string, in
 /**
  * Save a JSON record to the web storage.
  * A value without a JSON form (`undefined`) removes the record instead of storing the string `"undefined"`.
+ * When the storage is full or blocked, the value is not saved and a warning is written in development
  *
  * @template T - Type of the stored value
  * @param storage - Storage instance or `undefined` when there is none (server side rendering)
@@ -57,11 +63,14 @@ export const storeValue = <T>(storage: Storage | undefined, key: string, value: 
 
     const record = JSON.stringify(value);
 
-    if (isUndefined(record)) {
-        storage.removeItem(key);
-
-        return;
+    try {
+        if (isUndefined(record)) {
+            storage.removeItem(key);
+        } else {
+            storage.setItem(key, record);
+        }
+    } catch {
+        // The storage is full or blocked for the page: the value stays in the state of the component only
+        warnInDevelopment(`[Storage] The record "${key}" is not saved: the storage is full or blocked`);
     }
-
-    storage.setItem(key, record);
 };

@@ -11,8 +11,8 @@ const PaginatorExamples: FC = () => {
     const [page3, setPage3] = useState(1);
     const [page4, setPage4] = useState(1);
 
-    const [state, paginate] = usePagination(ITEMS_100.length, 10);
-    const currentItems = paginate(ITEMS_100) as string[];
+    const [state, paginate] = usePagination<string>(ITEMS_100.length, 10);
+    const currentItems = paginate(ITEMS_100);
 
     return (
         <section className="section">

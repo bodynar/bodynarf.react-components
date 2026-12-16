@@ -1,6 +1,4 @@
-import { useState } from "react";
-
-import { getWebStorage, readStoredValue, storeValue } from "./utils/storage";
+import { useWebStorage } from "./utils/useWebStorage";
 
 /**
  * Stores state in `sessionStorage` and keeps it in sync.
@@ -16,15 +14,5 @@ import { getWebStorage, readStoredValue, storeValue } from "./utils/storage";
  * @example
  * const [step, setStep] = useSessionStorage("wizard-step", 0);
  */
-export const useSessionStorage = <T>(key: string, initial: T) => {
-    const [value, setValue] = useState<T>(() =>
-        readStoredValue(getWebStorage("session"), key, initial)
-    );
-
-    const setStoredValue = (newValue: T) => {
-        setValue(newValue);
-        storeValue(getWebStorage("session"), key, newValue);
-    };
-
-    return [value, setStoredValue] as const;
-};
+export const useSessionStorage = <T>(key: string, initial: T) =>
+    useWebStorage<T>("session", key, initial);

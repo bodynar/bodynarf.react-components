@@ -120,7 +120,12 @@ const Popover: FC<PopoverProps> & {
         offset: panelOffset,
     });
 
-    useComponentOutsideClick(`#${wrapperId}, #${panelId}`, visible, hide, hideOnOuterClick);
+    useComponentOutsideClick({
+        selector: `#${wrapperId}, #${panelId}`,
+        enabled: visible,
+        onOutsideClick: hide,
+        listening: hideOnOuterClick,
+    });
 
     const isInside = useCallback(
         (element: EventTarget | null): boolean =>

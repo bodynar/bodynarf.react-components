@@ -1,4 +1,4 @@
-import { DependencyList, useCallback, useMemo, useState } from "react";
+import { DependencyList, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useUpdateEffect } from "./useUpdateEffect";
 
@@ -19,24 +19,28 @@ const defaultPageSize: number = 30;
 
 /**
  * Hook to pagination state, return hooked values and handler for pagination
+ * When the data becomes shorter, the page that has become out of range is replaced with the last existing one
+ * @template T - Type of the list items
  * @param length Pagination items count
  * @param size Page size. Default is 30
  * @param initPage Initial page. Default is 1
  * @param dependencies List of dependencies. On any dependency update current page will be set to 1
  * @returns Pair of hook-stored state and handler for slicing current page items
+ * @example
+ * const [{ currentPage, pagesCount, onPageChange }, paginate] = usePagination<string>(items.length, 10);
  */
-export const usePagination = (
+export const usePagination = <T = unknown>(
     length: number,
     size: number = defaultPageSize,
     initPage: number = 1,
     dependencies: DependencyList = []
-): [PaginationState, (data: Array<unknown>) => Array<unknown>] => {
+): [PaginationState, (data: Array<T>) => Array<T>] => {
     const [currentPage, setCurrentPage] = useState(initPage);
     const count = useMemo(() => Math.ceil(length / size), [size, length]);
     const onChange = useCallback((page: number) => setCurrentPage(page), [setCurrentPage]);
 
     const paginate = useCallback(
-        (data: Array<unknown>): Array<unknown> => {
+        (data: Array<T>): Array<T> => {
             const limit = size;
             const offset = (currentPage - 1) * size;
 
@@ -50,6 +54,10 @@ export const usePagination = (
         pagesCount: count,
         onPageChange: onChange
     }), [currentPage, count, onChange]);
+
+    useEffect(() => {
+        setCurrentPage(page => Math.min(page, Math.max(1, count)));
+    }, [count]);
 
     useUpdateEffect(() => {
         setCurrentPage(1);
