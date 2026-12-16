@@ -3,6 +3,7 @@
 Full catalog of the components shipped with `@bodynarf/react.components`.
 Live demo of every component: https://bodynar.github.io/bodynarf.react-components/
 
+<!-- COMPONENTS.json:inputs -->
 ## Inputs
 
 Every field takes a stable `id` and `name`, `required`, and gives its `<input>` through `ref`. A hint and a validation message are linked to the field with `aria-describedby`.
@@ -23,6 +24,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **Text** — single line text input; controlled (`value`) or uncontrolled
  - **TimePicker** — time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM); `periodToggleLabel` names the AM/PM button, `columnLabels` name the columns of the picker
 
+<!-- COMPONENTS.json:buttons-and-menus -->
 ## Buttons and menus
 
  - **Button** — standard button with styles, sizes, icons and loading state; a loading or static button takes no click and keys, like a disabled one
@@ -36,6 +38,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **ActionBar** *(new in v1.16)* — floating panel with actions for selected items; `closeLabel` names the close (×) button
  - **Burger** *(new in v1.17)* — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button
 
+<!-- COMPONENTS.json:navigation -->
 ## Navigation
 
  - **Breadcrumbs** — navigation chain with separators and optional icons
@@ -46,6 +49,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **TableOfContents** *(new in v1.16)* — scrollspy contents list with smooth scrolling
  - **Dropdown** — select-like dropdown based on div elements & css *(requires icon)*
 
+<!-- COMPONENTS.json:overlays-and-feedback -->
 ## Overlays and feedback
 
 The overlays are drawn from a portal at the end of `body` and stacked: a key goes to the top overlay only.
@@ -61,6 +65,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **Notification** — toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region
  - **Toast** — lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button
 
+<!-- COMPONENTS.json:layout -->
 ## Layout
 
  - **Card** — Bulma card wrapper
@@ -90,6 +95,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - The gap of a `Toolbar` follows its `size`: `0.375rem` in `small`, `0.5rem` in `normal`, `0.75rem` in `medium`, `1rem` in `large`.
  - `Space` is sized with `h` and `w`: a named size (the size of Bulma with that name), a number of pixels or a CSS value.
 
+<!-- COMPONENTS.json:content-display -->
 ## Content display
 
  - **Icon** — Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`
@@ -114,6 +120,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **ImageViewer** — image with a fullscreen viewer
  - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again
 
+<!-- COMPONENTS.json:data-and-files -->
 ## Data and files
 
  - **Table** — table with sortable headers and multi-row selection
