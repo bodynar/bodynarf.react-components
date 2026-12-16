@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 
 import { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementColor, ElementFloatPosition, StylableElement } from "@bbr/types";
+import { BaseElementProps, ElementColor, HorizontalPosition, StylableElement } from "@bbr/types";
 
 /** Toast / Notification component props */
 export type ToastProps =
@@ -35,9 +35,9 @@ export type ToastProps =
         /**
          * Horizontal position of the toast on screen.
          * Applied only when `fixed` is `true`.
-         * @default ElementFloatPosition.Right
+         * @default HorizontalPosition.Right
          */
-        position?: ElementFloatPosition;
+        position?: HorizontalPosition;
 
         /**
          * Render toast in a fixed position overlay (top corner of viewport).

@@ -1,12 +1,11 @@
-import { FC, useCallback, useRef, useState } from "react";
+import { FC, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition, ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes, shouldOpenUpward, warnInDevelopment } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
-import { PopoverPosition } from "@bbr/components/popover";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -31,15 +30,6 @@ const SplitButton: FC<SplitButtonProps> = ({
 
     className, title, data,
 }) => {
-    const [isOpenUp, setIsOpenUp] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const onMenuToggle = useCallback((next: boolean) => {
-        if (next && containerRef.current) {
-            setIsOpenUp(shouldOpenUpward(containerRef.current, actions.length));
-        }
-    }, [actions.length]);
-
     const onPrimaryClick = useCallback(() => {
         if (disabled || isLoading) {
             return;
@@ -69,7 +59,7 @@ const SplitButton: FC<SplitButtonProps> = ({
     const buttonClassName = getClassName([
         "bbr-button",
         "button",
-        `is-${style}`,
+        getButtonStyleClassName(style),
         light ? "is-light" : "",
         sizeClass,
         outlined ? "is-outlined" : "",
@@ -81,7 +71,7 @@ const SplitButton: FC<SplitButtonProps> = ({
         "bbr-button",
         "button",
         "bbr-split-button__toggle",
-        `is-${style}`,
+        getButtonStyleClassName(style),
         light ? "is-light" : "",
         sizeClass,
         outlined ? "is-outlined" : "",
@@ -106,7 +96,6 @@ const SplitButton: FC<SplitButtonProps> = ({
             {...dataAttributes}
 
             title={title}
-            ref={containerRef}
             className={containerClassName}
         >
             <div className="bbr-split-button__buttons">
@@ -140,10 +129,7 @@ const SplitButton: FC<SplitButtonProps> = ({
                     items={menuItems}
                     disabled={disabled || isLoading}
 
-                    onToggle={onMenuToggle}
                     hideOnOuterClick={hideOnOuterClick}
-
-                    position={isOpenUp ? PopoverPosition.Top : PopoverPosition.Bottom}
 
                     trigger={
                         <button

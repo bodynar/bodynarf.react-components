@@ -3,7 +3,7 @@ import { FC } from "react";
 import { getClassName } from "@bodynarf/utils";
 
 import { ElementSize, FloatPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
@@ -31,7 +31,7 @@ const FloatButton: FC<FloatButtonProps> = ({
     const elClassName = getClassName([
         "bbr-float-button",
         "button",
-        `is-${style}`,
+        getButtonStyleClassName(style),
         getSizeClassName(size),
         `bbr-float-button--${position}`,
         caption ? "has-caption" : "",

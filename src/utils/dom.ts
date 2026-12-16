@@ -1,22 +1,24 @@
 import { HTMLAttributes, KeyboardEvent, KeyboardEventHandler, version as reactVersion } from "react";
 
 /**
- * Determines whether a dropdown list should open upward based on available viewport space.
+ * Whether the list opened under the element does not fit the viewport and there is more room
+ * above it.
  *
- * @param element - The trigger/container element (e.g. the dropdown wrapper)
- * @param itemCount - Number of items in the list (used to estimate list height)
- * @returns `true` if there is more space above the element than below
+ * The list must be shown when called: a hidden one has no height to measure. Without layout
+ * (server rendering, a test environment) the height is 0 and the list opens downward
+ *
+ * @param element - The element the list is opened under (e.g. the dropdown container)
+ * @param list - The list element
+ * @returns `true` if the list should open upward
  */
-export const shouldOpenUpward = (element: HTMLElement, itemCount: number): boolean => {
+export const shouldOpenUpward = (element: HTMLElement, list?: HTMLElement | null): boolean => {
     const rect = element.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
 
-    const estimatedHeight =
-        Math.min(itemCount, 8) * 33 // 33 = 21px item height + 12px padding, 8 - max items in list
-        + 20; // 16px - padding top-bottom + 4px margin-top
+    const listHeight = list?.offsetHeight ?? 0;
 
-    return spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+    return listHeight > 0 && spaceBelow < listHeight && spaceAbove > spaceBelow;
 };
 
 /** Params of {@link getClickableElementProps} */

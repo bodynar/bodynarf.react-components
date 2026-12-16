@@ -3,29 +3,41 @@ import { AriaAttributes } from "react";
 import { isNullish, isNotNullish } from "@bodynarf/utils";
 
 import { BaseInputElementProps, ElementColor, ValidationState, ValidationStatus } from "@bbr/types";
+import { getElementColorClassName } from "./styles";
 
 /**
- * Get className component prop based on current validation state and style
+ * Color the field is shown in: `Danger` or `Success` with the `Invalid` / `Valid` validation status,
+ * its own `style` color in any other case
  *
- * (!) Validation className has priority
- * @param style Element style
- * @param validationState Current validation state
- * @returns Style className
+ * @param style - Color of the field
+ * @param validationState - Current validation state
+ * @returns The color to show, or `undefined` when there is none
+ */
+export const getFieldColor = (
+    style?: ElementColor,
+    validationState?: ValidationState
+): ElementColor | undefined => {
+    if (isNullish(validationState) || validationState.status === ValidationStatus.None) {
+        return style;
+    }
+
+    return validationState.status === ValidationStatus.Invalid
+        ? ElementColor.Danger
+        : ElementColor.Success;
+};
+
+/**
+ * Get the color class name of a field: the class of {@link getFieldColor}.
+ * `Default` and an omitted color add no class, like in `getElementColorClassName`
+ *
+ * @param style - Color of the field
+ * @param validationState - Current validation state
+ * @returns Color class name
  */
 export const getStyleClassName = (
     style?: ElementColor,
     validationState?: ValidationState
-): string => {
-    if (isNullish(validationState) || validationState.status === ValidationStatus.None) {
-        return isNullish(style)
-            ? ""
-            : `is-${style}`;
-    }
-
-    return validationState.status === ValidationStatus.Invalid
-        ? "is-danger"
-        : "is-success";
-};
+): string => getElementColorClassName(getFieldColor(style, validationState));
 
 /** Identifier of the element with the hint and the validation messages of the field */
 export const getFieldHintId = (fieldId: string): string => `${fieldId}-hint`;

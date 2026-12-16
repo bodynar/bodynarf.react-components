@@ -1,6 +1,6 @@
 import { isNullish } from "@bodynarf/utils";
 
-import { ElementColor, ElementPosition, ElementSize } from "@bbr/types";
+import { ButtonStyle, ElementColor, ElementPosition, ElementSize } from "@bbr/types";
 
 /**
  * Map of element positions to their corresponding Bulma CSS class names.
@@ -122,6 +122,30 @@ export const getSizeClassName = (size?: ElementSize, skipValue?: ElementSize): s
  */
 export const getElementColorClassName = (color?: ElementColor): string => {
     return isNullish(color) || color === ElementColor.Default ? "" : `is-${color}`;
+};
+
+/**
+ * Get the Bulma CSS class name for a given button style.
+ * Unlike an element color, the `Default` style has a class of its own: the styles of a button
+ * refer to it, for example when the button is loading
+ *
+ * @param style - The style of the button (ButtonStyle enum value)
+ * @returns The corresponding Bulma CSS class name or empty string when the style is not set
+ *
+ * @example
+ * // Returns "is-primary"
+ * getButtonStyleClassName(ButtonStyle.Primary);
+ *
+ * @example
+ * // Returns "is-default"
+ * getButtonStyleClassName(ButtonStyle.Default);
+ *
+ * @example
+ * // Returns ""
+ * getButtonStyleClassName(undefined);
+ */
+export const getButtonStyleClassName = (style?: ButtonStyle): string => {
+    return isNullish(style) ? "" : `is-${style}`;
 };
 
 /**

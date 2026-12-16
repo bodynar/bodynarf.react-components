@@ -5,7 +5,7 @@ export type CircularMeterSection = {
     /** Share of the `[min, max]` range the section fills, in the units of `value`. */
     value: number;
 
-    /** Color of the section. Omitted — the color of the meter. */
+    /** Color of the section. Omitted or `Default` — the color of the meter. */
     color?: ElementColor;
 
     /** Tooltip of the section: shown by the browser while the pointer is over it. */

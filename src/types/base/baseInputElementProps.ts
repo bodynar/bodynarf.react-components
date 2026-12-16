@@ -1,12 +1,20 @@
 import { FocusEventHandler } from "react";
 
-import { BaseElementProps, ElementColor, ElementSize, HintConfiguration, ValidationState } from "@bbr/types";
+import { BaseElementProps, HintConfiguration, ValidationState } from "@bbr/types";
+import { DisableableElement } from "./disableableElement";
 import { LabeledElement } from "./labeledElement";
+import { RoundedElement } from "./roundedElement";
+import { SizableElement } from "./sizableElement";
+import { StylableElement } from "./stylableElement";
 
 /** Base properties for input components */
 export type BaseInputElementProps<TValue> =
     & BaseElementProps
     & Partial<LabeledElement>
+    & RoundedElement
+    & DisableableElement
+    & SizableElement
+    & StylableElement
     & {
         /**
          * Unique identifier of the field element: ties the label, the hint and the validation
@@ -28,23 +36,11 @@ export type BaseInputElementProps<TValue> =
         /** Input element placeholder */
         placeholder?: string;
 
-        /** Is component borders are rounded */
-        rounded?: boolean;
-
-        /** Should be component disabled. Selecting is not allowed */
-        disabled?: boolean;
-
-        /** Should be component int read only mode. Selecting is allowed */
+        /** Whether the field is read-only: its value stays selectable, but cannot be changed */
         readonly?: boolean;
-
-        /** Component size */
-        size?: ElementSize;
 
         /** Displaying loading state of component as spinner in right end of component */
         loading?: boolean;
-
-        /** Style. Colors the border */
-        style?: ElementColor;
 
         /** Name of element. Required for form elements */
         name?: string;
@@ -56,7 +52,8 @@ export type BaseInputElementProps<TValue> =
          * Field hint configuration.
          * Provides additional information to user to help fill the field
          *
-         * (!) Hint will be overridden by the validation state, if specified
+         * Replaced by the validation messages when `validationState` has a status other than
+         * `None` and a non-empty `messages`; in any other configuration the hint is shown
          */
         hint?: HintConfiguration;
 
@@ -73,13 +70,19 @@ export type BaseInputElementProps<TValue> =
 
 /** Base properties for input components with nullable value */
 export type BaseNullableInputElementProps<TValue> = BaseInputElementProps<TValue> & {
-    /** Value change handler. Changed value must be stored outside of component */
+    /**
+     * Value change handler. The field does not keep the value: to control it, store it outside
+     * and pass it back through `value`
+     */
     onValueChange?: (value?: TValue) => void;
 };
 
 /** Base properties for input components with not nullable value */
 export type BaseNotNullableInputElementProps<TValue> = BaseInputElementProps<TValue> & {
-    /** Value change handler. Changed value must be stored outside of component */
+    /**
+     * Value change handler. The field does not keep the value: to control it, store it outside
+     * and pass it back through `value`
+     */
     onValueChange?: (value: TValue) => void;
 };
 

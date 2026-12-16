@@ -1,7 +1,7 @@
 import { FC, useRef, useState } from "react";
 
 import Dropdown from "@bodynarf/react.components/components/dropdown";
-import { ElementColor, ElementSize, LabelConfiguration, SelectableItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
+import { ElementColor, LabelConfiguration, SelectableItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 const FRUITS: Array<SelectableItem> = [
     { id: "1", value: "apple",      displayValue: "Apple" },
@@ -40,7 +40,7 @@ const DropdownExamples: FC = () => {
 
     return (
         <section className="section">
-            <div className="container">
+            <div className="container bbr-demo-bounded">
                 <h1 className="title is-3">Dropdown</h1>
 
                 {/* Basic */}
@@ -143,20 +143,6 @@ const DropdownExamples: FC = () => {
                     </div>
                 </div>
 
-                {/* Sizes */}
-                <div className="box">
-                    <p className="subtitle is-5">Sizes</p>
-                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(size => (
-                        <div key={size} className="mb-3">
-                            <p className="help mb-1">{size}</p>
-                            <Dropdown
-                                items={FRUITS}
-                                placeholder={`Size: ${size}`}
-                            />
-                        </div>
-                    ))}
-                </div>
-
                 {/* Disabled */}
                 <div className="box">
                     <p className="subtitle is-5">Disabled</p>
@@ -219,7 +205,9 @@ const DropdownExamples: FC = () => {
                     />
                     <p className="help mt-2">
                         In the <code>searchable</code> variant <kbd>Enter</kbd> and the arrows in the search field
-                        open the list the same way.
+                        open the list the same way. The list opens upward when its height does not fit between
+                        the trigger and the bottom of the window: scroll this block to the bottom edge and
+                        open it.
                     </p>
                 </div>
 

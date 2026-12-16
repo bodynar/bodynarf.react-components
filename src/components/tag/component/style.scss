@@ -41,12 +41,12 @@ button.bbr-tag {
     font: inherit;
 }
 
-// The delete control carries no `bbr-tag` class: its border is reset here, not by the rule above
+// The delete control carries no `bbr-tag` class: its border is reset here, not by the rule above.
+// No `font` reset: it would override the `tag` size classes
 button.bbr-tag__delete {
     appearance: none;
     margin: 0;
     border: none;
-    font: inherit;
 }
 
 .bbr-tag__delete {

@@ -1,14 +1,13 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import "../../../styles/tokens.scss";
 import "../../dropdown/component/style.scss";
 import "./style.scss";
 
 import { MultiselectProps } from "../types";
-import MultiselectWithoutLabel from "../components/withoutLabel";
-import MultiselectWithLabel from "../components/withLabel";
+import MultiselectField from "../components/field";
 
 /** Multiselect component */
-const Multiselect = createLabelRouter<MultiselectProps, HTMLElement>(MultiselectWithoutLabel, MultiselectWithLabel, "Multiselect");
+const Multiselect = createFieldRouter<MultiselectProps, HTMLElement>(MultiselectField, "Multiselect", { wrapperClassName: "bbr-field field" });
 
 export default Multiselect;

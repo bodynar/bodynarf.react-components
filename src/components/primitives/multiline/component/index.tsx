@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { MultilineProps } from "..";
-import MultilineWithoutLabel from "../components/withoutLabel";
-import MultilineWithLabel from "../components/withLabel";
+import MultilineField from "../components/field";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Multiline textual input component. `ref` points at the `<textarea>` element */
-const Multiline = createLabelRouter<MultilineProps, HTMLTextAreaElement>(MultilineWithoutLabel, MultilineWithLabel, "Multiline");
+const Multiline = createFieldRouter<MultilineProps, HTMLTextAreaElement>(MultilineField, "Multiline", { wrapperClassName: "bbr-field bbr-input field" });
 
 export default Multiline;

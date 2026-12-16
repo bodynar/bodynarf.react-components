@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, InputAddon } from "@bbr/types";
+import { getElementColorClassName } from "@bbr/utils";
 import Button, { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
@@ -22,13 +23,6 @@ const colorToButtonStyle = (color?: ElementColor): ButtonStyle => {
         default: return ButtonStyle.Default;
     }
 };
-
-/**
- * Build the Bulma color class for a static addon.
- * @param color Optional element color.
- */
-const getAddonColorClassName = (color?: ElementColor): string =>
-    isNotNullish(color) ? `is-${color}` : "";
 
 /**
  * Render a single {@link InputAddon} as a Bulma control (`<p class="control">`).
@@ -69,7 +63,7 @@ export const renderAddon = (addon: InputAddon): ReactNode => {
     if (addon.type === "icon") {
         return (
             <p className="control">
-                <a className={getClassName(["button", "is-static", getAddonColorClassName(addon.style)])}>
+                <a className={getClassName(["button", "is-static", getElementColorClassName(addon.style)])}>
                     <Icon
                         name={addon.icon.name}
 
@@ -83,7 +77,7 @@ export const renderAddon = (addon: InputAddon): ReactNode => {
 
     return (
         <p className="control">
-            <a className={getClassName(["button", "is-static", getAddonColorClassName(addon.style)])}>
+            <a className={getClassName(["button", "is-static", getElementColorClassName(addon.style)])}>
                 {addon.content}
             </a>
         </p>

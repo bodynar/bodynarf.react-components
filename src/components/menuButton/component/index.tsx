@@ -1,12 +1,11 @@
-import { FC, useCallback, useRef, useState } from "react";
+import { FC } from "react";
 
 import { getClassName, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes, shouldOpenUpward, warnInDevelopment } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
-import { PopoverPosition } from "@bbr/components/popover";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -31,15 +30,6 @@ const MenuButton: FC<MenuButtonProps> = ({
 
     className, title, data,
 }) => {
-    const [isOpenUp, setIsOpenUp] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const onMenuToggle = useCallback((next: boolean) => {
-        if (next && containerRef.current) {
-            setIsOpenUp(shouldOpenUpward(containerRef.current, actions.length));
-        }
-    }, [actions.length]);
-
     if (isNullOrEmpty(icon)) {
         warnInDevelopment("[MenuButton] No content provided: set the icon");
 
@@ -78,7 +68,7 @@ const MenuButton: FC<MenuButtonProps> = ({
         "bbr-button",
         "button",
         "bbr-menu-button__toggle",
-        `is-${style}`,
+        getButtonStyleClassName(style),
         light ? "is-light" : "",
         sizeClass,
         outlined ? "is-outlined" : "",
@@ -97,7 +87,6 @@ const MenuButton: FC<MenuButtonProps> = ({
             {...dataAttributes}
 
             title={title}
-            ref={containerRef}
             className={containerClassName}
         >
             <DropdownMenu
@@ -105,10 +94,7 @@ const MenuButton: FC<MenuButtonProps> = ({
                 items={menuItems}
                 disabled={disabled}
 
-                onToggle={onMenuToggle}
                 hideOnOuterClick={hideOnOuterClick}
-
-                position={isOpenUp ? PopoverPosition.Top : PopoverPosition.Bottom}
 
                 trigger={
                     <button

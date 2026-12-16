@@ -179,9 +179,12 @@ Import from `@bodynarf/react.components/utils`.
  - **getInertAttributes** — hides a hidden element from the keyboard and screen readers (`inert`)
  - **getFieldAriaAttributes** — `aria-describedby` and `aria-invalid` of a field from its `id`, `hint` and `validationState`
  - **getSizeValue** — a size prop as a CSS value (a number in rem or px)
- - **getElementColorClassName** / **getPositionClassName** / **getSizeClassName** — class modifiers from the `style`, `position` and `size` props
+ - **getElementColorClassName** / **getPositionClassName** / **getSizeClassName** — class modifiers from the `style`, `position` and `size` props; the color class is empty for an unset color and for `ElementColor.Default`
+ - **getFieldColor** / **getStyleClassName** — the color of a field and its class: `Danger` or `Success` by the `validationState`, the `style` prop otherwise
+ - **getButtonStyleClassName** — `is-<style>` class of a button, `is-default` included
+ - **shouldOpenUpward** — whether a list shown under an element does not fit the window and there is more room above it
  - **mapDataAttributes** — the `data` prop as `data-*` attributes
  - **applyMask** / **getMaskCaret** — the mask engine of `MaskInput`
  - **calculatePosition** — where a floating element goes next to its anchor
  - **warnInDevelopment** — `console.warn` outside `production`
- - **createLabelRouter** — the field variant with and without a label from one component pair
+ - **createLabelRouter** — the field variant with and without a label from one component pair; typed by the props of the field

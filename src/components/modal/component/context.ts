@@ -1,7 +1,5 @@
 import { createContext, ReactNode, useContext } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
-
 /** Part of the content that the modal recognizes among its children */
 export type ModalWrapperSlot =
     /** The header with the close and maximize buttons */
@@ -21,9 +19,6 @@ export type ModalWrapperContextValue = {
 
     /** `id` of the header: the modal takes its accessible name from it */
     headerId: string;
-
-    /** Closes the modal */
-    onClose: ActionFn;
 
     /**
      * Puts the slot on record in the modal, so that the legacy header, body and footer give way to it.

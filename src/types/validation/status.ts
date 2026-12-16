@@ -1,11 +1,11 @@
 /** Component value validation status */
 export enum ValidationStatus {
-    /** Validation wasn"t been performed */
+    /** Validation has not been performed: the field has not been checked yet */
     None = "none",
 
     /** Value is valid */
     Valid = "valid",
 
-    /** Value is invalid due some validator check */
+    /** Value has failed a validator check */
     Invalid = "invalid",
 }

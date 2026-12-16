@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { TimePickerProps } from "../types";
-import TimePickerWithoutLabel from "../components/withoutLabel";
-import TimePickerWithLabel from "../components/withLabel";
+import TimePickerField from "../components/field";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** TimePicker component — masked input or popover picker */
-const TimePicker = createLabelRouter<TimePickerProps, HTMLInputElement>(TimePickerWithoutLabel, TimePickerWithLabel, "TimePicker");
+const TimePicker = createFieldRouter<TimePickerProps, HTMLInputElement>(TimePickerField, "TimePicker", { wrapperClassName: "bbr-field field" });
 
 export default TimePicker;

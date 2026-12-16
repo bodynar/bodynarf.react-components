@@ -3,7 +3,7 @@ import { FC } from "react";
 
 import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { getSizeClassName, warnInDevelopment } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, warnInDevelopment } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -37,7 +37,7 @@ const ButtonView: FC<ButtonProps> = (props) => {
         "bbr-button",
         "button",
         props.className,
-        `is-${props.style}`,
+        getButtonStyleClassName(props.style),
         light ? "is-light" : "",
         getSizeClassName(props.size),
         outlined ? "is-outlined" : "",

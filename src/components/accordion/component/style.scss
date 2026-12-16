@@ -18,14 +18,13 @@
             }
         }
     }
-    &[aria-expanded="true"] {
-        .message-header i {
-            transform: rotate(180deg);
-        }
+
+    // `aria-expanded` sits on the header: its state drives both the arrow and the panel
+    .message-header[aria-expanded="true"] .bbr-icon {
+        transform: rotate(180deg);
     }
-    &[aria-expanded="false"] {
-        .message-body {
-            overflow-y: hidden;
-        }
+
+    .message-header[aria-expanded="false"] + .message-body {
+        overflow-y: hidden;
     }
 }

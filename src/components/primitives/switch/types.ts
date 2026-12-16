@@ -11,7 +11,7 @@ export type SwitchProps =
     & RoundedElement
     & {
         /** Label configuration */
-        label?: Omit<LabelConfiguration, "horizontal"> & Partial<Pick<LabelConfiguration, "horizontal">>;
+        label?: LabelConfiguration;
 
         /**
          * Current checked state. Makes the component controlled: the switch follows this prop

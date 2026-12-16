@@ -7,8 +7,9 @@ import { getClassName, isNotNullish, isNullish, startOfDay } from "@bodynarf/uti
 
 import { ElementSize } from "@bbr/types";
 import { useElementRef, useMergeRefs } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
+import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 import Calendar from "@bbr/components/calendar";
 

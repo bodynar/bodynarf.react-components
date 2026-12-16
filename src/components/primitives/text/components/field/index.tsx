@@ -3,16 +3,22 @@ import { ChangeEvent, forwardRef, useCallback } from "react";
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { useControllableState, useStableId } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { useControllableState } from "@bbr/hooks";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
+import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
 import { TextProps } from "../..";
 
-/** Textual input without describing label */
-const TextWithoutLabel = forwardRef<HTMLInputElement, TextProps>(({
-    onValueChange = emptyFn, defaultValue, value, validationState,
-    readonly = false, disabled = false,
+/** Props of the text field: everything of {@link TextProps} but the label, which the router renders */
+export type TextFieldProps = Omit<TextProps, "label"> & {
+    /** Identifier of the input: the label and the hint refer to it */
+    id: string;
+};
+
+/** Textual input: the `<input>` with its addons and messages */
+const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({
+    onValueChange = emptyFn, readonly, disabled, defaultValue, value, validationState,
     name, id, required,
     size = ElementSize.Normal, style,
     rounded = false, loading = false, autoFocus = false,
@@ -25,8 +31,7 @@ const TextWithoutLabel = forwardRef<HTMLInputElement, TextProps>(({
     hint,
     addonLeft, addonRight,
 }, ref) => {
-    const elementId = useStableId(id);
-    const inputName = name ?? elementId;
+    const inputName = name ?? id;
 
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
 
@@ -43,32 +48,27 @@ const TextWithoutLabel = forwardRef<HTMLInputElement, TextProps>(({
         "input",
     ]);
 
-    const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
-
-    const containerClassName = getClassName([
+    const inputContainerClassName = getClassName([
         "control",
-        "bbr-input",
         loading ? "is-loading" : "",
-        hasAddons ? "is-expanded" : "",
+        isNotNullish(addonLeft) || isNotNullish(addonRight) ? "is-expanded" : "",
     ]);
 
     const dataAttributes = mapDataAttributes(data);
-    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+    const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
     return (
-        <div
-            className="bbr-field field"
-        >
+        <>
             {renderControlWithAddons(
-                <div className={containerClassName}>
+                <div className={inputContainerClassName}>
                     <input
                         {...dataAttributes}
                         {...fieldAriaAttributes}
 
+                        id={id}
                         ref={ref}
                         type="text"
                         title={title}
-                        id={elementId}
                         onBlur={onBlur}
                         name={inputName}
                         onKeyUp={onKeyUp}
@@ -92,13 +92,13 @@ const TextWithoutLabel = forwardRef<HTMLInputElement, TextProps>(({
             )}
             <InternalHint
                 hint={hint}
-                id={getFieldHintId(elementId)}
+                id={getFieldHintId(id)}
                 validationState={validationState}
             />
-        </div>
+        </>
     );
 });
 
-TextWithoutLabel.displayName = "TextWithoutLabel";
+TextField.displayName = "TextField";
 
-export default TextWithoutLabel;
+export default TextField;

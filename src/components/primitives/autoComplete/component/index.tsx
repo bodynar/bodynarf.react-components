@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { AutoCompleteProps } from "..";
-import AutoCompleteWithLabel from "../components/withLabel";
-import AutoCompleteWithoutLabel from "../components/withoutLabel";
+import AutoCompleteField from "../components/field";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Text input with a dropdown suggestions list */
-const AutoComplete = createLabelRouter<AutoCompleteProps, HTMLInputElement>(AutoCompleteWithoutLabel, AutoCompleteWithLabel, "AutoComplete");
+const AutoComplete = createFieldRouter<AutoCompleteProps, HTMLInputElement>(AutoCompleteField, "AutoComplete", { wrapperClassName: "bbr-field field" });
 
 export default AutoComplete;

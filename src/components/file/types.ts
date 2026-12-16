@@ -1,4 +1,4 @@
-import { BaseElementProps, BaseNullableInputElementProps, ElementFloatPosition, ElementPosition } from "@bbr/types";
+import { BaseElementProps, BaseNullableInputElementProps, HorizontalPosition, ElementPosition } from "@bbr/types";
 
 /** File upload component props type */
 export type FileUploadProps = BaseElementProps & Pick<
@@ -36,7 +36,7 @@ export type FileUploadProps = BaseElementProps & Pick<
          * Position of the upload file: on the left.
          * The right position is not available together with the boxed style
          */
-        alignment?: Exclude<ElementFloatPosition, ElementPosition.Right>;
+        alignment?: Exclude<HorizontalPosition, ElementPosition.Right>;
 
         /** Is boxed block. Not available with the right `alignment` */
         boxed?: boolean;

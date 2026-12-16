@@ -52,8 +52,7 @@
         --bbr-meter-arc: var(--bbr-danger);
     }
 
-    &.is-default,
-    &__section.is-default {
+    &.is-default {
         --bbr-meter-arc: var(--bbr-grey);
     }
 

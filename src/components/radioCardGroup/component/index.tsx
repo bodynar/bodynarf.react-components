@@ -4,7 +4,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
 import { useControllableState, useStableId } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldColor, getFieldHintId, getSizeClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 
@@ -67,7 +67,7 @@ const RadioCardGroup = forwardRef<HTMLInputElement, RadioCardGroupProps>(({
     const hasMessages = !isNullish(hint) || hasValidationMessages(validationState);
 
     // A validation state colors the accent red or green, like the border of a text field
-    const accent = getStyleClassName(style, validationState).slice("is-".length);
+    const accent = getFieldColor(style, validationState) ?? ElementColor.Primary;
 
     const containerClassName = getClassName([
         "bbr-radio-card-group",

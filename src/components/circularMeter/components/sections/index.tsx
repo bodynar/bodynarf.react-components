@@ -2,6 +2,7 @@ import { FC, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
+import { getElementColorClassName } from "@bbr/utils";
 import { CENTER, CIRCUMFERENCE, RADIUS, getMeterRatio, getRingSectionArcs } from "../../arc";
 import { CircularMeterProps } from "../..";
 
@@ -49,7 +50,7 @@ const CircularMeterSections: FC<CircularMeterSectionsProps> = ({
                         transform={`rotate(${startAngle} ${CENTER} ${CENTER})`}
                         strokeDashoffset={-CIRCUMFERENCE * arc.startAngle / 360}
                         strokeDasharray={`${dashLength} ${CIRCUMFERENCE - dashLength}`}
-                        className={getClassName(["bbr-circular-meter__section", section.color === undefined ? "" : `is-${section.color}`])}
+                        className={getClassName(["bbr-circular-meter__section", getElementColorClassName(section.color)])}
                     >
                         {section.title
                             ? (

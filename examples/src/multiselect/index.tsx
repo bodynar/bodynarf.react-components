@@ -1,7 +1,7 @@
 import { FC, useRef, useState } from "react";
 
 import Multiselect from "@bodynarf/react.components/components/multiselect";
-import { ElementColor, ElementSize, LabelConfiguration, MultiselectItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
+import { ElementColor, LabelConfiguration, MultiselectItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
 
 function makeNumberedItems(prefix: string, count: number): Array<MultiselectItem> {
     return Array.from({ length: count }, (_, i) => ({
@@ -63,7 +63,7 @@ const MultiselectExamples: FC = () => {
 
     return (
         <section className="section">
-            <div className="container">
+            <div className="container bbr-demo-bounded">
                 <h1 className="title is-3">Multiselect</h1>
 
                 {/* Basic */}
@@ -126,21 +126,6 @@ const MultiselectExamples: FC = () => {
                         searchPlaceholder="Find a choice..."
                         onChange={() => { }}
                     />
-                </div>
-
-                {/* Sizes */}
-                <div className="box">
-                    <p className="subtitle is-5">Sizes</p>
-                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(size => (
-                        <div key={size} className="mb-3">
-                            <p className="help mb-1">{size}</p>
-                            <Multiselect
-                                onChange={() => { }}
-                                placeholder={`Size: ${size}`}
-                                items={makeNumberedItems("Item", 100)}
-                            />
-                        </div>
-                    ))}
                 </div>
 
                 {/* Chips: position "label" */}
@@ -306,7 +291,9 @@ const MultiselectExamples: FC = () => {
                     <p className="help mt-2">
                         The (×) icon on the trigger appears only when <code>onClear</code> is set and something is
                         selected. It clears the whole selection, as do <kbd>Del</kbd> / <kbd>Backspace</kbd> on the
-                        focused trigger.
+                        focused trigger. The list opens upward when its height does not fit between the
+                        trigger and the bottom of the window: scroll this block to the bottom edge and
+                        open it.
                     </p>
                 </div>
 

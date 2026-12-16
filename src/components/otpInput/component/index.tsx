@@ -13,7 +13,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
 import { useControllableState, useMergeRefs, useStableId } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldColor, getFieldHintId, getSizeClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import "../../../styles/tokens.scss";
@@ -149,9 +149,11 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
     const effectiveColor = style ?? color;
 
     // A validation state colors the cells red or green instead of the `style` color
-    const shownColor = getStyleClassName(undefined, validationState).slice("is-".length) || effectiveColor;
+    const shownColor = getFieldColor(undefined, validationState) ?? effectiveColor;
 
-    const colorClass = shownColor !== ElementColor.Default ? `bbr-otp--color-${shownColor}` : "";
+    const colorClass = shownColor !== ElementColor.Default && !isNullish(shownColor)
+        ? `bbr-otp--color-${shownColor}`
+        : "";
 
     const elClassName = getClassName([
         "bbr-otp",

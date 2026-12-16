@@ -7,9 +7,10 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
+import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 
 import { TimePickerProps, TimeValue } from "../../types";

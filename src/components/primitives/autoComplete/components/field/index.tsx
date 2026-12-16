@@ -3,9 +3,10 @@ import { FocusEvent, forwardRef, useCallback } from "react";
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize, ValidationStatus } from "@bbr/types";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, renderControlWithAddons } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
+import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
 import { AutoCompleteProps } from "../..";
 import { useAutoComplete } from "../../component/useAutoComplete";

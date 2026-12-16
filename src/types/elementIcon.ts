@@ -1,4 +1,4 @@
-import { ElementFloatPosition, ElementSize } from "@bbr/types";
+import { HorizontalPosition, ElementSize } from "@bbr/types";
 
 /** Icon for component  */
 export type ElementIcon = {
@@ -21,5 +21,5 @@ export type ElementIcon = {
      * Position
      * Works only with other content
     */
-    position?: ElementFloatPosition;
+    position?: HorizontalPosition;
 };

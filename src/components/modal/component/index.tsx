@@ -199,7 +199,7 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
             )
             : null;
 
-        return { onClose: onCloseClick, headerControls, headerId, registerSlot };
+        return { headerControls, headerId, registerSlot };
     }, [
         closeLabel, headerId, isMaximized, maximizeLabel, onCloseClick,
         registerSlot, restoreLabel, showCloseButton, showMaximizeButton, toggleMaximize,

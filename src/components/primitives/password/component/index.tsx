@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { PasswordProps } from "../..";
-import PasswordWithLabel from "../components/withLabel";
-import PasswordWithoutLabel from "../components/withoutLabel";
+import PasswordField from "../components/field";
 
 /** Password input component. `ref` points at the `<input>` element */
-const Password = createLabelRouter<PasswordProps, HTMLInputElement>(PasswordWithoutLabel, PasswordWithLabel, "Password");
+const Password = createFieldRouter<PasswordProps, HTMLInputElement>(PasswordField, "Password", { wrapperClassName: "bbr-field bbr-input field" });
 
 export default Password;

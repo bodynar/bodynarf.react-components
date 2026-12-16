@@ -3,7 +3,7 @@ import { ReactNode, useCallback, useState, FC } from "react";
 import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
@@ -69,7 +69,7 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
         "bbr-toggle-button",
         "button",
         className,
-        `is-${style}`,
+        getButtonStyleClassName(style),
         light ? "is-light" : "",
         getSizeClassName(size),
         isActive ? "is-active" : "",

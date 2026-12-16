@@ -1,10 +1,9 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { NumberProps } from "..";
-import NumberWithLabel from "../components/withLabel";
-import NumberWithoutLabel from "../components/withoutLabel";
+import NumberField from "../components/field";
 
 /** Number input component. `ref` points at the `<input>` element */
-const Number = createLabelRouter<NumberProps, HTMLInputElement>(NumberWithoutLabel, NumberWithLabel, "Number");
+const Number = createFieldRouter<NumberProps, HTMLInputElement>(NumberField, "Number", { wrapperClassName: "bbr-field bbr-input field" });
 
 export default Number;

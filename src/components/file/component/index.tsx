@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { FileUploadProps } from "../types";
-import FileUploadWithoutLabel from "../components/withoutLabel";
-import FileUploadWithLabel from "../components/withLabel";
+import FileUploadField from "../components/field";
 
 /** File upload component */
-const FileUpload = createLabelRouter<FileUploadProps, HTMLInputElement>(FileUploadWithoutLabel, FileUploadWithLabel, "FileUpload");
+const FileUpload = createFieldRouter<FileUploadProps, HTMLInputElement>(FileUploadField, "FileUpload");
 
 export default FileUpload;

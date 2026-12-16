@@ -49,7 +49,7 @@ const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(({
     const isControlled = checked !== undefined;
 
     // The default color adds no class; a validation state colors the checkmark red or green
-    const colorClassName = getStyleClassName(style === ElementColor.Default ? undefined : style, validationState);
+    const colorClassName = getStyleClassName(style, validationState);
 
     const elClassName = getClassName([
         "m-check-radio",

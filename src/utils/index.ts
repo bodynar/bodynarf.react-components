@@ -6,4 +6,3 @@ export * from "./mask";
 export * from "./position";
 export * from "./validation";
 export * from "./styles";
-export * from "./renderAddon";

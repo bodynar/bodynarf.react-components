@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 
 import { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementFloatPosition } from "@bbr/types";
+import { BaseElementProps, HorizontalPosition } from "@bbr/types";
 
 /** SidePanel preset width in vw units */
 export enum SidePanelSize {
@@ -35,7 +35,7 @@ export type SidePanelProps = BaseElementProps & {
      * Side from which the panel slides in.
      * @default Left
      */
-    position?: ElementFloatPosition;
+    position?: HorizontalPosition;
 
     /**
      * Panel width as a preset size (in vw).

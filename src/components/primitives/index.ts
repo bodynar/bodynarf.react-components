@@ -1,3 +1,4 @@
+export * from "./autoComplete";
 export * from "./checkbox";
 export * from "./color";
 export * from "./dateInput";

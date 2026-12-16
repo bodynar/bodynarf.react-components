@@ -7,7 +7,7 @@ export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
     | "label"
 > & {
     /** Label configuration */
-    label?: Omit<LabelConfiguration, "horizontal"> & Partial<Pick<LabelConfiguration, "horizontal">>;
+    label?: LabelConfiguration;
 
     /** Is full colored checkbox */
     block?: boolean;

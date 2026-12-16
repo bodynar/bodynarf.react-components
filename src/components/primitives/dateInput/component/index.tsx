@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { DateInputProps } from "..";
-import DateInputWithoutLabel from "../components/withoutLabel";
-import DateInputWithLabel from "../components/withLabel";
+import DateInputField from "../components/field";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Date input with inline mask and calendar popover */
-const DateInput = createLabelRouter<DateInputProps, HTMLInputElement>(DateInputWithoutLabel, DateInputWithLabel, "DateInput");
+const DateInput = createFieldRouter<DateInputProps, HTMLInputElement>(DateInputField, "DateInput");
 
 export default DateInput;

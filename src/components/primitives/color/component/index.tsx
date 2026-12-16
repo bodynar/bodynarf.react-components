@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import { ColorPickerProps } from "..";
-import ColorPickerWithoutLabel from "../components/withoutLabel";
-import ColorPickerWithLabel from "../components/withLabel";
+import ColorPickerField from "../components/field";
 
 /** Color picker component. `ref` points at the `<input type="color">` element */
-const ColorPicker = createLabelRouter<ColorPickerProps, HTMLInputElement>(ColorPickerWithoutLabel, ColorPickerWithLabel, "ColorPicker");
+const ColorPicker = createFieldRouter<ColorPickerProps, HTMLInputElement>(ColorPickerField, "ColorPicker", { wrapperClassName: "bbr-color-picker" });
 
 export default ColorPicker;

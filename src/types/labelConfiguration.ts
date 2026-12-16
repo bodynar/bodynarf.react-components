@@ -5,8 +5,12 @@ export type LabelConfiguration = Pick<BaseElementProps, "title" | "data"> & {
     /** Label textual content to describe input requirements */
     caption: string;
 
-    /** Should component be on same line with label */
-    horizontal: boolean;
+    /**
+     * Place the label to the left of the field on the same line (the horizontal form layout).
+     * Omitted — the label is above the field
+     * @default false
+     */
+    horizontal?: boolean;
 
     /** Additional class names */
     className?: string;

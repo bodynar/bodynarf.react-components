@@ -1,13 +1,12 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { DropdownProps } from "..";
-import DropdownWithLabel from "../components/withLabel";
-import DropdownWithoutLabel from "../components/withoutLabel";
+import DropdownField from "../components/field";
 
 /** Dropdown component */
-const Dropdown = createLabelRouter<DropdownProps, HTMLElement>(DropdownWithoutLabel, DropdownWithLabel, "Dropdown");
+const Dropdown = createFieldRouter<DropdownProps, HTMLElement>(DropdownField, "Dropdown", { wrapperClassName: "bbr-field field" });
 
 export default Dropdown;

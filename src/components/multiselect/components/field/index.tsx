@@ -4,7 +4,7 @@ import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/
 
 import { ElementSize } from "@bbr/types";
 import { getFieldAriaAttributes, getFieldHintId, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
-import { ElementRef, getTabStopIndex, useComponentOutsideClick, useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
+import { ElementRef, getTabStopIndex, useComponentOutsideClick, useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
 import Search from "@bbr/components/search";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
@@ -56,6 +56,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const containerRef = useElementRef<HTMLDivElement>();
     const triggerRef = useElementRef<HTMLElement>();
     const listRef = useElementRef<HTMLUListElement>();
+    const menuRef = useElementRef<HTMLDivElement>();
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
     const isControlled = isNotNullish(value);
@@ -124,14 +125,8 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     );
 
     const openList = useCallback(
-        (): void => {
-            if (containerRef.current) {
-                setIsOpenUp(shouldOpenUpward(containerRef.current, items.length));
-            }
-
-            setListVisible(true);
-        },
-        [items.length, containerRef]
+        (): void => setListVisible(true),
+        []
     );
 
     const clearSelection = useCallback(
@@ -160,14 +155,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
             if (target.classList.contains("bi-plus-lg")) {
                 clearSelection();
             } else {
-                if (containerRef.current) {
-                    setIsOpenUp(shouldOpenUpward(containerRef.current, items.length));
-                }
-
                 setListVisible(state => !state);
             }
         },
-        [clearSelection, disabled, items.length, containerRef]
+        [clearSelection, disabled]
     );
 
     const onTriggerKeyDown = useCallback(
@@ -234,6 +225,14 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         },
         [handleListNavigation, items, onItemClick, closeList, triggerRef]
     );
+
+    // The list is measured as soon as it is shown, before the frame is painted: its real height
+    // decides whether it opens upward
+    useIsomorphicLayoutEffect(() => {
+        if (isListVisible && !isNullish(containerRef.current)) {
+            setIsOpenUp(shouldOpenUpward(containerRef.current, menuRef.current));
+        }
+    }, [isListVisible, containerRef, menuRef]);
 
     // Runs after the commit that shows the list: a hidden item cannot be focused
     useEffect(() => {
@@ -350,7 +349,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                             fieldAriaAttributes={fieldAriaAttributes}
                         />
                     )}
-                <div className="dropdown-menu">
+                <div
+                    ref={menuRef}
+                    className="dropdown-menu"
+                >
                     <DropdownContent
                         id={id}
                         items={items}

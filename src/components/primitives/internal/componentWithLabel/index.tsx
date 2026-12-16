@@ -1,9 +1,9 @@
 import { FC } from "react";
 
-import { getClassName, getValueOrDefault, isNullish } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize, LabelConfiguration } from "@bbr/types";
-import { mapDataAttributes } from "@bbr/utils";
+import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 /** Form input component with label props */
 export type ComponentWithLabelProps = {
@@ -25,11 +25,13 @@ const ComponentWithLabel: FC<ComponentWithLabelProps> = ({
     label, id, size,
     children,
 }) => {
-    const elSizeClassName = "is-{0}".format(getValueOrDefault(size, ElementSize.Normal));
+    const elSizeClassName = getSizeClassName(size ?? ElementSize.Normal);
 
+    // The label above the field has the normal size on its own; the one beside it (horizontal)
+    // needs the class to line up with the field
     const labelClassName = getClassName([
         "label",
-        !label.horizontal ? elSizeClassName : "",
+        !label.horizontal ? getSizeClassName(size, ElementSize.Normal) : "",
         label.className,
     ]);
 

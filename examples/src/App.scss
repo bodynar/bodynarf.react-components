@@ -1,2 +1,10 @@
 // Every component imports its own styles; the animation classes are a separate file
 @use "@bodynarf/react.components/animations.scss";
+
+// A dropdown list is as wide as its field container: on the Dropdown and Multiselect pages
+// every field stands in a narrow container outlined with a dotted line
+.bbr-demo-bounded .bbr-dropdown {
+    max-width: 20rem;
+    padding: 0.5rem;
+    border: 1px dotted var(--bbr-grey-light);
+}

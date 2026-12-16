@@ -3,7 +3,7 @@ import { KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo,
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { getFieldAriaAttributes, getFieldHintId, getElementColorClassName, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
-import { getTabStopIndex, useComponentOutsideClick, useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
+import { getTabStopIndex, useComponentOutsideClick, useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import { DropdownProps, SelectableItem } from "../..";
@@ -52,6 +52,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const containerRef = useElementRef<HTMLDivElement>();
     const triggerRef = useElementRef<HTMLElement>();
     const listRef = useElementRef<HTMLUListElement>();
+    const menuRef = useElementRef<HTMLDivElement>();
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
     const filteredItems = useMemo(
@@ -96,14 +97,8 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     );
 
     const openList = useCallback(
-        (): void => {
-            if (containerRef.current) {
-                setIsOpenUp(shouldOpenUpward(containerRef.current, filteredItems.length));
-            }
-
-            setListVisible(true);
-        },
-        [filteredItems.length, containerRef]
+        (): void => setListVisible(true),
+        []
     );
 
     const onSearchChange = useCallback(
@@ -230,6 +225,14 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef]
     );
 
+    // The list is measured as soon as it is shown, before the frame is painted: its real height
+    // decides whether it opens upward
+    useIsomorphicLayoutEffect(() => {
+        if (isListVisible && !isNullish(containerRef.current)) {
+            setIsOpenUp(shouldOpenUpward(containerRef.current, menuRef.current));
+        }
+    }, [isListVisible, containerRef, menuRef]);
+
     // Runs after the commit that shows the list: a hidden item cannot be focused
     useEffect(() => {
         if (!isListVisible || isNullish(pendingFocus)) {
@@ -308,7 +311,10 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                     className={labelComponentClassName}
                     fieldAriaAttributes={fieldAriaAttributes}
                 />
-                <div className="dropdown-menu">
+                <div
+                    ref={menuRef}
+                    className="dropdown-menu"
+                >
                     {filteredItems.length > 0
                         ? (
                             <ul

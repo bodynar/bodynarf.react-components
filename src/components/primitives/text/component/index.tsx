@@ -1,10 +1,9 @@
-import { createLabelRouter } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
 import { TextProps } from "..";
-import TextWithLabel from "../components/withLabel";
-import TextWithoutLabel from "../components/withoutLabel";
+import TextField from "../components/field";
 
 /** Textual input component. `ref` points at the `<input>` element */
-const Text = createLabelRouter<TextProps, HTMLInputElement>(TextWithoutLabel, TextWithLabel, "Text");
+const Text = createFieldRouter<TextProps, HTMLInputElement>(TextField, "Text", { wrapperClassName: "bbr-field bbr-input field" });
 
 export default Text;

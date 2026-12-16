@@ -2,7 +2,7 @@ import { CSSProperties, FocusEventHandler } from "react";
 
 import { Color } from "@bodynarf/utils";
 
-import { ElementFloatPosition, BaseNotNullableInputElementProps } from "@bbr/types";
+import { HorizontalPosition, BaseNotNullableInputElementProps } from "@bbr/types";
 
 /** Color picker props type */
 export interface ColorPickerProps extends Omit<BaseNotNullableInputElementProps<Color>,
@@ -51,5 +51,5 @@ export interface ColorPickerCssProperties extends CSSProperties {
 /** Configuration type for preview element of color picker */
 export interface ColorPickerPreviewConfig {
     /** Placement of preview element */
-    position: ElementFloatPosition;
+    position: HorizontalPosition;
 }
