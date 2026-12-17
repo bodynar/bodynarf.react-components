@@ -26,7 +26,9 @@ export type SearchProps =
          * Current search value. When set, the field is controlled: the shown text
          * follows it and changes only when it changes; edits are reported via `onValueChange`.
          *
-         * When omitted or `undefined` — uncontrolled mode, the value is kept from `defaultValue`
+         * When omitted — uncontrolled mode, the value is kept from `defaultValue`.
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again:
+         * it shows an empty text then, not `defaultValue`
          */
         value?: string;
 

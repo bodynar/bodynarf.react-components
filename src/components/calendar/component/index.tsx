@@ -1,6 +1,6 @@
-import { FC, useCallback, useEffect, useMemo, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday, toISODateString } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -25,8 +25,11 @@ type PendingFocus = "picker" | "caption";
 /** Calendar panel component */
 const Calendar: FC<CalendarProps> = ({
     value,
+    disabled = false,
+    firstDayOfWeek = 1,
     allowSameDaySelect = false,
     onChange,
+    name, onBlur,
     style,
     size = ElementSize.Normal,
     minDate,
@@ -74,7 +77,24 @@ const Calendar: FC<CalendarProps> = ({
 
     const baseId = useStableId();
 
-    const today = useMemo(() => getToday(), []);
+    // Taken at every render: all the parts of the calendar compare against the same day,
+    // and a page left open over midnight marks the new day
+    const today = getToday();
+
+    // The month of `value`: the calendar shows it when the value is set from outside
+    const valueMonth = isNotNullish(value) ? value.getFullYear() * 12 + value.getMonth() : undefined;
+    const shownValueMonth = useRef(valueMonth);
+
+    useEffect(() => {
+        if (shownValueMonth.current === valueMonth || isNullish(value)) {
+            return;
+        }
+
+        shownValueMonth.current = valueMonth;
+
+        setDisplayDate(new Date(value.getFullYear(), value.getMonth(), 1));
+        setView("days");
+    }, [valueMonth, value]);
 
     const isPrevDisabled = useMemo(() => {
         if (view === "month-picker" && displayDate.getFullYear() <= 1) {
@@ -195,12 +215,11 @@ const Calendar: FC<CalendarProps> = ({
     }, [allowSameDaySelect, onChange, value]);
 
     const handleTodayClick = useCallback(() => {
-        const todayDate = getToday();
-        onChange?.(todayDate);
+        onChange?.(today);
 
-        setDisplayDate(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
+        setDisplayDate(new Date(today.getFullYear(), today.getMonth(), 1));
         setView("days");
-    }, [onChange]);
+    }, [onChange, today]);
 
     const handleClearClick = useCallback(() => {
         onChange?.(undefined);
@@ -253,6 +272,7 @@ const Calendar: FC<CalendarProps> = ({
         className,
         getSizeClassName(size, ElementSize.Normal),
         getElementColorClassName(style),
+        disabled ? "bbr-calendar--disabled" : "",
     ]);
 
     const dataAttributes = isNullish(data) ? undefined : mapDataAttributes(data);
@@ -262,11 +282,23 @@ const Calendar: FC<CalendarProps> = ({
             {...dataAttributes}
 
             title={title}
+            onBlur={onBlur}
             className={calendarClassName}
         >
+            {isNotNullish(name)
+                ? (
+                    <input
+                        name={name}
+                        type="hidden"
+                        value={isNullish(value) ? "" : toISODateString(value)}
+                    />
+                )
+                : null}
+
             <CalendarHeader
                 view={view}
                 locale={locale}
+                disabled={disabled}
                 onPrev={handlePrev}
                 onNext={handleNext}
                 prevLabel={prevLabel}
@@ -285,9 +317,11 @@ const Calendar: FC<CalendarProps> = ({
 
             {view === "days" && (
                 <CalendarDaysGrid
+                    today={today}
                     locale={locale}
                     minDate={minDate}
                     maxDate={maxDate}
+                    disabled={disabled}
                     rangeEnd={rangeEnd}
                     selectedDate={value}
                     hoverDate={hoverDate}
@@ -295,15 +329,18 @@ const Calendar: FC<CalendarProps> = ({
                     rangeStart={rangeStart}
                     displayDate={displayDate}
                     onDayClick={handleDayClick}
+                    firstDayOfWeek={firstDayOfWeek}
                 />
             )}
 
             {view === "month-picker" && (
                 <CalendarMonthPicker
+                    today={today}
                     locale={locale}
                     minDate={minDate}
                     maxDate={maxDate}
                     id={monthPickerId}
+                    disabled={disabled}
                     selectedDate={value}
                     displayDate={displayDate}
                     ariaLabel={monthPickerLabel}
@@ -318,6 +355,7 @@ const Calendar: FC<CalendarProps> = ({
                     minDate={minDate}
                     maxDate={maxDate}
                     id={yearPickerId}
+                    disabled={disabled}
                     ariaLabel={yearPickerLabel}
                     containerRef={yearPickerRef}
                     onEscape={handlePickerEscape}
@@ -330,6 +368,7 @@ const Calendar: FC<CalendarProps> = ({
 
             <CalendarFooter
                 size={size}
+                disabled={disabled}
                 hasValue={isNotNullish(value)}
                 onTodayClick={handleTodayClick}
                 onClearClick={handleClearClick}

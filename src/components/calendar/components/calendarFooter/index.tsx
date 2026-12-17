@@ -11,6 +11,9 @@ import { ElementSize } from "@bbr/types";
 export type CalendarFooterProps =
     & Pick<CalendarProps, "todayButtonConfig" | "clearButtonConfig" | "size">
     & {
+        /** Whether the whole calendar is disabled */
+        disabled?: boolean;
+
         /** Whether a date is currently selected; gates visibility of the Clear button */
         hasValue: boolean;
 
@@ -28,7 +31,7 @@ export type CalendarFooterProps =
 const CalendarFooter: FC<CalendarFooterProps> = ({
     todayButtonConfig, onTodayClick,
     clearButtonConfig, onClearClick,
-    hasValue, isTodaySelected, size,
+    hasValue, isTodaySelected, size, disabled,
 }) => {
     const showClear = isNotNullish(clearButtonConfig) && hasValue;
 
@@ -50,7 +53,7 @@ const CalendarFooter: FC<CalendarFooterProps> = ({
                         size={buttonSize}
                         onClick={onTodayClick}
                         style={ButtonStyle.White}
-                        disabled={isTodaySelected}
+                        disabled={disabled || isTodaySelected}
                     />
                 )
                 : null
@@ -63,6 +66,7 @@ const CalendarFooter: FC<CalendarFooterProps> = ({
 
                         light
                         size={buttonSize}
+                        disabled={disabled}
                         onClick={onClearClick}
                         style={ButtonStyle.Danger}
                     />

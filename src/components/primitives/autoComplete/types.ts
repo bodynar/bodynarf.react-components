@@ -20,7 +20,9 @@ export type AutoCompleteProps =
         /**
          * Text of the field kept by the parent. When it is set, the field is controlled: the shown text
          * follows it and changes only when it does; edits are reported through `onValueChange`.
-         * Without it the text is kept inside the field from `defaultValue`
+         * Without it the text is kept inside the field from `defaultValue`.
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again:
+         * it shows an empty text then, not `defaultValue`
          */
         value?: string;
 

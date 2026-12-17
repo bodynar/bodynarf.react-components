@@ -217,7 +217,11 @@ const AutoCompleteExamples: FC = () => {
                         <code>aria-activedescendant</code>. <kbd>Enter</kbd> picks it, <kbd>Esc</kbd> closes the list.
                         Leaving the field with <kbd>Tab</kbd> picks the suggestion equal to the typed text, or the only
                         one of the list that starts with it; when nothing matches, the text stays and the field turns
-                        invalid until it is changed. <code>ref</code> points at the <code>input</code>.
+
+                        invalid until it is changed. <code>ref</code> points at the <code>input</code>. The highlighted
+                        suggestion is scrolled into the list, and a text typed with an input method (CJK) is searched
+                        once, when the composition is over. A failed <code>onSearch</code> ends with an empty list
+                        and &quot;No results&quot;.
                     </p>
                     <AutoComplete
                         ref={inputRef}

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useEffect, useRef } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -22,7 +22,15 @@ const AutoCompleteDropdown: FC<DropdownProps> = ({
     activeIndex,
     noResultsText,
     selectItem,
-}) => (
+}) => {
+    // The highlighted item is followed with the keyboard, the list does not move with the mouse
+    const activeItemRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        activeItemRef.current?.scrollIntoView({ block: "nearest" });
+    }, [activeIndex]);
+
+    return (
     <div
         role="listbox"
         id={listboxId}
@@ -30,13 +38,18 @@ const AutoCompleteDropdown: FC<DropdownProps> = ({
     >
         {suggestions.length === 0
             ? (
-                <div className="bbr-autocomplete__no-results">
+                <div
+                    role="status"
+                    className="bbr-autocomplete__no-results"
+                >
                     {noResultsText}
                 </div>
             )
             : suggestions.map((item, idx) => (
                 <div
                     key={item.id}
+
+                    ref={idx === activeIndex ? activeItemRef : undefined}
 
                     role="option"
                     id={`${listboxId}-${idx}`}
@@ -56,6 +69,7 @@ const AutoCompleteDropdown: FC<DropdownProps> = ({
             ))
         }
     </div>
-);
+    );
+};
 
 export default AutoCompleteDropdown;

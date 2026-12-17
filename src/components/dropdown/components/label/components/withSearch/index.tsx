@@ -16,7 +16,7 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
         id, listboxId, name, required, disabled, autoFocus, fieldAriaAttributes,
         caption, className, deselectable,
         lastSearch, onSearchChange, isListVisible,
-        selectedItem, onFocus, onClick, onKeyDown,
+        selectedItem, onFocus, onBlur, onClick, onKeyDown,
     } = props;
 
     const elClassName = getClassName([
@@ -75,6 +75,7 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
                 name={name}
                 type="text"
                 role="combobox"
+                onBlur={onBlur}
                 onFocus={onFocus}
                 autoComplete="off"
                 disabled={disabled}

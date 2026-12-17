@@ -52,7 +52,7 @@ const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(({
     const mergedRef = useMergeRefs([ref, inputRef]);
 
     const sizeClassName = getSizeClassName(size, ElementSize.Normal);
-    const showClear = clearable && text !== "" && !disabled && !loading;
+    const showClear = clearable && text !== "" && !disabled && !readonly && !loading;
     const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
 
     const inputClassName = getClassName([

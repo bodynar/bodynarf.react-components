@@ -1,4 +1,4 @@
-import { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
+import { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
 
 /** A date range — start and end dates */
 export type DateRange = {
@@ -14,9 +14,26 @@ export type DateRangePickerProps =
     & BaseElementProps
     & SizableElement
     & StylableElement
+    & Pick<DisableableElement, "disabled">
+    & Pick<BlurableElement, "onBlur">
     & {
         /** Currently selected range */
         value?: DateRange;
+
+        /**
+         * Disables the picker: the trigger, the clear (×) button and the calendar cannot be used, the range is kept
+         * @default false
+         */
+        disabled?: boolean;
+
+        /**
+         * Name of two hidden inputs with the bounds of the range in the `yyyy-MM-dd` format: `<name>-start` and `<name>-end`,
+         * empty without the bound. The inputs are rendered only when the prop is set
+         */
+        name?: string;
+
+        /** Blur handler of the picker: called when the focus leaves an element inside it */
+        onBlur?: BlurableElement["onBlur"];
 
         /** Minimum selectable date (inclusive) */
         minDate?: Date;

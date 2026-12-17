@@ -1,5 +1,9 @@
-import { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
+import { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
 import { ButtonProps } from "../button";
+
+import { FirstDayOfWeek } from "./utils";
+
+export type { FirstDayOfWeek };
 
 /** Possible display modes of the calendar panel */
 export type CalendarView = "days" | "month-picker" | "year-picker";
@@ -9,9 +13,36 @@ export type CalendarProps =
     & BaseElementProps
     & SizableElement
     & StylableElement
+    & Pick<DisableableElement, "disabled">
+    & Pick<BlurableElement, "onBlur">
     & {
+        /**
+         * Disables the whole calendar: its days, the month and year pickers, the navigation and the footer buttons
+         * cannot be used, the shown month and the selection are kept
+         * @default false
+         */
+        disabled?: boolean;
+
+        /**
+         * Name of a hidden input with the selected date in the `yyyy-MM-dd` format, empty without a selection:
+         * the date goes with the form under this name. The input is rendered only when the prop is set
+         */
+        name?: string;
+
+        /**
+         * Blur handler of the calendar: called when the focus leaves an element inside it
+         */
+        onBlur?: BlurableElement["onBlur"];
+
         /** Currently selected date */
         value?: Date;
+
+        /**
+         * Day the week starts on in the day grid: `0` — Sunday, `1` — Monday.
+         * The weekday labels follow it
+         * @default 1
+         */
+        firstDayOfWeek?: FirstDayOfWeek;
 
         /**
          * Allows to select the already selected day again: a click on the day equal to `value` calls `onChange` with it.

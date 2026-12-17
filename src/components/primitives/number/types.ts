@@ -14,7 +14,8 @@ export type NumberProps = BaseNullableInputElementProps<number>
          * an empty field included (reported as `undefined`).
          *
          * When omitted or `undefined` — component works in uncontrolled mode
-         * (`defaultValue` is read once on mount)
+         * (`defaultValue` is read once on mount).
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again
          */
         value?: number;
 

@@ -76,6 +76,11 @@ const MultiselectExamples: FC = () => {
                         onClear={() => setItems1(prev => prev.map(it => ({ ...it, selected: false })))}
                     />
                     <p className="help mt-2">Selected: <strong>{selected1 || "none"}</strong></p>
+                    <p className="help">
+                        Without <code>value</code> and <code>defaultValue</code> the first selection comes from the
+                        <code>selected</code> flags of the items, read once. The component never changes the items:
+                        this demo keeps them in its own state through <code>onChange</code>.
+                    </p>
                 </div>
 
                 {/* With label */}
@@ -122,6 +127,7 @@ const MultiselectExamples: FC = () => {
                     </p>
                     <Multiselect
                         items={items5}
+                        searchable
                         placeholder="Pick choices..."
                         searchPlaceholder="Find a choice..."
                         onChange={() => { }}
@@ -152,6 +158,7 @@ const MultiselectExamples: FC = () => {
                         placeholder="Pick languages..."
                         onChange={(item, sel) => toggle(setItems7, item, sel)}
                         onClear={() => setItems7(prev => prev.map(it => ({ ...it, selected: false })))}
+                        clearLabel="Clear languages"
                         resultDisplayConfig={{
                             position: "label",
                             style: ElementColor.Info,
@@ -159,6 +166,11 @@ const MultiselectExamples: FC = () => {
                             lightColor: true,
                         }}
                     />
+                    <p className="help mt-2">
+                        With chips inside the label and <code>onClear</code> set, the (×) button before the chips
+                        clears the selection; <code>clearLabel</code> is its title and accessible name
+                        (default <code>Clear selection</code>).
+                    </p>
                 </div>
 
                 {/* Chips: position "belowLabel" */}
@@ -252,15 +264,16 @@ const MultiselectExamples: FC = () => {
                     <p className="help mt-2">Last change: <strong>{lastChange}</strong></p>
                 </div>
 
-                {/* Without the search field */}
+                {/* With the search field */}
                 <div className="box">
-                    <p className="subtitle is-5">Without the search field</p>
+                    <p className="subtitle is-5">With the search field</p>
                     <p className="help mb-2">
-                        The search field above the items is shown by default. <code>{"searchable={false}"}</code> removes
-                        it; <code>searchPlaceholder</code> has an effect only while the search is on.
+                        The search field above the items is hidden by default: <code>searchable</code> shows it, the
+                        same prop as in Dropdown. The search is reset every time the list closes;
+                        <code>searchPlaceholder</code> has an effect only while the search is on.
                     </p>
                     <Multiselect
-                        searchable={false}
+                        searchable
                         items={noSearchItems}
                         placeholder="Pick tones..."
                         onChange={() => { }}
@@ -305,7 +318,8 @@ const MultiselectExamples: FC = () => {
                         <code>name</code> defaults to it and <code>ref</code> points at the trigger. The trigger is
                         a <code>button</code>, so <code>required</code> only marks it with <code>aria-required</code>:
                         the browser does not block a submit. With chips inside the label <code>ref</code> points at
-                        the arrow button next to them.
+                        the arrow button next to them. Each selected item is submitted with the form from a hidden
+                        input under <code>name</code>.
                     </p>
                     <div className="columns">
                         <div className="column is-6">

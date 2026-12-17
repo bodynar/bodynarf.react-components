@@ -20,6 +20,12 @@ export type CalendarMonthPickerProps = {
     /** Ref of the listbox */
     containerRef: ElementRef<HTMLDivElement>;
 
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
+
+    /** The current day: the month of its year is marked as the current one */
+    today: Date;
+
     /** The year whose months are rendered */
     displayDate: Date;
 
@@ -47,6 +53,8 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
     id,
     ariaLabel,
     containerRef,
+    disabled,
+    today,
     displayDate,
     selectedDate,
     minDate,
@@ -58,8 +66,6 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
     const currentYear = displayDate.getFullYear();
     const selectedMonth = selectedDate?.getMonth();
     const isSelectedYear = selectedDate?.getFullYear() === currentYear;
-
-    const today = useMemo(() => new Date(), []);
 
     const options = useMemo<Array<CalendarPickerOption>>(() => {
         return getMonthNames(locale, "short").map((caption, index) => {
@@ -86,6 +92,7 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
             id={id}
             columns={columns}
             options={options}
+            disabled={disabled}
             onEscape={onEscape}
             ariaLabel={ariaLabel}
             containerRef={containerRef}

@@ -1,5 +1,5 @@
 import {
-    ChangeEvent, FocusEvent, KeyboardEvent, forwardRef, useCallback,
+    ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent as ReactMouseEvent, forwardRef, useCallback,
     useEffect, useMemo, useRef, useState,
 } from "react";
 
@@ -253,6 +253,11 @@ const formatMaskedValue = (
     return showSeconds ? `${core}:${pad2(value.seconds ?? 0)}` : core;
 };
 
+const isSameTime = (left: TimeValue | undefined, right: TimeValue | undefined): boolean =>
+    left?.hours === right?.hours
+    && left?.minutes === right?.minutes
+    && (left?.seconds ?? 0) === (right?.seconds ?? 0);
+
 /** Parse complete masked text into a TimeValue. Returns undefined while incomplete or invalid. */
 const parseMaskedValue = (
     text: string,
@@ -392,8 +397,19 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         [isControlled, value, internalValue],
     );
 
+    /** Period shown in the picker: derived from the committed value, or the remembered one. */
+    const displayPeriod: TimePeriod = isNotNullish(currentValue)
+        ? to12h(currentValue.hours).period
+        : period;
+
     const minSeconds = useMemo(() => boundToSeconds(min), [min]);
     const maxSeconds = useMemo(() => boundToSeconds(max), [max]);
+
+    /** Seconds since midnight of a value */
+    const toSeconds = useCallback(
+        (candidate: TimeValue): number => candidate.hours * 3600 + candidate.minutes * 60 + (candidate.seconds ?? 0),
+        []
+    );
 
     /** Check a value against optional min/max bounds. */
     const isInRange = useCallback((candidate: TimeValue): boolean => {
@@ -445,35 +461,55 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
     }, [text, inputRef]);
 
     /**
+     * Whether a picker cell cannot be picked. A cell of the hours or the period column keeps the minutes
+     * of the current value, so it stays enabled while any minute of its hour is inside the allowed range:
+     * the pick is then cut to the nearest bound (with `min="09:30"` the hour `09` gives `09:30`)
+     */
+    const isCellDisabled = useCallback((column: PickerColumn, cellValue: number | TimePeriod): boolean => {
+        const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
+        const candidate = buildCellCandidate(column, cellValue, base, displayPeriod, use12Hours, showSeconds);
+
+        if (isNullish(candidate)) {
+            return true;
+        }
+
+        if (isInRange(candidate)) {
+            return false;
+        }
+
+        if (column !== "hours" && column !== "period") {
+            return true;
+        }
+
+        const hourStart = candidate.hours * 3600;
+
+        return (isNotNullish(minSeconds) && hourStart + 3599 < minSeconds)
+            || (isNotNullish(maxSeconds) && hourStart > maxSeconds);
+    }, [currentValue, displayPeriod, use12Hours, showSeconds, isInRange, minSeconds, maxSeconds]);
+
+    /**
      * The cell that stays in the Tab order: the active one of the first column that has it,
      * or the first enabled one. `undefined` when every cell is disabled
      */
     const tabStop = useMemo<PickerCell | undefined>(() => {
-        const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
-        // Period shown in the picker: derived from the committed value, or the remembered one
-        const pickerPeriod: TimePeriod = isNotNullish(currentValue)
-            ? to12h(currentValue.hours).period
-            : period;
         let firstEnabled: PickerCell | undefined;
 
         for (const { column, cells } of pickerColumns) {
             for (const cellValue of cells) {
-                const candidate = buildCellCandidate(column, cellValue, base, pickerPeriod, use12Hours, showSeconds);
-
-                if (isNullish(candidate) || !isInRange(candidate)) {
+                if (isCellDisabled(column, cellValue)) {
                     continue;
                 }
 
                 firstEnabled ??= { column, cellValue };
 
-                if (isCellActiveValue(column, cellValue, currentValue, pickerPeriod, use12Hours)) {
+                if (isCellActiveValue(column, cellValue, currentValue, displayPeriod, use12Hours)) {
                     return { column, cellValue };
                 }
             }
         }
 
         return firstEnabled;
-    }, [pickerColumns, currentValue, period, use12Hours, showSeconds, isInRange]);
+    }, [pickerColumns, currentValue, displayPeriod, use12Hours, isCellDisabled]);
 
     /** Columns container of the picker popover */
     const columnsRef = useElementRef<HTMLDivElement>();
@@ -651,7 +687,12 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
         if (isNotNullish(parsed) && isInRange(parsed)) {
             setText(formatMaskedValue(parsed, showSeconds, use12Hours));
-            commit(parsed);
+
+            // Enter and blur on an unchanged value are not a change
+            if (!isSameTime(parsed, currentValue)) {
+                commit(parsed);
+            }
+
             return;
         }
 
@@ -692,24 +733,55 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         }
 
         const nextPeriod: TimePeriod = period === "AM" ? "PM" : "AM";
-        setPeriod(nextPeriod);
 
         // Flip the committed value only when the masked text is complete
         const parsed = parseMaskedValue(text, showSeconds, use12Hours, period);
 
-        if (isNotNullish(parsed)) {
-            const flipped: TimeValue = {
-                ...parsed,
-                hours: from12h(to12h(parsed.hours).hour12, nextPeriod),
-            };
+        if (isNullish(parsed)) {
+            // Nothing to check the range against: the period is remembered for the next digits
+            setPeriod(nextPeriod);
 
-            setText(formatMaskedValue(flipped, showSeconds, use12Hours));
-
-            if (isInRange(flipped)) {
-                commit(flipped);
-            }
+            return;
         }
+
+        const flipped: TimeValue = {
+            ...parsed,
+            hours: from12h(to12h(parsed.hours).hour12, nextPeriod),
+        };
+
+        // A flipped time outside the range is not taken: the period stays the one of the value
+        if (!isInRange(flipped)) {
+            return;
+        }
+
+        setPeriod(nextPeriod);
+        setText(formatMaskedValue(flipped, showSeconds, use12Hours));
+        commit(flipped);
     }, [readonly, disabled, period, text, showSeconds, use12Hours, isInRange, commit]);
+
+    /**
+     * Cut the value to the nearest bound of the allowed range, keeping its hour:
+     * for an hour cell that crosses the range with other minutes
+     */
+    const clampIntoRange = useCallback((candidate: TimeValue): TimeValue => {
+        const seconds = toSeconds(candidate);
+
+        const bound = isNotNullish(minSeconds) && seconds < minSeconds
+            ? minSeconds
+            : isNotNullish(maxSeconds) && seconds > maxSeconds
+                ? maxSeconds
+                : undefined;
+
+        if (isNullish(bound)) {
+            return candidate;
+        }
+
+        return {
+            hours: candidate.hours,
+            minutes: Math.floor(bound / 60) % 60,
+            seconds: showSeconds ? bound % 60 : undefined,
+        };
+    }, [minSeconds, maxSeconds, showSeconds, toSeconds]);
 
     /** Select a picker column cell: hours / minutes / seconds / AM-PM. */
     const onCellSelect = useCallback((column: PickerColumn, cellValue: number | TimePeriod) => {
@@ -731,8 +803,9 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                 column, cellValue, { hours: 0, minutes: 0, seconds: 0 }, period, use12Hours, showSeconds,
             );
 
-            if (isNotNullish(candidate) && isInRange(candidate)) {
-                commit(candidate);
+            // An enabled hour cell means its hour has minutes inside the range: the zero minutes are cut to the bound
+            if (isNotNullish(candidate) && (isInRange(candidate) || column === "hours")) {
+                commit(isInRange(candidate) ? candidate : clampIntoRange(candidate));
             }
 
             return;
@@ -742,7 +815,18 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
             column, cellValue, currentValue, to12h(currentValue.hours).period, use12Hours, showSeconds,
         );
 
-        if (isNullish(candidate) || !isInRange(candidate)) {
+        if (isNullish(candidate)) {
+            return;
+        }
+
+        // An hour or a period cell keeps the minutes of the value: they are cut to the range when it has none of them
+        const next = isInRange(candidate)
+            ? candidate
+            : isCellDisabled(column, cellValue)
+                ? undefined
+                : clampIntoRange(candidate);
+
+        if (isNullish(next)) {
             return;
         }
 
@@ -750,8 +834,8 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
             setPeriod(cellValue);
         }
 
-        commit(candidate);
-    }, [readonly, disabled, currentValue, period, use12Hours, showSeconds, isInRange, commit]);
+        commit(next);
+    }, [readonly, disabled, currentValue, period, use12Hours, showSeconds, isInRange, isCellDisabled, clampIntoRange, commit]);
 
     /** Open/close the picker popover (guarded against readonly/disabled). */
     const onPickerToggle = useCallback((next: boolean) => {
@@ -796,6 +880,22 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         onCellKeyDown(event);
     }, [closePicker, onCellKeyDown]);
 
+    /** The panel is a portal: the field blurs when the focus goes into it, which is not a leave */
+    const onPickerBlur = useCallback((event: FocusEvent<HTMLInputElement>) => {
+        if (pickerVisible && !(event.relatedTarget instanceof Element && event.relatedTarget.closest(".bbr-popover__panel"))) {
+            setPickerVisible(false);
+        }
+
+        onBlur?.(event);
+    }, [pickerVisible, onBlur]);
+
+    /** Keep the focus on the field when the click lands on a disabled cell or on the panel padding */
+    const onPanelMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+        if (!(event.target instanceof Element) || !event.target.closest("button:not(:disabled)")) {
+            event.preventDefault();
+        }
+    }, []);
+
     const onClear = useCallback(() => {
         setText("");
         setPeriod("AM");
@@ -827,24 +927,11 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
     const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
-    /** Period shown in the picker: derived from the committed value, or the remembered one. */
-    const displayPeriod: TimePeriod = isNotNullish(currentValue)
-        ? to12h(currentValue.hours).period
-        : period;
-
     /** Read-only text of the picker trigger. */
     const pickerValue = formatMaskedValue(currentValue, showSeconds, use12Hours);
     const pickerDisplayValue = pickerValue === ""
         ? ""
         : use12Hours ? `${pickerValue} ${displayPeriod}` : pickerValue;
-
-    /** Check if selecting a cell would produce a value outside the min/max bounds. */
-    const isCellDisabled = (column: PickerColumn, cellValue: number | TimePeriod): boolean => {
-        const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
-        const candidate = buildCellCandidate(column, cellValue, base, displayPeriod, use12Hours, showSeconds);
-
-        return isNotNullish(candidate) && !isInRange(candidate);
-    };
 
     /** Check if the cell matches the committed value. */
     const isCellActive = (column: PickerColumn, cellValue: number | TimePeriod): boolean =>
@@ -900,9 +987,9 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                                 inputMode={inputMode ?? "numeric"}
                                 autoComplete={autoComplete ?? "off"}
 
-                                onBlur={onBlur}
                                 onFocus={onFocus}
                                 onKeyUp={onKeyUp}
+                                onBlur={onPickerBlur}
                                 className={elClassName}
                                 value={pickerDisplayValue}
                                 onKeyDown={onPickerKeyDown}
@@ -913,10 +1000,12 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                     )}
                 </Popover.Trigger>
                 <Popover.Content className="bbr-time-picker__popover">
+                    {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps the focus in the field: the panel is not a control of its own */}
                     <div
                         id={`${id}-panel`}
                         ref={columnsMergedRef}
                         onKeyDown={onGridKeyDown}
+                        onMouseDown={onPanelMouseDown}
                         className="bbr-time-picker__columns"
                     >
                         {pickerColumns.map(({ column, cells, label }) => (

@@ -118,7 +118,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar
  - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover
  - **ImageViewer** — image with a fullscreen viewer
- - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again
+ - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again, `firstDayOfWeek` sets the first column
 
 <!-- COMPONENTS.json:data-and-files -->
 ## Data and files
@@ -128,9 +128,9 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **TreeView** — hierarchical tree with checkboxes and keyboard navigation
  - **DndList** *(new in v1.16)* — reorderable list via native drag-and-drop
  - **Search** — search bar with an optional search button; `clearTitle` names the clear button
- - **Multiselect** — dropdown with multiple selection (plain or chips result); controlled (`value`) or uncontrolled
+ - **Multiselect** — dropdown with multiple selection (plain or chips result) and an optional search field; controlled (`value`) or uncontrolled
  - **File** — file upload with type filtering and a boxed variant
- - **Dropzone** *(new in v1.16)* — drag-and-drop file area with idle/accept/reject slots
+ - **Dropzone** *(new in v1.16)* — drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`
  - **OtpInput** — one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell
 
 ## CSS utilities

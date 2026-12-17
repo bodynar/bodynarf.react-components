@@ -34,7 +34,8 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
     const {
         inputId, listboxId, inputValue, isOpen, isSearching, isInvalid, activeIndex,
         suggestions, showClearButton, containerRef,
-        handleInputChange, handleKeyDown, handleBlur, handleClear, openDropdown, selectItem,
+        handleInputChange, handleCompositionStart, handleCompositionEnd,
+        handleKeyDown, handleBlur, handleClear, openDropdown, selectItem,
     } = useAutoComplete(hookProps);
 
     const handleFocus = useCallback((event: FocusEvent<HTMLInputElement>) => {
@@ -66,7 +67,6 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
 
     const containerClassName = getClassName([
         "bbr-autocomplete",
-        isOpen ? "is-active" : "",
         className,
     ]);
 
@@ -101,6 +101,8 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
                 onChange={handleInputChange}
+                onCompositionEnd={handleCompositionEnd}
+                onCompositionStart={handleCompositionStart}
                 onClick={readonly ? undefined : openDropdown}
 
                 aria-expanded={isOpen}

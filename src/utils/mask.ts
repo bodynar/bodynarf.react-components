@@ -157,5 +157,10 @@ export const getMaskCaret = (
         return charIndexes[kept];
     }
 
-    return kept === 0 ? charIndexes[kept] : charIndexes[kept - 1] + 1;
+    if (kept === 0) {
+        return charIndexes[kept];
+    }
+
+    // The character before the caret was not taken (a literal or a rejected one): the caret stays in front of the next
+    return sourceIndexes[kept - 1] === caret - 1 ? charIndexes[kept - 1] + 1 : charIndexes[kept];
 };

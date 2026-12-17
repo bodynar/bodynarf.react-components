@@ -60,7 +60,8 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
 
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange: onChange });
 
-    const chars = Array.from({ length }, (_, i) => shownValue?.[i] ?? "");
+    // One cell holds one character, not one half of a character outside the basic multilingual plane
+    const chars = Array.from({ length }, (_, i) => Array.from(shownValue ?? "")[i] ?? "");
 
     const focusCell = useCallback((index: number) => {
         const el = inputsRef.current[Math.max(0, Math.min(index, length - 1))];
@@ -82,10 +83,19 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
     }, [setValue]);
 
     const handleChange = useCallback((index: number, e: ChangeEvent<HTMLInputElement>) => {
-        const raw = e.target.value;
-        const char = raw[raw.length - 1] ?? "";
+        const target = e.target;
+        const symbols = Array.from(target.value);
 
-        if (numbersOnly && char !== "" && !/^\d$/.test(char)) { return; }
+        if (numbersOnly && symbols.length > 0 && symbols.some(symbol => !/^\d$/.test(symbol))) {
+            return;
+        }
+
+        // The character is taken at the caret: a new one can be typed in front of the one already in the cell
+        const caret = target.selectionStart ?? target.value.length;
+        const charIndex = symbols.length <= 1
+            ? 0
+            : Array.from(target.value.slice(0, caret)).length - 1;
+        const char = symbols[Math.max(0, Math.min(charIndex, symbols.length - 1))] ?? "";
 
         const next = [...chars];
         next[index] = char;
@@ -119,7 +129,9 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
     const handlePaste = useCallback((index: number, e: ClipboardEvent<HTMLInputElement>) => {
         e.preventDefault();
         const pasted = e.clipboardData.getData("text");
-        const filtered = (numbersOnly ? pasted.replace(/\D/g, "") : pasted).slice(0, length - index);
+        // Separators of a formatted code (`AB-CD`, `123 456`) are not characters of it
+        const filtered = Array.from(numbersOnly ? pasted.replace(/\D/g, "") : pasted.replace(/\s/g, ""))
+            .slice(0, length - index);
         if (!filtered) {
             return;
         }

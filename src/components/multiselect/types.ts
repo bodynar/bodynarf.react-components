@@ -4,7 +4,10 @@ import { CheckBoxProps } from "../primitives";
 
 /** Single multiselect item that user can select */
 export type MultiselectItem = SelectableItem & {
-    /** Is item selected. Read at the first render in the uncontrolled mode; kept up to date by the component in that mode only */
+    /**
+     * Is item selected. Read once, at the first render in the uncontrolled mode, when `defaultValue` is not set.
+     * The component never changes it: the current selection comes from `value` or from `onChange` / `onClear`
+     */
     selected: boolean;
 };
 
@@ -18,14 +21,11 @@ export type MultiselectProps = Omit<
     items: Array<MultiselectItem>;
 
     /**
-     * Identifiers of selected items. Makes the component controlled: the
-     * selection state is driven by this prop and `items[].selected` is
-     * not synced by the component anymore. Selection updates are reported
-     * via `onChange` / `onClear`.
+     * Identifiers of selected items. Makes the component controlled: the selection follows this prop
+     * and changes only when it does; selection updates are reported via `onChange` / `onClear`.
      *
-     * When omitted — component works in uncontrolled mode: state is
-     * initialized from `defaultValue` or, when it is not set, from `items[].selected`,
-     * and maintained internally.
+     * When omitted — component works in uncontrolled mode: state is kept inside and
+     * initialized from `defaultValue` or, when it is not set, from `items[].selected`.
      * @example value: ["item-1", "item-2"]
      */
     value?: Array<string>;
@@ -53,21 +53,23 @@ export type MultiselectProps = Omit<
     >;
 
     /**
-     * Placeholder for search input
+     * Placeholder for search input. Works only with `searchable`
      * @default "Search..."
-     * @description If `searchable` is set to `false` - this property will be ignored
      */
     searchPlaceholder?: string;
 
     /** Configuration for result display mode */
     resultDisplayConfig?: MultiselectResultDisplayConfig;
 
-    /** Show the search field above the items: the items are filtered by their text. Shown by default: set to `false` to hide it */
+    /**
+     * Show the search field above the items: the items are filtered by their text.
+     * Hidden by default: set to `true` to show it. The search is reset every time the list closes
+     */
     searchable?: boolean;
 
     /**
-     * Handler of changing select state of item
-     * @description `item.selected` will be set by component in uncontrolled mode only
+     * Handler of changing select state of item. `items[].selected` is not changed by the component:
+     * the flag of the item is the state before the change
      * @param item Item that triggered event
      * @param selected New select flag value
      */
@@ -78,6 +80,13 @@ export type MultiselectProps = Omit<
      * or by Delete / Backspace on the focused trigger. The (×) icon is shown only when the handler is set
      */
     onClear?: () => void;
+
+    /**
+     * Accessible name of the (×) control that clears the selection.
+     * Works only with chips inside the trigger (`resultDisplayConfig.position: "label"`), where it is a button of its own
+     * @default "Clear selection"
+     */
+    clearLabel?: string;
 };
 
 /** Configuration for result display mode when using chips */

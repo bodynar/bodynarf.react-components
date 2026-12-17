@@ -13,7 +13,8 @@ export type FileUploadProps = BaseElementProps & Pick<
 
     /**
      * File types\extensions allowed to select via component.
-     * Narrows the choice in the dialog of the browser; the picked file is not checked by the component
+     * Narrows the choice in the dialog of the browser; a file of another type picked despite of it
+     * is not taken: `onValueChange` receives `undefined`, a warning is logged in development
      * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept
      */
     accept?: string;

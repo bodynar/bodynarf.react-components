@@ -20,6 +20,7 @@ const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: [
 const DropzoneExamples: FC = () => {
     const [files, setFiles] = useState<File[]>([]);
     const [submittedNames, setSubmittedNames] = useState("");
+    const [rejectedNames, setRejectedNames] = useState("");
     const zoneRef = useRef<HTMLDivElement>(null);
 
     const onFilesSubmit = (event: FormEvent<HTMLFormElement>): void => {
@@ -99,12 +100,15 @@ const DropzoneExamples: FC = () => {
                     <p className="help mb-2">
                         PDF or DOCX only (<code>accept=&quot;.pdf,.docx&quot;</code>). Files are checked after the drop:
                         nothing is rejected while dragging, and a file that does not match is skipped.
+                        Every skipped file is reported through <code>onReject</code>.
                     </p>
                     <Dropzone
                         accept=".pdf,.docx"
                         text="Drop a PDF or DOCX here"
                         onValueChange={setFiles}
+                        onReject={(rejected) => setRejectedNames(rejected.map(file => file.name).join(", ") || "none")}
                     />
+                    <p className="help mt-2">Rejected: <strong>{rejectedNames || "none so far"}</strong></p>
                 </div>
 
                 {/* Custom slots */}

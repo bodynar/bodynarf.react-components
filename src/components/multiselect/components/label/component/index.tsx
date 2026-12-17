@@ -55,6 +55,9 @@ export type MultiselectLabelProps = {
 
     /** Focus handler of the trigger */
     onFocus?: FocusEventHandler<HTMLElement>;
+
+    /** Blur handler of the trigger */
+    onBlur?: FocusEventHandler<HTMLElement>;
 };
 
 /** Class names of the trigger of every variant */
@@ -72,7 +75,7 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
     id, listboxId, caption, selectionCaption, selectedItemsCount,
     deselectable, isListVisible, disabled, fieldAriaAttributes,
     name, required, autoFocus,
-    onClick, onKeyDown, onFocus,
+    onClick, onKeyDown, onFocus, onBlur,
     className,
 }, ref) {
     const hasItems = selectedItemsCount > 0;
@@ -90,6 +93,7 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
             name={name}
             type="button"
             ref={mergedRef}
+            onBlur={onBlur}
             onClick={onClick}
             onFocus={onFocus}
             disabled={disabled}

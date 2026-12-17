@@ -12,7 +12,7 @@ import {
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { getFieldAriaAttributes, getFieldHintId, getClickableElementProps, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getClickableElementProps, getSizeClassName, getStyleClassName, isFileAccepted, mapDataAttributes, tokenizeFileAccept } from "@bbr/utils";
 import { useElementRef, useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
@@ -38,63 +38,6 @@ const DEFAULT_ICON_NAME = "cloud-arrow-up";
 const DEFAULT_TEXT = "Drop files here or click to browse";
 
 /**
- * Split an `accept` attribute value into normalized lower-cased tokens.
- * @param accept Raw `accept` attribute value (e.g. `"image/*,.pdf"`).
- * @returns Array of lower-cased tokens, or an empty array when no filter is set.
- */
-const tokenizeAccept = (accept?: string): string[] => {
-    if (isNullish(accept)) {
-        return [];
-    }
-
-    return accept
-        .split(",")
-        .map(token => token.trim().toLowerCase())
-        .filter(token => token.length > 0);
-};
-
-/**
- * Check whether a file matches the given accept tokens.
- * @param mimeType File MIME type.
- * @param fileName File name, used by the extension tokens. An empty name means it is not known yet: during a drag.
- * @param tokens Normalized accept tokens from {@link tokenizeAccept}. Empty array means "accept everything".
- * @returns `false` only when the file is known not to match: during a drag the file name is empty,
- * so with extensions among the tokens the file is never rejected
- */
-const matchesAccept = (mimeType: string, fileName: string, tokens: string[]): boolean => {
-    if (tokens.length === 0) {
-        return true;
-    }
-
-    const type = mimeType.toLowerCase();
-    const name = fileName.toLowerCase();
-
-    const matched = tokens.some(token => {
-        if (token === "*/*" || token === "*") {
-            return true;
-        }
-
-        if (token.endsWith("/*")) {
-            return type.startsWith(token.slice(0, -1));
-        }
-
-        if (token.startsWith(".")) {
-            return name.endsWith(token);
-        }
-
-        return type === token;
-    });
-
-    if (matched) {
-        return true;
-    }
-
-    // The name is unknown during a drag, and a file with an allowed extension can have a type
-    // of its own (`.pdf` is `application/pdf`): only the drop, where the name is known, rejects it
-    return name === "" && tokens.some(token => token.startsWith("."));
-};
-
-/**
  * Resolve the drag state from the dragged items against the accept tokens.
  * @param dataTransfer Current drag event data transfer (may be null).
  * @param tokens Normalized accept tokens.
@@ -114,25 +57,26 @@ const resolveDragState = (dataTransfer: DataTransfer | null, tokens: string[]): 
     }
 
     // The file name is not available during a drag
-    const allAccepted = fileItems.every(({ type }) => matchesAccept(type, "", tokens));
+    const allAccepted = fileItems.every(({ type }) => isFileAccepted(type, "", tokens));
 
     return allAccepted ? "accept" : "reject";
 };
 
 /**
- * Collect accepted files from a file list, respecting the accept tokens.
- * The final check: the file names are known here.
- * @param fileList Native file list (from input change or drop).
- * @param tokens Normalized accept tokens. Empty array means "accept everything".
+ * Split the files into those that match the accept tokens and the rest
+ *
+ * @param fileList - Native file list (from the input change or a drop)
+ * @param tokens - Tokens from `tokenizeFileAccept`. Empty array means "accept everything"
  */
-const collectAccepted = (fileList: FileList, tokens: string[]): File[] => {
-    const files = Array.from(fileList);
+const splitByAccept = (fileList: FileList, tokens: string[]): { accepted: File[]; rejected: File[] } => {
+    const accepted: File[] = [];
+    const rejected: File[] = [];
 
-    if (tokens.length === 0) {
-        return files;
+    for (const file of Array.from(fileList)) {
+        (isFileAccepted(file.type, file.name, tokens) ? accepted : rejected).push(file);
     }
 
-    return files.filter(({ type, name }) => matchesAccept(type, name, tokens));
+    return { accepted, rejected };
 };
 
 /**
@@ -152,6 +96,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
         text,
         description,
         onValueChange = emptyFn,
+        onReject = emptyFn,
 
         validationState,
 
@@ -164,7 +109,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
     const inputRef = useElementRef<HTMLInputElement>();
     const elementId = useStableId(id);
 
-    const tokens = tokenizeAccept(accept);
+    const tokens = tokenizeFileAccept(accept);
     const inputName = name ?? elementId;
     // The hidden input has an id of its own: the same one would duplicate the id of the zone
     const inputId = `${elementId}-input`;
@@ -183,13 +128,18 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
             return;
         }
 
-        const files = collectAccepted(fileList, tokens);
+        const { accepted, rejected } = splitByAccept(fileList, tokens);
 
-        if (files.length === 0) {
+        // Files beyond the first one are refused as well when only one can be taken
+        const value = multiple ? accepted : accepted.slice(0, 1);
+
+        onReject([...rejected, ...accepted.slice(value.length)]);
+
+        if (value.length === 0) {
             return;
         }
 
-        onValueChange(multiple ? files : files.slice(0, 1));
+        onValueChange(value);
 
         event.target.value = "";
     };
@@ -242,13 +192,18 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
             return;
         }
 
-        const files = collectAccepted(fileList, tokens);
+        const { accepted, rejected } = splitByAccept(fileList, tokens);
 
-        if (files.length === 0) {
+        // Files beyond the first one are refused as well when only one can be taken
+        const value = multiple ? accepted : accepted.slice(0, 1);
+
+        onReject([...rejected, ...accepted.slice(value.length)]);
+
+        if (value.length === 0) {
             return;
         }
 
-        onValueChange(multiple ? files : files.slice(0, 1));
+        onValueChange(value);
     };
 
     const onContainerClick = (event: MouseEvent<HTMLDivElement>) => {

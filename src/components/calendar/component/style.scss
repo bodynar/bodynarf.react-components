@@ -136,6 +136,11 @@
             outline: 2px solid var(--bbr-focus-ring);
             outline-offset: 2px;
         }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.35;
+        }
     }
 
     &__title-part {
@@ -162,6 +167,11 @@
                 outline: 2px solid var(--bbr-focus-ring);
                 outline-offset: 2px;
             }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.35;
+            }
         }
     }
 
@@ -187,7 +197,15 @@
     }
 
     // ─── Days grid ────────────────────────────────────────────────────────────
+
+    /* Rows of the grid: each one is a 7-column grid of its own, so a row can be a row of the ARIA grid */
+
     &__days {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__row {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: 0; // must be 0 so range band is continuous

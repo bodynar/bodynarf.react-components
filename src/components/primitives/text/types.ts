@@ -15,6 +15,8 @@ export type TextProps =
          *
          * When omitted — component works in uncontrolled mode
          * (`defaultValue` is read once on mount).
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again:
+         * it shows an empty text then, not `defaultValue`
          */
         value?: string;
     };

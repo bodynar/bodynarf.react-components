@@ -15,6 +15,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
     const [range4, setRange4] = useState<DateRange>({ start: undefined, end: undefined });
     const [range5, setRange5] = useState<DateRange>({ start: undefined, end: undefined });
     const [range6, setRange6] = useState<DateRange>({ start: undefined, end: undefined });
+    const [range7, setRange7] = useState<DateRange>({ start: undefined, end: undefined });
 
     return (
         <section className="section">
@@ -377,6 +378,29 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                         value={range6}
                         onChange={setRange6}
                     />
+                </div>
+
+                {/* Disabled, form field */}
+                <div className="box">
+                    <p className="subtitle is-5">Disabled, form field</p>
+                    <p className="help mb-4">
+                        <code>disabled</code> locks the label and the calendar and hides the clear (×) button. With
+                        <code>name</code> the range goes with the form from two hidden inputs,
+                        <code>name-start</code> and <code>name-end</code>; <code>onBlur</code> fires when the focus
+                        leaves the component. When <code>value</code> is cleared from outside, the next click starts
+                        a new range.
+                    </p>
+                    <div className="is-flex" style={{ gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+                        <DateRangePicker
+                            name="vacation"
+                            value={range7}
+                            onChange={setRange7}
+                        />
+                        <DateRangePicker
+                            disabled
+                            value={{ start: new Date(2026, 3, 5), end: new Date(2026, 3, 9) }}
+                        />
+                    </div>
                 </div>
             </div>
         </section>

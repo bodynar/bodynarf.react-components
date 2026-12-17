@@ -3,7 +3,7 @@ import { ChangeEvent, forwardRef, useCallback, useState } from "react";
 import { emptyFn, getClassName, isNotNullish, Optional } from "@bodynarf/utils";
 
 import { ElementSize, ElementPosition } from "@bbr/types";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, isFileAccepted, mapDataAttributes, tokenizeFileAccept, warnInDevelopment } from "@bbr/utils";
 import { useElementRef, useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
@@ -48,12 +48,23 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         (event: ChangeEvent<HTMLInputElement>) => {
             const firstFile = event.target.files?.[0];
 
+            // The dialog filter is only a hint for the browser: the picked file is checked here as well
+            if (isNotNullish(firstFile) && !isFileAccepted(firstFile.type, firstFile.name, tokenizeFileAccept(accept))) {
+                warnInDevelopment(`[FileUpload] File "${firstFile.name}" does not match the accept list "${accept}"`);
+
+                event.target.value = "";
+                onValueChange(undefined);
+                setSelectedFileName(undefined);
+
+                return;
+            }
+
             onValueChange(firstFile);
 
             // The name follows the field: some browsers empty it when the user cancels the dialog
             setSelectedFileName(firstFile?.name);
         },
-        [onValueChange]
+        [onValueChange, accept]
     );
 
     const onClearClick = useCallback(

@@ -33,6 +33,9 @@ export type CalendarHeaderProps = {
     /** Ref of the year caption button: the focus returns to it when the year picker closes */
     yearCaptionRef: ElementRef<HTMLButtonElement>;
 
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
+
     /** Whether the previous navigation button should be disabled */
     isPrevDisabled?: boolean;
 
@@ -78,6 +81,7 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
     onNext,
     onMonthClick,
     onYearClick,
+    disabled = false,
     isPrevDisabled,
     isNextDisabled,
     prevLabel = "Previous",
@@ -97,8 +101,8 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
                 type="button"
                 onClick={onPrev}
                 aria-label={prevLabel}
-                disabled={isPrevDisabled}
                 className="bbr-calendar__nav-btn"
+                disabled={disabled || isPrevDisabled}
             >
                 <Icon name="chevron-left" />
             </button>
@@ -110,6 +114,7 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
             {view === "month-picker" && (
                 <CalendarTitleYear
                     year={year}
+                    disabled={disabled}
                     pickerId={yearPickerId}
                     onYearClick={onYearClick}
                     captionRef={yearCaptionRef}
@@ -119,6 +124,7 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
             {view === "days" && (
                 <CalendarTitleMonthYear
                     year={year}
+                    disabled={disabled}
                     monthName={monthName}
                     onYearClick={onYearClick}
                     onMonthClick={onMonthClick}
@@ -132,8 +138,8 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
                 type="button"
                 onClick={onNext}
                 aria-label={nextLabel}
-                disabled={isNextDisabled}
                 className="bbr-calendar__nav-btn"
+                disabled={disabled || isNextDisabled}
             >
                 <Icon name="chevron-right" />
             </button>
@@ -171,6 +177,9 @@ type YearTitleProps = {
     /** Ref of the caption button */
     captionRef: ElementRef<HTMLButtonElement>;
 
+    /** Whether the caption cannot be used */
+    disabled?: boolean;
+
     /** Called when the user activates the year caption */
     onYearClick: () => void;
 };
@@ -180,11 +189,12 @@ type YearTitleProps = {
  * The caption gives way to the year range while the picker is open, so it is never shown expanded
  */
 const CalendarTitleYear: FC<YearTitleProps> = ({
-    year, pickerId, captionRef, onYearClick,
+    year, pickerId, captionRef, onYearClick, disabled,
 }) => (
     <button
         type="button"
         ref={captionRef}
+        disabled={disabled}
         onClick={onYearClick}
         aria-expanded={false}
         aria-haspopup="listbox"
@@ -212,6 +222,9 @@ type MonthYearTitleProps = {
     /** Ref of the month caption button */
     monthCaptionRef: ElementRef<HTMLButtonElement>;
 
+    /** Whether the captions cannot be used */
+    disabled?: boolean;
+
     /** Called when the user activates the month caption */
     onMonthClick: () => void;
 
@@ -221,11 +234,12 @@ type MonthYearTitleProps = {
 
 /** Title showing month and year, each part a button that opens its picker. Used in day-grid view */
 const CalendarTitleMonthYear: FC<MonthYearTitleProps> = ({
-    monthName, year, monthPickerId, yearPickerId, monthCaptionRef, onMonthClick, onYearClick,
+    monthName, year, monthPickerId, yearPickerId, monthCaptionRef, onMonthClick, onYearClick, disabled,
 }) => (
     <span className="bbr-calendar__title">
         <button
             type="button"
+            disabled={disabled}
             ref={monthCaptionRef}
             aria-expanded={false}
             onClick={onMonthClick}
@@ -237,6 +251,7 @@ const CalendarTitleMonthYear: FC<MonthYearTitleProps> = ({
         </button>
         <button
             type="button"
+            disabled={disabled}
             onClick={onYearClick}
             aria-expanded={false}
             aria-haspopup="listbox"

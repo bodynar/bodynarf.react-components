@@ -579,6 +579,11 @@ const StatAndOtpInputExamples: FC = () => {
                 {/* Alphanumeric */}
                 <div className="box">
                     <p className="subtitle is-5">Alphanumeric (numbersOnly=false)</p>
+                    <p className="help mb-2">
+                        Any character goes, one per cell. Pasting <code>AB-CD</code> or <code>AB CD</code> fills the
+                        cells with the letters only; a typed character lands at the caret, even in front of an
+                        occupied cell.
+                    </p>
                     <OtpInput value={otpAlph} onChange={setOtpAlph} numbersOnly={false} />
                     <p className="help mt-2">Value: <code>{otpAlph || "—"}</code></p>
                 </div>

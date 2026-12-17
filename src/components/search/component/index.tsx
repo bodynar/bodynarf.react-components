@@ -82,7 +82,6 @@ const Search = forwardRef<HTMLInputElement, SearchProps>(({
 
     const inputClassName: string = getClassName([
         "input",
-        "is-unselectable",
         getSizeClassName(size),
         rounded ? "is-rounded" : "",
     ]);
@@ -146,16 +145,20 @@ const Search = forwardRef<HTMLInputElement, SearchProps>(({
         />
     );
 
+    const field = (
+        <div className={elClassName}>
+            {input}
+            {searchIcon}
+            {clearButton}
+        </div>
+    );
+
     if (searchType === "byButton") {
         return (
             <div
                 className="field has-addons"
             >
-                <div className={elClassName}>
-                    {input}
-                    {searchIcon}
-                    {clearButton}
-                </div>
+                {field}
                 <div className="control">
                     <Button
                         size={size}
@@ -173,12 +176,8 @@ const Search = forwardRef<HTMLInputElement, SearchProps>(({
     }
 
     return (
-        <div
-            className={elClassName}
-        >
-            {input}
-            {searchIcon}
-            {clearButton}
+        <div className="field">
+            {field}
         </div>
     );
 });

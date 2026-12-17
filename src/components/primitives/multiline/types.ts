@@ -5,7 +5,7 @@ export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rou
     & BlurableElement
     & KeyboardElement
     & {
-        /** Is input should be resizable */
+        /** Makes the textarea non-resizable */
         fixed?: boolean;
 
         /** Number of initial rows count */
@@ -22,6 +22,8 @@ export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rou
          *
          * When omitted — component works in uncontrolled mode
          * (`defaultValue` is read once on mount).
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again:
+         * it shows an empty text then, not `defaultValue`
          */
         value?: string;
     };

@@ -58,6 +58,12 @@ export type DropzoneProps =
          * or picks them through the native file dialog; not called when none of them matches.
          */
         onValueChange?: (files: File[]) => void;
+
+        /**
+         * Called after every drop or pick with the files that were not taken: those that do not match `accept`
+         * and, without `multiple`, all but the first one. Called with an empty array when every file is taken
+         */
+        onReject?: (files: File[]) => void;
     };
 
 /** Props for the `Dropzone.Idle` slot — content rendered while nothing is being dragged. */

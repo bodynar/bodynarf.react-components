@@ -42,6 +42,9 @@ export type CalendarPickerGridProps = {
     /** Options to pick from */
     options: Array<CalendarPickerOption>;
 
+    /** Whether the whole calendar is disabled: no option can be picked */
+    disabled?: boolean;
+
     /** Called when Escape is pressed inside the listbox */
     onEscape: () => void;
 };
@@ -55,6 +58,7 @@ const optionSelector = "[role='option']";
  */
 const CalendarPickerGrid: FC<CalendarPickerGridProps> = ({
     id, ariaLabel, columns, containerRef, options,
+    disabled = false,
     onEscape,
 }) => {
     const { handleKeyDown: handleNavigation } = useKeyboardNavigation({
@@ -130,11 +134,11 @@ const CalendarPickerGrid: FC<CalendarPickerGridProps> = ({
                         role="option"
                         className={itemClassName}
                         id={`${id}-${option.key}`}
-                        disabled={option.disabled}
                         onClick={option.handleSelect}
                         aria-selected={option.selected}
-                        tabIndex={index === tabStopIndex ? 0 : -1}
-                        aria-disabled={option.disabled || undefined}
+                        disabled={disabled || option.disabled}
+                        tabIndex={index === tabStopIndex && !disabled ? 0 : -1}
+                        aria-disabled={disabled || option.disabled || undefined}
                     >
                         {option.caption}
                     </button>

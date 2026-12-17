@@ -36,7 +36,8 @@ export type RadioCardGroupProps =
     /**
      * Selected card value.
      * When provided, the component acts as a controlled component: the selection changes only when it changes,
-     * the picks are reported via `onChange`
+     * the picks are reported via `onChange`.
+     * Once controlled, the group stays controlled when this prop becomes `undefined` again
      */
     value?: string;
 

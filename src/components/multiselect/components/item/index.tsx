@@ -61,7 +61,7 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
     // A click on the row toggles the item; a click on the checkbox or its label is handled by the checkbox itself
     const onClick = useCallback<MouseEventHandler<HTMLLIElement>>(
         (event) => {
-            if (event.target === event.currentTarget) {
+            if (isNullish((event.target as HTMLElement).closest(".m-check-radio"))) {
                 onItemClick(item);
             }
         },

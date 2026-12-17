@@ -19,7 +19,7 @@ export type DateInputProps =
         /**
          * Date format pattern built of the `dd`, `MM` and `yyyy` tokens
          * separated by a single character, like `dd.MM.yyyy` or `MM/dd/yyyy`.
-         * A pattern with another token throws
+         * A pattern with another token (`DD`, `YYYY`) works as `dd.MM.yyyy` and warns in development
          * @default "dd.MM.yyyy"
          */
         format?: string;

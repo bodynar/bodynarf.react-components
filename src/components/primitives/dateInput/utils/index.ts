@@ -1,4 +1,5 @@
 import { isNotNullish, isNullish } from "@bodynarf/utils";
+import { warnInDevelopment } from "@bbr/utils";
 
 import { DateFormatDescriptor, DateFormatPart } from "../types";
 
@@ -8,10 +9,14 @@ const FORMAT_TOKENS: Record<string, DateFormatPart["type"]> = {
     "yyyy": "year",
 };
 
+/** The format used when the `format` prop is built of other tokens */
+const defaultDateFormat = "dd.MM.yyyy";
+
 /**
  * Parse a date format string into a descriptor.
  * Supported tokens: `dd`, `MM`, `yyyy`.
  * Separator is auto-detected from the first non-alphanumeric character.
+ * A format with another token gives the descriptor of `dd.MM.yyyy` and warns in development
  *
  * @example parseFormat("dd.MM.yyyy") => { separator: ".", parts: [...] }
  */
@@ -20,13 +25,17 @@ export const parseFormat = (format: string): DateFormatDescriptor => {
     const separator = separatorMatch ? separatorMatch[0] : ".";
     const tokens = format.split(separator);
 
+    if (tokens.some(token => isNullish(FORMAT_TOKENS[token]))) {
+        warnInDevelopment(
+            `[DateInput] Unsupported date format "${format}": only the dd, MM and yyyy tokens are recognized. "${defaultDateFormat}" is used`
+        );
+
+        return parseFormat(defaultDateFormat);
+    }
+
     let offset = 0;
     const parts: DateFormatPart[] = tokens.map((token) => {
         const type = FORMAT_TOKENS[token];
-
-        if (!type) {
-            throw new Error(`Unknown format token: "${token}". Supported: dd, MM, yyyy`);
-        }
 
         const length = token.length;
         const start = offset;

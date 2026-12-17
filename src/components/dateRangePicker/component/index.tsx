@@ -1,6 +1,6 @@
-import { FC, useCallback, useState } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 
-import { getClassName, isNotNullish, Optional } from "@bodynarf/utils";
+import { getClassName, isNotNullish, Optional, toISODateString } from "@bodynarf/utils";
 
 import { ElementColor } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -18,6 +18,7 @@ import { DateRangePickerProps } from "..";
 const DateRangePicker: FC<DateRangePickerProps> = ({
     value,
     onChange,
+    disabled = false,
     style = ElementColor.Primary,
     size,
     minDate,
@@ -25,11 +26,30 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     locale = "en-US",
     labelConfig,
     asPopover = true,
+    name, onBlur,
 
     className, title, data,
 }) => {
     const [draft, setDraft] = useState<Optional<Date>>();
     const [hoverDate, setHoverDate] = useState<Optional<Date>>();
+
+    const selectedStart = value?.start;
+    const selectedEnd = value?.end;
+
+    // The range cleared from outside ends the pick that is in progress: the next click starts a new range.
+    // A range kept by the component alone (`value` is not passed) has no start that can be cleared
+    const hadStart = useRef(false);
+
+    useEffect(() => {
+        const hasStart = isNotNullish(selectedStart);
+
+        if (!hasStart && hadStart.current) {
+            setDraft(undefined);
+            setHoverDate(undefined);
+        }
+
+        hadStart.current = hasStart;
+    }, [selectedStart]);
 
     const handleDayClick = useCallback((clicked: Optional<Date>) => {
         if (!clicked) {
@@ -66,9 +86,6 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         onChange?.({ start: undefined, end: undefined });
     }, [onChange]);
 
-    const selectedStart = value?.start;
-    const selectedEnd = value?.end;
-
     // Props forwarded to Calendar for range display
     const calRangeStart = draft ?? selectedStart;
     const calRangeEnd = draft ? undefined : selectedEnd;
@@ -91,7 +108,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     const caption = formatLabel(selectedStart, selectedEnd, draft, locale, labelConfig);
 
     // The clear button stays outside the popover trigger: its click does not open the calendar
-    const clearButton = isNotNullish(selectedStart) || isNotNullish(draft)
+    const clearButton = !disabled && (isNotNullish(selectedStart) || isNotNullish(draft))
         ? (
             <button
                 type="button"
@@ -106,6 +123,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         <Calendar
             value={calValue}
             allowSameDaySelect
+            disabled={disabled}
 
             size={size}
             style={style}
@@ -120,36 +138,59 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         />
     );
 
+    const nameInputs = isNotNullish(name)
+        ? (
+            <>
+                <input
+                    type="hidden"
+                    name={`${name}-start`}
+                    value={isNotNullish(selectedStart) ? toISODateString(selectedStart) : ""}
+                />
+                <input
+                    type="hidden"
+                    name={`${name}-end`}
+                    value={isNotNullish(selectedEnd) ? toISODateString(selectedEnd) : ""}
+                />
+            </>
+        )
+        : null;
+
     return (
         <div
             {...dataAttributes}
 
             title={title}
+            onBlur={onBlur}
             className={elClassName}
         >
             {asPopover
                 ? (
-                    <div className={labelClassName}>
-                        <Popover>
-                            <Popover.Trigger popupRole="dialog">
-                                <button
-                                    type="button"
-                                    className="bbr-date-range-picker__trigger"
-                                >
-                                    <span className="bbr-date-range-picker__label-text">
-                                        {caption}
-                                    </span>
-                                </button>
-                            </Popover.Trigger>
-                            <Popover.Content>
-                                {calendar}
-                            </Popover.Content>
-                        </Popover>
-                        {clearButton}
-                    </div>
+                    <>
+                        {nameInputs}
+                        <div className={labelClassName}>
+                            <Popover>
+                                <Popover.Trigger popupRole="dialog">
+                                    <button
+                                        type="button"
+                                        disabled={disabled}
+                                        className="bbr-date-range-picker__trigger"
+                                    >
+                                        <span className="bbr-date-range-picker__label-text">
+                                            {caption}
+                                        </span>
+                                    </button>
+                                </Popover.Trigger>
+                                <Popover.Content>
+                                    {calendar}
+                                </Popover.Content>
+                            </Popover>
+                            {clearButton}
+                        </div>
+                    </>
                 )
                 : (
                     <>
+                        {nameInputs}
                         <div className={labelClassName}>
                             <span className="bbr-date-range-picker__label-text">
                                 {caption}
@@ -158,8 +199,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
                         </div>
                         {calendar}
                     </>
-                )
-            }
+                )}
         </div>
     );
 };

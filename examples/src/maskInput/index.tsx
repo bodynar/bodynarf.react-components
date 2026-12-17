@@ -153,7 +153,9 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Modify</p>
                     <p className="help mb-2">
-                        <code>modify</code> receives the raw value and may return another mask.
+                        <code>modify</code> receives the raw value, already filtered by the current mask, and may
+                        return another mask: a character the current mask drops never reaches it.
+                        <kbd>Backspace</kbd> on a literal of the mask removes the entered character before it.
                         Start typing with 34 or 37 to switch from the 16-digit mask to the Amex one
                     </p>
                     <p className="help mb-2">Current mask: <strong>{isAmex ? AMEX_MASK : CARD_MASK}</strong></p>
@@ -302,7 +304,8 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Clearable</p>
                     <p className="help mb-2">
-                        <code>clearable</code> shows the clear button while the field has a value.
+                        <code>clearable</code> shows the clear button while the field has a value (not in the readonly
+                        and disabled states).
                         Hover the second button to see its <code>clearTitle</code>.
                         The button is a real button: it is reached with <kbd>Tab</kbd>, and a click on it keeps
                         the focus in the field

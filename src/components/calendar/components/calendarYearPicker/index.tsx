@@ -20,6 +20,9 @@ export type CalendarYearPickerProps = {
     /** Ref of the listbox */
     containerRef: ElementRef<HTMLDivElement>;
 
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
+
     /** First year of the 12-year range to render */
     yearRangeStart: number;
 
@@ -47,6 +50,7 @@ const CalendarYearPicker: FC<CalendarYearPickerProps> = ({
     id,
     ariaLabel,
     containerRef,
+    disabled,
     yearRangeStart,
     currentYear,
     selectedYear,
@@ -80,6 +84,7 @@ const CalendarYearPicker: FC<CalendarYearPickerProps> = ({
             id={id}
             columns={columns}
             options={options}
+            disabled={disabled}
             onEscape={onEscape}
             ariaLabel={ariaLabel}
             containerRef={containerRef}

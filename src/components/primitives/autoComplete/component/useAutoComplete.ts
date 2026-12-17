@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { ChangeEvent, CompositionEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -47,8 +47,14 @@ export type UseAutoCompleteResult = {
     /** Ref to attach to the root container element (used for outside-click detection) */
     containerRef: ElementRef<HTMLDivElement>;
 
-    /** Handler for `<input onChange>` — updates value, triggers debounced search */
+    /** Handler for `<input onChange>` — updates value, triggers debounced search. Does nothing while a composition is on */
     handleInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
+
+    /** Handler for `<input onCompositionStart>` */
+    handleCompositionStart: () => void;
+
+    /** Handler for `<input onCompositionEnd>` — the finished text is handled as one change */
+    handleCompositionEnd: (e: CompositionEvent<HTMLInputElement>) => void;
 
     /** Handler for `<input onKeyDown>` — arrow navigation, Enter, Escape */
     handleKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
@@ -208,9 +214,12 @@ export const useAutoComplete = ({
 
     const inputValue = shownValue ?? "";
 
-    const handleInputChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-        const query = e.target.value;
+    /** A composition is in progress: the intermediate syllables are not searched for */
+    const composingRef = useRef(false);
+    /** Text of the last finished composition: the `input` event that follows `compositionend` in some browsers repeats it */
+    const composedQueryRef = useRef<string | undefined>(undefined);
 
+    const applyQuery = useCallback((query: string) => {
         setValue(query);
 
         setActiveIndex(-1);
@@ -227,6 +236,39 @@ export const useAutoComplete = ({
         wantedQueryRef.current = query;
         setSearchRequest({ query });
     }, [setValue, onSelect, resetDropdown]);
+
+    const handleInputChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+        const native = e.nativeEvent as InputEvent;
+
+        if (composingRef.current || native.isComposing === true) {
+            return;
+        }
+
+        if (e.target.value === composedQueryRef.current) {
+            composedQueryRef.current = undefined;
+
+            return;
+        }
+
+        applyQuery(e.target.value);
+    }, [applyQuery]);
+
+    const handleCompositionStart = useCallback(() => {
+        composingRef.current = true;
+    }, []);
+
+    const handleCompositionEnd = useCallback((e: CompositionEvent<HTMLInputElement>) => {
+        composingRef.current = false;
+
+        // The field was left before the composition was over: nothing is searched for it
+        if (document.activeElement !== e.currentTarget) {
+            return;
+        }
+
+        composedQueryRef.current = e.currentTarget.value;
+
+        applyQuery(e.currentTarget.value);
+    }, [applyQuery]);
 
     const selectItem = useCallback((item: AutoCompleteItem) => {
         if (selectedItem?.id !== item.id) {
@@ -266,7 +308,7 @@ export const useAutoComplete = ({
         } else if (e.key === "End") {
             e.preventDefault();
             setActiveIndex(suggestions.length - 1);
-        } else if (e.key === "Enter" && activeIndex >= 0) {
+        } else if (e.key === "Enter" && activeIndex >= 0 && !e.nativeEvent.isComposing) {
             e.preventDefault();
             selectItem(suggestions[activeIndex]);
         } else if (e.key === "Escape") {
@@ -369,6 +411,8 @@ export const useAutoComplete = ({
         containerRef,
 
         handleInputChange,
+        handleCompositionStart,
+        handleCompositionEnd,
         handleKeyDown,
         handleBlur,
         handleClear,

@@ -1,5 +1,5 @@
 import {
-    ChangeEvent, FocusEvent, KeyboardEvent, forwardRef, useCallback,
+    ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, forwardRef, useCallback,
     useEffect, useMemo, useRef, useState,
 } from "react";
 
@@ -93,11 +93,19 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
         focusCalendarRef.current = false;
 
         // The selected day is the place to continue from; without one — the first day that can take the focus
-        const selectedDay = element.querySelector<HTMLButtonElement>(".bbr-calendar__day[aria-pressed='true']");
+        const selectedDay = element.querySelector<HTMLButtonElement>(".bbr-calendar__day[aria-selected='true']:not(:disabled)");
         const firstDay = element.querySelector<HTMLButtonElement>(".bbr-calendar__day:not(:disabled)");
 
         (selectedDay ?? firstDay)?.focus();
     });
+
+    // A click on a part of the calendar that cannot take the focus (the weekday labels, the paddings,
+    // a disabled day) must not take it from the field: the calendar would close before the click lands
+    const onCalendarMouseDown = useCallback((event: MouseEvent<HTMLElement>) => {
+        if (isNullish((event.target as HTMLElement).closest("button:not(:disabled)"))) {
+            event.preventDefault();
+        }
+    }, []);
 
     const currentValue = isControlled ? value : innerValue;
 
@@ -186,9 +194,14 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                 setCalendarValue(acceptedValue.current);
             }
 
+            // The calendar stays open while the focus moves inside it; it closes when the focus leaves the field
+            if (calendarVisible && isNullish((event.relatedTarget as HTMLElement | null)?.closest(".bbr-popover__panel"))) {
+                setCalendarVisible(false);
+            }
+
             onBlur?.(event);
         },
-        [desc, text, onBlur],
+        [desc, text, calendarVisible, onBlur],
     );
 
     const closeCalendar = useCallback(() => {
@@ -210,7 +223,8 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
         (event: KeyboardEvent<HTMLInputElement>) => {
             if (event.key === "Escape") {
                 setCalendarVisible(false);
-            } else if (event.key === "ArrowDown" && !disabled && !readonly) {
+            } else if ((event.key === " " || event.key === "ArrowDown") && !disabled && !readonly) {
+                // Space is not typed: the calendar opens and takes the focus
                 event.preventDefault();
 
                 focusCalendarRef.current = true;
@@ -319,9 +333,11 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                         )}
                     </Popover.Trigger>
                     <Popover.Content className="bbr-date-input__calendar">
+                        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps the focus in the field: the panel is not a control of its own */}
                         <div
                             ref={calendarBodyRef}
                             onKeyDown={onCalendarKeyDown}
+                            onMouseDown={onCalendarMouseDown}
                         >
                             <Calendar
                                 key={calendarValue ? calendarValue.getTime() : "empty"}

@@ -559,8 +559,10 @@ Keyboard: month and year pickers
                         to the month one, that one — to the days.
                     </p>
                     <p className="help mb-4">
-                        The days are buttons too: the selected one is marked with <code>aria-pressed</code>, today
-                        with <code>aria-current</code>.
+                        The days are buttons of a grid (<code>role="grid"</code>, a single Tab stop): the selected one
+                        is marked with <code>aria-selected</code>, today with <code>aria-current</code>.
+                        <kbd>&#8592;</kbd> / <kbd>&#8594;</kbd> move by a day, <kbd>&#8593;</kbd> /
+                        <kbd>&#8595;</kbd> by a week, <kbd>Enter</kbd> or <kbd>Space</kbd> picks the focused day.
                     </p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
                         <div>
@@ -587,6 +589,40 @@ Custom labels
                                 <code>prevLabel</code> / <code>nextLabel</code> name the header arrows,
                                 <code>monthPickerLabel</code> / <code>yearPickerLabel</code> — the lists they open.
                             </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* ── First day of week, disabled, form field ─────── */}
+                <div className="box">
+                    <p className="subtitle is-5">
+First day of week, disabled, form field
+                    </p>
+                    <p className="help mb-4">
+                        <code>firstDayOfWeek</code> is <code>1</code> (Monday) by default, <code>0</code> starts the
+                        week on Sunday. <code>disabled</code> locks every button of the calendar. With
+                        <code>name</code> the selected date goes with the form from a hidden input as
+                        <code>yyyy-MM-dd</code>; <code>onBlur</code> fires when the focus leaves the calendar.
+                    </p>
+                    <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+Week from Sunday
+                            </p>
+                            <CalendarDemo
+                                firstDayOfWeek={0}
+                                initialValue={APRIL_10}
+                                showValue
+                            />
+                        </div>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">
+Disabled
+                            </p>
+                            <CalendarDemo
+                                disabled
+                                initialValue={APRIL_10}
+                            />
                         </div>
                     </div>
                 </div>

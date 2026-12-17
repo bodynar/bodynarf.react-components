@@ -23,6 +23,12 @@ type ChipsLabelProps = MultiselectLabelProps & {
      * @param item Item to deselect
      */
     onRemove: (item: MultiselectItem) => void;
+
+    /** Handler of clearing the whole selection: by the (×) button shown when `deselectable` is set */
+    onClear: () => void;
+
+    /** Accessible name of the (×) button that clears the selection */
+    clearLabel: string;
 };
 
 /** Label component with chips rendered based on position config */
@@ -59,7 +65,7 @@ export default ChipsLabel;
 type SharedChipProps = Omit<MultiselectResultAsChipDisplayConfig, "position" | "containerClassName">;
 
 /** Props for chips rendered inside the label */
-type ChipsInLabelProps = Omit<ChipsLabelProps, "chipConfig" | "selectionCaption" | "selectedItemsCount" | "deselectable"> & {
+type ChipsInLabelProps = Omit<ChipsLabelProps, "chipConfig" | "selectionCaption" | "selectedItemsCount"> & {
     /** Chip appearance configuration */
     chipProps: SharedChipProps;
 };
@@ -73,7 +79,8 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
         id, listboxId, caption, selectedItems, chipProps,
         isListVisible, disabled, fieldAriaAttributes,
         className, name, required, autoFocus,
-        onClick, onKeyDown, onFocus, onRemove,
+        onClick, onKeyDown, onFocus, onBlur, onRemove,
+        deselectable, onClear, clearLabel,
     } = props;
 
     // The chips are not the element the ref belongs to: only the arrow button is
@@ -100,12 +107,39 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
         [onClick]
     );
 
+    const onClearClick = useCallback(
+        (event: MouseEvent<HTMLButtonElement>) => {
+            // The click must not reach the trigger container, which toggles the list
+            event.stopPropagation();
+
+            onClear();
+        },
+        [onClear]
+    );
+
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard opens the list on the button inside, the click on the rest serves the mouse only
         <div
             onClick={onClick}
             className={elClassName}
         >
+            {deselectable && hasItems
+                ? (
+                    <button
+                        type="button"
+                        title={clearLabel}
+                        disabled={disabled}
+                        onClick={onClearClick}
+                        aria-label={clearLabel}
+                        className="bbr-multiselect__chips-toggle"
+                    >
+                        <Icon
+                            name="plus-lg"
+                            size={ElementSize.Medium}
+                        />
+                    </button>
+                )
+                : null}
             {hasItems
                 ? (
                     <span className="bbr-multiselect__chips-container">
@@ -133,6 +167,7 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
                 name={name}
                 type="button"
                 ref={mergedRef}
+                onBlur={onBlur}
                 onFocus={onFocus}
                 disabled={disabled}
                 aria-label={caption}

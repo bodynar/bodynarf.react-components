@@ -60,7 +60,11 @@ const FileExamples: FC = () => {
                 {/* Accept filter */}
                 <div className="box">
                     <p className="subtitle is-5">Accept Filter</p>
-                    <p className="help mb-2">Images only (<code>accept="image/*"</code>)</p>
+                    <p className="help mb-2">
+                        Images only (<code>accept="image/*"</code>). The list narrows the dialog of the browser, and a
+                        file of another type picked in spite of it is not taken: <code>onValueChange</code> receives
+                        <code>undefined</code>, a warning is logged in development.
+                    </p>
                     <FileUpload
                         placeholder="Choose image..."
                         accept="image/*"

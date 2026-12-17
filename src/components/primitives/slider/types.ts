@@ -11,7 +11,8 @@ export type SliderProps = Omit<BaseNotNullableInputElementProps<number>,
      * follows it and changes only when it changes; edits are reported via `onValueChange`.
      *
      * When omitted or `undefined` — uncontrolled mode, the value is kept
-     * from `defaultValue` (or `min` when it is not set)
+     * from `defaultValue` (or `min` when it is not set).
+     * Once controlled, the slider stays controlled when this prop becomes `undefined` again
      */
     value?: number;
 

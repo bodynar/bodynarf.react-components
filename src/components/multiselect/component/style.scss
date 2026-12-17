@@ -73,7 +73,7 @@
         }
     }
 
-    /* The arrow of the label with chips is a real button: it takes the place of the arrow icon of the default label */
+    /* The arrow and the clear (×) button of the label with chips are real buttons: they take the place of the arrow icon of the default label */
     &__chips-toggle {
         display: inline-flex;
         align-items: center;

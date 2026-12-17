@@ -2,12 +2,27 @@ import { FC, useMemo } from "react";
 
 import { getClassName, getWeekdayLabels, startOfDay } from "@bodynarf/utils";
 
-import { DayCell, buildDayCells } from "../../utils";
+import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
+
+import { DayCell, FirstDayOfWeek, buildDayCells } from "../../utils";
 
 /** Props for the CalendarDaysGrid subcomponent */
 export type CalendarDaysGridProps = {
     /** The month/year whose days are rendered */
     displayDate: Date;
+
+    /** The current day, normalized to midnight: the day marked as today */
+    today: Date;
+
+    /** Whether the whole calendar is disabled: no day can be picked or focused */
+    disabled?: boolean;
+
+    /**
+     * Day the week starts on: `0` — Sunday, `1` — Monday.
+     * The weekday labels and the order of the cells follow it
+     * @default 1
+     */
+    firstDayOfWeek?: FirstDayOfWeek;
 
     /** BCP 47 locale tag forwarded to weekday label formatting */
     locale: string;
@@ -37,6 +52,15 @@ export type CalendarDaysGridProps = {
     /** Called when the pointer enters a day cell; undefined when pointer leaves the grid */
     onDayHover?: (date: Date | undefined) => void;
 };
+
+/** Number of days in a row of the grid */
+const daysPerRow = 7;
+
+/** Selector of the day cells inside the grid */
+const daySelector = ".bbr-calendar__day";
+
+/** Selector of the rows of the grid: the arrows move the focus inside a row and between the rows */
+const rowSelector = ".bbr-calendar__row";
 
 /** Returns the BEM modifier class for a day cell based on the active date range. */
 function computeRangeClass(
@@ -78,9 +102,26 @@ function computeRangeClass(
     return "";
 }
 
-/** Calendar days grid: weekday headers + day cells laid out in a 7-column grid */
+/** Splits the flat list of cells into the rows of the grid */
+const chunkIntoRows = (cells: ReadonlyArray<DayCell>): Array<Array<DayCell>> => {
+    const rows: Array<Array<DayCell>> = [];
+
+    for (let index = 0; index < cells.length; index += daysPerRow) {
+        rows.push(cells.slice(index, index + daysPerRow));
+    }
+
+    return rows;
+};
+
+/**
+ * Calendar days grid: weekday headers + day cells laid out in a 7-column grid.
+ * A WAI-ARIA grid with a single Tab stop: the arrow keys, Home and End move the focus between the days
+ */
 const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
     displayDate,
+    today,
+    disabled = false,
+    firstDayOfWeek = 1,
     selectedDate,
     minDate,
     maxDate,
@@ -91,70 +132,117 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
     onDayClick,
     onDayHover,
 }) => {
-    const today = useMemo(() => startOfDay(new Date()), []);
+    const gridRef = useElementRef<HTMLDivElement>();
 
-    const weekdayLabels = useMemo(() => getWeekdayLabels(locale), [locale]);
+    // The labels come Monday first: a week that starts on Sunday takes the last one to the front
+    const weekdayLabels = useMemo(
+        () => {
+            const labels = getWeekdayLabels(locale);
+
+            return firstDayOfWeek === 1
+                ? labels
+                : [...labels.slice(6), ...labels.slice(0, 6)];
+        },
+        [locale, firstDayOfWeek]
+    );
 
     const days = useMemo<DayCell[]>(
-        () => buildDayCells(displayDate, today, selectedDate, minDate, maxDate),
-        [displayDate, selectedDate, minDate, maxDate, today],
+        () => buildDayCells(displayDate, today, selectedDate, minDate, maxDate, firstDayOfWeek),
+        [displayDate, today, selectedDate, minDate, maxDate, firstDayOfWeek],
     );
+
+    const rows = useMemo(() => chunkIntoRows(days), [days]);
 
     const isRangeMode = !!rangeStart;
 
+    /** Index of the day that stays in the Tab order: the selected one or the first enabled one */
+    const tabStopIndex = useMemo(
+        () => getTabStopIndex(days.map(cell => ({ selected: cell.isSelected, disabled: cell.isDisabled }))),
+        [days],
+    );
+
+    const { handleKeyDown } = useKeyboardNavigation({
+        containerRef: gridRef,
+        itemSelector: daySelector,
+        groupSelector: rowSelector,
+        orientation: "horizontal",
+    });
+
     return (
         <div className="bbr-calendar__body">
-            <div className="bbr-calendar__weekdays">
-                {weekdayLabels.map(label => (
-                    <span
-                        key={label}
-
-                        className="bbr-calendar__weekday"
-                    >
-                        {label}
-                    </span>
-                ))}
-            </div>
-
             <div
+                role="grid"
+                ref={gridRef}
+                onKeyDown={handleKeyDown}
                 className="bbr-calendar__days"
                 onMouseLeave={() => onDayHover?.(undefined)}
             >
-                {days.map(cell => {
-                    const rangeClass = computeRangeClass(cell.date, rangeStart, rangeEnd, hoverDate);
+                <div
+                    role="row"
+                    className="bbr-calendar__weekdays"
+                >
+                    {weekdayLabels.map(label => (
+                        <span
+                            key={label}
 
-                    // The ends of the range are the selected days of the range mode: announced as pressed, like the selected day
-                    const isRangeBound = rangeClass === "bbr-calendar__day--range-start"
-                        || rangeClass === "bbr-calendar__day--range-end"
-                        || rangeClass === "bbr-calendar__day--range-anchor";
-
-                    const dayClassName = getClassName([
-                        "bbr-calendar__day",
-                        cell.isToday ? "bbr-calendar__day--today" : "",
-                        (!isRangeMode && cell.isSelected) ? "bbr-calendar__day--selected" : "",
-                        !cell.isCurrentMonth ? "bbr-calendar__day--other-month" : "",
-                        cell.isDisabled ? "bbr-calendar__day--disabled" : "",
-                        rangeClass,
-                    ]);
-
-                    return (
-                        <button
-                            key={cell.date.toISOString()}
-
-                            type="button"
-                            className={dayClassName}
-                            disabled={cell.isDisabled}
-                            onClick={() => onDayClick(cell.date)}
-                            onMouseEnter={() => onDayHover?.(cell.date)}
-                            aria-pressed={cell.isSelected || isRangeBound}
-                            aria-current={cell.isToday ? "date" : undefined}
+                            role="columnheader"
+                            className="bbr-calendar__weekday"
                         >
-                            <span className="bbr-calendar__day-inner">
-                                {cell.date.getDate()}
-                            </span>
-                        </button>
-                    );
-                })}
+                            {label}
+                        </span>
+                    ))}
+                </div>
+
+                {rows.map(row =>
+                    <div
+                        key={row[0].date.toISOString()}
+
+                        role="row"
+                        className="bbr-calendar__row"
+                    >
+                        {row.map(cell => {
+                            const flatIndex = days.indexOf(cell);
+                            const rangeClass = computeRangeClass(cell.date, rangeStart, rangeEnd, hoverDate);
+
+                            // The ends of the range are the selected days of the range mode
+                            const isRangeBound = rangeClass === "bbr-calendar__day--range-start"
+                                || rangeClass === "bbr-calendar__day--range-end"
+                                || rangeClass === "bbr-calendar__day--range-anchor";
+
+                            const isSelected = cell.isSelected || isRangeBound;
+                            const isDisabled = disabled || cell.isDisabled;
+
+                            const dayClassName = getClassName([
+                                "bbr-calendar__day",
+                                cell.isToday ? "bbr-calendar__day--today" : "",
+                                (!isRangeMode && cell.isSelected) ? "bbr-calendar__day--selected" : "",
+                                !cell.isCurrentMonth ? "bbr-calendar__day--other-month" : "",
+                                isDisabled ? "bbr-calendar__day--disabled" : "",
+                                rangeClass,
+                            ]);
+
+                            return (
+                                <button
+                                    key={cell.date.toISOString()}
+
+                                    type="button"
+                                    role="gridcell"
+                                    disabled={isDisabled}
+                                    className={dayClassName}
+                                    aria-selected={isSelected}
+                                    onClick={() => onDayClick(cell.date)}
+                                    onMouseEnter={() => onDayHover?.(cell.date)}
+                                    aria-current={cell.isToday ? "date" : undefined}
+                                    tabIndex={flatIndex === tabStopIndex && !isDisabled ? 0 : -1}
+                                >
+                                    <span className="bbr-calendar__day-inner">
+                                        {cell.date.getDate()}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );

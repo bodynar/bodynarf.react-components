@@ -64,6 +64,9 @@ export type DropdownLabelProps = {
 
     /** Focus handler of the trigger */
     onFocus?: FocusEventHandler<HTMLElement>;
+
+    /** Blur handler of the trigger */
+    onBlur?: FocusEventHandler<HTMLElement>;
 };
 
 /** Class names of the trigger of every variant */
@@ -82,7 +85,7 @@ const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function Dropd
         id, listboxId, caption, selectedItem, className,
         searchable, isListVisible,
         name, required, disabled, autoFocus, fieldAriaAttributes,
-        onFocus, onClick, onKeyDown, deselectable,
+        onFocus, onBlur, onClick, onKeyDown, deselectable,
     } = props;
 
     // A callback ref fits the button and the search field alike; a ref object of a wider element type fits neither
@@ -165,6 +168,7 @@ const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function Dropd
             name={name}
             type="button"
             ref={mergedRef}
+            onBlur={onBlur}
             onClick={onClick}
             onFocus={onFocus}
             disabled={disabled}

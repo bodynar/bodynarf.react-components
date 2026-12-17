@@ -6,7 +6,10 @@ import { isNullish } from "@bodynarf/utils";
 export type UseControllableStateParams<TValue> = {
     /**
      * Value kept by the parent. When it is set, the component is controlled: the shown value
-     * follows it and changes only when it changes. Edits are reported through `onValueChange`
+     * follows it and changes only when it changes. Edits are reported through `onValueChange`.
+     *
+     * The mode does not change back: a component that has been controlled with this prop
+     * stays controlled when the prop becomes `undefined`, and shows an empty value then
      */
     value?: TValue;
 
@@ -32,7 +35,8 @@ export type ControllableState<TValue> = [
 /**
  * Value of a field that works in two modes, the same way in every field.
  * Controlled when `value` is set: the parent updates it in `onValueChange`.
- * Otherwise the value is kept inside the component from `defaultValue`
+ * Otherwise the value is kept inside the component from `defaultValue`.
+ * The same mode logic is used by the fields that keep their value themselves (MaskInput, TimePicker)
  *
  * @param params - Value, default value and change handler
  * @returns Value to show and the setter to call on a user edit
@@ -45,6 +49,10 @@ export const useControllableState = <TValue>({
     const [innerValue, setInnerValue] = useState<TValue | undefined>(defaultValue);
     const onValueChangeRef = useRef(onValueChange);
 
+    /** Sticky flag: the component does not go back to the uncontrolled mode once it has been controlled. */
+    const [everControlled] = useState(() => !isNullish(value));
+    const isControlled = everControlled || !isNullish(value);
+
     useEffect(() => {
         onValueChangeRef.current = onValueChange;
     }, [onValueChange]);
@@ -52,10 +60,10 @@ export const useControllableState = <TValue>({
     const setValue = useCallback((nextValue: TValue) => {
         onValueChangeRef.current?.(nextValue);
 
-        if (isNullish(value)) {
+        if (!isControlled) {
             setInnerValue(nextValue);
         }
-    }, [value]);
+    }, [isControlled]);
 
-    return [isNullish(value) ? innerValue : value, setValue];
+    return [isControlled ? value : innerValue, setValue];
 };

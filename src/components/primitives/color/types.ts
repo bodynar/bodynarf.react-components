@@ -22,7 +22,8 @@ export interface ColorPickerProps extends Omit<BaseNotNullableInputElementProps<
      * this prop and changes only when it changes; picks are reported via `onValueChange`.
      *
      * When omitted — component works in uncontrolled mode (`defaultValue` is read once on mount,
-     * white when it is not set)
+     * white when it is not set).
+     * Once controlled, the picker stays controlled when this prop becomes `undefined` again
      */
     value?: Color;
 

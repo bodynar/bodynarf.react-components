@@ -25,7 +25,7 @@ type PendingFocus = "selected" | "last";
 /** Dropdown component: a trigger and the list of items */
 const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function DropdownField(props, ref) {
     const {
-        id, name, required, autoFocus, onFocus,
+        id, name, required, autoFocus, onFocus, onBlur,
         items, onSelect, defaultValue,
         hideOnOuterClick = true, listMaxHeight,
         placeholder = "", noDataText = "No items found", noDataByQuery = "No items found by specified search",
@@ -118,17 +118,18 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 return;
             }
 
-            if (selected !== item) {
+            if (!isSelected(item)) {
                 selectItem(item);
-                setSearchValue("");
             }
+
+            setSearchValue("");
 
             closeList();
 
             // The list with the picked item gets hidden: the focus would be lost to the page
             triggerRef.current?.focus();
         },
-        [disabled, selected, selectItem, closeList, triggerRef]
+        [disabled, isSelected, selectItem, closeList, triggerRef]
     );
 
     const onTriggerClick = useCallback(
@@ -161,7 +162,12 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 return;
             }
 
-            if (event.key === "ArrowDown" || event.key === "ArrowUp" || (searchable && event.key === "Enter")) {
+            if (searchable && event.key === "Enter" && isListVisible && filteredItems.length > 0) {
+                // The list is open and the focus is in the search field: Enter takes the first match
+                event.preventDefault();
+
+                onItemClick(filteredItems[0]);
+            } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || (searchable && event.key === "Enter")) {
                 event.preventDefault();
 
                 if (!isListVisible) {
@@ -182,7 +188,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 selectItem(undefined);
             }
         },
-        [disabled, searchable, isListVisible, openList, closeList, deselectable, selected, selectItem]
+        [disabled, searchable, isListVisible, openList, closeList, deselectable, selected, selectItem, filteredItems, onItemClick]
     );
 
     const { handleKeyDown: handleListNavigation } = useKeyboardNavigation({
@@ -290,8 +296,19 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 data-dropdown-id={id}
                 className={classNames}
             >
+                {searchable
+                    ? null
+                    : (
+                        /* The trigger is a button: it submits nothing, the value goes with this field */
+                        <input
+                            type="hidden"
+                            name={name ?? id}
+                            value={selected?.value ?? ""}
+                        />
+                    )}
                 <DropdownLabel
                     id={id}
+                    onBlur={onBlur}
                     name={name ?? id}
                     onFocus={onFocus}
                     disabled={disabled}

@@ -689,6 +689,38 @@ const PrimitivesExamples: FC = () => {
                     </div>
                 </div>
 
+                {/* Time limits */}
+                <div className="box">
+                    <p className="subtitle is-5">TimePicker limits</p>
+                    <p className="help mb-4">
+                        With <code>min=&quot;09:30&quot;</code> and <code>max=&quot;17:15&quot;</code> the hour
+                        <code>09</code> stays enabled in the picker: picking it gives <code>09:30</code>, and
+                        <code>17</code> gives <code>17:15</code>. The AM/PM button of the 12-hour field does not
+                        switch to a time outside the limits.
+                    </p>
+                    <div className="columns">
+                        <div className="column is-4">
+                            <TimePicker
+                                label={LABEL("Picker")}
+                                variant="picker"
+                                min="09:30"
+                                max="17:15"
+                                onValueChange={() => {}}
+                            />
+                        </div>
+                        <div className="column is-4">
+                            <TimePicker
+                                label={LABEL("12-hour (AM/PM)")}
+                                use12Hours
+                                min="09:30"
+                                max="12:00"
+                                defaultValue={{ hours: 10, minutes: 0 }}
+                                onValueChange={() => {}}
+                            />
+                        </div>
+                    </div>
+                </div>
+
                 {/* Field attributes */}
                 <div className="box">
                     <p className="subtitle is-5">Field attributes</p>

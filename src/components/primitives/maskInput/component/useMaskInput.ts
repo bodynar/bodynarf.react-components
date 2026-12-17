@@ -43,6 +43,8 @@ export const useMaskInput = ({
 }: MaskInputStateProps) => {
     const inputRef = useElementRef<HTMLInputElement>();
     const composingRef = useRef(false);
+    /** Text of the last finished composition: the `input` event that follows `compositionend` in some browsers repeats it */
+    const composedValueRef = useRef<string | undefined>(undefined);
     const pendingCaretRef = useRef<number | undefined>(undefined);
     const [internalValue, setInternalValue] = useState<string>(defaultValue ?? "");
     const [everControlled] = useState(() => isNotNullish(value));
@@ -80,16 +82,30 @@ export const useMaskInput = ({
         const caret = input.selectionStart ?? source.length;
         const deletion = getDeletion(inputType);
         let result = maskValue(source);
+        let caretAfter: number | undefined;
 
-        // Backspace on the literals that close the value would only move the caret:
-        // the last entered character is removed instead
-        if (deletion === "backward" && caret >= source.length && result.rawValue === current.rawValue && result.rawValue !== "") {
-            result = maskValue(result.rawValue.slice(0, -1));
+        // Backspace on a literal would only move the caret: the entered character before it is removed instead.
+        // The characters before the caret are the same in both texts, the caret is where the deletion happened
+        if (deletion === "backward" && result.rawValue === current.rawValue && result.rawValue !== "") {
+            const deletedLength = current.value.length - source.length;
+            const keptBefore = current.sourceIndexes.filter(index => index < caret).length;
+            const keptDeleted = current.sourceIndexes.filter(index => index >= caret && index < caret + deletedLength).length;
+
+            if (keptDeleted === 0 && keptBefore > 0) {
+                const rawValue = result.rawValue;
+
+                result = maskValue(`${rawValue.slice(0, keptBefore - 1)}${rawValue.slice(keptBefore)}`);
+
+                // The result is built from another text: the caret goes after the character that precedes the removed one
+                const anchor = result.charIndexes[keptBefore - 1];
+
+                caretAfter = isNullish(anchor) ? result.value.length : anchor + 1;
+            }
         }
 
         // The browser places its own selection after an undo
         if (inputType?.startsWith("history") !== true) {
-            pendingCaretRef.current = getMaskCaret(result, caret, deletion);
+            pendingCaretRef.current = caretAfter ?? getMaskCaret(result, caret, deletion);
         }
 
         setEditId(id => id + 1);
@@ -131,6 +147,12 @@ export const useMaskInput = ({
             return;
         }
 
+        if (event.target.value === composedValueRef.current) {
+            composedValueRef.current = undefined;
+
+            return;
+        }
+
         applyEdit(event.target, native.inputType);
     }, [applyEdit]);
 
@@ -141,6 +163,9 @@ export const useMaskInput = ({
     const onCompositionEnd = useCallback((event: CompositionEvent<HTMLInputElement>) => {
         composingRef.current = false;
         setComposingValue(undefined);
+
+        composedValueRef.current = event.currentTarget.value;
+
         applyEdit(event.currentTarget, undefined);
     }, [applyEdit]);
 

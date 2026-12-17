@@ -13,7 +13,8 @@ export type OtpInputProps =
          * Current OTP string value (length <= `length`).
          * When set, the component is controlled: the cells change only when it changes.
          *
-         * When omitted or `undefined` — uncontrolled mode, the value is kept from `defaultValue`
+         * When omitted or `undefined` — uncontrolled mode, the value is kept from `defaultValue`.
+         * Once controlled, the component stays controlled when this prop becomes `undefined` again
          */
         value?: string;
 

@@ -108,7 +108,7 @@
                 { "name": "Avatar", "description": "user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar" },
                 { "name": "AvatarGroup", "since": "1.16", "description": "overlapping avatar stack with a `+N` overflow popover" },
                 { "name": "ImageViewer", "description": "image with a fullscreen viewer" },
-                { "name": "Calendar", "description": "standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again" }
+                { "name": "Calendar", "description": "standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again, `firstDayOfWeek` sets the first column" }
             ]
         },
         {
@@ -120,9 +120,9 @@
                 { "name": "TreeView", "description": "hierarchical tree with checkboxes and keyboard navigation" },
                 { "name": "DndList", "since": "1.16", "description": "reorderable list via native drag-and-drop" },
                 { "name": "Search", "description": "search bar with an optional search button; `clearTitle` names the clear button" },
-                { "name": "Multiselect", "description": "dropdown with multiple selection (plain or chips result); controlled (`value`) or uncontrolled" },
+                { "name": "Multiselect", "description": "dropdown with multiple selection (plain or chips result) and an optional search field; controlled (`value`) or uncontrolled" },
                 { "name": "File", "description": "file upload with type filtering and a boxed variant" },
-                { "name": "Dropzone", "since": "1.16", "description": "drag-and-drop file area with idle/accept/reject slots" },
+                { "name": "Dropzone", "since": "1.16", "description": "drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`" },
                 { "name": "OtpInput", "description": "one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell" }
             ]
         }
