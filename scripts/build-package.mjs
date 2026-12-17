@@ -41,7 +41,7 @@ for (const file of listFiles(src).filter((file) => file.endsWith(".scss"))) {
     copy(file, join(dist, relative(src, file)));
 }
 
-for (const file of ["readme.md", "changelog.md", ".npmignore"]) {
+for (const file of ["readme.md", "changelog.md", "LICENSE", ".npmignore"]) {
     copy(join(root, file), join(dist, file));
 }
 

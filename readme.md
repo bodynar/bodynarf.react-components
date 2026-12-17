@@ -17,12 +17,14 @@ Small library with react components based on Bulma CSS framework&nbsp; <a href="
 - A browser with `color-mix()` and `:has()` support: Chrome 111, Firefox 121, Safari 16.2 or newer.
   The animated border beam (`.bbr-border-beam`) needs `@property` as well: Firefox 128 and Safari 16.4 or newer,
   in the older versions the beam does not move
+- [@bodynarf/utils](https://www.npmjs.com/package/@bodynarf/utils): the components use its helpers, so it is a peer dependency of the package.
+  Install it together with the package
 
 *(Optional)* To use **Icon** component - install [Bootstrap Icons](https://icons.getbootstrap.com/) and make sure you imported these styles in parent container
 
 ## Installation
 ```bash
-npm install @bodynarf/react.components
+npm install @bodynarf/react.components @bodynarf/utils
 ```
 
 The package is published as compiled JavaScript, TypeScript declarations and `.scss` sources; there is no prebuilt CSS bundle.
@@ -32,7 +34,7 @@ Demo of using all components can be found on https://bodynar.github.io/bodynarf.
 
 ## Components
 The full catalog of components, CSS utilities and hooks lives in [COMPONENTS.md](./COMPONENTS.md).
-The changes of every version are listed in [changelog.md](./changelog.md).
+The changes of every version are listed in [changelog.md](./changelog.md), which is built from `changelog.json` by `node scripts/generate-changelog-md.mjs`.
 
 ## Description
 Mostly all components have root css class with `bbr-` prefix. BBR - Bodynarf Bulma React
@@ -84,6 +86,10 @@ import "@bodynarf/react.components/animations.scss";
 The components render on the server. An overlay (Modal, ConfirmDialog, SidePanel, ImageViewer, Popover, Tooltip,
 ContextMenu, FloatingPanel, FloatingWindow) renders nothing in the server markup and appears in the page after the mount.
 
+## License
+
+Released under the [MIT License](./LICENSE).
+
 ## Development
 
 ```bash
@@ -92,7 +98,7 @@ npm run build    # checks the package: ESLint, stylelint and a Sass compile of e
                  # into `dist/` the content of the published package: JavaScript, declarations, the styles, `package.json`
                  # with the generated `exports` map, `readme.md` and `changelog.md`; the previous build is removed first
 npm run dev      # the build, then the `examples` application
-npm run dryrun   # updates `COMPONENTS.md`, runs the build and packs `dist/` into an archive
+npm run dryrun   # updates `COMPONENTS.md` and `changelog.md`, runs the build and packs `dist/` into an archive
 npm run release  # the same, then a confirmation and `npm publish`
 ```
 

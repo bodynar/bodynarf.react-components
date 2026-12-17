@@ -5,42 +5,121 @@ All changes will be published here in reverse chronological order
 
 ### BREAKING CHANGES
 
-What an application has to change when it moves from v1.16 to v1.17. Each item is described in detail in the section it names.
+What an application has to change when it updates to v1.17.0. Each item points at the section with the description of the change.
 
-- **Package** — `sass` is a peer dependency: every component imports its own `.scss` file and the bundler of the application compiles it (`npm install --save-dev sass`, Vite does it by default). The compiled `.css` files are not published anymore, an import of such a file has to go. The package has an `exports` map: the root, `hooks`, `types`, `utils` and every folder with an `index` module are public entries, an internal module is imported by its full path (`@bodynarf/react.components/components/button/component`); a path outside the map is not resolved (see «Package» in «Added»).
-- **Browsers** — the styles need `color-mix()` and `:has()`: Firefox 121, Chrome 111 and Safari 16.2 are the minimum (see the readme).
-- **`Stack` (v1.16), `HStack`, `VStack`** — are removed. The name `Stack` now belongs to the column container, `Group` replaces the row: `Stack direction="column"` / `VStack` becomes the new `Stack` (`direction` and `wrap` are gone, a number in `gap` is rem: `gap={8}` is `gap={0.5}`), `Stack direction="row"` / `HStack` becomes `Group` with `wrap="nowrap"` and `align="flex-start"` for the look of the old row. The modifiers `bbr-stack--row` / `bbr-stack--column` are gone (see «Removed»).
-- **Fields** — every field is a `forwardRef` component: `ref` is the `<input>` of `Text`, `Number`, `Password`, `MaskInput`, `DateInput`, `TimePicker`, `AutoComplete`, `Color`, `File` and `Search`, the first (the selected) `<input>` of `Checkbox`, `Switch`, `Slider`, `RadioGroup`, `RadioCardGroup` and `OtpInput`. `name` defaults to `id`. The fields on `useControllableState` (`Text`, `Multiline`, `Number`, `Password`, `Switch`, `Slider`, `AutoComplete`, `Color`, `OtpInput`, `RadioCardGroup`, `Search`) follow the `value` prop when it is passed. A `Dropdown` with `required` blocks the submit of the form only when its control is a native input (see «Fields» in «Added»).
-- **`Checkbox` / `RadioGroup`** *(CSS)* — the styles of the `bulma-checkradio` package are not needed anymore and the `is-checkradio` class is gone from the fields: consumer styles keyed on it are re-keyed (`Checkbox` keeps `m-check-radio`, an option of `RadioGroup` is `.bbr-radio-item`); the package can be removed with its stylesheet (see «Removed»).
-- **`src/styles/_variables.scss`** — is not shipped: a stylesheet that imported it — `@use "@bodynarf/react.components/styles/variables"` — imports `styles/tokens` instead (see «Removed»).
-- **`Button` / `ToggleButton`** — `caption` or `icon` is required: a button without both does not compile when its props are written inline in JSX; it renders nothing and warns in development when the props come as an object (see «Updated» and «Fixed»).
-- **`File`** — `alignment="right"` cannot be combined with the `boxed` style (a union type); the combination renders nothing (see «Updated»).
-- **Input addons** — a button addon must have content: `{ type: "button", caption }` with an optional `icon`, or `{ type: "button", icon }` with an optional `caption` (see «Updated»).
-- **`Table`** — `TableHeading` is a union: a column with `sortable: true` must have a `name`, a column without `name` accepts `sortable={false}` only (see «Updated»).
-- **`Icon`** — with `onClick` it is a `<button type="button">` (was an `<i>` with a click handler): it is a stop in the Tab order, Enter / Space activate it and it needs a name — `ariaLabel` or `title`. An icon without `onClick` is hidden from assistive technology unless it has `ariaLabel` (see «Accessibility» in «Added»).
-- **`Tag`** — with `onClick` it is a `<button>` (was a `<span>`). The content is a union: `icon` alone (an icon only tag, named by `title`) or `content` with the optional `iconLeft` / `iconRight`; `icon` cannot be combined with them. The delete button of `Tag` / `Chip` is named by `removeLabel` (see «Added»).
-- **`SegmentedControl`** — is a `radiogroup` of `radio` buttons with `aria-checked` (was a `group` of buttons with `aria-pressed`): one stop in the Tab order, the arrow keys, `Home` and `End` select a segment (see «Accessibility» in «Added»).
-- **`CircularMeter`** — has `role="slider"` only while it is interactive (`readonly={false}` together with `onChange`); a read-only ring is `role="progressbar"` (see «Accessibility» in «Added»).
-- **Overlays** — `Modal`, `ConfirmDialog`, `SidePanel`, `ImageViewer`, `FloatingPanel`, `FloatingWindow`, `ContextMenu`, `Popover` and `Tooltip` are rendered in a portal at the end of `body` (`div.bbr-portal`); the panel of `Popover` and the box of `Tooltip` are `position: fixed`. Consumer styles must not rely on the panel being a child of the component root. One press of Escape closes the top overlay only. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` lock the scroll of the page, keep the focus inside and return it on close; `Escape` calls `onCancel` of a `ConfirmDialog` while `cancellable` is `false`. On the server an overlay renders nothing (see «Overlays» in «Added» and «Modal / ConfirmDialog / SidePanel / ImageViewer», «Popover / Tooltip» in «Updated»).
-- **`Tooltip`** — without `visible` it is never shown with `closeOn: "manual"`. With `closeOn: "outsideClick"` the target becomes a stop in the Tab order with the `button` role when nothing inside it can take the focus, and Enter / Space toggle the tooltip (see «Popover / Tooltip» in «Updated»).
-- **Hooks** — `useComponentOutsideClick` takes one object `{ selector, enabled, listening, onOutsideClick }` instead of positional parameters; the `dependencies` parameter is gone. `useDebounceHandler` takes `debounceTime` in milliseconds (was seconds) and returns `[ready, handler, error]`. `useFocus` returns a callback ref: it is passed to `ref` as is, without `.current`. `usePagination` is generic: `usePagination<Item>(…)` makes the returned `paginate` typed, without the argument the data is `unknown[]`. `useComplexTable` takes `onError` and returns `error` next to `tableProps`, which is typed with the props of `ComplexTable` itself. `useMount` ignores what its callback returns: the cleanup goes through `useMountWithUnsubscribe` (see «Hooks» in «Updated» and «Fixed»).
-- **`createLabelRouter`** — returns a `ForwardRefExoticComponent` (was `FC<T>`), like the fields it builds, and is typed by their props; the variant without a label does not receive `label` anymore. `getElementColorClassName` returns `""` for an unset color (was `is-undefined`) and for `ElementColor.Default`. `renderControlWithAddons` and `renderAddon` are not exported from the utils anymore: they live in `components/primitives/internal/renderAddon`. `shouldOpenUpward(element, list)` takes the list element instead of the item count. `ElementFloatPosition` is deprecated: use `HorizontalPosition` (see «Types / utils» in «Updated» and «Added»).
-- **CSS classes** *(fields)* — the `is-default` class is gone from the elements whose styles have no rule for it: a field with `style={ElementColor.Default}` and its `<input>`, a static input addon of the default color, the root of a `Dropdown` with `style={ElementColor.Default}`. A section of `CircularMeter` with the color `Default` is painted with the color of the meter, as before. A button keeps `is-default`. The label above a field does not get the `is-normal` class anymore (that Bulma rule works in the horizontal layout only). In `Text`, `Multiline`, `Number` and `Password` without a label the `bbr-input` class is on the field root next to `field`, not on the `div.control` alone. Consumer styles keyed on these selectors are re-keyed (see «Types / utils» in «Updated»).
-- **Accessible names** — a control without a text of its own is named by a prop (without it `Icon` with `onClick` and `MenuButton` / `SplitButton` warn in development): `ariaLabel` of `Modal`, `ImageViewer`, `Burger`, `Avatar`, `ButtonGroup`, `ContextMenu`, `FloatButton`, `Icon`, `RadioGroup`, `RadioCardGroup`, `SegmentedControl`, `SidePanel` and `Toolbar`; `previousLabel` / `nextLabel` of `ImageViewer`; `closeLabel` of `Toast`, `ActionBar`, `FloatingPanel` and `FloatingWindow`; `removeLabel` of `Tag` / `Chip`; `monthPickerLabel` / `yearPickerLabel` of `Calendar`; `getCellLabel` of `OtpInput`; `toggleLabel` of `MenuButton` / `SplitButton`; `clearTitle` of `Search`; `periodToggleLabel` and `columnLabels` of `TimePicker`; `rowActionsLabel` of `ComplexTable`. The changed defaults: the close (×) buttons of `Alert`, `Modal`, `FloatingPanel`, `FloatingWindow` and `ImageViewer` are named `"Close"` (was `"close"`), the AM/PM button of `TimePicker` — `"Toggle AM/PM"` (was `"Toggle AM/PM period"`). The defaults are English (see «Accessibility» in «Added» and «ImageViewer» in «Fixed»).
-- **Behavior a page can depend on** — typing in the search field of a `Dropdown` keeps the selected value (`onSelect(undefined)` is called only when the field is emptied): a form that relied on the first typed character to reset its value must clear it itself. `isLoading` and `static` of a `Button` block it the way `disabled` does: Enter / Space do nothing and Tab skips it. The close (×) button of an `Alert` is rendered only with `onClose`. The layout with the sub-components of a `Modal` is turned on by any of `Modal.Header`, `Modal.Body` and `Modal.Footer`, not only by `Modal.Body` (see «Fixed» and «Updated»).
-- **`Multiselect`** — the search field is not shown by default: pass `searchable` to show it. Before, it was shown always, so `searchPlaceholder` worked without the prop. `items[].selected` is read once — at the first render in the uncontrolled mode without `defaultValue` — and is never changed by the component: the current selection comes from `value` or from `onChange` / `onClear`. The selection goes with the form: one hidden input named `name` (`id` without it) per selected item id (see «Fields» in «Added»).
-- **`Dropdown`** — the list is at most `13.5rem` tall (was `15vw`: about 192px on a 1280px wide screen and less on a narrow one), the rest is scrolled. Without `searchable` the value goes with the form: a hidden input named `name` (`id` without it) with the value of the selected item. `required` still does not block the submit: the control is a button (see «Fields» in «Added»).
-- **`Calendar` / `DateRangePicker`** — the days grid of the `Calendar` is one stop in the Tab order with `role="grid"`: the days are `gridcell`s marked with `aria-selected`, the arrow keys move between them. Before, every day was a stop of its own and the selected one carried `aria-pressed` (see «Accessibility» in «Added»).
-- **`DateInput`** — without a `label` the field is wrapped into a Bulma `div.bbr-field.field`, like the other fields. A `format` built of other tokens than `dd`, `MM` and `yyyy` gives the default `dd.MM.yyyy` and warns in development instead of throwing (see «Fixed»).
-- **Fields on `useControllableState`** (`Text`, `Multiline`, `Number`, `Password`, `Search`, `Slider`, `Switch`, `RadioCardGroup`, `AutoComplete`, `OtpInput`, `Color`) — a field that was rendered with `value` stays controlled when the prop becomes `undefined`: an empty value is shown, not `defaultValue`. A field mounted without `value` is uncontrolled and becomes controlled when a value arrives, as before (see «Fields» in «Updated»).
-- **`Search`** — with `searchType="byTyping"` the input is wrapped into a Bulma `div.field`, like the variant with the button. Consumer styles keyed on the control being a direct child of the root are re-keyed.
-- **`AutoComplete`** — the root does not get the `is-active` class while the list is open. The class had no style rule.
-- **`MaskInput`** — the clear (×) button is not rendered in a `readonly` field.
-- **`TimePicker`** — in the `picker` variant an hour or an AM/PM cell that lies inside `min` – `max` only partly stays enabled and gives the nearest allowed time (`09` with `min="09:30"` gives `09:30`); before, such a cell was disabled. The AM/PM button of the `input` variant does nothing while the other period is out of the range; before, it gave a value out of the range. `onValueChange` is not called when the typed value did not change (Enter, blur). The picker closes when the focus leaves the field (see «TimePicker» in «Updated» and «Fixed»).
-- **`File`** — a file that does not match `accept` is not taken: `onValueChange` receives `undefined` and a warning is logged in development. Before, any file picked in the dialog was taken (see «`File`» in «Updated»).
+- **Package** — `sass` is a peer dependency: every component imports its own `.scss` file and the bundler of the application compiles it (`npm install --save-dev sass`, Vite does it by default). The compiled `.css` files are not published anymore. The package has an `exports` map: the root, `hooks`, `types`, `utils` and every folder with an `index` module are public entries, and a path outside the map is not resolved. (see «Added»)
+  - BEFORE: `sass` is not installed in the project; an `import` of a compiled `.css` file of the package; any internal path is imported as before.
+  - AFTER: `npm install --save-dev sass`; no `import` of a `.css` file of the package; an internal module is imported by its full path — `@bodynarf/react.components/components/button/component`.
+- **Browsers** — The styles use `color-mix()` and `:has()`, so the package has a minimum browser version. (see «Updated»)
+  - BEFORE: translucent colors were written with `rgba()`, the minimum browser versions were not documented.
+  - AFTER: Firefox 121, Chrome 111 and Safari 16.2 are the minimum; older browsers skip only the rings, shadows and overlays written with `color-mix()`.
+- **Stack (v1.16), `HStack`, `VStack`** — The name `Stack` now belongs to the column container, `Group` replaces the row; the modifiers `bbr-stack--row` / `bbr-stack--column` are gone. (see «Removed»)
+  - BEFORE: `<Stack direction="column" gap={8} />`, `<VStack />`, `<HStack />`.
+  - AFTER: `<Stack gap={0.5} />` (a number in `gap` is rem), `<Group wrap="nowrap" align="flex-start" />` for the look of the old row.
+- **Fields** *(forms)* — Every field is a `forwardRef` component and `name` defaults to `id`; the fields on `useControllableState` follow the `value` prop; `Dropdown`, `Multiselect`, `Calendar` and `DateRangePicker` submit their value with the form. (see «Added»)
+  - BEFORE: a field did not take `ref`, and `<Text value={text} />` ignored the prop and stayed uncontrolled.
+  - AFTER: `<Text ref={inputRef} name="name" value={text} onValueChange={setText} />` follows the prop; a `Dropdown` without `searchable` renders a hidden input with the value of the selected item.
+- **Checkbox / RadioGroup** *(CSS)* — The styles of the `bulma-checkradio` package are not needed anymore and the `is-checkradio` class is gone from the fields: consumer styles keyed on it are re-keyed. (see «Removed»)
+  - BEFORE: `.my-form .input.is-checkradio` and the stylesheet of `bulma-checkradio` in the bundle.
+  - AFTER: `.my-form .input.m-check-radio` for `Checkbox`, `.bbr-radio-item` for an option of `RadioGroup`; `bulma-checkradio` and its stylesheet are removed.
+- **`src/styles/_variables.scss`** — The file is not shipped anymore; the tokens live in `styles/tokens.scss`. (see «Removed»)
+  - BEFORE: `@use "@bodynarf/react.components/styles/variables";`
+  - AFTER: `@use "@bodynarf/react.components/styles/tokens";`
+- **Button / ToggleButton** — `caption` or `icon` is required: a button without both does not compile when its props are written inline in JSX; it renders nothing and warns in development when the props come as an object. (see «Updated»)
+  - BEFORE: `<Button size="small" />` compiled.
+  - AFTER: `<Button caption="Save" size="small" />` or `<Button icon="save" size="small" />`.
+- **File** — `alignment="right"` cannot be combined with the `boxed` style (a union type); the combination renders nothing. (see «Updated»)
+  - BEFORE: `<File boxed alignment="right" />`
+  - AFTER: `<File boxed />` or `<File alignment="right" />`.
+- **Input addons (`addonLeft` / `addonRight`)** — A button addon must have content. (see «Updated»)
+  - BEFORE: `{ type: "button" }` — an addon without a caption and an icon.
+  - AFTER: `{ type: "button", caption: "Search" }` with an optional `icon`, or `{ type: "button", icon: "search" }` with an optional `caption`.
+- **Table** — `TableHeading` is a union: a column that can be sorted must have a `name` — the current sort is stored by it. (see «Updated»)
+  - BEFORE: `{ caption: "Name", sortable: true }`
+  - AFTER: `{ name: "name", caption: "Name", sortable: true }`; a column without `name` accepts `sortable={false}` only.
+- **Icon** — An icon that works like a button is a real button: the keyboard and assistive technology reach it. (see «Updated»)
+  - BEFORE: `<Icon name="x" onClick={close} />` rendered an `<i>` with a click handler.
+  - AFTER: `<Icon name="x" onClick={close} ariaLabel="Close" />` renders a `<button type="button">`.
+- **Tag** — With `onClick` the tag is a `<button>`, and the content is a union: `icon` alone or `content` with the optional `iconLeft` / `iconRight`; `icon` cannot be combined with them. (see «Added»)
+  - BEFORE: `<Tag content="New" onClick={open} />` rendered a `<span>`.
+  - AFTER: `<Tag content="New" onClick={open} />` renders a `<button>`; `<Tag icon="star" title="Favorite" />` is an icon only tag; a tag with a delete button is named through `removeLabel`.
+- **SegmentedControl** — The widget follows the WAI-ARIA radio group pattern: one stop in the Tab order, the arrow keys, `Home` and `End` select a segment. (see «Updated»)
+  - BEFORE: `role="group"` with buttons carrying `aria-pressed`.
+  - AFTER: `role="radiogroup"` with `role="radio"` and `aria-checked`; a consumer style keyed on `aria-pressed` is re-keyed on `aria-checked`.
+- **CircularMeter** — The role of the ring tells which widget it is: a read-only ring is a progress bar. (see «Updated»)
+  - BEFORE: `<CircularMeter value={50} />` carried `role="slider"`.
+  - AFTER: `<CircularMeter value={50} />` carries `role="progressbar"`; `<CircularMeter value={value} readonly={false} onChange={setValue} />` carries `role="slider"`.
+- **Overlays** — `Modal`, `ConfirmDialog`, `SidePanel`, `ImageViewer`, `FloatingPanel`, `FloatingWindow`, `ContextMenu`, `Popover` and `Tooltip` are rendered in a portal at the end of `body` (`div.bbr-portal`); the panel of `Popover` and the box of `Tooltip` are `position: fixed`. One press of Escape closes the top overlay only. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` lock the scroll of the page, keep the focus inside and return it on close; `Escape` calls `onCancel` of a `ConfirmDialog` while `cancellable` is `false`. On the server an overlay renders nothing. (see «Added»)
+  - BEFORE: the content of the overlay was a child of the component root, and one press of Escape closed every open overlay at once.
+  - AFTER: consumer styles do not rely on the content being a child of the component root (`div.bbr-portal` at the end of `body` holds it); one press of Escape closes the top overlay only.
+- **Popover / Tooltip** — The panel of `Popover` and the box of `Tooltip` are rendered in a portal with `position: fixed`. `Tooltip` without `visible` is never shown with `closeOn: "manual"`. With `closeOn: "outsideClick"` the target becomes a stop in the Tab order with the `button` role when nothing inside it can take the focus, and Enter / Space toggle the tooltip. (see «Updated»)
+  - BEFORE: the panel was `position: absolute` inside the component root; the target of a tooltip was not a stop in the Tab order.
+  - AFTER: `<Tooltip visible={open} closeOn={TooltipCloseOn.Manual} onToggle={setOpen}>` is opened and closed by the application; the panel follows the trigger when the page is scrolled.
+- **Modal / ConfirmDialog / SidePanel / ImageViewer** — Their content is rendered in a portal at the end of `body`. `Escape` calls `onCancel` of a `ConfirmDialog` while `cancellable` is `false`. (see «Updated»)
+  - BEFORE: `Tab` went from the window to the page under it, the focus was lost on close, and a `ConfirmDialog` with `cancellable={false}` ignored `Escape`.
+  - AFTER: the focus stays inside while the overlay is open and returns to the previous element on close; `Escape` closes the top overlay only and calls `onCancel`.
+- **Hooks** — `useComponentOutsideClick` takes one object instead of positional parameters and the `dependencies` parameter is gone. `useDebounceHandler` takes `debounceTime` in milliseconds (was seconds) and returns `[ready, handler, error]`. `useFocus` returns a callback ref. `usePagination` is generic. `useComplexTable` takes `onError` and returns `error`. `useMount` ignores what its callback returns: the cleanup goes through `useMountWithUnsubscribe`. (see «Updated»)
+  - BEFORE: `useComponentOutsideClick(selector, enabled, onOutsideClick, listening, dependencies)`; `useDebounceHandler(action, 1)` returned `[ready, handler]` with the time in seconds; `const [ref, focused] = useFocus()` was passed as `ref={ref.current}`; `paginate` of `usePagination` took `Array<unknown>`.
+  - AFTER: `useComponentOutsideClick({ selector, enabled, listening, onOutsideClick })`; `useDebounceHandler(action, 1000)` returns `[ready, handler, error]`; `const ref = useFocus()` is passed as `ref={ref}`; `usePagination<Item>(…)` makes `paginate` typed.
+- **Types / utils** — `createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and the variant without a label does not receive `label` anymore. `getElementColorClassName` returns `""` for an unset color (was `is-undefined`) and for `ElementColor.Default`. `renderControlWithAddons` and `renderAddon` are not exported from the utils anymore. `shouldOpenUpward(element, list)` takes the list element instead of the item count. `ElementFloatPosition` is deprecated: use `HorizontalPosition`. (see «Updated»)
+  - BEFORE: `import { renderControlWithAddons, renderAddon } from "@bodynarf/react.components";` and `shouldOpenUpward(element, items.length)`.
+  - AFTER: `import { renderControlWithAddons, renderAddon } from "@bodynarf/react.components/components/primitives/internal/renderAddon";` and `shouldOpenUpward(element, list)`.
+- **CSS classes** *(fields)* — The classes are put only where a style rule uses them, so consumer styles keyed on them are re-keyed. (see «Updated»)
+  - BEFORE: `.control.bbr-input` and a label above a field with `is-normal`.
+  - AFTER: `.field.bbr-input` and the label without `is-normal`.
+- **Accessibility** *(names)* — The close (×) buttons of `Alert`, `Modal`, `FloatingPanel`, `FloatingWindow` and `ImageViewer` are named `"Close"` (was `"close"`), the AM/PM button of `TimePicker` — `"Toggle AM/PM"` (was `"Toggle AM/PM period"`). The defaults are English: a component used in another language gets its texts through these props. (see «Added»)
+  - BEFORE: the close button of `ImageViewer` was named `"close"`, the AM/PM button of `TimePicker` — `"Toggle AM/PM period"`.
+  - AFTER: the defaults are `"Close"` and `"Toggle AM/PM"`; another text is passed through `closeLabel` and `periodToggleLabel`.
+- **Alert** — The close (×) button of the header is rendered only when `onClose` is passed. Before, it was rendered whenever `closable` was `true` and did nothing without a handler. (see «Updated»)
+  - BEFORE: `<Alert closable />` rendered a close button that did nothing.
+  - AFTER: `<Alert closable onClose={hide} />`; without `onClose` there is no button.
+- **Dropdown** — Typing in the search field keeps the selected value: `onSelect(undefined)` is called only when the field is emptied. A form that relied on the first typed character to reset its value must clear it itself. (see «Fixed»)
+  - BEFORE: every typed character called `onSelect(undefined)`, and the form value was lost before another item was picked.
+  - AFTER: `<Dropdown searchable onSelect={onSelect} />` — `onSelect(undefined)` comes only when the field is emptied.
+- **Button** — `isLoading` and `static` block the button the way `disabled` does: Enter / Space on it do nothing and Tab skips it. (see «Fixed»)
+  - BEFORE: `<Button caption="Save" isLoading />` kept the focus and took Enter / Space.
+  - AFTER: `<Button caption="Save" isLoading />` is rendered `disabled`: Enter and Space on it do nothing and Tab skips it.
+- **Modal** — The layout with the sub-components is turned on by any of `Modal.Header`, `Modal.Body` and `Modal.Footer`, not only by `Modal.Body`. (see «Fixed»)
+  - BEFORE: `<Modal><Modal.Header /><Modal.Footer /></Modal>` rendered a doubled header and no footer.
+  - AFTER: the same markup turns the layout on: one header and the footer are rendered.
+- **Multiselect** — The search field is not shown by default, `items[].selected` is never changed by the component, and the selection goes with the form. (see «Updated»)
+  - BEFORE: `<Multiselect items={items} searchPlaceholder="Search…" />` showed the search field always, and `item.selected` was set by the component.
+  - AFTER: `<Multiselect items={items} searchable searchPlaceholder="Search…" />`; the selection is taken from `value` or from `onChange` / `onClear`.
+- **Dropdown** — The list is limited in height, and the selected value goes with the form. (see «Updated»)
+  - BEFORE: the list was `15vw` tall, and a `Dropdown` without `searchable` submitted nothing.
+  - AFTER: the list is at most `13.5rem` tall; `<Dropdown name="status" />` submits the value of the selected item through a hidden input.
+- **Calendar / DateRangePicker** — The days grid follows the WAI-ARIA grid pattern: one stop in the Tab order for the whole grid. (see «Updated»)
+  - BEFORE: every day was a stop of its own and the selected one carried `aria-pressed`.
+  - AFTER: the grid is one stop with `role="grid"`, a day is a `gridcell` marked with `aria-selected`; a consumer style keyed on `aria-pressed` is re-keyed on `aria-selected`.
+- **`DateInput`** — Without a `label` the field is wrapped into a Bulma `div.bbr-field.field`, like the other fields. A `format` built of other tokens than `dd`, `MM` and `yyyy` gives the default `dd.MM.yyyy` and warns in development instead of throwing. (see «Fixed»)
+  - BEFORE: `<DateInput />` without a label had the control at the root; `<DateInput format="yyyy-MM-dd" />` threw in render.
+  - AFTER: `<DateInput />` is `div.bbr-field.field` with the control inside; `<DateInput format="dd-MM-yyyy" />` shows `dd.MM.yyyy` and warns in development.
+- **Fields on `useControllableState`** — A field that was rendered with `value` stays controlled when the prop becomes `undefined`: an empty value is shown, not `defaultValue`. (see «Updated»)
+  - BEFORE: `<Text value={maybeUndefined} />` became uncontrolled again and showed its `defaultValue`.
+  - AFTER: it stays controlled and shows an empty value; `defaultValue` is passed to a field that never receives `value`.
+- **Search** — Both variants of the field have the same markup, so consumer styles keyed on the control being a direct child of the root are re-keyed. (see «Updated»)
+  - BEFORE: in `<Search searchType="byTyping" />` the `div.control` was a direct child of the root.
+  - AFTER: the control is wrapped into a Bulma `div.field`, like in the variant with the button.
+- **AutoComplete** — The class had no style rule and repeated the state of the list. (see «Updated»)
+  - BEFORE: the root of `AutoComplete` carried `is-active` while the list was open.
+  - AFTER: the root carries no state class while the list is open.
+- **MaskInput** — A read-only field cannot be changed, so its clear button is not rendered. (see «Updated»)
+  - BEFORE: `<MaskInput mask="+7 999 999-99-99" clearable readonly />` rendered the clear (×) button.
+  - AFTER: the same props render no clear button.
+- **`TimePicker`** — In the `picker` variant an hour or an AM/PM cell that lies inside `min` – `max` only partly stays enabled and gives the nearest allowed time. The AM/PM button of the `input` variant does nothing while the other period is out of the range. `onValueChange` is not called when the typed value did not change (Enter, blur). The picker closes when the focus leaves the field. (see «Updated»)
+  - BEFORE: `<TimePicker variant="picker" min="09:30" />` disabled the `09` cell, and the AM/PM button could give a value out of the range.
+  - AFTER: the `09` cell stays enabled and gives `09:30`; the AM/PM button does nothing while the other period is out of the range.
+- **`File`** — A file that does not match `accept` is not taken: `onValueChange` receives `undefined` and a warning is logged in development. (see «Updated»)
+  - BEFORE: `<File accept="image/*" onValueChange={setFile} />` took any file picked in the dialog.
+  - AFTER: the same props give `onValueChange(undefined)` for a file that does not match `accept`.
 
 ### Added
 
+- **Package** — **Breaking:** `sass` is a peer dependency: every component imports its own `.scss` file, and the bundler of the application compiles it. The package has an `exports` map: the root, `hooks`, `types`, `utils` and every folder with an `index` module are public entries — `@bodynarf/react.components/components/button` — and an internal module is imported by its path, like `@bodynarf/react.components/components/button/component`. The color tokens are shipped once, in `styles/tokens.scss`, and `animations.scss` is imported by its path. The compiled `.css` files are not published: `npm run build` compiles them only to check that every style file builds, and `.npmignore` keeps them out of the package. The readme describes the requirements (the browsers, Sass), the imports, the styles and the server-side rendering.
+- **Fields** *(forms)* — **Breaking:** every field can be registered in a form. It takes `id` — a generated one stays the same between renders, so the label binding, autofill and hydration work — and `name`, which defaults to `id`. `required`, `onFocus` and the attributes the browser uses for autofill and validation (`autoComplete`, `pattern`, `inputMode`) are passed to the `<input>`. Every field is a `forwardRef` component: `ref` is the `<input>` of `Text`, `Number`, `Password`, `MaskInput`, `DateInput`, `TimePicker`, `AutoComplete`, `Color`, `File` and `Search`, and the first (the selected) `<input>` of `Checkbox`, `Switch`, `Slider`, `RadioGroup`, `RadioCardGroup` and `OtpInput`. A hint and a validation message are linked to the field with `aria-describedby`; a failed validation sets `aria-invalid`. The fields on `useControllableState` (`Text`, `Multiline`, `Number`, `Password`, `Switch`, `Slider`, `AutoComplete`, `Color`, `OtpInput`, `RadioCardGroup`, `Search`) work in both modes: without `value` the field keeps its value itself — `defaultValue` is the initial one — and reports every change through its callback; with `value` it follows the prop. `required` blocks the submit of the form only when the control is a native input: a `Dropdown` without `searchable`, whose control is a button, reports the requirement to assistive technology alone. `RadioGroup` and `RadioCardGroup` take the props of the other fields: `defaultValue`, `id`, `label`, `ariaLabel`, `required`, `hint`, `validationState`, `onFocus` and `onBlur`. `Dropdown`, `Multiselect`, `Calendar` and `DateRangePicker` submit their value with the form. A `Dropdown` without `searchable` renders a hidden input with the value of the selected item, a `Multiselect` — one hidden input per selected item id; both are named `name` (`id` without it). `Calendar` and `DateRangePicker` take `name`: a hidden input with the selected date in the `yyyy-MM-dd` format and two — `<name>-start` and `<name>-end` — with the bounds of the range; the inputs are rendered only when the prop is set. The four components take `onBlur` (called when the focus leaves an element inside the component) and `disabled`: a `Calendar` and a `DateRangePicker` are disabled as a whole — the days, the month and year pickers, the navigation, the footer buttons and the clear (×) button of the picker cannot be used, the shown month and the selection are kept. `OtpInput`: `value` and `onChange` are optional; `defaultValue`, `name` (a hidden input with the whole value), `id`, `label`, `ariaLabel`, `required`, `hint` and `validationState` are new. `File`: `id`, `required`, `autoFocus`, `onFocus`, `hint`, `validationState` and `label` are new. `Dropzone` takes `id` and is a `forwardRef` to its root `<div>`.
+- **Tag** — **Breaking:** icon-only tags. The content of the tag is a union of two shapes: a text tag is `content` (the text) with the optional `iconLeft` / `iconRight` beside it, an icon only tag is `icon` alone — a square with the single icon and no text, like the Mantine `ThemeIcon`. `icon` cannot be combined with `content`, `iconLeft` or `iconRight`: such a combination is a type error. An icon only tag has no text, so it is named for screen readers with `title`. `TagGroup.tagConfig` is not changed. `Tag` with `onClick` is a `<button>` (was a `<span>`). The delete button of §Tag§ / §Chip§ is named by §removeLabel§ (see «Accessibility» in «Added»).
+- **Overlays** — **Breaking:** `Modal`, `ConfirmDialog`, `SidePanel`, `ImageViewer`, `FloatingPanel`, `FloatingWindow`, `ContextMenu`, `Popover` and `Tooltip` are built on one hook, `useOverlay`. Their content is rendered in a portal at the end of `body` (`div.bbr-portal`): it is not clipped by a container with `overflow` around the place of the component in the tree and does not depend on the `transform` of its ancestors — consumer styles must not rely on the panel being a child of the component root. The lists of `Dropdown`, `Multiselect`, `DateInput`, `TimePicker` and `DropdownMenu` are rendered where they are, as before. The open overlays are stacked: a key goes to the top overlay only, so one press of Escape closes the overlay drawn on top — a menu or a dialog opened from it takes the key first. The stack follows `z-index`: an overlay with a lower `zIndex` gets the keys after the ones above it; without `zIndex` an overlay of the library is a step above the overlays opened before it. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` lock the scroll of the page while they are open — the lock is counted, the scroll returns when the last of them closes — and keep the focus inside: `Tab` cycles through their controls. When an overlay closes, the focus returns to the element that had it before it opened; the content of a closed overlay leaves the Tab order and the accessibility tree. An overlay takes only the keys it needs — `FloatingPanel`, `FloatingWindow` and `Tooltip` take Escape alone, the page under them keeps the rest of the keys — and an overlay without `onKeyDown` takes no keys at all. On the server an overlay renders nothing and appears in the page after the mount.
+- **Accessibility** *(names)* — **Breaking:** every control without a text of its own is named with a prop. `Modal` — `ariaLabel` (the name of the window). `ImageViewer` — `ariaLabel`, `previousLabel` and `nextLabel`. `Toast` — `closeLabel`. `Tag` / `Chip` — `removeLabel` (the delete button). `Calendar` — `monthPickerLabel` and `yearPickerLabel` (the month and year captions). `Burger` — `ariaLabel`. `OtpInput` — `ariaLabel` and `getCellLabel`. `MenuButton` / `SplitButton` — `toggleLabel` (the toggle button; `title` is used without it, and without both the components warn in development). `Search` — `clearTitle`. `TimePicker` — `periodToggleLabel` (the AM/PM button of the `input` variant, `"Toggle AM/PM"` by default; its accessible name was `"Toggle AM/PM period"`) and `columnLabels` (the names of the `hours`, `minutes`, `seconds` and `period` columns of the `picker` variant; a column without a name keeps its default). `ActionBar` — `closeLabel` (the × button, `"Close"` by default). `ComplexTable` — `rowActionsLabel` (the name of the group with the actions of a row, `"Row actions"` by default; a custom row component receives it in its props). `ariaLabel` on `Avatar`, `ButtonGroup`, `ContextMenu`, `FloatButton`, `Icon`, `RadioGroup`, `RadioCardGroup`, `SegmentedControl`, `SidePanel` and `Toolbar`, and on an action of a `ComplexTable` row (`ComplexTableAction`, next to its `title`). The close (×) buttons of `Alert`, `Modal`, `FloatingPanel` and `FloatingWindow` are named `"Close"` (was `"close"`). The default texts are English: a component used in another language gets its texts through these props.
 - **Multiselect** — controlled mode: pass `value: Array<string>` (selected item identifiers) and the selection is driven by the prop instead of `items[].selected`. Selection changes are reported through `onChange` / `onClear` as before. Without `value` the component stays uncontrolled.
 - **Multiselect** — `searchPlaceholder` for the search input inside the dropdown (default `"Search..."`, was the hardcoded `search`). Ignored when `searchable` is `false`.
 - **Text / Multiline** — controlled mode: pass `value` and the field text is driven by the prop, edits are reported through `onValueChange`. Without `value` the field stays uncontrolled (`defaultValue`).
@@ -59,13 +138,13 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **Stack** — flexbox container that lays out its children out in a column with a gap between them: a plain `div` with the `bbr-stack` class. Props: `align` (`align-items`, `stretch` by default — an item is as wide as the stack unless it has its own width), `justify` (`justify-content`, `flex-start` by default; takes effect when the stack is taller than its items — the height comes from outside: a `className`, a `style` or a flex parent, a stack that sizes itself to its content leaves no free space), `reverse` (`false` by default; lays the items out from the bottom of the stack, `flex-direction: column-reverse` — the first child is the lowest; `justify` counts from the bottom edge too, so its default puts the items at the bottom) and `gap` (a string is any CSS value used as is, a number is the gap in rem; `1rem` by default, the same as in `Group`). The props are set inline as the `--bbr-stack-*` custom properties and the rules of the component are plain, so Bulma helpers keep working: passed in `className` they win over the props (`is-align-items-center`). It replaces the previous `Stack` of v1.16 (see «Removed»).
 - **Flexbox** — generic flexbox container: a plain `div` with the `bbr-flexbox` class. Unlike `Group` and `Stack` it takes the direction as a prop and sets no gap of its own. Props: `direction` (`flex-direction`, `row` by default; `row-reverse` / `column-reverse` start from the end of the axis — the first child is the rightmost or the lowest, `justify` counts from that edge too; in a column `justify` takes effect when the flexbox is taller than its items), `align` (`align-items`, `stretch` by default), `justify` (`justify-content`, `flex-start` by default), `wrap` (`flex-wrap`, `nowrap` by default), `gap` (a string is any CSS value used as is, a number is the gap in rem; `0` by default), `rowGap` and `columnGap` (`row-gap` / `column-gap`; each overrides its own part of `gap`; `rowGap` is visible when the items are in more than one row — a column, or a row with `wrap`, `columnGap` — in a row, and in a column only when the items wrap into several columns). The props are set inline as the `--bbr-flexbox-*` custom properties and the rules of the component are plain, so Bulma helpers keep working: passed in `className` they win over the props (`is-flex-direction-column`, `is-flex-wrap-wrap`, `is-justify-content-center`).
 - **Colors** *(CSS)* — component styles use `--bbr-*` color tokens instead of hardcoded colors. Every token follows the matching Bulma v1 CSS variable and falls back to the Bulma value when it is not defined: `--bbr-primary: var(--bulma-primary, #00d1b2)`. Tokens: `--bbr-primary[-light|-dark]`, `--bbr-link[-light|-dark]`, `--bbr-info[-light|-dark]`, `--bbr-success[-light|-dark]`, `--bbr-warning[-light|-dark]`, `--bbr-danger[-light|-dark]`, `--bbr-black`, `--bbr-white`, `--bbr-white-bis`, `--bbr-white-ter`, `--bbr-background`, `--bbr-grey-darker|dark|light|lighter`, `--bbr-text`, `--bbr-text-strong`. To retheme, override them anywhere — on `:root` or on a wrapper element for a scoped theme:
-  ```css
-  :root {
-      --bbr-primary: #6200ee;
-      --bbr-link: #6200ee;
-  }
-  ```
-  The defaults are declared with zero specificity, so a consumer's value always wins. With Bulma v1 the tokens pick up the `--bulma-*` variables automatically; with Bulma 0.9.x the fallback values are used.
+   ```css
+   :root {
+       --bbr-primary: #6200ee;
+       --bbr-link: #6200ee;
+   }
+   ```
+   The defaults are declared with zero specificity, so a consumer's value always wins. With Bulma v1 the tokens pick up the `--bulma-*` variables automatically; with Bulma 0.9.x the fallback values are used.
 - **Popover** — hover trigger and panel width. `trigger` is what opens the popover: `click` (the default) or `hover` — the panel opens when the cursor is over the trigger and closes when it leaves both the trigger and the panel; a click on the trigger does nothing, a click outside still closes it (a hover popover is not reachable with the keyboard — like the Mantine `HoverCard`, it is for additional information only). `openDelay` and `closeDelay` are the delays of the `hover` trigger in milliseconds (`0` by default; with a `click` trigger they have no effect). `width` is the width of the panel: a number is the width in pixels, a string is a CSS value used as is; without it the panel is as wide as its content but not narrower than `160px` — with it the panel is exactly that wide, even narrower than `160px`. The width is set as the `--bbr-popover-width` custom property, the minimal width of a panel without the prop is `--bbr-popover-min-width`. `onToggle` is called on hover too: `true` when the cursor or the keyboard focus opens the popover, `false` when both of them leave it. `Popover.Trigger` gives the trigger the attributes of a popup trigger — `aria-expanded`, `aria-controls` and `aria-haspopup` — when it wraps a focusable HTML element (a `button`, an `a` with `href` and so on); `popupRole` tells assistive technology what the panel is: `menu`, `listbox`, `tree`, `grid` or `dialog`. A function as the child of the trigger gets these attributes as its argument — for an input wrapped into layout elements, which the trigger cannot reach by itself.
 - **Tooltip** — `closeDelay`: delay in milliseconds before the tooltip closes after the cursor or the keyboard focus leaves the trigger (`80` by default — the value that was hardcoded before). Works with `closeOn: "mouseleave"` only: a click outside and `lifetime` close the tooltip at once. The delay logic of `Tooltip` and `Popover` is the `useDelayedVisibility` hook, exported from the hooks.
 - **Spinner** — loading overlay props. `visible` (`true` by default; with `false` the component renders nothing — with and without `overlay`, so the spinner stays mounted and is toggled by the prop instead of a conditional render). `zIndex` is the stack order of the backdrop (`10` by default; works only with `overlay`). `children` is any content rendered in place of the spinning circle (works with and without `overlay`): the elements are laid out in a centered row with a gap between them, `size` sets the font size of the content and `style` / `color` its text color. Without `children` nothing changes.
@@ -73,19 +152,14 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **Stat** — wrapper, sizes, prefix / suffix, value color, loading state and a custom icon. `wrapper` is what the stat is wrapped into: `box` (the Bulma `box`, the default — the look the component had before) or `none` (a bare block without background, shadow and padding). `size` (`ElementSize`, `normal` by default — the size the component had before) scales the value, the label, the trend and the icon badge; the sizes are the custom properties of the root (`--bbr-stat-value-size`, `--bbr-stat-label-size`, `--bbr-stat-trend-size`, `--bbr-stat-icon-size`, `--bbr-stat-icon-font-size`), so a consumer can override them. `prefix` and `suffix` are rendered before and after the value (a currency sign, a unit, an icon): smaller and lighter than the value, in the color of the value. `valueColor` (`ElementColor`) colors the value with its `prefix` and `suffix`; the icon badge is colored by `style` / `color` as before. `loading` shows a `Skeleton` placeholder in place of the value and sets `aria-busy="true"` on the root: the label and the icon stay, `prefix`, `suffix` and the trend are not rendered while the stat is loading. `icon` takes a React node as well as a Bootstrap icon name — the node is rendered inside the same badge. Without the new props the markup and the look of the stat are the same as before.
 - **ToggleButtonGroup** — deselection, keyboard navigation and the group `disabled`. `deselectable` (`false` by default; works only in `mode="single"`) lets a repeated click on the selected button clear the selection: `onChange` receives an empty string — the same as an empty array in the `multiple` mode — and in the controlled mode an empty `value` means that no button is selected, so item values must not be empty strings. With the keyboard the group is a single stop in the Tab order: it is entered at the selected button (at the first enabled one, when nothing is selected), the arrow keys move the focus to the neighboring enabled button (`Left` / `Right` in a horizontal group, `Up` / `Down` in a vertical one), `Home` and `End` — to the first and the last enabled one; the buttons disabled by `items[].disabled` are skipped, the focus does not wrap over the edges. In `single` mode the button the focus has moved to gets selected (like with native radio buttons), in `multiple` mode only the focus moves and Space / Enter toggle the focused button. `disabled` disables every button of the group at once and takes the group out of the Tab order; the selection is kept. `ToggleButton` got the `tabIndex` prop for that.
 - **RadioGroup** — uncontrolled mode: without `value` the group keeps the selection itself — a click marks the clicked option and reports it through `onValueChange` as before; `defaultValue` sets the option marked initially (nothing is marked without it). With `value` the group stays controlled: the marked option changes only when the prop changes. Before, a group without `value` did not mark anything.
-- **Tag** — icon-only tags. The content of the tag is a union of two shapes: a text tag is `content` (the text) with the optional `iconLeft` / `iconRight` beside it, an icon only tag is `icon` alone — a square with the single icon and no text, like the Mantine `ThemeIcon`. `icon` cannot be combined with `content`, `iconLeft` or `iconRight`: such a combination is a type error. An icon only tag has no text, so it is named for screen readers with `title`. `TagGroup.tagConfig` is not changed.
 - **Types / utils** — `RequireContent` in `@bbr/types`: the type behind the content requirement of `Button` and `ToggleButton` — intersected with the props of a component, it requires the given content when none of the content props is set. `warnInDevelopment(message)` in `@bbr/utils`: writes a `console.warn` outside `production`; the components use it where they used to throw in render.
 - **Calendar** — `allowSameDaySelect` (`false` by default): a click on the already selected day calls `onChange` with that day again. Without the prop such a click is ignored, as before. Works when `value` is set: without a selected day every click already calls `onChange`. `DateRangePicker` turns it on, so a range of one day can be picked (see «Fixed»).
 - **Tabs** — keyboard navigation of the tab list (the WAI-ARIA tabs scheme). Only the active tab is a stop in the Tab order; with a tab focused, `Left` / `Right` move to the neighboring tab, `Home` / `End` — to the first and the last one, and the tab the focus has moved to is activated at once and reported through `onActiveItemChange`. The edges do not wrap. The tab list carries `role="tablist"`, every tab — `role="tab"` with `aria-selected`.
-- **Accessibility** *(roles and the keyboard)* — an element that works like a button is a real `<button type="button">` or gets `role="button"`, a stop in the Tab order and Enter / Space (the `getClickableElementProps` util). **Breaking:** `Icon` with `onClick` is a `<button type="button">` (was an `<i>` with a click handler): it is reached by `Tab`, activated by Enter / Space and needs an accessible name — `ariaLabel` or `title` (without both the component warns in development). An icon without `onClick` is hidden from assistive technology unless it has `ariaLabel` (then it is `role="img"`). **Breaking:** `Tag` with `onClick` is a `<button>` (was a `<span>`). `Chip` with `onClick`, the header of `Card`, a step of `Stepper`, the zone of `Dropzone` and a clickable row of `ComplexTable` get the role and the keys. The month and year captions of `Calendar` are `<button type="button">` with `aria-haspopup="listbox"` (were `<span>`). A sortable header of `Table` holds a `<button>` and carries `aria-sort`. The backdrop of `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` is a `button` role element closed by Enter / Space — only while a click on it closes the overlay. The widgets follow the WAI-ARIA patterns. **Breaking:** `SegmentedControl` is a `radiogroup` of `radio` buttons with `aria-checked` (was a `group` of buttons with `aria-pressed`): it is one stop in the Tab order and the arrow keys, `Home` and `End` select a segment at once. `Switch` is a `switch` with `aria-checked`. `RadioGroup` and `RadioCardGroup` are a `radiogroup` named by `ariaLabel` or `label`. `DropdownMenu` and `ContextMenu` are a `menu` of `menuitem`s: the arrow keys, `Home` and `End` move between the items, Enter / Space activates one, Escape closes the menu and returns the focus to the trigger, and `ContextMenu` also opens on Shift+F10 and the context menu key. `Dropdown`, `Multiselect`, `AutoComplete` and the `picker` of `TimePicker` are a `listbox` of `option`s with `aria-selected`; the trigger of `Dropdown` and `Multiselect` is a `<button>` with `aria-haspopup="listbox"`, `aria-controls` and `aria-expanded`. `TreeView` is a `tree` of `treeitem`s with one Tab stop among its nodes. `Rating` is a `slider` with `aria-readonly`: it takes the focus only while it can be changed. **Breaking:** `CircularMeter` has `role="slider"` only while it is interactive (`readonly={false}` together with `onChange`); a read-only ring is `role="progressbar"`, like `SemiCircleMeter`. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` are `dialog`s with `aria-modal="true"`. The current item is marked with `aria-current` in `Breadcrumbs`, `Menu`, `Paginator`, `Stepper`, `TableOfContents`, `Carousel` and the calendar. Content hidden from the user is hidden from the keyboard and from assistive technology as well (`inert`): the collapsed body of `Accordion` and `Card`, a closed `ActionBar`, `SidePanel` and `FloatingPanel`, the slides out of view of `Carousel` and a hidden `Tooltip`. `NotificationContainer` is a polite live region and every toast has `role="status"`.
-- **Accessibility** *(names)* — every control without a text of its own is named with a prop. `Modal` — `ariaLabel` (the name of the window). `ImageViewer` — `ariaLabel`, `previousLabel` and `nextLabel`. `Toast` — `closeLabel`. `Tag` / `Chip` — `removeLabel` (the delete button). `Calendar` — `monthPickerLabel` and `yearPickerLabel` (the month and year captions). `Burger` — `ariaLabel`. `OtpInput` — `ariaLabel` and `getCellLabel`. `MenuButton` / `SplitButton` — `toggleLabel` (the toggle button; `title` is used without it, and without both the components warn in development). `Search` — `clearTitle`. `TimePicker` — `periodToggleLabel` (the AM/PM button of the `input` variant, `"Toggle AM/PM"` by default; **Breaking:** its accessible name was `"Toggle AM/PM period"`) and `columnLabels` (the names of the `hours`, `minutes`, `seconds` and `period` columns of the `picker` variant; a column without a name keeps its default). `ActionBar` — `closeLabel` (the × button, `"Close"` by default). `ComplexTable` — `rowActionsLabel` (the name of the group with the actions of a row, `"Row actions"` by default; a custom row component receives it in its props). `ariaLabel` on `Avatar`, `ButtonGroup`, `ContextMenu`, `FloatButton`, `Icon`, `RadioGroup`, `RadioCardGroup`, `SegmentedControl`, `SidePanel` and `Toolbar`, and on an action of a `ComplexTable` row (`ComplexTableAction`, next to its `title`). The close (×) buttons of `Alert`, `Modal`, `FloatingPanel` and `FloatingWindow` are named `"Close"` (was `"close"`). The default texts are English: a component used in another language gets its texts through these props.
-- **Overlays** — `Modal`, `ConfirmDialog`, `SidePanel`, `ImageViewer`, `FloatingPanel`, `FloatingWindow`, `ContextMenu`, `Popover` and `Tooltip` are built on one hook, `useOverlay`. **Breaking:** their content is rendered in a portal at the end of `body` (`div.bbr-portal`): it is not clipped by a container with `overflow` around the place of the component in the tree and does not depend on the `transform` of its ancestors — consumer styles must not rely on the panel being a child of the component root. The lists of `Dropdown`, `Multiselect`, `DateInput`, `TimePicker` and `DropdownMenu` are rendered where they are, as before. The open overlays are stacked: a key goes to the top overlay only, so one press of Escape closes the overlay drawn on top — a menu or a dialog opened from it takes the key first. The stack follows `z-index`: an overlay with a lower `zIndex` gets the keys after the ones above it; without `zIndex` an overlay of the library is a step above the overlays opened before it. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` lock the scroll of the page while they are open — the lock is counted, the scroll returns when the last of them closes — and keep the focus inside: `Tab` cycles through their controls. When an overlay closes, the focus returns to the element that had it before it opened; the content of a closed overlay leaves the Tab order and the accessibility tree. An overlay takes only the keys it needs — `FloatingPanel`, `FloatingWindow` and `Tooltip` take Escape alone, the page under them keeps the rest of the keys — and an overlay without `onKeyDown` takes no keys at all. On the server an overlay renders nothing and appears in the page after the mount.
+- **Accessibility** *(roles and the keyboard)* — an element that works like a button is a real `<button type="button">` or gets `role="button"`, a stop in the Tab order and Enter / Space (the `getClickableElementProps` util). `Chip` with `onClick`, the header of `Card`, a step of `Stepper`, the zone of `Dropzone` and a clickable row of `ComplexTable` get the role and the keys. The month and year captions of `Calendar` are `<button type="button">` with `aria-haspopup="listbox"` (were `<span>`). A sortable header of `Table` holds a `<button>` and carries `aria-sort`. The backdrop of `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` is a `button` role element closed by Enter / Space — only while a click on it closes the overlay. The widgets follow the WAI-ARIA patterns. `Switch` is a `switch` with `aria-checked`. `RadioGroup` and `RadioCardGroup` are a `radiogroup` named by `ariaLabel` or `label`. `DropdownMenu` and `ContextMenu` are a `menu` of `menuitem`s: the arrow keys, `Home` and `End` move between the items, Enter / Space activates one, Escape closes the menu and returns the focus to the trigger, and `ContextMenu` also opens on Shift+F10 and the context menu key. `Dropdown`, `Multiselect`, `AutoComplete` and the `picker` of `TimePicker` are a `listbox` of `option`s with `aria-selected`; the trigger of `Dropdown` and `Multiselect` is a `<button>` with `aria-haspopup="listbox"`, `aria-controls` and `aria-expanded`. `TreeView` is a `tree` of `treeitem`s with one Tab stop among its nodes. `Rating` is a `slider` with `aria-readonly`: it takes the focus only while it can be changed. `Modal`, `ConfirmDialog`, `SidePanel` and `ImageViewer` are `dialog`s with `aria-modal="true"`. The current item is marked with `aria-current` in `Breadcrumbs`, `Menu`, `Paginator`, `Stepper`, `TableOfContents`, `Carousel` and the calendar. Content hidden from the user is hidden from the keyboard and from assistive technology as well (`inert`): the collapsed body of `Accordion` and `Card`, a closed `ActionBar`, `SidePanel` and `FloatingPanel`, the slides out of view of `Carousel` and a hidden `Tooltip`. `NotificationContainer` is a polite live region and every toast has `role="status"`.
 - **Hooks** — new hooks, exported from `@bodynarf/react.components/hooks`: `useOverlay` (the base of the overlays: the portal, the layer stack, the scroll lock, the focus trap and return), `useAnchoredPosition` (the position of an element next to its anchor: measured, flipped to the other side when there is no room, kept inside the viewport and limited in height; the element is followed on scroll and resize), `useControllableState` (the `value` / `defaultValue` pair of a field with a change report in both modes), `useStableId` (an `id` that stays the same between renders and is the same on the server and the client), `useKeyboardNavigation` (the roving Tab stop of a list: the arrow keys, `Home` and `End`), `useHoverFocus` (the mouse and focus handlers of the elements that keep a hover-opened layer open), `useMergeRefs` (one callback ref for several refs), `useElementRef` (a DOM element ref typed alike for React 18 and React 19) and `useIsomorphicLayoutEffect` (`useLayoutEffect` in the browser, `useEffect` on the server). The focus utilities are exported next to them: `getTabbableElements`, `focusElement`, `getTabNeighbour`, `isTabLeaving` and `moveFocusByTabFrom`.
-- **Fields** *(forms)* — every field can be registered in a form. It takes `id` — a generated one stays the same between renders, so the label binding, autofill and hydration work — and `name`, which defaults to `id`. `required`, `onFocus` and the attributes the browser uses for autofill and validation (`autoComplete`, `pattern`, `inputMode`) are passed to the `<input>`. **Breaking:** every field is a `forwardRef` component: `ref` is the `<input>` of `Text`, `Number`, `Password`, `MaskInput`, `DateInput`, `TimePicker`, `AutoComplete`, `Color`, `File` and `Search`, and the first (the selected) `<input>` of `Checkbox`, `Switch`, `Slider`, `RadioGroup`, `RadioCardGroup` and `OtpInput`. A hint and a validation message are linked to the field with `aria-describedby`; a failed validation sets `aria-invalid`. The fields on `useControllableState` (`Text`, `Multiline`, `Number`, `Password`, `Switch`, `Slider`, `AutoComplete`, `Color`, `OtpInput`, `RadioCardGroup`, `Search`) work in both modes: without `value` the field keeps its value itself — `defaultValue` is the initial one — and reports every change through its callback; with `value` it follows the prop. `required` blocks the submit of the form only when the control is a native input: a `Dropdown` without `searchable`, whose control is a button, reports the requirement to assistive technology alone. `RadioGroup` and `RadioCardGroup` take the props of the other fields: `defaultValue`, `id`, `label`, `ariaLabel`, `required`, `hint`, `validationState`, `onFocus` and `onBlur`. **Breaking:** `Dropdown`, `Multiselect`, `Calendar` and `DateRangePicker` submit their value with the form. A `Dropdown` without `searchable` renders a hidden input with the value of the selected item, a `Multiselect` — one hidden input per selected item id; both are named `name` (`id` without it). `Calendar` and `DateRangePicker` take `name`: a hidden input with the selected date in the `yyyy-MM-dd` format and two — `<name>-start` and `<name>-end` — with the bounds of the range; the inputs are rendered only when the prop is set. The four components take `onBlur` (called when the focus leaves an element inside the component) and `disabled`: a `Calendar` and a `DateRangePicker` are disabled as a whole — the days, the month and year pickers, the navigation, the footer buttons and the clear (×) button of the picker cannot be used, the shown month and the selection are kept. `OtpInput`: `value` and `onChange` are optional; `defaultValue`, `name` (a hidden input with the whole value), `id`, `label`, `ariaLabel`, `required`, `hint` and `validationState` are new. `File`: `id`, `required`, `autoFocus`, `onFocus`, `hint`, `validationState` and `label` are new. `Dropzone` takes `id` and is a `forwardRef` to its root `<div>`.
 - **Layout** — `LayoutElement` in `@bbr/types`: the common `align`, `gap` and `justify` props of `Stack`, `Group`, `Flexbox` and `Toolbar`. A number in `gap` is rem in all four (`getSizeValue` util; `Space` keeps pixels). The defaults are compared in one table in `COMPONENTS.md`.
 - **Types / utils** — `SidePosition` and `EdgeOffsets` in `@bbr/types`: the side of an anchor where a floating element is placed (`PopoverPosition` and `TooltipPosition` are its enum form) and the distances from the edges of the window (the body of `FloatingWindowPosition` and `FloatingPanelPosition`). `getClickableElementProps` gives an element the role, the Tab stop and the keys of a button; `getInertAttributes` hides a hidden element from the keyboard; `getFieldHintId`, `hasValidationMessages` and `getFieldAriaAttributes` link a field with its hint and validation message; `getSizeValue` converts a size prop into a CSS value.
 - **Types / utils** — `getFieldColor(style, validationState)` and `getButtonStyleClassName(style)` in the utils and `HorizontalPosition` in `@bbr/types` (see «Types / utils» in «Updated»). `AutoComplete` is exported from the barrel of the primitives: `@bodynarf/react.components/components/primitives`.
-- **Package** — `sass` is a peer dependency: every component imports its own `.scss` file, and the bundler of the application compiles it. The package has an `exports` map: the root, `hooks`, `types`, `utils` and every folder with an `index` module are public entries — `@bodynarf/react.components/components/button` — and an internal module is imported by its path, like `@bodynarf/react.components/components/button/component`. The color tokens are shipped once, in `styles/tokens.scss`, and `animations.scss` is imported by its path. The compiled `.css` files are not published: `build:scss` compiles them only to check that every style file builds, and `.npmignore` keeps them out of the package. The readme describes the requirements (the browsers, Sass), the imports, the styles and the server-side rendering.
 - **ESLint** — `eslint-plugin-jsx-a11y` checks `src` and the demo: `click-events-have-key-events` and `no-static-element-interactions` are errors, so a click handler on a non-interactive element without a role and keys does not pass the lint.
 - **Calendar** — `firstDayOfWeek`: the day the week starts on in the grid of days — `0` is Sunday, `1` is Monday (the default). The weekday labels follow it.
 - **Multiselect** — `clearLabel` (`"Clear selection"` by default): the accessible name of the (×) button that clears the selection. The button is rendered in a `deselectable` component with chips inside the trigger (`resultDisplayConfig.position: "label"`) — the label with chips did not have it — and does nothing in the other configurations.
@@ -94,46 +168,60 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 
 ### Updated
 
+- **Browsers** — **Breaking:** The styles need `color-mix()` and `:has()`: Firefox 121, Chrome 111 and Safari 16.2 are the minimum (see the readme).
+- **Button / ToggleButton** — **Breaking:** `caption` or `icon` is required: a button without both does not compile when its props are written inline in JSX. The requirement is set on the component signature, and `ButtonProps` / `ToggleButtonProps` keep both props optional, so a props object typed with them is checked at runtime: a button without content renders nothing and warns in development instead of throwing (see «Fixed»).
+- **File** — **Breaking:** `alignment="right"` cannot be combined with the `boxed` style by the types: `FileUploadProps` is a union — the `boxed` variant has no `right` value in `alignment`, and the `right` variant accepts `boxed={false}` only. The combination renders nothing at runtime (see «Fixed»).
+- **Input addons (`addonLeft` / `addonRight`)** — **Breaking:** a button addon must have content: `{ type: "button", caption }` with an optional `icon`, or `{ type: "button", icon }` with an optional `caption`. An addon without both does not compile and is not rendered (see «Fixed»).
+- **Table** — **Breaking:** `TableHeading` is a union: a column that can be sorted (`sortable: true`) must have a `name` — the current sort is stored by it; a column without `name` accepts `sortable={false}` only. Before, the type allowed a sortable column without `name`, and the table crashed on it (see «Fixed»).
+- **Icon** — **Breaking:** `Icon` with `onClick` is a `<button type="button">` (was an `<i>` with a click handler): it is reached by `Tab`, activated by Enter / Space and needs an accessible name — `ariaLabel` or `title` (without both the component warns in development). An icon without `onClick` is hidden from assistive technology unless it has `ariaLabel` (then it is `role="img"`).
+- **SegmentedControl** — **Breaking:** `SegmentedControl` is a `radiogroup` of `radio` buttons with `aria-checked` (was a `group` of buttons with `aria-pressed`): it is one stop in the Tab order and the arrow keys, `Home` and `End` select a segment at once.
+- **CircularMeter** — **Breaking:** `CircularMeter` has `role="slider"` only while it is interactive (`readonly={false}` together with `onChange`); a read-only ring is `role="progressbar"`, like `SemiCircleMeter`.
+- **Popover / Tooltip** — **Breaking:** The panel of `Popover` and the box of `Tooltip` are rendered in a portal with `position: fixed` (were `position: absolute` inside the component root): they are not clipped by a container with `overflow` anymore and follow the trigger when the page is scrolled. `position` accepts the side as a string next to the enum (`"top"`, `"bottom"`, `"left"`, `"right"`). The `Content` of `Popover` and the `Hint` of `Tooltip` are found when they are nested into other elements, and a wrapped one still lands in the panel — before, only a direct child was recognised. `Tooltip` opens when the keyboard focus comes to the target and closes when the focus leaves it; the box is linked to the target with `aria-describedby`. Without `visible` the tooltip is never shown with `closeOn: "manual"` — nothing opens it by itself. With `closeOn: "outsideClick"` the target becomes a stop in the Tab order with the `button` role when nothing inside it can take the focus; Enter and Space on it toggle the tooltip. In `Popover`, Escape and `Tab` leaving the panel close it and the focus moves on from the trigger; a popover opened from the keyboard takes the focus on its first control. When the trigger wrapper is the control by itself (nothing inside it takes the focus), Enter and Space open the popover.
+- **Modal / ConfirmDialog / SidePanel / ImageViewer** — **Breaking:** are built on `useOverlay` (see «Overlays» in «Added»): their content is rendered in a portal at the end of `body`. They carry `role="dialog"` with `aria-modal="true"`, lock the scroll of the page, keep the focus inside while they are open and return it to the previous element on close. Before, `Tab` went from the window to the page under it and the focus was lost on close. `Modal` and `ConfirmDialog` are named by their `title` (a `Modal` without one — by `ariaLabel`); `ConfirmDialog` is described by its `message` and takes the focus on its first control. Escape closes the `Modal` through `onCloseClick` (`closeOnEscape`, as before) and calls `onCancel` of a `ConfirmDialog` while `cancellable` is `false`; before, one press of the key closed every overlay that was open at once. The closed `SidePanel` leaves the Tab order. `ImageViewer` switches its images with ArrowLeft / ArrowRight and names its buttons with `closeLabel`, `previousLabel` and `nextLabel`.
+- **Hooks** — **Breaking:** `useComponentOutsideClick` takes one object `{ selector, enabled, listening, onOutsideClick }` instead of positional parameters; the `dependencies` parameter is gone — the latest `selector`, `enabled` and `onOutsideClick` of every render are used and the document listeners are attached once while `listening` is `true`. `useDebounceHandler` takes `debounceTime` in milliseconds (was seconds) and returns `[ready, handler, error]`. `useFocus` returns a callback ref: it is passed to `ref` as is (`ref={ref}`), without `.current`. `usePagination` is generic: `usePagination<Item>(…)` makes the returned `paginate` typed, otherwise the data is `unknown[]`. `useComplexTable` takes `onError` and returns `error` next to `tableProps`; `tableProps` is typed with the props of `ComplexTable` itself: before, its type was written by hand and could drift from the component. `useLocalStorage` follows the changes made in another tab of the same browser through the `storage` event.
+- **Types / utils** — **Breaking:** `createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and is typed by the props of the field. `getElementColorClassName` returns `""` for an unset color (was `is-undefined`) and for `ElementColor.Default`, whose class no element needs (see «CSS classes» in «BREAKING CHANGES»). The color of a field is decided in one place: `getFieldColor(style, validationState)` gives the color to show and `getStyleClassName` gives its class. Before, three helpers treated `Default` each in their own way and the `is-<color>` string was put together by hand in the components. A button style is `getButtonStyleClassName(style)` — the one case where `Default` has a class of its own. The size class of a label and of a field always comes from `getSizeClassName`. `renderControlWithAddons` and `renderAddon` moved out of the utils, which imported `Button` and `Icon` for them: the barrel of the utils does not pull the components anymore. `shouldOpenUpward(element, list)` measures the height of the shown list instead of estimating it from the number of items. `ElementFloatPosition` is deprecated and will be removed in v1.18; `HorizontalPosition` (`ElementPosition.Left | ElementPosition.Right`) is the new name, and the props of `File`, `Color`, `SidePanel`, `Toast` and the icon of an element are typed with it. `ValidationState` is declared a `type`, like the other validation types. `onKeyDown` and `onKeyUp` of the fields are typed with `HTMLElement`, so `event.currentTarget` has a type in a handler. `label.horizontal` is optional: a label without it is placed above the field. `BaseInputElementProps` does not repeat the fields of the capability types anymore: it is built of `BaseElementProps`, `LabeledElement`, `RoundedElement`, `DisableableElement`, `SizableElement` and `StylableElement`. The JSDoc of the base props is corrected: the hint of a field is replaced by the validation messages only when `validationState` has a status other than `None` and a non-empty `messages`; `readonly` keeps the value selectable; `onValueChange` says that the field does not keep the value: it is stored outside and passed back through `value`; the `data` prop and the validation statuses are described without the broken phrases. The JSDoc of a prop states the configuration in which it works and the first sentence of a callback says what it receives; a prop without a visible effect in the current configuration says so (for example `animated` and `showArrows` of `Stepper` do not act with `variant="panel"`, `labelWidth` of `DataList` works in the horizontal orientation only).
+- **CSS classes** *(fields)* — **Breaking:** The `is-default` class is gone from the elements whose styles have no rule for it: a field with `style={ElementColor.Default}` and its `<input>`, a static input addon of the default color, the root of a `Dropdown` with `style={ElementColor.Default}`. A section of `CircularMeter` with the color `Default` is painted with the color of the meter, as before. A button keeps `is-default`. The label above a field does not get the `is-normal` class anymore (that Bulma rule works in the horizontal layout only). In `Text`, `Multiline`, `Number` and `Password` without a label the `bbr-input` class is on the field root next to `field`, not on the `div.control` alone. Consumer styles keyed on these selectors are re-keyed.
+- **Alert** — **Breaking:** the close (×) button of the header is rendered only when `onClose` is passed. Before, it was rendered whenever `closable` was `true` and did nothing without a handler.
+- **Multiselect** — **Breaking:** The search field is not shown by default: pass `searchable` to show it. `items[].selected` is read once — at the first render in the uncontrolled mode without `defaultValue` — and is never changed by the component: the current selection comes from `value` or from `onChange` / `onClear`. The selection goes with the form: one hidden input named `name` (`id` without it) per selected item id (see «Fields» in «Added»).
+- **Dropdown** — **Breaking:** The list is at most `13.5rem` tall (was `15vw`: about 192px on a 1280px wide screen and less on a narrow one), the rest is scrolled. Without `searchable` the value goes with the form: a hidden input named `name` (`id` without it) with the value of the selected item. `required` still does not block the submit: the control is a button (see «Fields» in «Added»).
+- **Calendar / DateRangePicker** — **Breaking:** The days grid of the `Calendar` is one stop in the Tab order with `role="grid"`: the days are `gridcell`s marked with `aria-selected`, the arrow keys move between them. Before, every day was a stop of its own and the selected one carried `aria-pressed`.
+- **Fields on `useControllableState`** — **Breaking:** the mode is decided once: a field rendered with `value` is controlled from then on, also when the prop later becomes `undefined`. Before, such a field became uncontrolled again on the next render and showed its `defaultValue`. A field mounted without `value` is uncontrolled and becomes controlled when a value arrives, as before. Concerns `Text`, `Multiline`, `Number`, `Password`, `Search`, `Slider`, `Switch`, `RadioCardGroup`, `AutoComplete`, `OtpInput` and `Color`. The signature of the hook is not changed.
+- **Search** — **Breaking:** With `searchType="byTyping"` the input is wrapped into a Bulma `div.field`, like the variant with the button. Consumer styles keyed on the control being a direct child of the root are re-keyed.
+- **AutoComplete** — **Breaking:** The root does not get the `is-active` class while the list is open. The class had no style rule.
+- **MaskInput** — **Breaking:** The clear (×) button is not rendered in a `readonly` field.
+- **`TimePicker`** — **Breaking:** `min` / `max` in the `picker` variant work for every cell: an hour or an AM/PM cell is disabled only when its whole hour is out of the range.
+- **`File`** — **Breaking:** `accept` is checked after the pick, not only in the dialog of the browser: a file that does not match it (the MIME type or the extension) is not taken.
 - **Colors** *(CSS)* — places that used their own shades now use the palette tokens, so they follow the theme: bootstrap blue `#0d6efd` (Dropdown / File icon hover) → `--bbr-link`; the greens `#48c774`, `hsl(141, 53%, 53%)` → `--bbr-success`; the ambers `#ffdd57`, `hsl(44…48, 100%, 55…67%)` → `--bbr-warning`; blues `hsl(217, 71%, 53%)` → `--bbr-link`; greys `gray`, `#888`, `#aaa`, `#bdbdbd`, `#c0c0c0`, `#d4d4d4` → `--bbr-grey`, `--bbr-grey-light`, `--bbr-grey-lighter`; `black` / `#000` shadows, overlays and tints → `--bbr-black` at the same alpha. Under the default Bulma 0.9 theme the shades of these elements shift slightly (a few units per channel).
 - **Rating** — the star colors are tokens: `--bbr-rating-star-empty` (default `--bbr-grey-lighter`) and `--bbr-rating-star-full` (default `#f5a623`), set on `.bbr-rating`.
 - **ComplexTable** — the loading overlay is the `Spinner` with `overlay` (`visible={loading}`) instead of its own copy: the backdrop is the one of the spinner (`--bbr-white` at 60% instead of 70%), the spinner is the `large` one in the `link` color. It is still kept in the middle of the visible area while a table taller than the screen is scrolled. The classes `bbr-complex-table__loading-overlay` and `bbr-complex-table__spinner` are gone — consumer styles keyed on them can be removed.
-- **Button / ToggleButton** — `caption` or `icon` is required: a button without both does not compile when its props are written inline in JSX. The requirement is set on the component signature, and `ButtonProps` / `ToggleButtonProps` keep both props optional, so a props object typed with them is checked at runtime: a button without content renders nothing and warns in development instead of throwing (see «Fixed»).
-- **File** — `alignment="right"` cannot be combined with the `boxed` style by the types: `FileUploadProps` is a union — the `boxed` variant has no `right` value in `alignment`, and the `right` variant accepts `boxed={false}` only. The combination renders nothing at runtime (see «Fixed»).
-- **Input addons** (`addonLeft` / `addonRight`) — a button addon must have content: `{ type: "button", caption }` with an optional `icon`, or `{ type: "button", icon }` with an optional `caption`. An addon without both does not compile and is not rendered (see «Fixed»).
 - **Dropzone** — `accept` with extensions (`.dwg,.log`) no longer rejects a suitable file while it is dragged. The name of a dragged file is not available to the page until the drop, so with extensions in `accept` the zone shows the accept state for any dragged file; the files that do not match are skipped after the drop and in the file dialog, where the names are known (`onValueChange` is not called when none of them matches). With MIME types only (`image/*`) the dragged files are checked by the type as before.
 - **ComplexTable** — `debounceTime` works with `searchType: "byTyping"` only (the default type). With `searchType: "byButton"` it is not applied: the search starts at once on every click of the button (see «Fixed»). The JSDoc of the prop says so.
-- **Table** — `TableHeading` is a union: a column that can be sorted (`sortable: true`) must have a `name` — the current sort is stored by it; a column without `name` accepts `sortable={false}` only. Before, the type allowed a sortable column without `name`, and the table crashed on it (see «Fixed»).
 - **TreeView** — with checkboxes a parent counts as selected when all its descendants are selected, even without its own id in `selectedIds` (see «Fixed»).
 - **Dropdown** — the JSDoc of `onSelect` describes when it is called: with the picked item and with `undefined` when the selection is cleared — by the deselect icon of a `deselectable` component or by an emptied search field of a `searchable` one. Typing in the search field keeps the selection (see «Fixed»).
-- **Modal / ConfirmDialog / SidePanel / ImageViewer** — are built on `useOverlay` (see «Overlays» in «Added»): **Breaking:** their content is rendered in a portal at the end of `body`. They carry `role="dialog"` with `aria-modal="true"`, lock the scroll of the page, keep the focus inside while they are open and return it to the previous element on close. Before, `Tab` went from the window to the page under it and the focus was lost on close. `Modal` and `ConfirmDialog` are named by their `title` (a `Modal` without one — by `ariaLabel`); `ConfirmDialog` is described by its `message` and takes the focus on its first control. Escape closes the `Modal` through `onCloseClick` (`closeOnEscape`, as before) and calls `onCancel` of a `ConfirmDialog` while `cancellable` is `false`; before, one press of the key closed every overlay that was open at once. The closed `SidePanel` leaves the Tab order. `ImageViewer` switches its images with ArrowLeft / ArrowRight and names its buttons with `closeLabel`, `previousLabel` and `nextLabel`.
-- **Popover / Tooltip** — **Breaking:** the panel of `Popover` and the box of `Tooltip` are rendered in a portal with `position: fixed` (were `position: absolute` inside the component root): they are not clipped by a container with `overflow` anymore and follow the trigger when the page is scrolled. `position` accepts the side as a string next to the enum (`"top"`, `"bottom"`, `"left"`, `"right"`). The `Content` of `Popover` and the `Hint` of `Tooltip` are found when they are nested into other elements, and a wrapped one still lands in the panel — before, only a direct child was recognised. `Tooltip` opens when the keyboard focus comes to the target and closes when the focus leaves it; the box is linked to the target with `aria-describedby`. **Breaking:** without `visible` the tooltip is never shown with `closeOn: "manual"` — nothing opens it by itself. With `closeOn: "outsideClick"` the target becomes a stop in the Tab order with the `button` role when nothing inside it can take the focus; Enter and Space on it toggle the tooltip. In `Popover`, Escape and `Tab` leaving the panel close it and the focus moves on from the trigger; a popover opened from the keyboard takes the focus on its first control. When the trigger wrapper is the control by itself (nothing inside it takes the focus), Enter and Space open the popover.
-- **Alert** — the close (×) button of the header is rendered only when `onClose` is passed. Before, it was rendered whenever `closable` was `true` and did nothing without a handler.
 - **Hooks** — `useComponentOutsideClick` listens to `pointerdown` in the capture phase: a handler on the way that calls `stopPropagation()` no longer keeps an overlay open (Tag, Chip, TreeView and the row actions of `ComplexTable` stop the click like that); a click made with the keyboard is caught with `click`. `useDelayedVisibility` returns a new `cancel` next to `show`, `hide` and `scheduleHide`. `useMount` ignores what the callback returns: a callback that returns a function no longer has it called as a cleanup on unmount (`useMountWithUnsubscribe` is for that).
-- **Hooks** — **Breaking:** `useComponentOutsideClick` takes one object `{ selector, enabled, listening, onOutsideClick }` instead of positional parameters; the `dependencies` parameter is gone — the latest `selector`, `enabled` and `onOutsideClick` of every render are used and the document listeners are attached once while `listening` is `true`. `useDebounceHandler` takes `debounceTime` in milliseconds (was seconds) and returns `[ready, handler, error]`. `useFocus` returns a callback ref: it is passed to `ref` as is (`ref={ref}`), without `.current`. `usePagination` is generic: `usePagination<Item>(…)` makes the returned `paginate` typed, otherwise the data is `unknown[]`. `useComplexTable` takes `onError` and returns `error` next to `tableProps`; `tableProps` is typed with the props of `ComplexTable` itself: before, its type was written by hand and could drift from the component. `useLocalStorage` follows the changes made in another tab of the same browser through the `storage` event.
 - **Tag / Chip** — `lightColor` is marked `@deprecated` in the types, like `color` is: it will be removed in v1.18, use `light`.
 - **ToggleButton** — gets `light`, `isLoading` and `static`, the props `Button` has.
-- **Types / utils** — **Breaking:** `createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and is typed by the props of the field. **Breaking:** `getElementColorClassName` returns `""` for an unset color (was `is-undefined`) and for `ElementColor.Default`, whose class no element needs (see «CSS classes» in «BREAKING CHANGES»). The color of a field is decided in one place: `getFieldColor(style, validationState)` gives the color to show and `getStyleClassName` gives its class. Before, three helpers treated `Default` each in their own way and the `is-<color>` string was put together by hand in the components. A button style is `getButtonStyleClassName(style)` — the one case where `Default` has a class of its own. The size class of a label and of a field always comes from `getSizeClassName`. **Breaking:** `renderControlWithAddons` and `renderAddon` moved out of the utils, which imported `Button` and `Icon` for them: the barrel of the utils does not pull the components anymore. **Breaking:** `shouldOpenUpward(element, list)` measures the height of the shown list instead of estimating it from the number of items. `ElementFloatPosition` is deprecated and will be removed in v1.18; `HorizontalPosition` (`ElementPosition.Left | ElementPosition.Right`) is the new name, and the props of `File`, `Color`, `SidePanel`, `Toast` and the icon of an element are typed with it. `ValidationState` is declared a `type`, like the other validation types. `onKeyDown` and `onKeyUp` of the fields are typed with `HTMLElement`, so `event.currentTarget` has a type in a handler. `label.horizontal` is optional: a label without it is placed above the field. `BaseInputElementProps` does not repeat the fields of the capability types anymore: it is built of `BaseElementProps`, `LabeledElement`, `RoundedElement`, `DisableableElement`, `SizableElement` and `StylableElement`. The JSDoc of the base props is corrected: the hint of a field is replaced by the validation messages only when `validationState` has a status other than `None` and a non-empty `messages`; `readonly` keeps the value selectable; `onValueChange` says that the field does not keep the value: it is stored outside and passed back through `value`; the `data` prop and the validation statuses are described without the broken phrases. The JSDoc of a prop states the configuration in which it works and the first sentence of a callback says what it receives; a prop without a visible effect in the current configuration says so (for example `animated` and `showArrows` of `Stepper` do not act with `variant="panel"`, `labelWidth` of `DataList` works in the horizontal orientation only).
 - **Fields** — the eleven fields that were built from a pair of variants «with a label / without a label» (`Text`, `Multiline`, `Number`, `Password`, `Color`, `AutoComplete`, `DateInput`, `TimePicker`, `Dropdown`, `Multiselect`, `File`) have one body each: the internal `createFieldRouter` renders it under or beside the label, or alone in the container of the field. The markup is the same as before, apart from the classes listed in «CSS classes» in «BREAKING CHANGES».
 - **MenuButton / SplitButton** — the side of the menu is decided by the `Popover` alone, by the measured menu and the room on both sides. Before, the component passed the side it had estimated from the number of actions.
 - **Modal** — the context of the window keeps what its parts use: `registerSlot`, `headerControls` and `headerId`. The `onClose` field that nothing read is gone.
 - **CSS** — the one-time animation classes of `animations.scss` end with `transform: none`, so an animated element does not become the containing block for the `position: fixed` layers inside it.
-- **Fields on `useControllableState`** — the mode is decided once: a field rendered with `value` is controlled from then on, also when the prop later becomes `undefined`. Before, such a field became uncontrolled again on the next render and showed its `defaultValue`. A field mounted without `value` is uncontrolled and becomes controlled when a value arrives, as before. Concerns `Text`, `Multiline`, `Number`, `Password`, `Search`, `Slider`, `Switch`, `RadioCardGroup`, `AutoComplete`, `OtpInput` and `Color`; **Breaking:** see «Fields on `useControllableState`» in «BREAKING CHANGES». The signature of the hook is not changed.
-- **`File`** — `accept` is checked after the pick, not only in the dialog of the browser: a file that does not match it (the MIME type or the extension) is not taken. **Breaking:** see «`File`» in «BREAKING CHANGES».
-- **`TimePicker`** — `min` / `max` in the `picker` variant work for every cell: an hour or an AM/PM cell is disabled only when its whole hour is out of the range. **Breaking:** see «`TimePicker`» in «BREAKING CHANGES».
 - **`MaskInput`** — the JSDoc of `value` says that a value which does not fit the mask is shown cut and is not reported, and the JSDoc of `modify` says that it receives the entered characters already filtered by the current mask.
 - **`Multiselect`** — the content of the list (the items and the search field) is mounted while the list is open only; the search text is reset by every close. A click on any part of an item — the caption or the icon — toggles the item; a click on the checkbox or on its label is handled by the checkbox itself. `checkboxConfig` reaches the checkbox of an item with an icon.
 
 ### Removed
 
-- **Stack** (v1.16), `HStack`, `VStack` — the previous flexbox container with `direction` row / column. The name `Stack` now belongs to the new column container, `Group` replaces the row. To migrate: a `Stack direction="column"` / `VStack` becomes the new `Stack` — the props `direction` and `wrap` are gone and a number in `gap` is rem now (`gap={8}` is `gap={0.5}`); a `Stack direction="row"` / `HStack` becomes `Group` — it wraps by default and centers the items, `wrap="nowrap"` and `align="flex-start"` give the look of the old row. The class of the root stays `bbr-stack` and is the class of the new `Stack`; the modifiers `bbr-stack--row` / `bbr-stack--column` are gone.
-- **Checkbox / RadioGroup** *(CSS)* — the styles of the `bulma-checkradio` package are not needed anymore: the box, the checkmark and the radio circle are drawn by the styles of the components with the color tokens. **Breaking:** the `is-checkradio` class is gone from the fields — consumer styles keyed on it must be re-keyed (`Checkbox` keeps `m-check-radio`, an option of `RadioGroup` is `.bbr-radio-item`). The package is removed from the demo; an application that installed it for these fields can remove it with its stylesheet.
-- **`src/styles/_variables.scss`** — **Breaking:** the file is not shipped anymore; the tokens live in `styles/tokens.scss` (the same block and the color of the focus ring). A stylesheet that imported it — `@use "@bodynarf/react.components/styles/variables"` — imports `styles/tokens` instead. The component styles do not `@use` it anymore: its block used to be embedded in the compiled CSS of every component (59 files of 82); now `tokens.scss` is imported by the module of every component, and the bundler of the application loads it once.
+- **Stack (v1.16), `HStack`, `VStack`** — **Breaking:** the previous flexbox container with `direction` row / column. The name `Stack` now belongs to the new column container, `Group` replaces the row. To migrate: a `Stack direction="column"` / `VStack` becomes the new `Stack` — the props `direction` and `wrap` are gone and a number in `gap` is rem now (`gap={8}` is `gap={0.5}`); a `Stack direction="row"` / `HStack` becomes `Group` — it wraps by default and centers the items, `wrap="nowrap"` and `align="flex-start"` give the look of the old row. The class of the root stays `bbr-stack` and is the class of the new `Stack`; the modifiers `bbr-stack--row` / `bbr-stack--column` are gone.
+- **Checkbox / RadioGroup** *(CSS)* — **Breaking:** the styles of the `bulma-checkradio` package are not needed anymore: the box, the checkmark and the radio circle are drawn by the styles of the components with the color tokens. The `is-checkradio` class is gone from the fields — consumer styles keyed on it must be re-keyed (`Checkbox` keeps `m-check-radio`, an option of `RadioGroup` is `.bbr-radio-item`). The package is removed from the demo; an application that installed it for these fields can remove it with its stylesheet.
+- **`src/styles/_variables.scss`** — **Breaking:** The file is not shipped anymore; the tokens live in `styles/tokens.scss` (the same block and the color of the focus ring). A stylesheet that imported it — `@use "@bodynarf/react.components/styles/variables"` — imports `styles/tokens` instead. The component styles do not `@use` it anymore: its block used to be embedded in the compiled CSS of every component (59 files of 82); now `tokens.scss` is imported by the module of every component, and the bundler of the application loads it once.
 
 ### Fixed
 
+- **Dropdown** — **Breaking:** typing in the search field of a `searchable` component keeps the selected value: `onSelect(undefined)` is called only when the field is emptied. Before, every typed character cleared the selection, so the form value was lost before another item was picked. The field shows the caption of the selected item again when the list closes without a choice (the arrow, a click outside, the already selected item); before, the typed text stayed in it. A click on the icon of an item selects it like a click on its caption. A form that relied on the first typed character to reset its value must clear it itself.
+- **Button** — **Breaking:** `isLoading` and `static` block the button the way `disabled` does: the `<button>` is rendered `disabled`, so Enter and Space on it do nothing and Tab skips it. Before, only the mouse click was blocked (by the Bulma `pointer-events: none`). The look does not change: a loading button keeps its colors and reports `aria-busy="true"`, a static one stays plain; together with `disabled` the button looks disabled.
+- **Modal** — **Breaking:** the layout with the sub-components is turned on by any of `Modal.Header`, `Modal.Body` and `Modal.Footer`. Before, only by `Modal.Body`: with the header and the footer alone the header was doubled and the footer was not rendered. The children placed outside the sub-components are shown in the body — inside `Modal.Body` when there is one, otherwise in a body of their own. `onEnterPress` is called by Enter pressed outside fields and buttons; before, by every Enter, so a new line in a text area or Enter on a button of the window called the handler as well.
+- **`DateInput`** — **Breaking:** a `format` with a token other than `dd`, `MM` and `yyyy` no longer throws in render: the default `dd.MM.yyyy` is used and a warning is logged in development.
 - **RadioGroup / Slider / Stepper / Timeline** *(CSS)* — focus rings and soft backgrounds were emitted as `rgba(var(--bulma-…), 0.25)`, which is invalid CSS and was never rendered. They are now `color-mix()` and render as intended (they follow the color modifier of the control). RadioGroup and Checkbox draw their own focus ring now: the input itself is invisible, so the ring is drawn around its label (see «Removed» about `bulma-checkradio`).
 - **Colors** *(CSS)* — translucent colors are written with `color-mix(in srgb, … N%, transparent)` instead of `rgba()`. It renders identically and needs a browser that supports `color-mix()` (Chrome 111, Firefox 113, Safari 16.2); with the `:has()` selectors used by a few components the library needs Firefox 121 — the same baseline as in the readme. Older browsers skip only those rings / shadows / overlays.
-
 - **Multiselect** — selected items in the dropdown no longer carry the `is-active` class, so they are not painted like the active item of a single `Dropdown`; selection is shown by the checkbox. Consumer styles keyed on `.bbr-multiselect .dropdown-item.is-active` can be removed.
 - **ComplexTable** — the toolbar search state is initialized from `searchConfig.searchProps.defaultValue`. With `debounceTime`, clearing a restored value down to an empty string now calls `onSearch("")` instead of being ignored.
 - **AutoComplete** — the suggestion list does not open again by itself after a selection or Escape when the parent re-renders with new `items` or a new `onSearch`. An `onSearch` handler created inline in the parent body no longer loops: one request per entered text after the debounce, as with a stable handler. A response is applied only when it belongs to the latest request and its text is still in the field — the responses that come out of order, in the debounce window of the next keystroke, or after the field was left, cleared, or the list was closed with Escape are dropped. After a click on the clear (×) button the next real blur closes the list as usual. An item whose label equals the text of the field is selected normally: `onSelect` is called and the clear button appears.
@@ -149,17 +237,14 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **Table** — a sortable column without `name` no longer crashes the table («Cannot read properties of undefined (reading 'ascending')») while no sort is set: the sort icon is rendered for a column with a `name` only.
 - **DndList** — a cancelled drag keeps the order: the items are reordered in the `drop` handler of the target item and `dragend` only resets the state. Before, `onReorder` was called from `dragend`, so releasing the button outside the list or pressing Esc moved the dragged item after the one it was dragged over last. The target is the item the drop lands on: a drop on the dragged item itself does not reorder (it used to move the item after the one hovered before), and no item is highlighted while the pointer is over the dragged one.
 - **DateRangePicker** — a range of one day can be picked: the second click on the day of the start completes the range with the equal start and end. Before, the Calendar ignored that click and the picker stayed in the selecting mode until another day was clicked. A click on the first day of a picked range starts a new range too — that day used to be ignored.
-- **Dropdown** — typing in the search field of a `searchable` component keeps the selected value: `onSelect(undefined)` is called only when the field is emptied. Before, every typed character cleared the selection, so the form value was lost before another item was picked. The field shows the caption of the selected item again when the list closes without a choice (the arrow, a click outside, the already selected item); before, the typed text stayed in it. A click on the icon of an item selects it like a click on its caption. A form that relied on the first typed character to reset its value must clear it itself.
 - **Multiselect** — the checkbox of an item is not replaced when the selection changes: it takes the state through `checked` instead of `defaultValue` with the state in its `key`. The focus stays on the checkbox toggled with the keyboard; before, it went to `body`.
 - **File** — the clear (×) button is not rendered in a `disabled` component. Before, only the `<input>` was disabled and the button stayed clickable: it cleared the selected file.
 - **Accordion** — `onToggle` is called only when the user toggles the panel: by a click on the header or Enter / Space on it. It is not called on the mount and not on a re-render of the parent with a new inline handler. Before, it was called from an effect: once on the mount, again on every such re-render, and a handler that set the state of the parent looped the component. A control inside the header — a button, a link, an input — keeps its own click and keys: they no longer toggle the panel.
 - **Accordion** *(CSS)* — a collapsed panel hides its content and the arrow turns on the expanded one. Before, both rules were keyed on `aria-expanded` of the root, while the attribute sits on the header, so they never matched: the text of a collapsed panel stayed visible under its header. Consumer styles keyed the same way (`.bbr-accordion[aria-expanded="…"]`) must take the state from `.message-header[aria-expanded="…"]`.
 - **Tag / TagGroup** *(CSS)* — the delete (×) control follows `size`: it is as tall as its tag (24px for the normal size, 32px for `medium`). Before, it was always 32×32 with a 16px «×», whatever the size of the tag.
-- **Button** — `isLoading` and `static` block the button the way `disabled` does: the `<button>` is rendered `disabled`, so Enter and Space on it do nothing and Tab skips it. Before, only the mouse click was blocked (by the Bulma `pointer-events: none`). The look does not change: a loading button keeps its colors and reports `aria-busy="true"`, a static one stays plain; together with `disabled` the button looks disabled.
 - **Carousel** — the arrows can be clicked faster than the slide moves: with `effect="slide"` and `loop` the track never leaves the slides: a track that has reached the clone slide continues from the real slide that shows the same view, so no click is lost. Before, the return to the real slide waited for the end of the transition, and a click that came before it took the track beyond the slides — the carousel stayed empty.
 - **Group** — `preventGrowOverflow` works without `gap` too: with `grow` the share of an item is calculated with the default gap (`1rem`). Before, without the prop the `calc()` was invalid, the `max-width` of an item stayed `none` and a wide item was not squeezed to its share.
 - **DropdownMenu / SplitButton / MenuButton** — a menu that is open closes when the component is locked (`disabled`; `disabled` or `isLoading` of a `SplitButton`) and stays closed after the lock is lifted. `onToggle` of `DropdownMenu` reports this close with `false`. Before, the menu was only hidden and opened by itself after the lock was lifted.
-- **Modal** — the layout with the sub-components is turned on by any of `Modal.Header`, `Modal.Body` and `Modal.Footer`. Before, only by `Modal.Body`: with the header and the footer alone the header was doubled and the footer was not rendered. The children placed outside the sub-components are shown in the body — inside `Modal.Body` when there is one, otherwise in a body of their own. `onEnterPress` is called by Enter pressed outside fields and buttons; before, by every Enter, so a new line in a text area or Enter on a button of the window called the handler as well.
 - **Progress** — a range without room (`max` not greater than `min`) shows the full bar when the value has reached `max` and the empty one otherwise. Before, such a range showed `NaN%` and an empty bar whatever the value.
 - **ImageViewer** — `initialIndex` outside the list and a list that becomes shorter while the viewer is open no longer leave the viewer empty with `NaN` in the counter: the nearest image is shown — the first or the last one — and the arrows walk over the images that exist. `closeLabel` is `"Close"` by default (was `"close"`).
 - **CircularMeter / SemiCircleMeter** — the value in the caption keeps as many digits after the decimal point as `step` has. Before, it was rounded to an integer, so `72.5` was shown as `73`. `SemiCircleMeter` gets the `step` prop for it (`1` by default — the value is rounded to an integer, as before). `aria-valuenow` of both meters is limited to the `min` – `max` range.
@@ -178,29 +263,38 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **`AutoComplete`** — the active suggestion is scrolled into view when it is moved with the arrow keys. Text typed with an IME (composition) does not start a search and does not select a suggestion until the composition is over; before, every intermediate character was a query and Enter confirmed the composition by picking a suggestion. «No results» is a live region (`role="status"`): it is announced when a search ends without suggestions.
 - **`OtpInput`** — the pasted text has its whitespace removed: a code pasted from a message with spaces or line breaks fills the cells as a whole, before a space occupied a cell. The text is split into symbols and not into UTF-16 units: an emoji takes one cell. A symbol typed with the caret in front of an already filled cell goes into that cell (before, it was swallowed and the focus moved on).
 - **`Dropzone`** — files that do not match `accept` are reported through `onReject` after a drop and after a pick (see «Added»). The check is shared with `File` (`tokenizeFileAccept`, `isFileAccepted`).
-- **`DateInput`** — a `format` with a token other than `dd`, `MM` and `yyyy` no longer throws in render: the default `dd.MM.yyyy` is used and a warning is logged in development.
 - **`useControllableState`** — a controlled field no longer becomes uncontrolled when `value` is `undefined` on a later render (see «Fields on `useControllableState`» in «Updated»).
 
-## v1.16.2
+## v1.16.2 (2026-10-10)
 
-### Updated
+### Fixed
 
 - **FloatButton** — fixed: the button could lose `position: fixed` when Bulma's shared control rule (`.button { position: relative }`) appeared later in the consumer's CSS bundle — equal `(0,1,0)` specificity made the outcome cascade-order dependent. The package now outranks it with a `.bbr-float-button.button` compound selector.
 
-## v1.16.1
+## v1.16.1 (2026-10-09)
 
-### Updated
+### Fixed
 
 - **BorderBeam** *(CSS)* — fixed: the beam ring could be invisible when the element was placed on an opaque ancestor background. `.bbr-border-beam` now creates its own stacking context (`isolation: isolate`), so the `z-index: -1` ring no longer depends on ancestor transparency.
 
-## v1.16.0
+## v1.16.0 (2026-10-08)
 
-### Removed
+### BREAKING CHANGES
 
-- **Date primitive** — **Breaking:** the deprecated native `<input type="date">` wrapper (promised in v1.15.0). Use `DateInput`.
-- **Button** — **Breaking:** the deprecated `type` prop and the `ButtonType` union (deprecated since v1.14). Use `style` with the `ButtonStyle` enum.
-- **Breadcrumbs** — **Breaking:** the deprecated `BreadCrumb` fields `active`, `title`, `path`. Use `caption` / `href`.
-- **Paginator** — **Breaking:** the `showNextButtons` prop and the deprecated `resources` caption/title fields. Use `nextButtonsConfig` (`"inline"` or `"aside"` placement); `resources.openConcretePageTitleTemplate` stays.
+What an application has to change when it updates to v1.16.0. Each item points at the section with the description of the change.
+
+- **Date primitive** — The deprecated native `<input type="date">` wrapper is removed (promised in v1.15.0). (see «Removed»)
+  - BEFORE: `import { Date } from "@bodynarf/react.components";` — the native `<input type="date">` wrapper.
+  - AFTER: `import { DateInput } from "@bodynarf/react.components";` — the field with masked entry and the calendar popover.
+- **Button** — The deprecated `type` prop and the `ButtonType` union are removed (deprecated since v1.14). (see «Removed»)
+  - BEFORE: `<Button type="primary" caption="Save" />`
+  - AFTER: `<Button style={ButtonStyle.Primary} caption="Save" />`
+- **Breadcrumbs** — The deprecated `BreadCrumb` fields `active`, `title` and `path` are removed. (see «Removed»)
+  - BEFORE: `{ title: "Home", path: "/", active: true }`
+  - AFTER: `{ caption: "Home", href: "/" }`
+- **Paginator** — The `showNextButtons` prop and the deprecated `resources` caption / title fields are removed; `resources.openConcretePageTitleTemplate` stays. (see «Removed»)
+  - BEFORE: `<Paginator showNextButtons resources={{ previousPageCaption: "Back" }} />`
+  - AFTER: `nextButtonsConfig` with `previousButtonConfig` / `nextButtonConfig` (the caption and the title of a button); without it the links are rendered as before.
 
 ### Added
 
@@ -216,8 +310,9 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **RadioCardGroup** — card-style single selection in a grid; card `value` falls back to its `label`.
 - **ToggleButton / ToggleButtonGroup** — pressable buttons with an active state; the group supports radio (`single`) or checkbox (`multiple`) selection.
 - **Center** — absolute centering relative to the nearest positioned parent (`both` / `horizontal` / `vertical`).
-- **Stack** (`HStack` / `VStack`) — flexbox container with `gap`, `align`, `justify`, `wrap`.
+- **Stack (`HStack` / `VStack`)** — flexbox container with `gap`, `align`, `justify`, `wrap`.
 - **ActionBar** — floating panel with actions for selected items; positions from FloatButton corners plus centered `bottom` / `top`.
+- **Package** — the MIT license: the `license` field in `package.json` and the `LICENSE` file in the package. The readme names `@bodynarf/utils` as a dependency to install with the package.
 
 ### Updated
 
@@ -231,321 +326,286 @@ What an application has to change when it moves from v1.16 to v1.17. Each item i
 - **Types** — reusable capability types in `@bbr/types` (`ElementWithIcon`, `SizableElement`, `StylableElement`, `ButtonStylableElement`, `OutlinedElement`, `RoundedElement`, `DisableableElement`), applied across component props. `ButtonStyle` moved into `@bbr/types` (old import path re-exported). No API changes.
 - **Package** — declared `sideEffects: ["**/*.scss", "**/*.css"]`: barrel imports are tree-shakeable now. Styles of non-imported components are no longer shipped.
 
-## v1.15.1
+### Removed
+
+- **Date primitive** — **Breaking:** The deprecated native `<input type="date">` wrapper (promised in v1.15.0). Use `DateInput`.
+- **Button** — **Breaking:** The deprecated `type` prop and the `ButtonType` union (deprecated since v1.14). Use `style` with the `ButtonStyle` enum.
+- **Breadcrumbs** — **Breaking:** The deprecated `BreadCrumb` fields `active`, `title`, `path`. Use `caption` / `href`.
+- **Paginator** — **Breaking:** The `showNextButtons` prop and the deprecated `resources` caption/title fields. Use `nextButtonsConfig` (`"inline"` or `"aside"` placement); `resources.openConcretePageTitleTemplate` stays.
+- **Package** — the source maps of the type declarations (`*.d.ts.map`). They pointed to `src/`, which is not in the package, so they could not be used.
+
+## v1.15.1 (2026-04-30)
+
+### BREAKING CHANGES
+
+What an application has to change when it updates to v1.15.1. Each item points at the section with the description of the change.
+
+- **Spinner** — `color` is narrowed from `ElementColor` to `Exclude<ElementColor, ElementColor.Default>`: `ElementColor.Default` is no longer an accepted value. (see «Updated»)
+  - BEFORE: `<Spinner color={ElementColor.Default} />`
+  - AFTER: `<Spinner />` — the default color is not passed.
+- **SidePanel** — `customWidth` takes a CSS length string (was a raw `vw` integer). (see «Updated»)
+  - BEFORE: `<SidePanel customWidth={40} />` — 40vw.
+  - AFTER: `<SidePanel customWidth="40vw" />`, `"320px"` or `"20%"`.
+
+### Added
+
+- **MenuButton** — Icon button that opens a dropdown list of actions. Supports all `Button` style props (`style`, `size`, `light`, `outlined`, `rounded`). Actions list is validated at compile-time to contain at least 1 item. Supports divider items. Closes on outside click (configurable via `hideOnOuterClick`).
+
+### Updated
+
+- **Spinner** — **Breaking:**  - `color` prop narrowed from `ElementColor` to `Exclude<ElementColor, ElementColor.Default>`. `ElementColor.Default` is no longer an accepted value.
+- **SidePanel** — **Breaking:**  - `customWidth` prop type changed from `number` (raw vw integer) to `string` (any CSS length value, e.g. `"320px"`, `"20%"`, `"20vw"`).
+- **AutoComplete** — Moved from `components/autoComplete` to `components/primitives/autoComplete`. Re-exports are preserved; no breaking change.
+- **TagGroup** —  - Added `tagConfig` prop (`Omit<TagProps, "content" | "onRemove" | "size" | "style">`) for passing additional configuration to each rendered `Tag`.
+- **DateRangePicker** —  - Added `asPopover` prop (default `true`). When `false`, the calendar renders inline below the label instead of inside a Popover.
+- **ComplexTable** —  - `ComplexTableSearchConfig`: added `debounceTime?: number` — delay in ms before the search handler fires; added `wrapperClassName?: string` — CSS class for the wrapper element around the search field.
+   - `ComplexTableProps`: added `afterPageLoad?: () => void` — callback invoked after each page load (page change, search or sort); replaces the default scroll-to-top behavior when provided.
+- **useComplexTable** —  - `UseComplexTableOptions`: added `afterPageLoad?: () => void` — mirrors `ComplexTableProps.afterPageLoad`.
+- **Modal** — Internal rendering improvements: header controls are now grouped in a wrapper element; improved slot detection for the compound component pattern.
+- **Stepper** — `StepItem.icon` now expects a Bootstrap icon name without the `bi-` prefix (e.g. `"check"`) instead of a Font Awesome class.
+- **Timeline** — `TimelineItem.icon` now expects a Bootstrap icon name without the `bi-` prefix (e.g. `"check"`) instead of a Font Awesome class.
+- **Breadcrumbs** — Style improvements; icon rendering extracted to a dedicated stylesheet.
+- **ContextMenu** — Style improvements.
+- **ConfirmDialog** — Style improvements.
+- **RadioGroup** — Style fixes.
+- **Slider** — Style fixes.
+- **DateInput** — Style fixes.
+- **Tag** — Style fixes.
+
+### Fixed
+
+- **Multiselect** — Fixed `Checkbox` items rendering without a default style; `style` now defaults to `ElementColor.Default`.
+- **Calendar** — Fixed: clicking the already-selected day no longer triggers `onChange`.
+- **OtpInput** — Fixed unexpected text selection triggered on focus.
+- **useComponentOutsideClick** — Fixed: detached DOM nodes are now ignored during React re-renders, preventing false-positive "outside click" triggers.
+
+## v1.15.0 (2026-04-22)
+
+### BREAKING CHANGES
+
+What an application has to change when it updates to v1.15.0. Each item points at the section with the description of the change.
+
+- **Multiselect** — `displayMode` and `tagsConfig` are removed: selected items as chips are set through `resultDisplayConfig`. (see «Updated»)
+  - BEFORE: the `displayMode` and `tagsConfig` props.
+  - AFTER: `resultDisplayConfig="default"` (the summary text) or a `MultiselectResultAsChipDisplayConfig` object — the selected items are rendered as removable `Chip` components.
+
+### Added
+
+- **Chip** — Compact element similar to Tag, but with the delete button rendered inside the chip itself. Supports all Tag features: colors, sizes, rounded, light variants, custom colors, `onClick` and `onRemove`.
+- **DateInput** — Date input field with masked manual entry and Calendar popover. Supports configurable format (`dd.MM.yyyy`, `MM/dd/yyyy`, etc.), automatic separator insertion, per-character validation (rejects impossible dates like `30.57`), min/max date constraints, locale, all standard input props (sizes, colors, rounded, disabled, readonly, label, hint, validation). Calendar opens on click and closes on date selection or Escape.
+- **TreeView** — Hierarchical tree component for displaying nested data (file explorers, org charts, category trees). Supports expand/collapse, single and multi-selection with parent ↔ child propagation, optional checkboxes with indeterminate state, and full keyboard navigation (arrows, Enter, Space). Uncontrolled by default; becomes controlled when `expandedIds`/`selectedIds` are provided.
+- **Popover** — Lightweight floating panel anchored to a trigger element; useful for rich tooltips, mini-forms or contextual actions. Compound component: `Popover.Trigger` + `Popover.Content`. Uncontrolled by default; becomes controlled with `visible` + `onToggle`.
+- **DateRangePicker** — Calendar-based date range selector for booking, reporting and filtering flows. First click sets start, second sets end; live hover preview between dates. Fully controlled.
+- **Spinner** — Loading indicator for async operations and pending states.
+- **EmptyState** — Placeholder for empty lists, search results or pages with no data.
+- **Stat** — KPI / statistics display card for dashboards. Shows a primary metric value with label, optional icon badge and trend indicator (up/down/neutral).
+- **OtpInput** — One-time password / PIN input rendered as a row of single-character cells. Supports paste, Backspace navigation and arrow keys between cells.
+- **Rating** — Star-based rating input for reviews and feedback forms. Supports half-star increments and read-only display mode.
+- **SegmentedControl** — Pill-style option selector (tab bar alternative) for switching between a small set of values. Fully controlled.
+- **ImageViewer** — Lightbox-style fullscreen overlay for viewing single images and galleries. Supports keyboard navigation and closes on Escape. Fully controlled (`visible` + `onClose`).
+- **Menu** — Vertical navigation sidebar based on Bulma `.menu`. Supports grouped sections, icons, active item highlight and disabled items.
+- **Skeleton** — Shimmer placeholders for content loading states. Compound component with sub-variants: `Skeleton.Text`, `Skeleton.Block`, `Skeleton.Avatar`, `Skeleton.Button`.
+- **Notification** — Toast-like notification system with auto-close and stacking. Requires `NotificationContainer.Provider` as a wrapper around the app/subtree. Programmatic control via `useNotification()` hook (`add`, `remove`, `clear`).
+- **TagGroup** — Editable tag list for label management, filtering and multi-value inputs. Supports add/remove, duplicate prevention, configurable confirm keys and max tag limit.
+- **ContextMenu** — Right-click context menu for any element. Rendered via portal into `<body>`, auto-flips when near viewport edges. Closes on outside click, Escape or scroll.
+- **ConfirmDialog** — Focused confirmation modal for destructive or important actions. Supports async confirm with loading state. `cancellable` mode prevents closing via backdrop/Escape — user must click a button.
+- **Carousel** — Slides carousel for image galleries, banners and onboarding flows. Supports Fade and Slide effects, auto-play, loop, dots and arrow navigation. Uncontrolled by default; becomes controlled with `activeIndex` + `onChange`.
+- **Alert** — Styled message banner for informational, warning or error notices. Optional closable header.
+- **AutoComplete** — Text input with dropdown suggestions for search and selection. Supports static items (local filter) and async `onSearch` for server-side lookup. Blur validation auto-selects on exact/prefix match or shows an error underline.
+- **Badge** — Overlay indicator (counter or dot) rendered on the top-right corner of any child element. Useful for unread counts, "new" markers and notification badges.
+- **animations.scss** —  - Standalone global animation stylesheet (`src/animations.scss`) — import once at the app entry point, then apply animations via `className` on any element.
+   - **Infinite** (support pause via `bbr-anim-paused`): `bbr-pulse`, `bbr-spin`, `bbr-spin-reverse`, `bbr-bounce`, `bbr-heartbeat`, `bbr-float`, `bbr-wobble`.
+   - **One-time** (re-trigger by changing React `key`): `bbr-shake`, `bbr-fade-in`, `bbr-pop`, `bbr-flip`, `bbr-rubber-band`, `bbr-tada`, `bbr-zoom-in`, `bbr-slide-in-left`, `bbr-slide-in-right`, `bbr-slide-in-down`.
+   - `bbr-anim-paused` — pauses any running animation via `animation-play-state: paused`.
+- **Avatar** — User avatar component with automatic fallback chain: image → initials → icon. Supports status indicator dot (Online/Away/Offline) and multiple shapes (circle, square, rounded square).
+- **Calendar** — Standalone date-picker panel with day-grid, month-picker and year-picker views. Supports locale, min/max date range, optional Today and Clear footer buttons. Pre-selected value outside min/max is auto-cleared on mount.
+- **Card** — Generic content container. Compound component with optional `Card.Header`, `Card.Body` and `Card.Footer` sub-components in any combination.
+- **Toast** — Inline or fixed-position notification banner. Supports auto-close and color variants. Use `fixed` + `position` for viewport-anchored toasts.
+- **Tooltip** — Hover/click-triggered popup for contextual hints and help text. Compound component: `Tooltip.Hint` (content) + `Tooltip.Target` (anchor). Supports Fade/Slide animation, configurable close behavior (MouseLeave, OutsideClick, Manual) and controlled mode.
+- **SidePanel** — Sliding side panel with backdrop overlay for detail views, settings and filters. Compound component: `SidePanel.Title` + `SidePanel.Body`. Closes on Escape and backdrop click.
+- **useDebounce** — returns a debounced copy of `value` that only updates after `delay` ms of inactivity.
+- **useDebounceHandler** — wraps an async handler and returns `[canFire, fire]`; `canFire` is `false` for `debounceTime` seconds after each invocation.
+- **usePrevious** — stores and returns the previous render's value of any state or prop; returns `undefined` on the first render.
+- **useUpdateEffect** — identical to `useEffect` but skips execution on the initial render.
+- **useTimeout** — fires `callback` once after `delay` ms; pass `null` to disable. Auto-clears on unmount or delay change.
+- **useInterval** — repeats `callback` every `delay` ms; pass `null` to pause without unmounting. Auto-clears on unmount.
+- **useEventListener** — attaches a typed event listener to `window` (default) or any `HTMLElement` / `Document`; cleans up automatically.
+- **useLocalStorage** — `useState`-like hook that persists its value to `localStorage`; initialises from storage on first render.
+- **useSessionStorage** — mirrors `useLocalStorage` API but uses `sessionStorage`; value is cleared when the tab is closed.
+- **useClipboard** — copies text to the clipboard via the Clipboard API; exposes `{ copy, copied, reset }`. `copied` resets automatically after `resetDelay` ms (default `2000`).
+- **useKeyPress** — tracks whether a specific `KeyboardEvent.key` is currently held down; returns `boolean`.
+- **useFocus** — returns `[ref, isFocused]`; attach `ref` to any element to reactively track its focus state.
+- **useWindowSize** — reactively tracks `{ width, height }` of the browser viewport; updates on every `resize` event.
+
+### Updated
+
+- **Multiselect** — **Breaking:**  - Removed `displayMode` and `tagsConfig` props.
+   - Added `resultDisplayConfig` prop (`"default"` | `MultiselectResultAsChipDisplayConfig`). `"default"` preserves existing behavior (summary text like "3 items selected"). When a chip config object is provided, selected items are rendered as removable `Chip` components.
+   - Chip config supports `position`: `"label"` renders chips inside the dropdown trigger with auto-expanding height; `"belowLabel"` renders chips below the standard label.
+   - Chip config extends `ChipProps` (minus `content`, `size`, `onRemove`) — supports `style`, `rounded`, `lightColor`, `customColor`, `className`, `data`, etc.
+   - Added optional `containerClassName` for custom styling of the chips container.
+- **Date primitive** — The native `<input type="date">` wrapper is deprecated since v1.15. Use `DateInput` instead. Will be removed in v1.16.
+- **Tag** —  - Added `onRemove?: () => void` — when provided, the component wraps itself in a `<div class="tags has-addons">` and appends an `is-delete` span. The delete span receives the same size class as the tag so they always scale together.
+- **ModalWrapper** —  - Added compound component pattern: `ModalWrapper.Header`, `ModalWrapper.Body`, `ModalWrapper.Footer`.
+   - Only `ModalWrapper.Body` is required; `ModalWrapper.Header` and `ModalWrapper.Footer` are optional.
+   - When `ModalWrapper.Body` is detected in children, compound mode activates automatically — legacy `title` / `actions` props are ignored. No breaking change.
+   - `ModalWrapper.Header` renders a fully customizable `modal-card-head` — add any content, extra buttons, or icons.
+   - `ModalWrapper.Footer` renders a `modal-card-foot` with arbitrary content instead of the `actions` button array.
+   - Added `showMaximizeButton` prop (default `false`) — renders a maximize / restore icon button (`arrows-angle-expand` / `arrows-angle-contract`) to the left of the close button.
+   - Maximize stretches the modal card to `95vw × 95vh`; restore returns it to its original size. Both transitions are animated.
+   - `actions` prop is now optional (defaults to empty array); no breaking change.
+
+## v1.14.7 (2026-04-16)
+
+### Added
+
+- **ComplexTable** —  - Table component with built-in server-side pagination, search, sorting, and multi-row selection.
+   - Designed to be used with the `useComplexTable` hook, which manages paging, search, and sort state and exposes a `tableProps` object to spread directly onto the component. The hook's `loadPage` callback receives `{ offset, limit, search?, sortBy?, sortOrder? }` and returns the new total item count.
+   - Multi-row selection is always active when `selectionBarConfig` is provided — no toggle button required.
+   - Selection bar supports two layouts: list of buttons (`Button list`, with `actions: ButtonProps[]`) or a split button (`SplitButton`, with `splitButtonConfig: SplitButtonProps`). Both layouts accept `selectedCountPlaceholder` to format the selected count label.
+   - Optional `searchConfig` prop enables a toolbar with a search input (`searchPlaceholder`, `noItemsFoundBySearchCaption`, `searchProps`, `containerClassName`).
+   - Inner `<Table>` and `<Paginator>` can be further configured via `tableConfig` and `paginatorConfig`.
+   - Supports custom row component via `itemComponent`, per-row icon actions via `actions` (`ComplexTableAction`), loading overlay via `loading`, and row click handling via `onRowClick`.
+
+### Updated
+
+- **Paginator** —  - Added `nextButtonsConfig` prop (`{ previousButtonConfig, nextButtonConfig, style }`) to render Previous/Next navigation as `Button` components with full styling support (`style`, `caption`, `rounded`, `outlined`, `icon`, etc.).
+   - Each button is configured independently via `PaginatorDirectionStepButtonConfig` (`Omit<ButtonProps, "onClick" | "disabled" | "size" | "rounded" | "caption">`).
+   - Added `style` option in `nextButtonsConfig`: `"aside"` places buttons at outer edges, `"inline"` places them beside page numbers.
+   - Added `pageButtonsConfig` prop (`{ default, active }`) to render page number buttons as `Button` components. `default` styles non-active pages, `active` styles the current page.
+   - Extracted internal `PaginatorNavButtons` and `PaginatorInternalNavButton` components for rendering the page number list.
+   - `showNextButtons` is preserved for backwards compatibility with link-based navigation.
+- **ClickableElement** —  - Changed `onClick` type from `ActionFn` (`() => void`) to `(event: MouseEvent<HTMLElement>) => void`. Existing zero-arg handlers remain compatible.
+- **BlurableElement** —  - Changed `onBlur` type from `ActionFn` (`() => void`) to `(event: FocusEvent<HTMLElement>) => void`. Existing zero-arg handlers remain compatible.
+- **SplitButton** —  - Added `isLoading` prop to display a loading state on the primary button. When active, both the primary button click and the dropdown toggle are disabled (readonly mode).
+
+### Fixed
+
+- **Table** —  - Selection checkbox click (`stopPropagation`) now only prevents row click propagation when the click target is inside the checkbox (`.bbr-field`), allowing clicks on the rest of the selection cell to propagate normally.
+
+## v1.14.6 (2026-03-31)
+
+### Added
+
+- **SplitButton** —  - Added new split-button component with a dropdown of alternative actions.
+   - Primary button triggers main action via `onClick`, chevron toggle opens a dropdown list of secondary actions.
+   - Supports all `ButtonStyle` variants (Primary, Info, Success, Warning, Danger, Link, etc.).
+   - Supports `light`, `outlined`, `rounded`, `disabled`, `size`, `icon` props — consistent with `Button`.
+   - Each dropdown action (`SplitButtonAction`) supports `caption`, `icon`, `title`, `disabled`, and its own `onClick`.
+   - Actions list is validated at compile-time to contain at least 1 item (non-empty tuple type).
+   - Auto-detects available space and opens upward when near the bottom of the viewport.
+   - Closes on outside click (configurable via `hideOnOuterClick`).
+
+## v1.14.4 (2026-03-24)
+
+### Updated
+
+- **Table** —  - Added `ref` support via `forwardRef` for direct access to the underlying `<table>` element.
+   - Added multiple row selection feature:
+     - `selectable` prop enables a checkbox column for row selection.
+     - `selectedRows` prop accepts an array of string keys corresponding to child row `key` props.
+     - `onSelectedRowsChange` callback fires when selection changes.
+     - Header checkbox supports "select all" with indeterminate state for partial selection.
+   - Added `headerCheckBoxConfig` and `rowCheckBoxConfig` props (`Pick<CheckBoxProps, ...>`) for visual customization of selection checkboxes (size, style, rounded, block, etc.).
+- **Checkbox** —  - Added `checked` prop for controlled mode (when provided, overrides `defaultValue`).
+   - Added `indeterminate` prop for displaying a dash instead of a checkmark (useful for "select all" partial selection).
+
+## v1.14.0 (2026-02-12)
+
+### Added
+
+- **ModalWrapper** —  - Added new modal window wrapper component based on Bulma modal.
+   - Supports `title`, `size`, `className`, `data` props.
+   - Action buttons in footer via `actions` prop (array of ButtonProps).
+   - Close behavior options: `showCloseButton`, `closeOnBackgroundClick`, `closeOnEscape`.
+   - Keyboard support: close on Escape, optional `onEnterPress` handler.
+- **Switch** —  - Added new toggle/switch component with Bulma styling.
+   - Supports `size`, `style` (color), `label`, `name`, `onValueChange`, `defaultValue`, `className` props.
+   - Additional style options: `rounded` (pill shape), `outlined`, `thin`, `rtl` (right-to-left mode).
+   - Supports form label mode via `isFormLabel` prop.
+- **Slider** —  - Added new range/slider component with Bulma styling.
+   - Supports `min`, `max`, `step`, `size`, `style` (color), `defaultValue`, `onValueChange`, `className` props.
+   - Additional options: `showValue` (tooltip with current value), `showMinMax` (min/max labels), `showProgress` (filled track).
+   - Supports vertical mode via `vertical` prop with configurable height.
+   - Circle style thumb available via `circle` prop.
+   - Added `valuePosition` prop to position the value tooltip below the slider (`"bottom"`) in horizontal mode.
+   - Tooltip positioning now adjusts based on thumb size for all sizes (Small, Normal, Medium, Large).
+   - Custom value formatting via `valueFormatter` callback.
+- **RadioGroup** —  - Added new radio group component for single selection from multiple options.
+   - Supports `items`, `value`, `onValueChange`, `size`, `style` (color), `name`, `className` props.
+   - Additional style options: `horizontal` (row layout), `block` (filled background), `circle`, `withoutBorder`, `hasBackgroundColor`.
+   - Each item can be individually disabled.
+- **Stepper** —  - Added new stepper/progress indicator component for multi-step workflows.
+   - Supports `steps`, `currentStep`, `size`, `color`, `className` props.
+   - Additional options: `vertical` (vertical layout), `showNumbers` (step numbers vs checkmarks), `showConnectors` (lines between steps), `animated` (connector animations).
+   - Clickable steps support via `clickable` and `onStepClick` props for navigating to completed steps.
+   - Each step can have a title, description, and optional custom icon.
+- **Timeline** —  - Added new timeline component for displaying chronological events.
+   - Supports `items`, `size`, `color`, `className` props.
+   - Layout options: `leftAligned` (default, markers on left) or centered mode with alternating content.
+   - Additional options: `showConnectors`, `animated` (fade-in animation), `hollow` (outlined markers).
+   - Supports `showTimestampsSeparate` for displaying timestamps on opposite side in centered mode.
+   - Each item can have title, content, timestamp, icon, marker, and individual color override.
+- **TimePicker** —  - Added new time input component for hours/minutes/seconds selection.
+   - Supports `defaultValue`, `onValueChange`, `size`, `style`, `name`, `className` props.
+   - Time value represented as object with `hours`, `minutes`, and optional `seconds` fields.
+   - Additional options: `showSeconds` (enable seconds input), `step` (value increment in seconds), `min`, `max` (time range limits).
+   - Supports all standard input features: `rounded`, `loading`, `disabled`, `readonly`, validation states, labels, and hints.
+
+### Updated
+
+- **Number** —  - Added the `resetToDefaultOnBlur` prop: when enabled, resets the value to `defaultValue` (or `0` if not specified) on focus out if the field is empty.
+- **Search** —  - Added optional search icon (magnifying glass) via `showIcon` prop. Icon size matches the input field size.
+
+## v1.2.0 (2025-09-01)
+
+### BREAKING CHANGES
+
+What an application has to change when it updates to v1.2.0. Each item points at the section with the description of the change.
+
+- **Button** — The `style` prop replaces the old `type` prop; the typing uses the `ButtonStyle` enum. (see «Updated»)
+  - BEFORE: the `type` prop.
+  - AFTER: `<Button style={ButtonStyle.Primary} caption="Save" />`
+- **Dropdown** — `value` is required (it may be `undefined`); `placeholder` and `hideOnOuterClick` are optional. (see «Updated»)
+  - BEFORE: `<Dropdown items={items} onSelect={onSelect} />` without `value`.
+  - AFTER: `<Dropdown items={items} value={selected} onSelect={onSelect} />`
+- **Paginator** — `currentPage` is required: it is used for internal rendering. (see «Updated»)
+  - BEFORE: `currentPage` was optional.
+  - AFTER: `<Paginator currentPage={page} … />` — the page is passed by the application.
+- **Table** — The generic parameter is removed and `children` is required: it is the main content of the table. (see «Updated»)
+  - BEFORE: a generic parameter on the type of the table, `children` was optional.
+  - AFTER: `<Table headings={headings}>{rows}</Table>`
+- **All input controls** — `onValueChange` supports nullable values, depending on the component. (see «Updated»)
+  - BEFORE: a handler typed with a value that is never empty.
+  - AFTER: a handler typed with the `onValueChange` of the component props — the value can be `undefined` where the field can be emptied.
+
+### Updated
+
+- **Button** — **Breaking:**  - Introduced the `style` prop, which replaces the old `type` prop. Typing has been updated to use `enum ButtonStyle`.
+- **Dropdown** — **Breaking:**  - Made the `placeholder` and `hideOnOuterClick` props optional.
+   - Made the `value` prop required, while allowing `undefined`.
+   - Fixed visual styles for the disabled state.
+   - When the item list is empty or when no items are found in search mode, the dropdown displays its text in *italic* and gray.
+- **Paginator** — **Breaking:**  - Added error handling for the case when `currentPage > count` (see props).
+   - Made the `currentPage` prop required since it is used for internal rendering.
+- **Table** — **Breaking:**  - Adjusted prop typings and removed the generic parameter to simplify usage.
+   - Made the `children` prop required since it represents the main content of the table.
+- **All input controls** — **Breaking:**  - Updated the `onValueChange` callback signature to support `nullable` values, depending on the component;
+   - Updated the `ValidationState`: `messages` property has been made optional.
+- **Anchor** —  - Component is now marked as deprecated. Use the native `<a>` element instead.
+- **Breadcrumbs** —  - Fixed an issue with applying the positioning prop.
+   - Updated the breadcrumb model (see type definition).
+- **Icon** —  - When the `onClick` prop is provided, the `is-clickable` CSS class is now added automatically to make the element interactive (see Bulma documentation).
+   - Updated CSS class names related to button sizes.
+- **Multiselect** —  - Made the `placeholder` and `hideOnOuterClick` props optional.
+- **Checkbox** —  - Updated requirements for members of the `label` prop.
+   - Fixed a mismatch between the component size and the form label size.
+- **Password** —  - Ensured the show/hide password icon scales when the control size changes.
+
+### Fixed
+
+- **Accordion** —  - Fixed an issue where the height changed incorrectly when the component’s `size` prop was updated.
+   - Fixed an issue where the `onToggle` callback was triggered on the initial render.
+- **File** —  - Added missing styles for the disabled state.
+- **Search** —  - Fixed an issue where the button did not have rounded corners.
 
-- **MenuButton** *(new)* — Icon button that opens a dropdown list of actions. Supports all `Button` style props (`style`, `size`, `light`, `outlined`, `rounded`). Actions list is validated at compile-time to contain at least 1 item. Supports divider items. Closes on outside click (configurable via `hideOnOuterClick`).
-
-- **AutoComplete** *(update)* — Moved from `components/autoComplete` to `components/primitives/autoComplete`. Re-exports are preserved; no breaking change.
-
-- **TagGroup** *(update)*
-  - Added `tagConfig` prop (`Omit<TagProps, "content" | "onRemove" | "size" | "style">`) for passing additional configuration to each rendered `Tag`.
-
-- **Spinner** *(update)*
-  - **Breaking:** `color` prop narrowed from `ElementColor` to `Exclude<ElementColor, ElementColor.Default>`. `ElementColor.Default` is no longer an accepted value.
-
-- **SidePanel** *(update)*
-  - **Breaking:** `customWidth` prop type changed from `number` (raw vw integer) to `string` (any CSS length value, e.g. `"320px"`, `"20%"`, `"20vw"`).
-
-- **DateRangePicker** *(update)*
-  - Added `asPopover` prop (default `true`). When `false`, the calendar renders inline below the label instead of inside a Popover.
-
-- **ComplexTable** *(update)*
-  - `ComplexTableSearchConfig`: added `debounceTime?: number` — delay in ms before the search handler fires; added `wrapperClassName?: string` — CSS class for the wrapper element around the search field.
-  - `ComplexTableProps`: added `afterPageLoad?: () => void` — callback invoked after each page load (page change, search or sort); replaces the default scroll-to-top behavior when provided.
-
-- **useComplexTable** *(update)*
-  - `UseComplexTableOptions`: added `afterPageLoad?: () => void` — mirrors `ComplexTableProps.afterPageLoad`.
-
-- **Multiselect** *(update)* — Fixed `Checkbox` items rendering without a default style; `style` now defaults to `ElementColor.Default`.
-
-- **Modal** *(update)* — Internal rendering improvements: header controls are now grouped in a wrapper element; improved slot detection for the compound component pattern.
-
-- **Calendar** *(update)* — Fixed: clicking the already-selected day no longer triggers `onChange`.
-
-- **Stepper** *(update)* — `StepItem.icon` now expects a Bootstrap icon name without the `bi-` prefix (e.g. `"check"`) instead of a Font Awesome class.
-
-- **Timeline** *(update)* — `TimelineItem.icon` now expects a Bootstrap icon name without the `bi-` prefix (e.g. `"check"`) instead of a Font Awesome class.
-
-- **OtpInput** *(update)* — Fixed unexpected text selection triggered on focus.
-
-- **Breadcrumbs** *(update)* — Style improvements; icon rendering extracted to a dedicated stylesheet.
-
-- **ContextMenu** *(update)* — Style improvements.
-
-- **ConfirmDialog** *(update)* — Style improvements.
-
-- **RadioGroup** *(update)* — Style fixes.
-
-- **Slider** *(update)* — Style fixes.
-
-- **DateInput** *(update)* — Style fixes.
-
-- **Tag** *(update)* — Style fixes.
-
-- **useComponentOutsideClick** *(update)* — Fixed: detached DOM nodes are now ignored during React re-renders, preventing false-positive "outside click" triggers.
-
-## v1.15.0
-- **Chip** *(new)* — Compact element similar to Tag, but with the delete button rendered inside the chip itself. Supports all Tag features: colors, sizes, rounded, light variants, custom colors, `onClick` and `onRemove`.
-
-- **Multiselect** *(update)*
-  - Removed `displayMode` and `tagsConfig` props.
-  - Added `resultDisplayConfig` prop (`"default"` | `MultiselectResultAsChipDisplayConfig`). `"default"` preserves existing behavior (summary text like "3 items selected"). When a chip config object is provided, selected items are rendered as removable `Chip` components.
-  - Chip config supports `position`: `"label"` renders chips inside the dropdown trigger with auto-expanding height; `"belowLabel"` renders chips below the standard label.
-  - Chip config extends `ChipProps` (minus `content`, `size`, `onRemove`) — supports `style`, `rounded`, `lightColor`, `customColor`, `className`, `data`, etc.
-  - Added optional `containerClassName` for custom styling of the chips container.
-
-- **DateInput** *(new)* — Date input field with masked manual entry and Calendar popover. Supports configurable format (`dd.MM.yyyy`, `MM/dd/yyyy`, etc.), automatic separator insertion, per-character validation (rejects impossible dates like `30.57`), min/max date constraints, locale, all standard input props (sizes, colors, rounded, disabled, readonly, label, hint, validation). Calendar opens on click and closes on date selection or Escape.
-
-- **Date primitive** *(update)* — The native `<input type="date">` wrapper is deprecated since v1.15. Use `DateInput` instead. Will be removed in v1.16.
-
-- **TreeView** *(new)* — Hierarchical tree component for displaying nested data (file explorers, org charts, category trees). Supports expand/collapse, single and multi-selection with parent ↔ child propagation, optional checkboxes with indeterminate state, and full keyboard navigation (arrows, Enter, Space). Uncontrolled by default; becomes controlled when `expandedIds`/`selectedIds` are provided.
-
-- **Popover** *(new)* — Lightweight floating panel anchored to a trigger element; useful for rich tooltips, mini-forms or contextual actions. Compound component: `Popover.Trigger` + `Popover.Content`. Uncontrolled by default; becomes controlled with `visible` + `onToggle`.
-
-- **DateRangePicker** *(new)* — Calendar-based date range selector for booking, reporting and filtering flows. First click sets start, second sets end; live hover preview between dates. Fully controlled.
-
-- **Spinner** *(new)* — Loading indicator for async operations and pending states.
-
-- **EmptyState** *(new)* — Placeholder for empty lists, search results or pages with no data.
-
-- **Stat** *(new)* — KPI / statistics display card for dashboards. Shows a primary metric value with label, optional icon badge and trend indicator (up/down/neutral).
-
-- **OtpInput** *(new)* — One-time password / PIN input rendered as a row of single-character cells. Supports paste, Backspace navigation and arrow keys between cells.
-
-- **Rating** *(new)* — Star-based rating input for reviews and feedback forms. Supports half-star increments and read-only display mode.
-
-- **SegmentedControl** *(new)* — Pill-style option selector (tab bar alternative) for switching between a small set of values. Fully controlled.
-
-- **ImageViewer** *(new)* — Lightbox-style fullscreen overlay for viewing single images and galleries. Supports keyboard navigation and closes on Escape. Fully controlled (`visible` + `onClose`).
-
-- **Menu** *(new)* — Vertical navigation sidebar based on Bulma `.menu`. Supports grouped sections, icons, active item highlight and disabled items.
-
-- **Skeleton** *(new)* — Shimmer placeholders for content loading states. Compound component with sub-variants: `Skeleton.Text`, `Skeleton.Block`, `Skeleton.Avatar`, `Skeleton.Button`.
-
-- **Notification** *(new)* — Toast-like notification system with auto-close and stacking. Requires `NotificationContainer.Provider` as a wrapper around the app/subtree. Programmatic control via `useNotification()` hook (`add`, `remove`, `clear`).
-
-- **TagGroup** *(new)* — Editable tag list for label management, filtering and multi-value inputs. Supports add/remove, duplicate prevention, configurable confirm keys and max tag limit.
-
-- **Tag** *(update)*
-  - Added `onRemove?: () => void` — when provided, the component wraps itself in a `<div class="tags has-addons">` and appends an `is-delete` span. The delete span receives the same size class as the tag so they always scale together.
-
-- **ContextMenu** *(new)* — Right-click context menu for any element. Rendered via portal into `<body>`, auto-flips when near viewport edges. Closes on outside click, Escape or scroll.
-
-- **ConfirmDialog** *(new)* — Focused confirmation modal for destructive or important actions. Supports async confirm with loading state. `cancellable` mode prevents closing via backdrop/Escape — user must click a button.
-
-- **Carousel** *(new)* — Slides carousel for image galleries, banners and onboarding flows. Supports Fade and Slide effects, auto-play, loop, dots and arrow navigation. Uncontrolled by default; becomes controlled with `activeIndex` + `onChange`.
-
-- **Alert** *(new)* — Styled message banner for informational, warning or error notices. Optional closable header.
-
-- **AutoComplete** *(new)* — Text input with dropdown suggestions for search and selection. Supports static items (local filter) and async `onSearch` for server-side lookup. Blur validation auto-selects on exact/prefix match or shows an error underline.
-
-- **Badge** *(new)* — Overlay indicator (counter or dot) rendered on the top-right corner of any child element. Useful for unread counts, "new" markers and notification badges.
-
-- **animations.scss** *(new)*
-  - Standalone global animation stylesheet (`src/animations.scss`) — import once at the app entry point, then apply animations via `className` on any element.
-  - **Infinite** (support pause via `bbr-anim-paused`): `bbr-pulse`, `bbr-spin`, `bbr-spin-reverse`, `bbr-bounce`, `bbr-heartbeat`, `bbr-float`, `bbr-wobble`.
-  - **One-time** (re-trigger by changing React `key`): `bbr-shake`, `bbr-fade-in`, `bbr-pop`, `bbr-flip`, `bbr-rubber-band`, `bbr-tada`, `bbr-zoom-in`, `bbr-slide-in-left`, `bbr-slide-in-right`, `bbr-slide-in-down`.
-  - `bbr-anim-paused` — pauses any running animation via `animation-play-state: paused`.
-
-- **Avatar** *(new)* — User avatar component with automatic fallback chain: image → initials → icon. Supports status indicator dot (Online/Away/Offline) and multiple shapes (circle, square, rounded square).
-
-- **Calendar** *(new)* — Standalone date-picker panel with day-grid, month-picker and year-picker views. Supports locale, min/max date range, optional Today and Clear footer buttons. Pre-selected value outside min/max is auto-cleared on mount.
-
-- **Card** *(new)* — Generic content container. Compound component with optional `Card.Header`, `Card.Body` and `Card.Footer` sub-components in any combination.
-
-- **Toast** *(new)* — Inline or fixed-position notification banner. Supports auto-close and color variants. Use `fixed` + `position` for viewport-anchored toasts.
-
-- **Tooltip** *(new)* — Hover/click-triggered popup for contextual hints and help text. Compound component: `Tooltip.Hint` (content) + `Tooltip.Target` (anchor). Supports Fade/Slide animation, configurable close behavior (MouseLeave, OutsideClick, Manual) and controlled mode.
-
-- **SidePanel** *(new)* — Sliding side panel with backdrop overlay for detail views, settings and filters. Compound component: `SidePanel.Title` + `SidePanel.Body`. Closes on Escape and backdrop click.
-
-- **ModalWrapper** *(update)*
-  - Added compound component pattern: `ModalWrapper.Header`, `ModalWrapper.Body`, `ModalWrapper.Footer`.
-  - Only `ModalWrapper.Body` is required; `ModalWrapper.Header` and `ModalWrapper.Footer` are optional.
-  - When `ModalWrapper.Body` is detected in children, compound mode activates automatically — legacy `title` / `actions` props are ignored. No breaking change.
-  - `ModalWrapper.Header` renders a fully customizable `modal-card-head` — add any content, extra buttons, or icons.
-  - `ModalWrapper.Footer` renders a `modal-card-foot` with arbitrary content instead of the `actions` button array.
-  - Added `showMaximizeButton` prop (default `false`) — renders a maximize / restore icon button (`arrows-angle-expand` / `arrows-angle-contract`) to the left of the close button.
-  - Maximize stretches the modal card to `95vw × 95vh`; restore returns it to its original size. Both transitions are animated.
-  - `actions` prop is now optional (defaults to empty array); no breaking change.
-### New hooks
-
-- **useDebounce** *(new)* — returns a debounced copy of `value` that only updates after `delay` ms of inactivity.
-- **useDebounceHandler** *(new)* — wraps an async handler and returns `[canFire, fire]`; `canFire` is `false` for `debounceTime` seconds after each invocation.
-- **usePrevious** *(new)* — stores and returns the previous render's value of any state or prop; returns `undefined` on the first render.
-- **useUpdateEffect** *(new)* — identical to `useEffect` but skips execution on the initial render.
-- **useTimeout** *(new)* — fires `callback` once after `delay` ms; pass `null` to disable. Auto-clears on unmount or delay change.
-- **useInterval** *(new)* — repeats `callback` every `delay` ms; pass `null` to pause without unmounting. Auto-clears on unmount.
-- **useEventListener** *(new)* — attaches a typed event listener to `window` (default) or any `HTMLElement` / `Document`; cleans up automatically.
-- **useLocalStorage** *(new)* — `useState`-like hook that persists its value to `localStorage`; initialises from storage on first render.
-- **useSessionStorage** *(new)* — mirrors `useLocalStorage` API but uses `sessionStorage`; value is cleared when the tab is closed.
-- **useClipboard** *(new)* — copies text to the clipboard via the Clipboard API; exposes `{ copy, copied, reset }`. `copied` resets automatically after `resetDelay` ms (default `2000`).
-- **useKeyPress** *(new)* — tracks whether a specific `KeyboardEvent.key` is currently held down; returns `boolean`.
-- **useFocus** *(new)* — returns `[ref, isFocused]`; attach `ref` to any element to reactively track its focus state.
-- **useWindowSize** *(new)* — reactively tracks `{ width, height }` of the browser viewport; updates on every `resize` event.
-
-## v1.14.7
-- **Paginator**
-  - Added `nextButtonsConfig` prop (`{ previousButtonConfig, nextButtonConfig, style }`) to render Previous/Next navigation as `Button` components with full styling support (`style`, `caption`, `rounded`, `outlined`, `icon`, etc.).
-  - Each button is configured independently via `PaginatorDirectionStepButtonConfig` (`Omit<ButtonProps, "onClick" | "disabled" | "size" | "rounded" | "caption">`).
-  - Added `style` option in `nextButtonsConfig`: `"aside"` places buttons at outer edges, `"inline"` places them beside page numbers.
-  - Added `pageButtonsConfig` prop (`{ default, active }`) to render page number buttons as `Button` components. `default` styles non-active pages, `active` styles the current page.
-  - Extracted internal `PaginatorNavButtons` and `PaginatorInternalNavButton` components for rendering the page number list.
-  - `showNextButtons` is preserved for backwards compatibility with link-based navigation.
-
-- **ClickableElement**
-  - Changed `onClick` type from `ActionFn` (`() => void`) to `(event: MouseEvent<HTMLElement>) => void`. Existing zero-arg handlers remain compatible.
-
-- **BlurableElement**
-  - Changed `onBlur` type from `ActionFn` (`() => void`) to `(event: FocusEvent<HTMLElement>) => void`. Existing zero-arg handlers remain compatible.
-
-- **ComplexTable** *(new)*
-  - Table component with built-in server-side pagination, search, sorting, and multi-row selection.
-  - Designed to be used with the `useComplexTable` hook, which manages paging, search, and sort state and exposes a `tableProps` object to spread directly onto the component. The hook's `loadPage` callback receives `{ offset, limit, search?, sortBy?, sortOrder? }` and returns the new total item count.
-  - Multi-row selection is always active when `selectionBarConfig` is provided — no toggle button required.
-  - Selection bar supports two layouts: list of buttons (`Button list`, with `actions: ButtonProps[]`) or a split button (`SplitButton`, with `splitButtonConfig: SplitButtonProps`). Both layouts accept `selectedCountPlaceholder` to format the selected count label.
-  - Optional `searchConfig` prop enables a toolbar with a search input (`searchPlaceholder`, `noItemsFoundBySearchCaption`, `searchProps`, `containerClassName`).
-  - Inner `<Table>` and `<Paginator>` can be further configured via `tableConfig` and `paginatorConfig`.
-  - Supports custom row component via `itemComponent`, per-row icon actions via `actions` (`ComplexTableAction`), loading overlay via `loading`, and row click handling via `onRowClick`.
-
-- **Table**
-  - Selection checkbox click (`stopPropagation`) now only prevents row click propagation when the click target is inside the checkbox (`.bbr-field`), allowing clicks on the rest of the selection cell to propagate normally.
-
-- **SplitButton**
-  - Added `isLoading` prop to display a loading state on the primary button. When active, both the primary button click and the dropdown toggle are disabled (readonly mode).
-
-## v1.14.6
-- **SplitButton** *(new)*
-  - Added new split-button component with a dropdown of alternative actions.
-  - Primary button triggers main action via `onClick`, chevron toggle opens a dropdown list of secondary actions.
-  - Supports all `ButtonStyle` variants (Primary, Info, Success, Warning, Danger, Link, etc.).
-  - Supports `light`, `outlined`, `rounded`, `disabled`, `size`, `icon` props — consistent with `Button`.
-  - Each dropdown action (`SplitButtonAction`) supports `caption`, `icon`, `title`, `disabled`, and its own `onClick`.
-  - Actions list is validated at compile-time to contain at least 1 item (non-empty tuple type).
-  - Auto-detects available space and opens upward when near the bottom of the viewport.
-  - Closes on outside click (configurable via `hideOnOuterClick`).
-
-## v1.14.4
-- **Table**
-  - Added `ref` support via `forwardRef` for direct access to the underlying `<table>` element.
-  - Added multiple row selection feature:
-    - `selectable` prop enables a checkbox column for row selection.
-    - `selectedRows` prop accepts an array of string keys corresponding to child row `key` props.
-    - `onSelectedRowsChange` callback fires when selection changes.
-    - Header checkbox supports "select all" with indeterminate state for partial selection.
-  - Added `headerCheckBoxConfig` and `rowCheckBoxConfig` props (`Pick<CheckBoxProps, ...>`) for visual customization of selection checkboxes (size, style, rounded, block, etc.).
-
-- **Checkbox**
-  - Added `checked` prop for controlled mode (when provided, overrides `defaultValue`).
-  - Added `indeterminate` prop for displaying a dash instead of a checkmark (useful for "select all" partial selection).
-
-## v1.14.0
-- **ModalWrapper** *(new)*
-  - Added new modal window wrapper component based on Bulma modal.
-  - Supports `title`, `size`, `className`, `data` props.
-  - Action buttons in footer via `actions` prop (array of ButtonProps).
-  - Close behavior options: `showCloseButton`, `closeOnBackgroundClick`, `closeOnEscape`.
-  - Keyboard support: close on Escape, optional `onEnterPress` handler.
-
-- **Number**
-  - Added the `resetToDefaultOnBlur` prop: when enabled, resets the value to `defaultValue` (or `0` if not specified) on focus out if the field is empty.
-
-- **Search**
-  - Added optional search icon (magnifying glass) via `showIcon` prop. Icon size matches the input field size.
-
-- **Switch** *(new)*
-  - Added new toggle/switch component with Bulma styling.
-  - Supports `size`, `style` (color), `label`, `name`, `onValueChange`, `defaultValue`, `className` props.
-  - Additional style options: `rounded` (pill shape), `outlined`, `thin`, `rtl` (right-to-left mode).
-  - Supports form label mode via `isFormLabel` prop.
-
-- **Slider** *(new)*
-  - Added new range/slider component with Bulma styling.
-  - Supports `min`, `max`, `step`, `size`, `style` (color), `defaultValue`, `onValueChange`, `className` props.
-  - Additional options: `showValue` (tooltip with current value), `showMinMax` (min/max labels), `showProgress` (filled track).
-  - Supports vertical mode via `vertical` prop with configurable height.
-  - Circle style thumb available via `circle` prop.
-  - Added `valuePosition` prop to position the value tooltip below the slider (`"bottom"`) in horizontal mode.
-  - Tooltip positioning now adjusts based on thumb size for all sizes (Small, Normal, Medium, Large).
-  - Custom value formatting via `valueFormatter` callback.
-
-- **RadioGroup** *(new)*
-  - Added new radio group component for single selection from multiple options.
-  - Supports `items`, `value`, `onValueChange`, `size`, `style` (color), `name`, `className` props.
-  - Additional style options: `horizontal` (row layout), `block` (filled background), `circle`, `withoutBorder`, `hasBackgroundColor`.
-  - Each item can be individually disabled.
-
-- **Stepper** *(new)*
-  - Added new stepper/progress indicator component for multi-step workflows.
-  - Supports `steps`, `currentStep`, `size`, `color`, `className` props.
-  - Additional options: `vertical` (vertical layout), `showNumbers` (step numbers vs checkmarks), `showConnectors` (lines between steps), `animated` (connector animations).
-  - Clickable steps support via `clickable` and `onStepClick` props for navigating to completed steps.
-  - Each step can have a title, description, and optional custom icon.
-
-- **Timeline** *(new)*
-  - Added new timeline component for displaying chronological events.
-  - Supports `items`, `size`, `color`, `className` props.
-  - Layout options: `leftAligned` (default, markers on left) or centered mode with alternating content.
-  - Additional options: `showConnectors`, `animated` (fade-in animation), `hollow` (outlined markers).
-  - Supports `showTimestampsSeparate` for displaying timestamps on opposite side in centered mode.
-  - Each item can have title, content, timestamp, icon, marker, and individual color override.
-
-- **TimePicker** *(new)*
-  - Added new time input component for hours/minutes/seconds selection.
-  - Supports `defaultValue`, `onValueChange`, `size`, `style`, `name`, `className` props.
-  - Time value represented as object with `hours`, `minutes`, and optional `seconds` fields.
-  - Additional options: `showSeconds` (enable seconds input), `step` (value increment in seconds), `min`, `max` (time range limits).
-  - Supports all standard input features: `rounded`, `loading`, `disabled`, `readonly`, validation states, labels, and hints.
-
-## v1.2.0
-- **Accordion**
-  - Fixed an issue where the height changed incorrectly when the component’s `size` prop was updated.
-  - Fixed an issue where the `onToggle` callback was triggered on the initial render.
-
-- **Anchor**
-  - Component is now marked as deprecated. Use the native `<a>` element instead.
-
-- **Breadcrumbs**
-  - Fixed an issue with applying the positioning prop.
-  - Updated the breadcrumb model (see type definition).
-
-- **Button**
-  - Introduced the `style` prop, which replaces the old `type` prop. Typing has been updated to use `enum ButtonStyle`.
-
-- **Dropdown**
-  - Made the `placeholder` and `hideOnOuterClick` props optional.
-  - Made the `value` prop required, while allowing `undefined`.
-  - Fixed visual styles for the disabled state.
-  - When the item list is empty or when no items are found in search mode, the dropdown displays its text in *italic* and gray.
-
-- **File**
-  - Added missing styles for the disabled state.
-
-- **Icon**
-  - When the `onClick` prop is provided, the `is-clickable` CSS class is now added automatically to make the element interactive (see Bulma documentation).
-  - Updated CSS class names related to button sizes.
-
-- **Multiselect**
-  - Made the `placeholder` and `hideOnOuterClick` props optional.
-
-- **Paginator**
-  - Added error handling for the case when `currentPage > count` (see props).
-  - Made the `currentPage` prop required since it is used for internal rendering.
-
-- **Search**
-  - Fixed an issue where the button did not have rounded corners.
-
-- **Table**
-  - Adjusted prop typings and removed the generic parameter to simplify usage.
-  - Made the `children` prop required since it represents the main content of the table.
-
-- **All input controls**
-  - Updated the `onValueChange` callback signature to support `nullable` values, depending on the component;
-  - Updated the `ValidationState`: `messages` property has been made optional.
-
-- **Checkbox**
-  - Updated requirements for members of the `label` prop.
-  - Fixed a mismatch between the component size and the form label size.
-
-- **Password**
-  - Ensured the show/hide password icon scales when the control size changes.

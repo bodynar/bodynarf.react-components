@@ -1,0 +1,134 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Builds changelog.md from changelog.json. The built file is the one the npm package ships.
+// A version with breaking changes opens with the BREAKING CHANGES block: every change with
+// `breaking: true`, in the order of the list, so a breaking change is written once — in the
+// place it takes in the block. Its `breakingDescription` is the reason on the first line, then
+// a `BEFORE:` line with the call before the change and an `AFTER:` one.
+// The `date` of a version is the day its branch was merged into master; the newest version has
+// no date until it is merged.
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const target = join(root, "changelog.md");
+const { versions } = JSON.parse(readFileSync(join(root, "changelog.json"), "utf8"));
+
+const sections = [
+    ["add", "Added"],
+    ["update", "Updated"],
+    ["remove", "Removed"],
+    ["fix", "Fixed"],
+];
+const sectionTitles = new Map(sections);
+
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(`changelog.json: ${message}`);
+    }
+};
+
+const checkChange = ({ component, tag, type, description, breaking, breakingDescription }) => {
+    check(typeof component === "string" && component.trim() !== "", `a change without a name: ${description}`);
+    check(tag === undefined || (typeof tag === "string" && tag.trim() !== ""), `"${component}": the tag is an empty string`);
+    check(sectionTitles.has(type), `"${component}": the type "${type}" is not one of ${[...sectionTitles.keys()].join(", ")}`);
+    check(typeof description === "string" && description.trim() !== "", `"${component}": the description is empty`);
+    check(
+        !breaking || typeof breakingDescription === "string",
+        `"${component}": a breaking change without "breakingDescription"`
+    );
+    check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" is set while "breaking" is false`);
+
+    if (breaking) {
+        const lines = breakingDescription.split("\n").map((line) => line.trim());
+
+        check(lines[0] !== "" && !/^(BEFORE|AFTER):/.test(lines[0]), `"${component}": "breakingDescription" does not start with the reason`);
+        check(lines.some((line) => line.startsWith("BEFORE:")), `"${component}": "breakingDescription" has no "BEFORE:" line`);
+        check(lines.some((line) => line.startsWith("AFTER:")), `"${component}": "breakingDescription" has no "AFTER:" line`);
+    }
+};
+
+const renderItem = ({ component, tag }, lines) => [
+    `- **${component}**${tag ? ` *(${tag})*` : ""} — ${lines[0]}`,
+    ...lines.slice(1).map((line) => (line === "" ? "" : `  ${line}`)),
+];
+
+const renderVersion = ({ version, date, changes }, index) => {
+    check(/^\d+\.\d+\.\d+$/.test(version), `"${version}" is not a version number`);
+    check(date !== undefined || index === 0, `"${version}": the date is missing`);
+    check(date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(date), `"${version}": the date "${date}" is not a YYYY-MM-DD day`);
+    changes.forEach(checkChange);
+
+    const breaking = changes.filter((change) => change.breaking);
+    const lines = [`## v${version}${date ? ` (${date})` : ""}`, ""];
+
+    if (breaking.length > 0) {
+        lines.push("### BREAKING CHANGES", "");
+        lines.push(`What an application has to change when it updates to v${version}. Each item points at the section with the description of the change.`, "");
+
+        for (const change of breaking) {
+            const [reason, ...examples] = change.breakingDescription.split("\n").map((line) => line.trim());
+
+            lines.push(`- **${change.component}**${change.tag ? ` *(${change.tag})*` : ""} — ${reason} (see «${sectionTitles.get(change.type)}»)`);
+            lines.push(...examples.map((line) => `  - ${line}`));
+        }
+
+        lines.push("");
+    }
+
+    for (const [type, title] of sections) {
+        const items = changes.filter((change) => change.type === type);
+
+        if (items.length === 0) {
+            continue;
+        }
+
+        lines.push(`### ${title}`, "");
+
+        for (const change of items) {
+            const [first, ...rest] = change.description.split("\n");
+
+            lines.push(...renderItem(change, [change.breaking ? `**Breaking:** ${first}` : first, ...rest]));
+        }
+
+        lines.push("");
+    }
+
+    return lines;
+};
+
+const changes = versions.flatMap(({ changes: items }) => items);
+
+versions.forEach(renderVersion);
+
+const numbers = (version) => version.split(".").map(Number);
+
+for (let index = 1; index < versions.length; index++) {
+    const previous = numbers(versions[index - 1].version);
+    const current = numbers(versions[index].version);
+    const order = previous.findIndex((part, position) => part !== current[position]);
+
+    check(order !== -1 && previous[order] > current[order], `v${versions[index].version} must not follow v${versions[index - 1].version}: the versions go from the newest`);
+
+    const { version: name, date } = versions[index];
+    const { version: previousName, date: previousDate } = versions[index - 1];
+
+    check(date === undefined || previousDate === undefined || date <= previousDate, `v${name} (${date}) is dated after v${previousName} (${previousDate})`);
+}
+
+const current = existsSync(target) ? readFileSync(target, "utf8") : "";
+const eol = current.includes("\r\n") ? "\r\n" : "\n";
+const markdown = [
+    "# Change log",
+    "All changes will be published here in reverse chronological order",
+    "",
+    ...versions.flatMap(renderVersion),
+].join(eol) + eol;
+
+if (markdown !== current) {
+    writeFileSync(target, markdown);
+}
+
+const breaking = changes.filter((change) => change.breaking).length;
+
+console.log(`${versions.length} versions, ${changes.length} changes (${breaking} breaking): changelog.md ${markdown === current ? "is up to date" : "updated"}`);
