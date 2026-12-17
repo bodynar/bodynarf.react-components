@@ -30,8 +30,6 @@ The package is published as compiled JavaScript, TypeScript declarations and `.s
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
 
-`npm run demo:publish` builds `examples` and publishes the result to the demo; `npm run demo:build` only builds it into a temporary folder.
-
 ## Components
 The full catalog of components, CSS utilities and hooks lives in [COMPONENTS.md](./COMPONENTS.md).
 The changes of every version are listed in [changelog.md](./changelog.md).
@@ -89,13 +87,13 @@ ContextMenu, FloatingPanel, FloatingWindow) renders nothing in the server markup
 ## Development
 
 ```bash
-npm run lint            # ESLint over the sources
-npm run lint:scss       # stylelint over the styles
-npm run validate:scss   # stylelint and a Sass compile of every style file
-npm run build           # compiles into `dist/`: JavaScript, declarations and the `.scss` files; the previous build is removed first
-npm run build_transfer  # the same plus the package files and the generated `exports` map: the content of the published package
-npm run release         # lint, styles and build_transfer, then the file list of the package and a confirmation before `npm publish`
-npm run test:rules      # tests of the custom ESLint rules from `eslint-rules`
+npm run test     # the tests, once
+npm run build    # checks the package: ESLint, stylelint and a Sass compile of every style file, the tests; then builds
+                 # into `dist/` the content of the published package: JavaScript, declarations, the styles, `package.json`
+                 # with the generated `exports` map, `readme.md` and `changelog.md`; the previous build is removed first
+npm run dev      # the build, then the `examples` application
+npm run dryrun   # updates `COMPONENTS.md`, runs the build and packs `dist/` into an archive
+npm run release  # the same, then a confirmation and `npm publish`
 ```
 
 `examples` is a Vite application that shows every component. It imports the library from `dist`,
