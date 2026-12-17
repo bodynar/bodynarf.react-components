@@ -41,6 +41,9 @@
         "demo:build": "node scripts/publish-demo.mjs",
         "demo:publish": "node scripts/publish-demo.mjs --push",
         "lint": "npx eslint src/**/*.ts src/**/*.tsx",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:types": "tsc -p tsconfig.test.json",
         "test:rules": "node --test \"eslint-rules/tests/*.test.js\"",
         "lint:scss": "npx stylelint \"src/**/*.scss\"",
         "build:scss": "npx sass --load-path=node_modules src/:dist/ --no-source-map",
@@ -65,7 +68,8 @@
         "tsc-alias": "^1.8.6",
         "typescript": "~5.8.3",
         "typescript-eslint": "^8.35.1",
-        "vite-tsconfig-paths": "^6.1.1"
+        "vite-tsconfig-paths": "^6.1.1",
+        "vitest": "^5.1.2"
     },
     "peerDependencies": {
         "@bodynarf/utils": "latest",
