@@ -37,9 +37,30 @@
     --bbr-danger-light: var(--bulma-danger-light, #feecf0);
     --bbr-danger-dark: var(--bulma-danger-dark, #cc0f35);
 
+    // Text on a solid fill of the color. White fails 4.5:1 on the light colors of the palette
+    // (primary 1.95:1, success 2.14:1, warning 1.29:1), so they take a near black text
+    --bbr-primary-invert: color-mix(in srgb, var(--bbr-black) 70%, transparent);
+    --bbr-link-invert: var(--bbr-white);
+    --bbr-info-invert: var(--bbr-white);
+    --bbr-success-invert: color-mix(in srgb, var(--bbr-black) 70%, transparent);
+    --bbr-warning-invert: color-mix(in srgb, var(--bbr-black) 70%, transparent);
+    --bbr-danger-invert: var(--bbr-white);
+
     // Colors of the library itself
     --bbr-rating-star: #f5a623;
 
     // Focus ring of the elements that have no native one
     --bbr-focus-ring: var(--bulma-link, #485fc7);
+
+    // Corner radius of the controls and of the panels (Bulma sets none as a CSS variable)
+    --bbr-radius: 4px;
+
+    // Radius of the pill shapes and of the round buttons
+    --bbr-radius-pill: 9999px;
 }
+
+// TODO: semantic tokens are not introduced yet: surface, border and transition speed. The components read
+// `--bbr-white` and the palette directly, so a dark theme needs a token override at the root
+// TODO: the component variables follow three naming schemes: `--bbr-calendar-*`, the shortened `--bbr-tree-*`
+// and `--bbr-meter-*`, and the ones without the prefix (`--action-bar-*`, `--float-button-*`, `--color-picker__*`).
+// Renaming them is a breaking change for the consumers and waits for the next major version

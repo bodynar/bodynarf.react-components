@@ -11,11 +11,11 @@ table.bbr-table {
 
     &.has-borderless-header {
         thead th {
-            border: none !important;
+            border: none;
         }
 
         tbody tr:nth-child(1) td {
-            border-top: none !important;
+            border-top: none;
         }
     }
 

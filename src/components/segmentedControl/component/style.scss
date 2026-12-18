@@ -1,11 +1,11 @@
-.bbr-segmented {
+.bbr-segmented-control {
     display: inline-flex;
     flex-wrap: nowrap;
 
     &--full {
         display: flex;
 
-        .bbr-segmented__btn {
+        .bbr-segmented-control__btn {
             flex: 1;
         }
     }

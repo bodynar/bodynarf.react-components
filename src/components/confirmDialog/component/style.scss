@@ -31,8 +31,9 @@
         padding: 1.25rem 1.5rem;
     }
 
-    &__foot {
+    // `.modal-card-foot` is doubled: its `justify-content: flex-start` has the same specificity
+    &__foot.modal-card-foot {
         gap: 0.5rem;
-        justify-content: flex-end !important;
+        justify-content: flex-end;
     }
 }

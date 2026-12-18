@@ -1,5 +1,5 @@
 @mixin spinner-color($color) {
-    border-color: $color $color $color transparent !important;
+    border-color: $color $color $color transparent;
 }
 
 .bbr-spinner {
@@ -7,6 +7,11 @@
     border: 3px solid transparent;
     border-radius: 50%;
     animation: bbr-spin 0.75s linear infinite;
+
+    // The user asked the system for less motion: the ring stands still
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 
     // Sizes
     &.is-small {
@@ -32,7 +37,7 @@
         border-width: 4px;
     }
 
-    // Color variants — hardcoded to match Bulma defaults
+    // Color variants
     &.is-primary {
         @include spinner-color(var(--bbr-primary));
     }
@@ -55,10 +60,6 @@
 
     &.is-danger {
         @include spinner-color(var(--bbr-danger));
-    }
-
-    &.is-default {
-        @include spinner-color(var(--bbr-grey-darker));
     }
 
     // Custom content passed in `children` instead of the circle
@@ -107,10 +108,6 @@
         &.is-danger {
             color: var(--bbr-danger);
         }
-
-        &.is-default {
-            color: var(--bbr-grey-darker);
-        }
     }
 
     &__overlay {
@@ -128,3 +125,5 @@
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
 }
+
+// TODO: `bbr-spin` is declared here and in animations.scss, the striped gradient of Progress is repeated three times. A shared mixin file is not introduced yet

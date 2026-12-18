@@ -88,6 +88,8 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
     const elementName = name ?? id;
 
     const containerClassName = getClassName([
+        // `bbr-fileUpload` is the old name of the root, kept for the styles of the application; it is removed in the next major version
+        "bbr-file",
         "bbr-fileUpload",
         "file",
         displayFileName ? "has-name" : "",

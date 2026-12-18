@@ -48,7 +48,7 @@ const Avatar: FC<AvatarProps> = ({
         <>
             <div
                 className="bbr-avatar__inner"
-                style={(!showImage && isNotNullish(color)) ? { backgroundColor: color } : undefined}
+                style={(!showImage && isNotNullish(color)) ? { backgroundColor: color, color: "var(--bbr-white)" } : undefined}
             >
                 {showImage ? (
                     <img

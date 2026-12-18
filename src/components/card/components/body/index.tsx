@@ -8,7 +8,7 @@ import { getInertAttributes, mapDataAttributes } from "@bbr/utils";
 import { CardBodyProps } from "../..";
 import { CardCollapseApiContext, CardCollapseStateContext } from "../../component/context";
 
-/** Card body section */
+/** Card body section. The root carries `bbr-card__body` as a styling hook for the application: the library sets no rule for it */
 const CardBody: FC<CardBodyProps> = ({
     children,
     className, title, data,

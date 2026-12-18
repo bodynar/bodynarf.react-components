@@ -2,7 +2,9 @@
 // may travel anywhere on the page, so the cursor and text selection are managed page-wide
 .bbr-floating-window-dragging,
 .bbr-floating-window-dragging * {
+    // stylelint-disable-next-line declaration-no-important -- the `cursor` of every element of the page, whatever its own selector
     cursor: grabbing !important;
+    // stylelint-disable-next-line declaration-no-important -- the `user-select` of every element of the page, whatever its own selector
     user-select: none !important;
 }
 

@@ -79,6 +79,8 @@ const TableOfContents: FC<TableOfContentsProps> = ({
     };
 
     const containerClassName = getClassName([
+        "bbr-table-of-contents",
+        // The classes with the old root `bbr-toc` are kept for the styles of the application; they are removed in the next major version
         "bbr-toc",
         className,
     ]);
@@ -94,17 +96,18 @@ const TableOfContents: FC<TableOfContentsProps> = ({
         >
             {isNotNullish(title)
                 ? (
-                    <p className="bbr-toc__title">
+                    <p className="bbr-table-of-contents__title bbr-toc__title">
                         {title}
                     </p>
                 )
                 : null
             }
-            <ul className="bbr-toc__list">
+            <ul className="bbr-table-of-contents__list bbr-toc__list">
                 {items.map(item => {
                     const isActive = activeAnchor === item.anchor;
 
                     const linkClassName = getClassName([
+                        "bbr-table-of-contents__link",
                         "bbr-toc__link",
                         isActive ? "is-active" : "",
                     ]);
@@ -113,7 +116,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
                         <li
                             key={item.anchor}
 
-                            className="bbr-toc__item"
+                            className="bbr-table-of-contents__item bbr-toc__item"
                             style={{ paddingLeft: (item.order ?? 0) * INDENT_PER_LEVEL }}
                         >
                             <a

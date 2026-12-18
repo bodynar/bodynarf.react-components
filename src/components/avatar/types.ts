@@ -66,7 +66,8 @@ export type AvatarProps =
 
         /**
          * Background color for initials / icon mode.
-         * Accepts any valid CSS color value.
+         * Accepts any valid CSS color value. The text on it is white, so the value must be
+         * mid or dark enough to read; without the prop the text is dark on the light grey
          * @example "#4a90e2"
          */
         color?: string;

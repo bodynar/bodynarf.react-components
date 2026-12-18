@@ -25,7 +25,7 @@
 
     &--rounded-square {
         .bbr-avatar__inner {
-            border-radius: 4px;
+            border-radius: var(--bbr-radius);
         }
     }
 
@@ -84,6 +84,9 @@
         justify-content: center;
         overflow: hidden;
         background-color: var(--bbr-grey-light);
+
+        // Dark on the light grey; a background set through `color` comes with a white text
+        color: var(--bbr-grey-darker);
     }
 
     &__image {
@@ -95,13 +98,11 @@
 
     &__initials {
         font-weight: 500;
-        color: var(--bbr-white);
         line-height: 1;
         font-size: 1em;
     }
 
     &__icon {
-        color: var(--bbr-white);
         font-size: 1.25rem;
         line-height: 1;
     }
@@ -144,6 +145,6 @@ button.bbr-avatar {
     }
 
     &.bbr-avatar--rounded-square {
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
     }
 }

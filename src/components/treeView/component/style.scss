@@ -67,7 +67,7 @@
         align-items: center;
         gap: 0.35rem;
         min-height: 1.85rem;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         cursor: default;
         transition: background-color 0.12s;
 
@@ -84,7 +84,7 @@
         &--focused {
             outline: 2px solid var(--bbr-tree-focus-ring);
             outline-offset: -2px;
-            border-radius: 4px;
+            border-radius: var(--bbr-radius);
         }
 
         &--disabled {
@@ -138,3 +138,5 @@
         text-overflow: ellipsis;
     }
 }
+
+// TODO: the variables `--bbr-tree-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

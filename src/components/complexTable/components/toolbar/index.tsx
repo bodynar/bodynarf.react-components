@@ -41,6 +41,7 @@ const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({
 
     const handleSearch = shouldDebounce ? setSearchQuery : onSearch;
 
+    // `bbr-complex-table__toolbar` is a styling hook for the application: the library sets no rule for it
     const containerClassName = getClassName([
         "bbr-complex-table__toolbar",
         "block",

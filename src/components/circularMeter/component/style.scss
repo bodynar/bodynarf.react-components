@@ -52,10 +52,6 @@
         --bbr-meter-arc: var(--bbr-danger);
     }
 
-    &.is-default {
-        --bbr-meter-arc: var(--bbr-grey);
-    }
-
     &.is-editable {
         cursor: pointer;
         touch-action: none;
@@ -97,3 +93,5 @@
         font-size: 9px;
     }
 }
+
+// TODO: the variables `--bbr-meter-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

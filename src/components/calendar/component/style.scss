@@ -1,5 +1,6 @@
 .bbr-calendar {
     --bbr-calendar-accent: var(--bbr-link);
+    --bbr-calendar-accent-invert: var(--bbr-link-invert);
     --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-link) 12%, transparent);
     --bbr-calendar-border: var(--bbr-grey-lighter);
     --bbr-calendar-hover-bg: color-mix(in srgb, var(--bbr-black) 5%, transparent);
@@ -8,7 +9,7 @@
     display: inline-flex;
     flex-direction: column;
     border: 1px solid var(--bbr-calendar-border);
-    border-radius: 4px;
+    border-radius: var(--bbr-radius);
     background-color: var(--bbr-white);
     user-select: none;
     min-width: 16rem;
@@ -16,6 +17,7 @@
     // ─── Color modifiers (Bulma palette) ─────────────────────────────────────
     &.is-primary {
         --bbr-calendar-accent: var(--bbr-primary);
+        --bbr-calendar-accent-invert: var(--bbr-primary-invert);
         --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-primary) 12%, transparent);
         border-color: var(--bbr-primary);
     }
@@ -28,24 +30,28 @@
 
     &.is-info {
         --bbr-calendar-accent: var(--bbr-info);
+        --bbr-calendar-accent-invert: var(--bbr-info-invert);
         --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-info) 12%, transparent);
         border-color: var(--bbr-info);
     }
 
     &.is-success {
         --bbr-calendar-accent: var(--bbr-success);
+        --bbr-calendar-accent-invert: var(--bbr-success-invert);
         --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-success) 12%, transparent);
         border-color: var(--bbr-success);
     }
 
     &.is-warning {
         --bbr-calendar-accent: var(--bbr-warning);
+        --bbr-calendar-accent-invert: var(--bbr-warning-invert);
         --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-warning) 14%, transparent);
         border-color: var(--bbr-warning);
     }
 
     &.is-danger {
         --bbr-calendar-accent: var(--bbr-danger);
+        --bbr-calendar-accent-invert: var(--bbr-danger-invert);
         --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-danger) 12%, transparent);
         border-color: var(--bbr-danger);
     }
@@ -84,7 +90,7 @@
         height: 1.75rem;
         padding: 0;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         background: transparent;
         cursor: pointer;
         color: inherit;
@@ -287,27 +293,20 @@
             background-color: var(--bbr-calendar-hover-bg);
         }
 
-        // Single-selection and range endpoints — solid accent circle
-        .bbr-calendar__day--selected &,
-        .bbr-calendar__day--range-start &,
-        .bbr-calendar__day--range-end &,
-        .bbr-calendar__day--range-anchor & {
-            background-color: var(--bbr-calendar-accent) !important;
-            color: var(--bbr-white) !important;
+        // Single-selection and range endpoints — solid accent circle.
+        // Same specificity as the hover circle and after it, so the circle stays on hover
+        .bbr-calendar__day.bbr-calendar__day--selected &,
+        .bbr-calendar__day.bbr-calendar__day--range-start &,
+        .bbr-calendar__day.bbr-calendar__day--range-end &,
+        .bbr-calendar__day.bbr-calendar__day--range-anchor & {
+            background-color: var(--bbr-calendar-accent);
+            color: var(--bbr-calendar-accent-invert);
             font-weight: 600;
         }
 
-        // Keep accent circle on hover for selected/anchor states
-        .bbr-calendar__day--selected:hover:not(:disabled) &,
-        .bbr-calendar__day--range-start:hover:not(:disabled) &,
-        .bbr-calendar__day--range-end:hover:not(:disabled) &,
-        .bbr-calendar__day--range-anchor:hover:not(:disabled) & {
-            background-color: var(--bbr-calendar-accent) !important;
-        }
-
-        // In-range cells: no circle, just the band from the parent button
-        .bbr-calendar__day--in-range & {
-            background-color: transparent !important;
+        // In-range cells: no circle over the band and no hover circle, just the band from the parent button
+        .bbr-calendar__day.bbr-calendar__day--in-range & {
+            background-color: transparent;
         }
     }
 
@@ -325,14 +324,15 @@
         justify-content: center;
         padding: 0.45rem 0.2rem;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         background: transparent;
         cursor: pointer;
         font-size: inherit;
         color: inherit;
         transition: 0.15s ease-in-out background-color, 0.15s ease-in-out color;
 
-        &:hover:not(:disabled) {
+        // The selected item keeps its accent on hover
+        &:hover:not(:disabled):not(.bbr-calendar__picker-item--selected) {
             background-color: var(--bbr-calendar-hover-bg);
         }
 
@@ -341,9 +341,10 @@
             color: var(--bbr-calendar-accent);
         }
 
-        &--selected {
-            background-color: var(--bbr-calendar-accent) !important;
-            color: var(--bbr-white) !important;
+        // The second class outranks the `disabled` color: a selected item stays readable when disabled
+        &.bbr-calendar__picker-item--selected {
+            background-color: var(--bbr-calendar-accent);
+            color: var(--bbr-calendar-accent-invert);
             font-weight: 600;
         }
 

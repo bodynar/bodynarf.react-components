@@ -56,9 +56,8 @@ const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<
                 <td className="bbr-complex-table__actions-cell">
                     <div
                         role="group"
-                        className="is-flex"
-                        style={{ gap: "0.25rem" }}
                         aria-label={rowActionsLabel}
+                        className="bbr-complex-table__actions-group"
                     >
                         {actions.map(action => (
                             <ComplexTableRowAction

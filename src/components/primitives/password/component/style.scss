@@ -1,6 +1,7 @@
 .bbr-password {
-    &:focus ~ .icon:not(:hover) {
-        color: var(--bbr-grey-lighter) !important;
+    // `.input` is added: the rule outranks Bulma's `.control.has-icons-* .input:focus ~ .icon` (0,4,0)
+    &.input:focus ~ .icon:not(:hover) {
+        color: var(--bbr-grey-lighter);
     }
 }
 

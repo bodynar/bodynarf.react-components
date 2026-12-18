@@ -78,7 +78,7 @@ $switch-paddle-transition: all 0.25s ease-out !default;
 
         &.is-empty {
             padding-left: $switch-width;
-            margin: 0 !important;
+            margin: 0;
         }
     }
 
@@ -218,7 +218,7 @@ $switch-paddle-transition: all 0.25s ease-out !default;
                 &:checked + label {
                     &::before {
                         background-color: transparent;
-                        border-color: $color !important;
+                        border-color: $color;
                     }
 
                     &::after {

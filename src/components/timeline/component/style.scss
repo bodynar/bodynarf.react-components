@@ -51,7 +51,7 @@ $timeline-item-spacing: 2rem !default;
     }
     to {
         opacity: 1;
-        transform: translateX(0);
+        transform: none;
     }
 }
 
@@ -62,7 +62,7 @@ $timeline-item-spacing: 2rem !default;
     }
     to {
         opacity: 1;
-        transform: translateX(0);
+        transform: none;
     }
 }
 
@@ -119,7 +119,7 @@ $timeline-item-spacing: 2rem !default;
         width: auto;
         min-width: $timeline-marker-size;
         padding: 0 0.5rem;
-        border-radius: 999px;
+        border-radius: var(--bbr-radius-pill);
 
         .bbr-timeline-marker-content {
             white-space: nowrap;
@@ -131,7 +131,7 @@ $timeline-item-spacing: 2rem !default;
         flex: 1;
         background: $timeline-content-bg;
         border: $timeline-content-border;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         padding: 1rem;
         margin-left: 1rem;
         box-shadow: $timeline-content-shadow;
@@ -285,16 +285,15 @@ $timeline-item-spacing: 2rem !default;
     // Animation
     &.is-animated {
         .bbr-timeline-item {
-            opacity: 0;
-
+            // The start state lives in the keyframes (`both` keeps it during a delay), so an item
+            // stays visible when animations are off: reduced motion or the styles of the application
             &.is-animated-left {
-                animation: timeline-fade-in-left 0.5s ease forwards;
+                animation: timeline-fade-in-left 0.5s ease both;
             }
 
             &.is-animated-right {
-                animation: timeline-fade-in-right 0.5s ease forwards;
+                animation: timeline-fade-in-right 0.5s ease both;
             }
-
         }
     }
 

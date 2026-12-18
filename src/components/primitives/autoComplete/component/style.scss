@@ -9,7 +9,7 @@
         z-index: 100;
         background: var(--bbr-white);
         border: 1px solid var(--bbr-grey-lighter);
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         box-shadow: 0 4px 12px color-mix(in srgb, var(--bbr-black) 10%, transparent);
         max-height: 240px;
         overflow-y: auto;
@@ -38,13 +38,15 @@
         text-decoration: underline wavy var(--bbr-danger);
     }
 
-    &__clear {
+    // The compound selector outranks Bulma's `.control.has-icons-right .icon` (0,3,0)
+    // and its `:focus ~ .icon` color rule (0,4,0)
+    .control.has-icons-right .icon#{&}__clear {
         padding: 0;
         border: none;
         background-color: transparent;
         cursor: pointer;
-        pointer-events: all !important;
-        color: var(--bbr-black) !important;
+        pointer-events: all;
+        color: var(--bbr-black);
         opacity: 0.25;
         transition: opacity 0.15s ease;
 

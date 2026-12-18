@@ -58,7 +58,8 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
             ))}
             {overflowItems.length > 0
                 ? (
-                    // The panel flips to the top by itself when there is no room below
+                    // The panel flips to the top by itself when there is no room below.
+                    // `bbr-avatar-group__more` is a styling hook for the application: the library sets no rule for it
                     <Popover position={PopoverPosition.Bottom}>
                         <Popover.Trigger>
                             <Avatar

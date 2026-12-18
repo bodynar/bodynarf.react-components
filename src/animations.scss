@@ -307,7 +307,19 @@
     }
 }
 
+// The user asked the system for less motion: the endless animations stand still.
+// The one-time ones play as they are.
 @media (prefers-reduced-motion: reduce) {
+    .bbr-pulse,
+    .bbr-spin,
+    .bbr-spin-reverse,
+    .bbr-bounce,
+    .bbr-heartbeat,
+    .bbr-float,
+    .bbr-wobble {
+        animation: none;
+    }
+
     .bbr-border-beam::before {
         animation: none;
     }

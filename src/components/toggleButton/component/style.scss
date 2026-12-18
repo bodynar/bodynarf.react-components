@@ -2,12 +2,13 @@
     transition: 0.15s ease-in-out;
     transition-property: background-color, border-color;
 
-    &--icon-only {
-        padding: 0.55rem !important;
+    // `.button` and `bbr-toggle-button` are doubled: the size modifiers (0,2,0) set their own `padding`
+    .button#{&}.bbr-toggle-button--icon-only {
+        padding: 0.55rem;
     }
 
     &.is-warning.is-outlined:not([disabled]):hover {
-        color: var(--bbr-black) !important;
+        color: var(--bbr-black);
     }
 
     // A button blocked by `isLoading` or `static` keeps its look: the Bulma rules of `[disabled]`
@@ -43,3 +44,5 @@
         }
     }
 }
+
+// TODO: this file repeats the rules of the Button styles. A shared mixin file is not introduced yet

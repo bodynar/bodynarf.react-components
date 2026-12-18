@@ -3,6 +3,12 @@
         position: relative;
     }
 
+    // Group of the row actions in the last cell
+    &__actions-group {
+        display: flex;
+        gap: 0.25rem;
+    }
+
     // The overlay is as tall as the table: the spinner stays in the middle of the visible area while a long table is scrolled
     &__wrapper > .bbr-spinner__overlay > .bbr-spinner {
         position: sticky;

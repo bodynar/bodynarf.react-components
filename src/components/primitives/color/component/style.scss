@@ -3,19 +3,20 @@
         cursor: pointer;
     }
 
-    &__preview {
+    // The compound selector outranks the `[disabled]` colors and the focus ring of Bulma's `.button`
+    .button#{&}__preview {
         --color-picker__background-color: transparent;
         --color-picker__color: var(--bbr-black);
 
         transition: 0.15s ease-in-out;
         transition-property: background-color, color;
 
-        background-color: var(--color-picker__background-color) !important;
-        color: var(--color-picker__color) !important;
+        background-color: var(--color-picker__background-color);
+        color: var(--color-picker__color);
 
         &:focus {
-            box-shadow: none !important;
-            border-color: var(--bbr-grey-lighter) !important;
+            box-shadow: none;
+            border-color: var(--bbr-grey-lighter);
         }
 
         // The swatch is a real button that opens the picker: it gets the common focus ring
@@ -25,3 +26,5 @@
         }
     }
 }
+
+// TODO: the variables `--color-picker__*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

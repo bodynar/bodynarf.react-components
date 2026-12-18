@@ -6,7 +6,6 @@ $white: var(--bbr-white);
 $white-bis: var(--bbr-white-bis);
 $white-ter: var(--bbr-white-ter);
 $grey-lighter: var(--bbr-grey-lighter);
-$radius: var(--bulma-radius, 4px);
 
 // Font sizes of the label
 $size-small: 0.75rem;
@@ -67,7 +66,7 @@ $colors: (
             width: var(--bbr-checkbox-size);
             height: var(--bbr-checkbox-size);
             border: var(--bbr-checkbox-border) solid $grey-lighter;
-            border-radius: $radius;
+            border-radius: var(--bbr-radius);
             background: transparent;
             content: "";
             transition: background 0.15s ease-out, border-color 0.15s ease-out;
@@ -149,7 +148,7 @@ $colors: (
 
         padding: 0.5rem 0.75rem 0.5rem 2.25rem;
         background: $white-bis;
-        border-radius: $radius;
+        border-radius: var(--bbr-radius);
         width: 100%;
 
         &:hover {

@@ -164,14 +164,16 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
     const shownColor = getFieldColor(undefined, validationState) ?? effectiveColor;
 
     const colorClass = shownColor !== ElementColor.Default && !isNullish(shownColor)
-        ? `bbr-otp--color-${shownColor}`
+        ? `bbr-otp-input--color-${shownColor} bbr-otp--color-${shownColor}`
         : "";
 
     const elClassName = getClassName([
+        "bbr-otp-input",
+        // The classes with the old root `bbr-otp` are kept for the styles of the application; they are removed in the next major version
         "bbr-otp",
         getSizeClassName(size, ElementSize.Normal),
         colorClass,
-        disabled ? "bbr-otp--disabled" : "",
+        disabled ? "bbr-otp-input--disabled bbr-otp--disabled" : "",
         className,
     ]);
 
@@ -218,13 +220,13 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(({
                     required={required}
                     id={`${elementId}-${index}`}
                     autoComplete="one-time-code"
-                    className="bbr-otp__cell input"
                     onPaste={e => handlePaste(index, e)}
                     onChange={e => handleChange(index, e)}
                     onKeyDown={e => handleKeyDown(index, e)}
                     aria-label={getCellLabel(index, length)}
                     inputMode={numbersOnly ? "numeric" : "text"}
                     pattern={numbersOnly ? "[0-9]*" : undefined}
+                    className="input bbr-otp-input__cell bbr-otp__cell"
                     onFocus={e => { if (type !== "password") { e.target.select(); } }}
                     ref={index === 0 ? firstCellRef : el => { inputsRef.current[index] = el; }}
                 />

@@ -55,8 +55,9 @@
         color: var(--bbr-text-strong);
         margin: 0;
 
+        // The light colors of the palette are the text here, not the fill: they take their dark shade
         &.is-primary {
-            color: var(--bbr-primary);
+            color: var(--bbr-primary-dark);
         }
         &.is-link {
             color: var(--bbr-link);
@@ -65,7 +66,7 @@
             color: var(--bbr-info);
         }
         &.is-success {
-            color: var(--bbr-success);
+            color: var(--bbr-success-dark);
         }
         &.is-warning {
             color: var(--bbr-warning-dark);

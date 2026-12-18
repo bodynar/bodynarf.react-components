@@ -14,7 +14,7 @@ import ComplexTableItemDefaultComponent from "../components/tableItem";
 import ComplexTableToolbar from "../components/toolbar";
 import SelectionBar from "../components/selectionBar";
 
-/** Heading for the actions column */
+/** Heading for the actions column. `bbr-complex-table__actions-column` is a styling hook for the application: the library sets no rule for it */
 const ACTIONS_HEADING: TableHeading = {
     caption: "",
     sortable: false,
@@ -82,6 +82,8 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
         }
     }, [loading, afterPageLoad]);
 
+    // The `--with-search` and `--with-toolbar` modifiers are styling hooks for the application:
+    // the library sets no rule for them
     const wrapperClassName = getClassName([
         "bbr-complex-table__wrapper",
         isNotNullish(onSearch) ? "bbr-complex-table__wrapper--with-search" : undefined,

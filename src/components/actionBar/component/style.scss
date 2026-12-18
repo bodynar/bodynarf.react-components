@@ -111,3 +111,5 @@
         font-size: 1.25rem;
     }
 }
+
+// TODO: the variables `--action-bar-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

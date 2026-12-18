@@ -11,6 +11,7 @@ Small library with react components based on Bulma CSS framework&nbsp; <a href="
 
 - [React](https://reactjs.org/) 18.1 or newer; React 19 works as well
 - [Bulma](https://bulma.io/) 0.9.4 or newer: the components are built on its classes, so import its styles in the application
+  before the styles of the components (see «Styles»)
 - [Sass](https://sass-lang.com/): every component imports its own `.scss` file and the bundler of the application compiles it.
   `sass` is a peer dependency of the package, install it in the project (`npm install --save-dev sass`) and let the bundler
   process `.scss` files from `node_modules` (Vite does it by default). No Sass load paths or shared variables file are needed
@@ -65,7 +66,10 @@ import type { AutoCompleteItem, AutoCompleteProps } from "@bodynarf/react.compon
 
 ## Styles
 
-Nothing has to be imported by hand: each component brings its own styles.
+Nothing has to be imported by hand: each component brings its own styles. The one rule is the order: the styles of Bulma
+come first. Both style the same elements (`.button`, `.box`) and the rule that comes later wins, so with Bulma last
+a `FloatButton` loses its round shape and a `SegmentedControl` its layout. Import Bulma in the entry module, before
+the first import of a component: `import "bulma/css/bulma.min.css";` at the top of the file.
 
 The library tokens are CSS variables with the `--bbr-` prefix. Each one follows the Bulma variable of the same name
 and can be overridden on `:root` or on any wrapper element:

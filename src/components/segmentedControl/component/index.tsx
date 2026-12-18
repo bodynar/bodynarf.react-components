@@ -13,7 +13,7 @@ import "./style.scss";
 import { SegmentedControlProps } from "..";
 
 /** Selector of a segment: the element the roving tabindex lives on */
-const SEGMENT_SELECTOR = ".bbr-segmented__btn";
+const SEGMENT_SELECTOR = ".bbr-segmented-control__btn";
 
 /**
  * Pill-style option selector — a compact alternative to radio buttons or tabs.
@@ -74,12 +74,14 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
     const dataAttributes = mapDataAttributes(data);
 
     const elClassName = getClassName([
+        "bbr-segmented-control",
+        // The classes with the old root `bbr-segmented` are kept for the styles of the application; they are removed in the next major version
         "bbr-segmented",
         "buttons",
         "has-addons",
         getSizeClassName(size, ElementSize.Normal),
-        fullWidth ? "bbr-segmented--full" : "",
-        disabled ? "bbr-segmented--disabled" : "",
+        fullWidth ? "bbr-segmented-control--full bbr-segmented--full" : "",
+        disabled ? "bbr-segmented-control--disabled bbr-segmented--disabled" : "",
         className,
     ]);
 
@@ -146,6 +148,7 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
 
     const btnClassName = getClassName([
         "button",
+        "bbr-segmented-control__btn",
         "bbr-segmented__btn",
         isActive ? `is-selected ${activeColorClass}` : "",
         getSizeClassName(size, ElementSize.Normal),

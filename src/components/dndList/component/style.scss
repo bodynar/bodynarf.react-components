@@ -23,7 +23,7 @@
         padding: 0.5rem 0.75rem;
         background-color: var(--bbr-white);
         border: 1px solid var(--bbr-grey-lighter);
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         cursor: grab;
         transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 
