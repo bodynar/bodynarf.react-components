@@ -1,4 +1,4 @@
-import { Ref, RefCallback, useCallback, useRef } from "react";
+import { Ref, RefCallback, useCallback, useInsertionEffect, useRef } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
@@ -21,7 +21,10 @@ type AnyRef<T> = Ref<T> | null | undefined;
 export const useMergeRefs = <T>(refs: ReadonlyArray<AnyRef<T>>, onSet?: (element: T | null) => void): RefCallback<T> => {
     const paramsRef = useRef({ refs, onSet });
 
-    paramsRef.current = { refs, onSet };
+    // An insertion effect runs before the callback ref is attached in the same commit, so the element goes to the current refs
+    useInsertionEffect(() => {
+        paramsRef.current = { refs, onSet };
+    });
 
     return useCallback((element: T | null) => {
         paramsRef.current.refs.forEach((reference) => {

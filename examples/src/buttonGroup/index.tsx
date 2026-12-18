@@ -10,7 +10,7 @@ const ButtonGroupExamples: FC = () => (
 
             <p className="block help">
                 A set of attached buttons sharing one style, size, and variant. Use <code>vertical</code> to stack them. The group has{" "}
-                <code>role="group"</code>; <code>ariaLabel</code> names it — what its buttons do together.
+                <code>role=&quot;group&quot;</code>; <code>ariaLabel</code> names it — what its buttons do together.
             </p>
 
             {/* Horizontal */}

@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { DataListValueProps } from "../..";
+import { DataListValueProps } from "../../types";
 
 /** Value of a DataList item */
 const DataListValue: FC<DataListValueProps> = ({ children, className, title, data }) => {

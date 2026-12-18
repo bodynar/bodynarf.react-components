@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SidePanelTitleProps } from "../..";
+import { SidePanelTitleProps } from "../../types";
 import { useSidePanelContext } from "../../component/context";
 
 /** SidePanel header with optional close button */

@@ -140,7 +140,7 @@ const TooltipExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Close Delay (1000ms)</p>
                     <p className="help mb-4">
-                        <code>closeDelay</code> works with <code>closeOn="mouseleave"</code> (the default) only.
+                        <code>closeDelay</code> works with <code>closeOn=&quot;mouseleave&quot;</code> (the default) only.
                     </p>
                     <Tooltip closeDelay={1000}>
                         <Tooltip.Target>

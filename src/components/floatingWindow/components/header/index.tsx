@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 
-import { FloatingWindowHeaderProps } from "../..";
+import { FloatingWindowHeaderProps } from "../../types";
 import { FloatingWindowContext } from "../../component/context";
 
 /** FloatingWindow.Header — the window header, the drag handle by default */

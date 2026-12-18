@@ -8,7 +8,7 @@ import { getButtonStyleClassName, getSizeClassName, warnInDevelopment } from "@b
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonContentRequirement, ButtonProps } from "..";
+import { ButtonContentRequirement, ButtonProps } from "../types";
 
 import ButtonWithIcon from "../components/buttonWithIcon";
 import SimpleButton from "../components/simpleButton";

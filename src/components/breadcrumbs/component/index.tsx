@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "..";
+import { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "../types";
 
 const DefaultElementGenerator: BreadCrumbElementGenerator = (bc, isCurrent) => <BreadCrumbItem item={bc} isCurrent={isCurrent} />;
 

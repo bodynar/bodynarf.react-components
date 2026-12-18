@@ -1,4 +1,4 @@
-import { InputAddon } from "@bbr/types";
+import { InputAddon } from "../inputAddon";
 
 /** Element with side addons attached to the control */
 export type ElementWithAddons = {

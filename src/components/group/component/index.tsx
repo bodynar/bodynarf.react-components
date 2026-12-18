@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { GroupProps } from "..";
+import { GroupProps } from "../types";
 
 /** Flexbox container that lays out its children out in a row with a gap between them */
 const Group: FC<GroupProps> = ({

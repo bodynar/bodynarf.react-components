@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { SidePosition } from "@bbr/types";
 
-import { TooltipAnimation } from "../..";
+import { TooltipAnimation } from "../../types";
 
 /** TooltipContent sub-component props */
 type TooltipContentProps = HTMLAttributes<HTMLDivElement> & {

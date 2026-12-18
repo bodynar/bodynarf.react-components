@@ -6,7 +6,7 @@ import { ElementColor } from "@bbr/types";
 import { getElementColorClassName } from "@bbr/utils";
 import { useTimeout } from "@bbr/hooks";
 
-import { NotificationItem } from "../..";
+import { NotificationItem } from "../../types";
 
 /** Props for the {@link NotificationEntry} component */
 type NotificationEntryProps = {
@@ -23,6 +23,7 @@ const NotificationEntry: FC<NotificationEntryProps> = ({ item, onClose }) => {
     const notificationClassName = getClassName([
         "bbr-notification-entry",
         "notification",
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
         getElementColorClassName(item.style ?? item.color ?? ElementColor.Default)
     ]);
 

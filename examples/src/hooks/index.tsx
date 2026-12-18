@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 
 import {
     SidePosition,
@@ -126,8 +126,12 @@ const MergedRefsDemo: FC = () => {
     const [renderCount, setRenderCount] = useState(0);
     const mergedRef = useMergeRefs([outerRef, innerRef], () => setAssignmentCount((count) => count + 1));
 
-    const element = outerRef.current;
-    const isShared = element !== null && element === innerRef.current;
+    const [isShared, setIsShared] = useState(false);
+
+    // The refs are read here and not in the render
+    useEffect(() => {
+        setIsShared(outerRef.current !== null && outerRef.current === innerRef.current);
+    }, [outerRef, innerRef]);
 
     return (
         <div>
@@ -475,9 +479,10 @@ const PaginationDemo: FC = () => {
 /** Hooks examples */
 const HooksExamples: FC = () => {
     // useMount / useUnmount
-    const [mountLog, setMountLog] = useState<string[]>(["Component mounted ✅"]);
+    // Every record takes its own key when it is added: the texts repeat, the keys do not
+    const [mountLog, setMountLog] = useState<{ key: number; text: string }[]>([{ key: 0, text: "Component mounted ✅" }]);
     const [isChildMounted, setIsChildMounted] = useState(true);
-    useMount(() => setMountLog((prev) => [...prev, "useMount fired"]));
+    useMount(() => setMountLog((prev) => [...prev, { key: prev.length, text: "useMount fired" }]));
 
     // usePrevious + useUpdateEffect
     const [counter, setCounter] = useState(0);
@@ -564,15 +569,17 @@ const HooksExamples: FC = () => {
                     </label>
                     <div className="mt-2">
                         {isChildMounted ? (
-                            <UnmountProbe onUnmount={() => setMountLog((prev) => [...prev, "useUnmount fired"])} />
+                            <UnmountProbe
+                                onUnmount={() => setMountLog((prev) => [...prev, { key: prev.length, text: "useUnmount fired" }])}
+                            />
                         ) : (
                             <p className="help">The child is unmounted.</p>
                         )}
                     </div>
                     <ul>
-                        {mountLog.map((m, i) => (
-                            <li key={i} className="is-size-7">
-                                {m}
+                        {mountLog.map(({ key, text }) => (
+                            <li key={key} className="is-size-7">
+                                {text}
                             </li>
                         ))}
                     </ul>
@@ -665,12 +672,12 @@ const HooksExamples: FC = () => {
                     >
                         Show toast
                     </button>
-                    {toastVisible && (
+                    {toastVisible ? (
                         <div className="notification is-success is-light mt-3" style={{ maxWidth: 320 }}>
                             Auto-dismissing in 3 s...
                             <button type="button" className="delete" onClick={() => setToastVisible(false)} />
                         </div>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* useInterval */}
@@ -754,7 +761,7 @@ const HooksExamples: FC = () => {
                         <button type="button" className="button is-small is-light" onClick={() => setDropOpen((o) => !o)}>
                             {dropOpen ? "Close dropdown" : "Open dropdown"}
                         </button>
-                        {dropOpen && (
+                        {dropOpen ? (
                             <div
                                 style={{
                                     position: "absolute",
@@ -772,7 +779,7 @@ const HooksExamples: FC = () => {
                             >
                                 <p className="is-size-7">I close on outside click</p>
                             </div>
-                        )}
+                        ) : null}
                     </div>
                 </div>
 
@@ -803,7 +810,7 @@ const HooksExamples: FC = () => {
                         >
                             {copied ? "Copied! ✓" : "Copy to clipboard"}
                         </button>
-                        <span className="is-size-7 has-text-grey">Copies: "Hello from BBR components!"</span>
+                        <span className="is-size-7 has-text-grey">Copies: &quot;Hello from BBR components!&quot;</span>
                     </div>
                 </div>
 

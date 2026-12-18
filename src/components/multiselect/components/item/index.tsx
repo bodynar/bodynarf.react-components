@@ -7,7 +7,7 @@ import { useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import Checkbox from "@bbr/components/primitives/checkbox";
 
-import { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../../";
+import { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../../types";
 
 /** Multiselect item props */
 type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {

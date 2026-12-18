@@ -156,7 +156,7 @@ const ChipExamples: FC = () => {
                     </div>
                     <p className="help mt-3">
                         A clickable chip stays a <code>&lt;span&gt;</code> — the × button sits inside it — and gets{" "}
-                        <code>role="button"</code>: Tab to it, then Enter or Space.
+                        <code>role=&quot;button&quot;</code>: Tab to it, then Enter or Space.
                     </p>
                 </div>
 

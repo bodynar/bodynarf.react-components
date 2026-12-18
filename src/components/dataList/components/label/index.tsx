@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { DataListLabelProps } from "../..";
+import { DataListLabelProps } from "../../types";
 
 /** Label of a DataList item */
 const DataListLabel: FC<DataListLabelProps> = ({ children, className, title, data }) => {

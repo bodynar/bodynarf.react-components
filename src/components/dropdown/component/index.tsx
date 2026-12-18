@@ -3,7 +3,7 @@ import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DropdownProps } from "..";
+import { DropdownProps } from "../types";
 import DropdownField from "../components/field";
 
 /** Dropdown component */

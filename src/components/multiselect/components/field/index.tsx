@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
+import { FC, KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -32,6 +32,9 @@ const itemSelector = ".bbr-multiselect__item";
 
 /** Item the focus lands on when the list is opened from the keyboard */
 type PendingFocus = "selected" | "last";
+
+/** A request to move the focus: a new object each time the target changes, so each one is handled once */
+type FocusRequest = { target: PendingFocus };
 
 /** Multiselect component: a trigger and the list of items with checkboxes */
 const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function MultiselectField(props, ref) {
@@ -75,7 +78,8 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         () => defaultValue ?? items.filter(({ selected }) => selected).map(({ id }) => id)
     );
     const [isOpenUp, setIsOpenUp] = useState<boolean>(false);
-    const [pendingFocus, setPendingFocus] = useState<PendingFocus | null>(null);
+    const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+    const handledFocusRequestRef = useRef<FocusRequest | null>(null);
 
     const containerRef = useElementRef<HTMLDivElement>();
     const triggerRef = useElementRef<HTMLElement>();
@@ -176,7 +180,9 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                     openList();
                 }
 
-                setPendingFocus(event.key === "ArrowUp" ? "last" : "selected");
+                const target = event.key === "ArrowUp" ? "last" : "selected";
+
+                setFocusRequest((current) => (current?.target === target ? current : { target }));
             } else if (event.key === "Escape" && isListVisible) {
                 event.preventDefault();
 
@@ -235,20 +241,21 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     // Runs after the commit that shows the list: a hidden item cannot be focused
     useEffect(() => {
-        if (!isListVisible || isNullish(pendingFocus)) {
+        if (!isListVisible || isNullish(focusRequest) || focusRequest === handledFocusRequestRef.current) {
             return;
         }
+
+        handledFocusRequestRef.current = focusRequest;
 
         const elements = listRef.current === null ? [] : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemSelector));
 
         const target =
-            pendingFocus === "last"
+            focusRequest.target === "last"
                 ? elements[elements.length - 1]
                 : (elements.find((element) => element.getAttribute("aria-selected") === "true") ?? elements[0]);
 
         target?.focus();
-        setPendingFocus(null);
-    }, [isListVisible, pendingFocus, listRef]);
+    }, [isListVisible, focusRequest, listRef]);
 
     useComponentOutsideClick({
         selector: `[data-dropdown-id="${id}"]`,

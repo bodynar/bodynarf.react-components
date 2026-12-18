@@ -30,7 +30,7 @@
     ],
     "scripts": {
         "dev": "npm run build && cd examples && npm run dev",
-        "build": "npx eslint src/**/*.ts src/**/*.tsx && npx stylelint \"src/**/*.scss\" && npx sass --load-path=node_modules src/:dist/ --no-source-map && npm run test && node scripts/build-package.mjs",
+        "build": "npx eslint src/**/*.ts src/**/*.tsx eslint.config.js eslint-rules scripts && npx stylelint \"src/**/*.scss\" && npx sass --load-path=node_modules src/:dist/ --no-source-map && npm run test && node scripts/build-package.mjs",
         "test": "vitest run",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -39,6 +39,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.30.1",
+        "@types/node": "^22.20.8",
         "@types/react": "^18.3.28",
         "@types/react-dom": "^18.3.7",
         "bulma": "^0.9.4",
@@ -47,8 +48,9 @@
         "eslint-plugin-import": "^2.32.0",
         "eslint-plugin-jsx-a11y": "^6.10.2",
         "eslint-plugin-react": "^7.37.5",
-        "eslint-plugin-react-hooks": "^5.2.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.4.20",
+        "globals": "^14.0.0",
         "html-tags": "^5.1.0",
         "prettier": "^3.10.3",
         "react": ">=18.1.0",

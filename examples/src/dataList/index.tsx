@@ -153,7 +153,7 @@ const DataListExamples: FC = () => {
                             </div>
                             <p className="help">
                                 Empty — the default value. A number is a pixel value, a string is used as is:
-                                <code>gap="1.5em"</code> in the variants below.
+                                <code>gap=&quot;1.5em&quot;</code> in the variants below.
                             </p>
 
                             <div className="field">
@@ -180,7 +180,7 @@ const DataListExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="account"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;account&quot;</code>
                                 </label>
                             </div>
                         </div>

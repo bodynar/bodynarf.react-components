@@ -1,15 +1,15 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { FC, useCallback, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { getInertAttributes, mapDataAttributes } from "@bbr/utils";
 import { useInterval, useIsomorphicLayoutEffect } from "@bbr/hooks";
-import { Icon } from "@bbr/components";
+import Icon from "@bbr/components/icon";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CarouselProps, CarouselEffect } from "..";
+import { CarouselProps, CarouselEffect } from "../types";
 
 /** Current shift of the track, in slides. `undefined` when the track is not rendered or the shift is not reported (jsdom) */
 const getTrackShift = (track: HTMLDivElement | null): number | undefined => {
@@ -61,7 +61,8 @@ const Carousel: FC<CarouselProps> = ({
     // where to go from the real slide that has the same view as the clone; 0 — nowhere
     const [pendingTrackIndex, setPendingTrackIndex] = useState(0);
     const trackRef = useRef<HTMLDivElement>(null);
-    const prevControlledRef = useRef(controlledIndex);
+    // The controlled index that the track position corresponds to
+    const [prevControlledIndex, setPrevControlledIndex] = useState(controlledIndex);
 
     const goTo = useCallback(
         (index: number) => {
@@ -199,15 +200,12 @@ const Carousel: FC<CarouselProps> = ({
         });
     }, [isSlideLoop, count]);
 
-    // Sync controlled index changes into trackIndex
-    useEffect(() => {
-        if (!isSlideLoop || !isControlled) {
-            return;
-        }
+    // A controlled index change moves the track to the new slide
+    if (isSlideLoop && isControlled && controlledIndex !== prevControlledIndex) {
+        setPrevControlledIndex(controlledIndex);
 
-        const prev = prevControlledRef.current ?? 0;
-        const curr = controlledIndex!;
-        prevControlledRef.current = curr;
+        const prev = prevControlledIndex ?? 0;
+        const curr = controlledIndex;
 
         setSkipTransition(false);
 
@@ -220,7 +218,7 @@ const Carousel: FC<CarouselProps> = ({
         } else {
             setTrackIndex(curr + 1);
         }
-    }, [isSlideLoop, isControlled, controlledIndex, count]);
+    }
 
     useInterval(next, autoPlay && count > 1 ? interval : null);
 

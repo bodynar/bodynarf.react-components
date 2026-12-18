@@ -6,7 +6,7 @@ import { ElementPosition } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
-import { ButtonWithIconProps } from "../..";
+import { ButtonWithIconProps } from "../../types";
 
 /** Button with icon component */
 const ButtonWithIcon: FC<ButtonWithIconProps> = ({

@@ -9,6 +9,7 @@ import tseslint from "typescript-eslint";
 import pluginImport from "eslint-plugin-import";
 import pluginReact from "eslint-plugin-react";
 import prettierConfig from "eslint-config-prettier";
+import globals from "globals";
 
 import customRules from "./eslint-rules/index.js";
 
@@ -24,7 +25,7 @@ export default tseslint.config([
         extends: [
             js.configs.recommended,
             tseslint.configs.recommended,
-            reactHooks.configs["recommended-latest"],
+            reactHooks.configs.flat.recommended,
             reactRefresh.configs.vite,
             pluginImport.flatConfigs.react,
             pluginReact.configs.flat.all,
@@ -80,6 +81,9 @@ export default tseslint.config([
             "custom/hooks-grouped": "warn",
             "custom/functional-component-definition": "error",
             "import/no-duplicates": "error",
+            // The `@bbr/*` aliases are not resolved here: the cycles through them are caught by a test of the sources
+            "import/no-cycle": "error",
+            "import/export": "error",
             "custom/no-snake-case": "error",
             "custom/component-pascal-case": "error",
             "custom/props-camel-case": "error",
@@ -101,14 +105,35 @@ export default tseslint.config([
         }
     },
     {
+        // These rules read the types of the package: the tests have a configuration of their own. The examples are not checked by them
+        files: ["src/**/*.{ts,tsx}"],
+        languageOptions: {
+            parserOptions: {
+                project: ["tsconfig.json", "tsconfig.test.json"],
+                tsconfigRootDir: import.meta.dirname
+            }
+        },
+        rules: {
+            "@typescript-eslint/no-floating-promises": "error",
+            "@typescript-eslint/no-misused-promises": "error",
+            "@typescript-eslint/no-deprecated": "error"
+        }
+    },
+    {
+        // The configuration, the own rules and the scripts are plain JavaScript: only the base rules of ESLint apply to them
+        files: ["**/*.{js,mjs}"],
+        extends: [js.configs.recommended],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: { ...globals.node, ...globals.es2024 }
+        }
+    },
+    {
         // Demo sandbox — JSX formatting rules are relaxed there
         files: ["examples/**/*.{ts,tsx}"],
         rules: {
             "custom/jsx-props-per-line": "off",
-            "react/jsx-no-leaked-render": "off",
-            "react/no-unescaped-entities": "off",
-            "react/button-has-type": "off",
-            "react/no-array-index-key": "off",
             "react/jsx-handler-names": "off",
             "react/jsx-max-depth": "off",
             "react/self-closing-comp": "off"

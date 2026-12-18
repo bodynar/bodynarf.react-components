@@ -636,6 +636,12 @@
                     "breaking": false
                 },
                 {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "A rejected promise of `onSearch` is handled: before, every failed search also put an unhandled rejection into the console of the application.",
+                    "breaking": false
+                },
+                {
                     "component": "DateInput",
                     "type": "fix",
                     "description": "a date without leading zeros can be typed: `5.4.2024` and `1.3.2024` give `05.04.2024` and `01.03.2024` — the zero is added when the first digit of a day or a month is above `3` / `1`, or when the separator follows a one-digit day or month. A digit typed over the selected day changes the day only (it used to erase the month too). Typed or pasted text with characters other than digits and the format separator (`2024-03-15`, `15/03/2024`) is ignored instead of making another date out of its digits. A date that the field does not accept — a non-existent one, an incomplete year, a date outside `minDate` / `maxDate` — stays in the field while it has the focus and is replaced with the last accepted value on blur, so the field and the form value no longer diverge. The bounds are inclusive by the day, as in the calendar: when `minDate` / `maxDate` have a time, the whole day can be typed. A `defaultValue` created inline in JSX (`new Date(…)`) no longer resets the typed date on a parent re-render: the prop is compared by time and sets the field only when that time changes.",
@@ -954,6 +960,30 @@
                     "component": "stylelint",
                     "type": "update",
                     "description": "`no-descending-specificity` and `no-duplicate-selectors` are on, and a hex value or a color name is rejected outside of `tokens.scss` and `animations.scss`: a component style uses a `--bbr-*` token for a color. In the component styles a block with a modifier now comes after the block it modifies; the compiled styles are the same.",
+                    "breaking": false
+                },
+                {
+                    "component": "Accordion / Tabs / DndList / ImageViewer / Carousel / DropdownMenu / Calendar / Multiselect / usePagination / useComplexTable",
+                    "type": "update",
+                    "description": "The corrections that used to be made by an effect a frame later are made in the render that sees the change, so a component no longer shows the old value for one frame: the expanded state of Accordion follows its height, the first item of Tabs becomes active when it arrives, the lifted item of DndList is reset when it is gone, ImageViewer returns to `initialIndex` when it opens, a page of `usePagination` that fell out of range is replaced with the last one, the track of Carousel follows a controlled `activeIndex`, `totalCount` of `useComplexTable` is applied and the page that fell out of range is reloaded, DropdownMenu closes when it is locked by `disabled`. `usePrevious` and `useMergeRefs` behave the same and read their refs in the way React asks for.",
+                    "breaking": false
+                },
+                {
+                    "component": "ESLint",
+                    "type": "update",
+                    "description": "`eslint-plugin-react-hooks` is updated to version 7 with the rules of the React compiler: a state updated from an effect, a ref read or written during the render and a mutation of the props or state do not pass the lint. `@typescript-eslint/no-floating-promises`, `no-misused-promises` and `no-deprecated` read the types of the package. The configuration, the own rules and the scripts are linted by the base rules of ESLint as well (`npm run build` includes them), and the messages of `optional-props-last` are in English like the messages of the other rules.",
+                    "breaking": false
+                },
+                {
+                    "component": "ESLint",
+                    "type": "add",
+                    "description": "`import/no-cycle` and `import/export` of `eslint-plugin-import` do not let a cycle of imports into the sources, and a test of `npm test` catches a cycle through the `@bbr/*` aliases, which ESLint does not resolve. The modules of the package import a type or a component from the file that declares it instead of the `index` of their folder; the public entries are the same.",
+                    "breaking": false
+                },
+                {
+                    "component": "TypeScript",
+                    "type": "update",
+                    "description": "The package is compiled with `isolatedModules` and `noFallthroughCasesInSwitch`, and the types of Node are not loaded for the sources of the library any more: a module that needs a global of Node gets the error now.",
                     "breaking": false
                 }
             ]

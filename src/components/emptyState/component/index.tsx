@@ -10,13 +10,14 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { EmptyStateProps } from "..";
+import { EmptyStateProps } from "../types";
 
 /** Empty-state placeholder shown when a list or panel has no content */
 const EmptyState: FC<EmptyStateProps> = ({
     title,
     description,
     icon = "inbox",
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Default,
     style,
     action,

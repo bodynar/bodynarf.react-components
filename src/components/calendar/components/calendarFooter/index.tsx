@@ -4,7 +4,7 @@ import { isNotNullish, isNullish } from "@bodynarf/utils";
 
 import Button, { ButtonStyle } from "@bbr/components/button";
 
-import { CalendarProps } from "../..";
+import { CalendarProps } from "../../types";
 import { ElementSize } from "@bbr/types";
 
 /** Props for the CalendarFooter subcomponent */

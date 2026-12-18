@@ -254,8 +254,8 @@ const ListExamples: FC = () => {
                             </div>
                             <p className="help mb-3">
                                 Empty — the default value. A number is a pixel value, a string is used as is:
-                                <code>spacing="0.75em"</code> in the variants below. <code>start</code> and <code>reversed</code> apply to
-                                an ordered list only
+                                <code>spacing=&quot;0.75em&quot;</code> in the variants below. <code>start</code> and <code>reversed</code>{" "}
+                                apply to an ordered list only
                                 {isOrdered ? "." : " — switch the type to use them."}
                             </p>
 
@@ -283,7 +283,7 @@ const ListExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="steps"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;steps&quot;</code>
                                 </label>
                             </div>
                         </div>

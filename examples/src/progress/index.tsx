@@ -12,8 +12,8 @@ const ProgressExamples: FC = () => {
                 <h1 className="title is-3">Progress</h1>
 
                 <p className="block help">
-                    The bar has <code>role="progressbar"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code> and{" "}
-                    <code>aria-valuemax</code>. An indeterminate one reports <code>aria-busy="true"</code> and is named by its{" "}
+                    The bar has <code>role=&quot;progressbar&quot;</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code> and{" "}
+                    <code>aria-valuemax</code>. An indeterminate one reports <code>aria-busy=&quot;true&quot;</code> and is named by its{" "}
                     <code>loadingText</code>.
                 </p>
 

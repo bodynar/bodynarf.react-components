@@ -20,7 +20,7 @@ import {
 } from "@bbr/hooks";
 import InternalHint from "@bbr/internalComponent/hint";
 
-import { DropdownProps, SelectableItem } from "../..";
+import { DropdownProps, SelectableItem } from "../../types";
 import DropdownItem from "../../components/item";
 import DropdownLabel from "../../components/label";
 

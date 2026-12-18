@@ -35,6 +35,7 @@ const Stepper: FC<StepperProps> = ({
     steps,
     currentStep,
     size = ElementSize.Normal,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     vertical = false,

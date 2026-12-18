@@ -1,4 +1,4 @@
-﻿import { Children, cloneElement, FC, HTMLAttributes, ReactElement, ReactNode, isValidElement, useCallback, useMemo, useState } from "react";
+import { Children, cloneElement, FC, HTMLAttributes, ReactElement, ReactNode, isValidElement, useCallback, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ModalWrapperBodyProps, ModalWrapperProps } from "..";
+import { ModalWrapperBodyProps, ModalWrapperProps } from "../types";
 import ModalWrapperBody, { modalBodyClassName } from "../components/body";
 import ModalWrapperFooter from "../components/footer";
 import ModalWrapperHeader from "../components/header";

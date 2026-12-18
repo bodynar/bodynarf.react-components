@@ -4,7 +4,8 @@ import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import CheckBox from "@bbr/components/primitives/checkbox";
 
-import { Icon, TreeNode, TreeViewCheckboxConfig } from "../..";
+import Icon from "@bbr/components/icon";
+import { TreeNode, TreeViewCheckboxConfig } from "../types";
 import { getTreeNodeDomId } from "../utils";
 
 // ─── Aggregate checkbox state ─────────────────────────────────────────────────

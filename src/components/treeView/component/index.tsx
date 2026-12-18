@@ -8,7 +8,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TreeNode, TreeViewProps } from "..";
+import { TreeNode, TreeViewProps } from "../types";
 import TreeNodeItem from "../components";
 
 // ─── Flat-visible list ────────────────────────────────────────────────────────

@@ -22,7 +22,7 @@ import "./style.scss";
 
 import CircularMeterSections from "../components/sections";
 
-import { CircularMeterProps } from "..";
+import { CircularMeterProps } from "../types";
 
 /** CircularMeter — SVG progress ring with an optional interactive mode. */
 const CircularMeter: FC<CircularMeterProps> = ({
@@ -31,6 +31,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
     max = 100,
     step = 1,
     size = ElementSize.Normal,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color,
     style,
     trackColor,

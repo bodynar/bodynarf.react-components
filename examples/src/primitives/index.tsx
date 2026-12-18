@@ -123,7 +123,7 @@ const PrimitivesExamples: FC = () => {
                         value={controlledTextVal}
                         onValueChange={setControlledTextVal}
                     />
-                    <button className="button is-small mt-1" onClick={() => setControlledTextVal("Set from parent")}>
+                    <button type="button" className="button is-small mt-1" onClick={() => setControlledTextVal("Set from parent")}>
                         Set text from outside
                     </button>
 
@@ -206,7 +206,7 @@ const PrimitivesExamples: FC = () => {
                         Controlled (<code>value</code>); an empty field is reported as <code>undefined</code>:
                     </p>
                     <NumberInput label={LABEL("Controlled:")} value={controlledNum} onValueChange={setControlledNum} />
-                    <button className="button is-small mt-1" onClick={() => setControlledNum(100)}>
+                    <button type="button" className="button is-small mt-1" onClick={() => setControlledNum(100)}>
                         Set 100 from outside
                     </button>
                 </div>
@@ -230,7 +230,7 @@ const PrimitivesExamples: FC = () => {
                         value={controlledMultiVal}
                         onValueChange={setControlledMultiVal}
                     />
-                    <button className="button is-small mt-1" onClick={() => setControlledMultiVal("Set from parent")}>
+                    <button type="button" className="button is-small mt-1" onClick={() => setControlledMultiVal("Set from parent")}>
                         Set text from outside
                     </button>
 
@@ -333,7 +333,7 @@ const PrimitivesExamples: FC = () => {
                     <ColorPicker label={LABEL("Controlled:")} value={controlledColor} onValueChange={setControlledColor} />
                     <div className="buttons mt-1">
                         {CONTROLLED_COLORS.map(({ caption, value }) => (
-                            <button key={caption} className="button is-small" onClick={() => setControlledColor(value)}>
+                            <button key={caption} type="button" className="button is-small" onClick={() => setControlledColor(value)}>
                                 {caption}
                             </button>
                         ))}
@@ -455,7 +455,7 @@ const PrimitivesExamples: FC = () => {
                         Controlled (<code>checked</code>):
                     </p>
                     <Switch label={{ caption: "Controlled switch" }} checked={controlledSwitch} onValueChange={setControlledSwitch} />
-                    <button className="button is-small mt-1" onClick={() => setControlledSwitch(true)}>
+                    <button type="button" className="button is-small mt-1" onClick={() => setControlledSwitch(true)}>
                         Turn on from outside
                     </button>
                     <p className="help">
@@ -526,7 +526,7 @@ const PrimitivesExamples: FC = () => {
                         onValueChange={setControlledSlider}
                         showValue
                     />
-                    <button className="button is-small mt-1" onClick={() => setControlledSlider(80)}>
+                    <button type="button" className="button is-small mt-1" onClick={() => setControlledSlider(80)}>
                         Set 80 from outside
                     </button>
                     <p className="help">

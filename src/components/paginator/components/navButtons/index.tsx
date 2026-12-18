@@ -2,7 +2,7 @@ import { FC, MouseEvent } from "react";
 
 import { ActionFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { PaginatorProps } from "@bbr/components/paginator";
+import { PaginatorProps } from "../../types";
 import Button from "@bbr/components/button";
 import { ElementSize } from "@bbr/types";
 

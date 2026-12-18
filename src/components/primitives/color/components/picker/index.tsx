@@ -7,7 +7,7 @@ import { useControllableState, useElementRef, useMergeRefs } from "@bbr/hooks";
 import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
-import { ColorPickerCssProperties, ColorPickerProps } from "../..";
+import { ColorPickerCssProperties, ColorPickerProps } from "../../types";
 
 /** Props of `ColorPickerControl` */
 export type ColorPickerControlProps = Required<Pick<ColorPickerProps, "id" | "name">> &

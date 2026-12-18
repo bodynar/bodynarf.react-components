@@ -8,7 +8,7 @@ import { useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation } from 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToolbarOrientation, ToolbarProps } from "..";
+import { ToolbarOrientation, ToolbarProps } from "../types";
 
 /** Elements that can take the focus */
 const FOCUSABLE = [

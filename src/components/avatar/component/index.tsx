@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AvatarProps, AvatarShape } from "..";
+import { AvatarProps, AvatarShape } from "../types";
 
 /** Avatar component */
 const Avatar: FC<AvatarProps> = ({

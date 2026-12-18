@@ -166,7 +166,7 @@ const FloatingPanelExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo-panel="note"</code>
+                                    (<code>data</code>): <code>data-demo-panel=&quot;note&quot;</code>
                                 </label>
                             </div>
 

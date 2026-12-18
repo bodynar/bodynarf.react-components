@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { StackProps } from "..";
+import { StackProps } from "../types";
 
 /** Flexbox container that lays out its children out in a column with a gap between them */
 const Stack: FC<StackProps> = ({

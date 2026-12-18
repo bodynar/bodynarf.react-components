@@ -9,7 +9,7 @@ import { useElementRef, useStableId } from "@bbr/hooks";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CalendarProps, CalendarView } from "..";
+import { CalendarProps, CalendarView } from "../types";
 
 import CalendarHeader from "../components/calendarHeader";
 import CalendarDaysGrid from "../components/calendarDaysGrid";
@@ -21,6 +21,9 @@ const YEARS_PER_PAGE = 12;
 
 /** Where the focus goes after the view changes */
 type PendingFocus = "picker" | "caption";
+
+/** A request to move the focus: a new object every time, so each one is handled once */
+type FocusRequest = { target: PendingFocus };
 
 /** Calendar panel component */
 const Calendar: FC<CalendarProps> = ({
@@ -69,7 +72,8 @@ const Calendar: FC<CalendarProps> = ({
         return baseYear - (baseYear % YEARS_PER_PAGE);
     });
 
-    const [pendingFocus, setPendingFocus] = useState<PendingFocus | null>(null);
+    const [focusRequest, setFocusRequest] = useState<FocusRequest>();
+    const handledFocusRequestRef = useRef<FocusRequest | undefined>(undefined);
 
     const monthPickerRef = useElementRef<HTMLDivElement>();
     const yearPickerRef = useElementRef<HTMLDivElement>();
@@ -176,7 +180,7 @@ const Calendar: FC<CalendarProps> = ({
 
     const handleMonthClick = useCallback(() => {
         setView("month-picker");
-        setPendingFocus("picker");
+        setFocusRequest({ target: "picker" });
     }, []);
 
     const handleYearClick = useCallback(() => {
@@ -186,25 +190,25 @@ const Calendar: FC<CalendarProps> = ({
         });
 
         setView("year-picker");
-        setPendingFocus("picker");
+        setFocusRequest({ target: "picker" });
     }, [displayDate]);
 
     const handleMonthSelect = useCallback((month: number) => {
         setDisplayDate((d) => new Date(d.getFullYear(), month, 1));
         setView("days");
-        setPendingFocus("caption");
+        setFocusRequest({ target: "caption" });
     }, []);
 
     const handleYearSelect = useCallback((year: number) => {
         setDisplayDate((d) => new Date(year, d.getMonth(), 1));
         setView("month-picker");
-        setPendingFocus("picker");
+        setFocusRequest({ target: "picker" });
     }, []);
 
     // Escape closes one level: the year picker gives way to the month one, that one — to the days
     const handlePickerEscape = useCallback(() => {
         setView(view === "year-picker" ? "month-picker" : "days");
-        setPendingFocus("caption");
+        setFocusRequest({ target: "caption" });
     }, [view]);
 
     const handleDayClick = useCallback(
@@ -232,20 +236,20 @@ const Calendar: FC<CalendarProps> = ({
     // Runs after the commit that changes the view: the caption that opened the picker is gone by then,
     // so the focus lands on the picker; after a pick or an Escape it comes back to the caption
     useEffect(() => {
-        if (isNullish(pendingFocus)) {
+        if (isNullish(focusRequest) || focusRequest === handledFocusRequestRef.current) {
             return;
         }
 
-        if (pendingFocus === "caption") {
+        handledFocusRequestRef.current = focusRequest;
+
+        if (focusRequest.target === "caption") {
             (view === "days" ? monthCaptionRef : yearCaptionRef).current?.focus();
         } else {
             const picker = view === "month-picker" ? monthPickerRef : yearPickerRef;
 
             picker.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus();
         }
-
-        setPendingFocus(null);
-    }, [pendingFocus, view, monthCaptionRef, yearCaptionRef, monthPickerRef, yearPickerRef]);
+    }, [focusRequest, view, monthCaptionRef, yearCaptionRef, monthPickerRef, yearPickerRef]);
 
     useEffect(() => {
         if (isNullish(value)) {

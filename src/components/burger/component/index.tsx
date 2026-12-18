@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BurgerProps } from "..";
+import { BurgerProps } from "../types";
 
 /** «Burger ↔ cross» toggle button: the Bulma `navbar-burger` with the `is-active` class when opened */
 const Burger: FC<BurgerProps> = ({

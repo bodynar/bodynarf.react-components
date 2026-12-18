@@ -8,7 +8,7 @@ import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { AutoCompleteProps } from "../..";
+import { AutoCompleteProps } from "../../types";
 import { useAutoComplete } from "../../component/useAutoComplete";
 import AutoCompleteDropdown from "../dropdown";
 

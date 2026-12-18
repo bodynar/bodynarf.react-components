@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ModalWrapperBodyProps } from "../..";
+import { ModalWrapperBodyProps } from "../../types";
 import { useModalWrapperContext } from "../../component/context";
 
 /** Classes of the body section. The modal gives them to the body it creates around free content */

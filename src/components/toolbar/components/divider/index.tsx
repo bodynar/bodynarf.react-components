@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ToolbarDividerProps } from "../..";
+import { ToolbarDividerProps } from "../../types";
 
 /**
  * Toolbar divider sub-component.

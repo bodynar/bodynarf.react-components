@@ -4,7 +4,7 @@ import { isNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { FloatingWindowCloseProps } from "../..";
+import { FloatingWindowCloseProps } from "../../types";
 import { useFloatingWindowContext } from "../../component/context";
 
 /** FloatingWindow.Close — the close button of the window, the Bulma `delete` by default */

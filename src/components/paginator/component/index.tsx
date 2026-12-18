@@ -5,7 +5,7 @@ import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ElementPosition, ElementSize } from "@bbr/types";
 
-import { PaginatorProps } from "../..";
+import { PaginatorProps } from "../types";
 import { generatePageNumbers } from "../utils";
 import PaginatorNextButtons from "../components/nextButtons";
 import PaginatorNavButtons from "../components/navButtons";

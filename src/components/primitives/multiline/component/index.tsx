@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { MultilineProps } from "..";
+import { MultilineProps } from "../types";
 import MultilineField from "../components/field";
 
 import "../../../../styles/tokens.scss";

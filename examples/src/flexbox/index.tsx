@@ -375,7 +375,7 @@ const FlexboxExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="flexbox"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;flexbox&quot;</code>
                                 </label>
                             </div>
                         </div>
@@ -540,8 +540,8 @@ const FlexboxExamples: FC = () => {
                             </Frame>
 
                             <p className="help">
-                                <code>justify="space-between"</code> puts the free width between the two items, <code>align="center"</code>{" "}
-                                keeps the title in the middle of the buttons.
+                                <code>justify=&quot;space-between&quot;</code> puts the free width between the two items,{" "}
+                                <code>align=&quot;center&quot;</code> keeps the title in the middle of the buttons.
                             </p>
                         </div>
 
@@ -571,7 +571,7 @@ const FlexboxExamples: FC = () => {
 
                         <div className="column">
                             <p className="help mb-1">
-                                <code>className="is-align-items-center"</code>: a Bulma helper wins over the prop
+                                <code>className=&quot;is-align-items-center&quot;</code>: a Bulma helper wins over the prop
                             </p>
 
                             <Frame>

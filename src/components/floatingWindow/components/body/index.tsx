@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import Card from "@bbr/components/card";
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 
-import { FloatingWindowBodyProps } from "../..";
+import { FloatingWindowBodyProps } from "../../types";
 import { FloatingWindowContext } from "../../component/context";
 
 /** FloatingWindow.Body — the window content */

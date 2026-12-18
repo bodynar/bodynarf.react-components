@@ -1,4 +1,4 @@
-﻿import { FC, useState, SetStateAction, Dispatch } from "react";
+import { FC, useState, SetStateAction, Dispatch } from "react";
 
 import TreeView from "@bodynarf/react.components/components/treeView";
 import { ElementColor, TreeNode } from "@bodynarf/react.components";
@@ -142,7 +142,8 @@ const TreeViewExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Single select</p>
                     <p className="help mb-4">
-                        Click a node to select it, or Tab into the tree and use the arrow keys and Space / Enter. "README.md" is disabled.
+                        Click a node to select it, or Tab into the tree and use the arrow keys and Space / Enter. &quot;README.md&quot; is
+                        disabled.
                     </p>
                     <div className="columns">
                         <div className="column is-6">

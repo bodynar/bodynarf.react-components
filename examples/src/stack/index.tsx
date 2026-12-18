@@ -265,7 +265,7 @@ const StackExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="stack"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;stack&quot;</code>
                                 </label>
                             </div>
                         </div>
@@ -336,7 +336,7 @@ const StackExamples: FC = () => {
                             </Frame>
 
                             <p className="help mb-1 mt-4">
-                                <code>gap</code>: default, <code>{"{2}"}</code>, <code>"0.25rem"</code>
+                                <code>gap</code>: default, <code>{"{2}"}</code>, <code>&quot;0.25rem&quot;</code>
                             </p>
 
                             <Frame>
@@ -374,7 +374,7 @@ const StackExamples: FC = () => {
 
                         <div className="column">
                             <p className="help mb-1 mt-4">
-                                <code>className="is-align-items-center"</code>: a Bulma helper wins over the prop
+                                <code>className=&quot;is-align-items-center&quot;</code>: a Bulma helper wins over the prop
                             </p>
 
                             <Frame>

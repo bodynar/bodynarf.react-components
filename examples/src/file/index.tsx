@@ -37,11 +37,11 @@ const FileExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>
                     <FileUpload placeholder="Choose file..." onValueChange={setFile1} />
-                    {file1 && (
+                    {file1 ? (
                         <p className="help mt-2">
                             Selected: <strong>{file1.name}</strong> ({(file1.size / 1024).toFixed(1)} KB)
                         </p>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Display file name */}
@@ -60,13 +60,13 @@ const FileExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Accept Filter</p>
                     <p className="help mb-2">
-                        Images only (<code>accept="image/*"</code>). The list narrows the dialog of the browser, and a file of another type
-                        picked in spite of it is not taken: <code>onValueChange</code> receives
+                        Images only (<code>accept=&quot;image/*&quot;</code>). The list narrows the dialog of the browser, and a file of
+                        another type picked in spite of it is not taken: <code>onValueChange</code> receives
                         <code>undefined</code>, a warning is logged in development.
                     </p>
                     <FileUpload placeholder="Choose image..." accept="image/*" displayFileName onValueChange={() => {}} />
                     <p className="help mt-3 mb-2">
-                        PDF only (<code>accept=".pdf"</code>)
+                        PDF only (<code>accept=&quot;.pdf&quot;</code>)
                     </p>
                     <FileUpload placeholder="Choose PDF..." accept=".pdf" displayFileName onValueChange={() => {}} />
                 </div>

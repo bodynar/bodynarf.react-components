@@ -71,8 +71,8 @@ const ToastExamples: FC = () => {
                         </div>
                         <p className="help">
                             Accessible name of the × buttons on this page, <code>Close</code> by default. Works only with{" "}
-                            <code>closable</code>. A toast is a live region (<code>role="status"</code>): a screen reader announces it when
-                            it appears in the page.
+                            <code>closable</code>. A toast is a live region (<code>role=&quot;status&quot;</code>): a screen reader
+                            announces it when it appears in the page.
                         </p>
                     </div>
                 </div>

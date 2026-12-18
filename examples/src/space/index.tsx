@@ -226,7 +226,7 @@ const SpaceExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="space"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;space&quot;</code>
                                 </label>
                             </div>
                         </div>
@@ -320,7 +320,7 @@ const SpaceExamples: FC = () => {
 
                             <p className="help">
                                 For a size of its own, above the <code>large</code> of Bulma — like
-                                <code> h="2rem"</code>.
+                                <code> h=&quot;2rem&quot;</code>.
                             </p>
                         </div>
 
@@ -341,7 +341,7 @@ const SpaceExamples: FC = () => {
 
                                 <div>
                                     <p className="help mb-1">
-                                        <code>h="normal"</code>
+                                        <code>h=&quot;normal&quot;</code>
                                     </p>
                                     <div className="has-background-info-light p-2">Top</div>
 

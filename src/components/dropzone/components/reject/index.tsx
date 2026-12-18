@@ -1,6 +1,6 @@
 import { FC } from "react";
 
-import { DropzoneRejectProps } from "../..";
+import { DropzoneRejectProps } from "../../types";
 
 /**
  * Dropzone.Reject — slot that declares the content shown while rejected

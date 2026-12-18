@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ListProps } from "..";
+import { ListProps } from "../types";
 import { ListContext } from "./context";
 
 /** Ordered or unordered list with optional icons instead of the markers */

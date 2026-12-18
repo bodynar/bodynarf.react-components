@@ -5,7 +5,7 @@ import { mapDataAttributes } from "@bbr/utils";
 
 import "./style.scss";
 
-import { CenterProps } from "..";
+import { CenterProps } from "../types";
 
 /** Centers its content along the specified axis using absolute positioning. Has no intrinsic size — sized by content */
 const Center: FC<CenterProps> = ({

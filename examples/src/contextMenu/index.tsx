@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import ContextMenu from "@bodynarf/react.components/components/contextMenu";
 import { ContextMenuItem } from "@bodynarf/react.components";
@@ -34,12 +34,12 @@ const ContextMenuExamples: FC = () => {
             <div className="container">
                 <h1 className="title is-3">ContextMenu</h1>
 
-                {lastAction && (
+                {lastAction ? (
                     <div className="notification is-info is-light mb-4">
                         Last action: <strong>{lastAction}</strong>
                         <button type="button" className="delete" onClick={() => setLastAction("")} />
                     </div>
-                )}
+                ) : null}
 
                 <p className="help mb-5">
                     Right-click on any highlighted element below to open its context menu. From the keyboard, Tab to the element and press{" "}
@@ -52,7 +52,7 @@ const ContextMenuExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">File / folder menu</p>
                     <p className="help mb-4">
-                        Includes a separator and a disabled "Paste" item. The menu is named by <code>ariaLabel</code>.
+                        Includes a separator and a disabled &quot;Paste&quot; item. The menu is named by <code>ariaLabel</code>.
                     </p>
                     <ContextMenu items={withAction(FILE_ITEMS)} ariaLabel="File actions">
                         <div

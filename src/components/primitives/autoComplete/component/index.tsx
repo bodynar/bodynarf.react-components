@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { AutoCompleteProps } from "..";
+import { AutoCompleteProps } from "../types";
 import AutoCompleteField from "../components/field";
 
 import "../../../../styles/tokens.scss";

@@ -1,5 +1,5 @@
 /* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
-import { DragEvent, FocusEvent, KeyboardEvent, ReactElement, useEffect, useMemo, useState } from "react";
+import { DragEvent, FocusEvent, KeyboardEvent, ReactElement, useMemo, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DndListItem, DndListProps } from "..";
+import { DndListItem, DndListProps } from "../types";
 
 /** Bootstrap icon used as the default drag handle. */
 const HANDLE_ICON_NAME = "grip-vertical";
@@ -75,12 +75,10 @@ const DndList = <T extends DndListItem>({
         [items, keyboardMove, fromIndex]
     );
 
-    useEffect(() => {
-        // The lifted item is gone from the list: there is nothing left to move
-        if (keyboardMove !== null && fromIndex === -1) {
-            setKeyboardMove(null);
-        }
-    }, [keyboardMove, fromIndex]);
+    // The lifted item is gone from the list: there is nothing left to move
+    if (keyboardMove !== null && fromIndex === -1) {
+        setKeyboardMove(null);
+    }
 
     // The list is re-ordered after every arrow. Moving the element in the DOM can make the browser drop
     // the focus: the lifted item takes it back. A focus that went to another element is left there

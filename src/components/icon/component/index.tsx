@@ -8,7 +8,7 @@ import { getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/uti
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { IconProps } from "../..";
+import { IconProps } from "../types";
 
 /**
  * Icon component. Based on bootstrap icons.

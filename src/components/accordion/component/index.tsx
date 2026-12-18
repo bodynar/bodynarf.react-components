@@ -16,12 +16,13 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AccordionHeaderProps, AccordionProps } from "..";
+import { AccordionHeaderProps, AccordionProps } from "../types";
 import AccordionHeader from "../components/header";
 
 /** Accordion panel */
 const Accordion: FC<AccordionProps> = ({
     children,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     caption,
     style,
     size = ElementSize.Normal,
@@ -32,18 +33,18 @@ const Accordion: FC<AccordionProps> = ({
     title,
     data
 }) => {
-    const [isExpanded, setIsExpanded] = useState(defaultExpanded);
     const [maxHeight, setMaxHeight] = useState<number | undefined>(defaultExpanded ? undefined : 0);
     const expandablePanelRef = useRef<HTMLDivElement>(null);
     const panelId = useStableId();
     const headerId = useStableId();
 
     const toggleCollapse = useCallback(() => {
-        const nextMaxHeight = isExpanded ? 0 : expandablePanelRef.current!.scrollHeight;
+        const collapsing = maxHeight !== 0;
+        const nextMaxHeight = collapsing ? 0 : expandablePanelRef.current!.scrollHeight;
 
         setMaxHeight(nextMaxHeight);
         onToggle(nextMaxHeight === 0);
-    }, [isExpanded, onToggle]);
+    }, [maxHeight, onToggle]);
 
     const onHeaderClick = useCallback(
         (event: React.MouseEvent<HTMLDivElement>) => {
@@ -81,7 +82,7 @@ const Accordion: FC<AccordionProps> = ({
         }
     }, [defaultExpanded, size]);
 
-    useEffect(() => setIsExpanded(maxHeight !== 0), [maxHeight]);
+    const isExpanded = maxHeight !== 0;
 
     const elClassName = getClassName(["bbr-accordion", "message", getElementColorClassName(style), getSizeClassName(size), className]);
 

@@ -8,7 +8,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BadgeProps } from "..";
+import { BadgeProps } from "../types";
 
 /** Overlay badge rendered on top-right of its child element */
 const Badge: FC<BadgeProps> = ({
@@ -16,6 +16,7 @@ const Badge: FC<BadgeProps> = ({
     value,
     dot = false,
     max = 99,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Danger,
     style,
     hidden = false,

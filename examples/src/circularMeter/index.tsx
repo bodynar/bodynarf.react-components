@@ -42,8 +42,8 @@ const CircularMeterExamples: FC = () => {
 
                 <p className="block help">
                     SVG progress ring. Pass <code>readonly=&#123;false&#125;</code> + <code>onChange</code> to make it draggable /
-                    keyboard-driven. A read-only meter has <code>role="progressbar"</code>; an interactive one is a{" "}
-                    <code>role="slider"</code> in the Tab order.
+                    keyboard-driven. A read-only meter has <code>role=&quot;progressbar&quot;</code>; an interactive one is a{" "}
+                    <code>role=&quot;slider&quot;</code> in the Tab order.
                 </p>
 
                 {/* Values & colors */}
@@ -277,8 +277,8 @@ const CircularMeterExamples: FC = () => {
                         ))}
                     </div>
                     <p className="help mt-3">
-                        <code>startAngle</code> is counted clockwise from 12 o'clock: <code>0</code> is right, <code>90</code> is bottom,{" "}
-                        <code>180</code> is left, <code>270</code> is top (the default). Works in the read-only mode only.
+                        <code>startAngle</code> is counted clockwise from 12 o&apos;clock: <code>0</code> is right, <code>90</code> is
+                        bottom, <code>180</code> is left, <code>270</code> is top (the default). Works in the read-only mode only.
                     </p>
                 </div>
 

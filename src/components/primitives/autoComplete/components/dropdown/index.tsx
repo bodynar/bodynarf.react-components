@@ -2,7 +2,7 @@ import { FC, useEffect, useRef } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { AutoCompleteItem } from "../..";
+import { AutoCompleteItem } from "../../types";
 
 /** Props for the dropdown suggestions list */
 type DropdownProps = {

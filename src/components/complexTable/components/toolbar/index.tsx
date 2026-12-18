@@ -3,7 +3,7 @@ import { FC, useState } from "react";
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { useDebounce, useUpdateEffect } from "@bbr/hooks";
-import { ComplexTableProps } from "@bbr/components/complexTable";
+import { ComplexTableProps } from "../../types";
 import Search from "@bbr/components/search";
 
 /** Props for the {@link ComplexTableToolbar} component */

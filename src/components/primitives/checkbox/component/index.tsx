@@ -11,7 +11,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CheckBoxProps } from "../..";
+import { CheckBoxProps } from "../types";
 
 /** Boolean input component. `ref` points at the `<input>` element */
 const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(

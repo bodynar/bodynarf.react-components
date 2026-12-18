@@ -1,6 +1,8 @@
 import { FocusEventHandler } from "react";
 
-import { BaseElementProps, HintConfiguration, ValidationState } from "@bbr/types";
+import { BaseElementProps } from "./baseElementProps";
+import { HintConfiguration } from "../hintConfiguration";
+import { ValidationState } from "../validation/state";
 import { DisableableElement } from "./disableableElement";
 import { LabeledElement } from "./labeledElement";
 import { RoundedElement } from "./roundedElement";

@@ -206,7 +206,7 @@ const CardExamples: FC = () => (
                         <Card>
                             <Card.Header onClick={() => alert("Header clicked!")}>
                                 <p className="card-header-title">Click the header</p>
-                                <button className="card-header-icon" aria-label="more options">
+                                <button type="button" className="card-header-icon" aria-label="more options">
                                     <span className="icon">
                                         <i className="bi bi-chevron-down"></i>
                                     </span>

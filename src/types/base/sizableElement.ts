@@ -1,4 +1,4 @@
-import { ElementSize } from "@bbr/types";
+import { ElementSize } from "../enums/elementSize";
 
 /** Element with a size modifier */
 export type SizableElement = {

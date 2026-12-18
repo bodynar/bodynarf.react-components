@@ -367,7 +367,7 @@ const GroupExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="group"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;group&quot;</code>
                                 </label>
                             </div>
                         </div>
@@ -429,7 +429,7 @@ const GroupExamples: FC = () => {
                             ))}
 
                             <p className="help mb-1 mt-4">
-                                <code>gap</code>: default, <code>{"{2}"}</code>, <code>"0.25rem"</code>
+                                <code>gap</code>: default, <code>{"{2}"}</code>, <code>&quot;0.25rem&quot;</code>
                             </p>
 
                             <Frame>
@@ -465,7 +465,7 @@ const GroupExamples: FC = () => {
                             ))}
 
                             <p className="help mb-1 mt-4">
-                                <code>className="is-justify-content-center"</code>: a Bulma helper wins over the prop
+                                <code>className=&quot;is-justify-content-center&quot;</code>: a Bulma helper wins over the prop
                             </p>
 
                             <Frame>

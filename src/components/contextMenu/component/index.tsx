@@ -33,7 +33,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ContextMenuProps } from "..";
+import { ContextMenuProps } from "../types";
 
 /** Point of the viewport the menu is opened at */
 type AnchorPoint = { x: number; y: number };

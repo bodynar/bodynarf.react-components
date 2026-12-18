@@ -8,11 +8,12 @@ import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SpinnerProps } from "..";
+import { SpinnerProps } from "../types";
 
 /** Circular loading indicator */
 const Spinner: FC<SpinnerProps> = ({
     size = ElementSize.Normal,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     overlay = false,

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { TooltipHintProps } from "../..";
+import { TooltipHintProps } from "../../types";
 import { TooltipContext } from "../../component/context";
 
 /**

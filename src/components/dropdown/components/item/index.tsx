@@ -5,7 +5,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 import { ElementPosition } from "@bbr/types";
 import Icon from "@bbr/components/icon/component";
 
-import { SelectableItem } from "../..";
+import { SelectableItem } from "../../types";
 
 /** Dropdown item props */
 type DropdownItemProps = {

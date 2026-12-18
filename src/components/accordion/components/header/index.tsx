@@ -1,6 +1,6 @@
 import { FC } from "react";
 
-import { AccordionHeaderProps } from "../..";
+import { AccordionHeaderProps } from "../../types";
 
 /**
  * Accordion.Header — slot that declares custom content for the panel header.

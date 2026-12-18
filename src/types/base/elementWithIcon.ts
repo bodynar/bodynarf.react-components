@@ -1,4 +1,4 @@
-import { ElementIcon } from "@bbr/types";
+import { ElementIcon } from "../elementIcon";
 
 /** Element with a configurable inner icon */
 export type ElementWithIcon = {

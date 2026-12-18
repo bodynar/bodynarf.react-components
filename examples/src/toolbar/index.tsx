@@ -245,7 +245,7 @@ const ToolbarExamples: FC = () => {
                                             checked={taggedDivider}
                                             onChange={(e) => setTaggedDivider(e.target.checked)}
                                         />{" "}
-                                        Divider data attribute: <code>data-demo="divider"</code>
+                                        Divider data attribute: <code>data-demo=&quot;divider&quot;</code>
                                     </label>
                                 </div>
 
@@ -289,7 +289,7 @@ const ToolbarExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute:{" "}
-                                    <code>data-demo="formatting"</code>
+                                    <code>data-demo=&quot;formatting&quot;</code>
                                 </label>
                             </div>
                         </div>

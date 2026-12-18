@@ -10,7 +10,7 @@ import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SplitButtonAction, SplitButtonProps } from "..";
+import { SplitButtonAction, SplitButtonProps } from "../types";
 
 /** Split button with dropdown of alternative actions */
 const SplitButton: FC<SplitButtonProps> = ({

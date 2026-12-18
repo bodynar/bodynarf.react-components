@@ -15,6 +15,7 @@ import TimelineItemComponent from "../components/item";
 const Timeline: FC<TimelineProps> = ({
     items,
     size = ElementSize.Normal,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     leftAligned = true,

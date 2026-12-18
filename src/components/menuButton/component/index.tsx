@@ -10,7 +10,7 @@ import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "..";
+import { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "../types";
 
 /**
  * Button that opens a dropdown list of actions, without a primary action.

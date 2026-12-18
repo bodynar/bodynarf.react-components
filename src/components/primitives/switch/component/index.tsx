@@ -11,7 +11,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SwitchProps } from "..";
+import { SwitchProps } from "../types";
 
 /** Switch/Toggle input component. `ref` points at the `<input>` element */
 const Switch = forwardRef<HTMLInputElement, SwitchProps>(

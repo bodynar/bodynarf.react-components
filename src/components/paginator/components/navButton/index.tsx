@@ -3,7 +3,7 @@ import { FC, MouseEventHandler } from "react";
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { PaginatorProps } from "@bbr/components/paginator";
+import { PaginatorProps } from "../../types";
 import Button from "@bbr/components/button";
 
 /** Mapping of element sizes to corresponding margin class names */

@@ -134,6 +134,23 @@ npx tsc -p tsconfig.react19.json
 types of React 18, and `@types/react-dom@19` requires `@types/react@19`, so both cannot lie in one `node_modules`
 level. The configuration maps `react` and `react-dom` to the nested types for this one check and emits nothing.
 
+### ESLint rules
+
+`npm run build` lints the sources, `eslint.config.js`, the own rules and `scripts/`. Three groups of rules cover what the
+compiler does not see:
+
+- The rules of the React compiler (`react-hooks/*`) reject the code that React cannot guarantee: a state updated from
+  an effect, a ref read or written during the render, a mutation of the props or state. A value that follows from the
+  props and the state is calculated in the render; what has to happen after a change goes to an event handler or to an
+  effect that depends on that change.
+- `@typescript-eslint/no-floating-promises`, `no-misused-promises` and `no-deprecated` read the types of the package.
+  A promise that nobody has to wait for is marked with `void`. A component that still reads its own deprecated prop
+  carries `// eslint-disable-next-line @typescript-eslint/no-deprecated -- <reason>` until the prop is removed.
+- `import/no-cycle` and `import/export` keep the imports free of cycles. ESLint does not resolve the `@bbr/*` aliases,
+  so a cycle through them is caught by a test of `npm test` (`src/importCycles.test.ts`). Inside the package a module
+  imports from the file that declares the type or the component (`../types`, `@bbr/components/icon`), not from the
+  `index` of its own folder.
+
 ### Own ESLint rules
 
 The rules of `eslint-rules/` are checked with tests:

@@ -9,13 +9,14 @@ import Tag from "@bbr/components/tag";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TagGroupProps } from "..";
+import { TagGroupProps } from "../types";
 
 const DEFAULT_CONFIRM_KEYS = ["Enter", ","];
 
 /** Editable list of tags */
 const TagGroup: FC<TagGroupProps> = ({
     value,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     size = ElementSize.Normal,

@@ -17,7 +17,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { OtpInputProps } from "..";
+import { OtpInputProps } from "../types";
 
 /** Default accessible name of a cell */
 const getDefaultCellLabel = (index: number, length: number): string => `Character ${index + 1} of ${length}`;
@@ -37,6 +37,7 @@ const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
             numbersOnly = true,
             autoFocus = false,
             disabled = false,
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
             color = ElementColor.Default,
             style,
             size = ElementSize.Normal,

@@ -5,7 +5,7 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getClickableElementProps, getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
-import { ChipProps } from "..";
+import { ChipProps } from "../types";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -16,6 +16,7 @@ const Chip: FC<ChipProps> = ({
     size = ElementSize.Normal,
     style = ElementColor.Default,
     rounded = false,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     lightColor = false,
     light = false,
     customColor,

@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Rating from "@bodynarf/react.components/components/rating";
 import SegmentedControl from "@bodynarf/react.components/components/segmentedControl";

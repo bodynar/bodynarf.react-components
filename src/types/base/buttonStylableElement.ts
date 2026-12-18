@@ -1,4 +1,4 @@
-import { ButtonStyle } from "@bbr/types";
+import { ButtonStyle } from "../enums/buttonStyle";
 
 /** Element with a button style (color) modifier */
 export type ButtonStylableElement = {

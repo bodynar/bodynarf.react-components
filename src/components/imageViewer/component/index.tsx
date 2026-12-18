@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ImageViewerProps } from "..";
+import { ImageViewerProps } from "../types";
 
 /**
  * Index of the image to show. `initialIndex` can point outside the list, and the list can grow shorter
@@ -66,12 +66,16 @@ const ImageViewer: FC<ImageViewerProps> = ({
         onKeyDown: handleKeyDown
     });
 
-    // Reset to initialIndex each time the viewer opens
-    useEffect(() => {
+    // Each time the viewer opens, and when `initialIndex` changes while it is open, the view returns to `initialIndex`
+    const [seenStart, setSeenStart] = useState({ visible, initialIndex });
+
+    if (visible !== seenStart.visible || initialIndex !== seenStart.initialIndex) {
+        setSeenStart({ visible, initialIndex });
+
         if (visible) {
             setCurrentIndex(initialIndex);
         }
-    }, [visible, initialIndex]);
+    }
 
     if (!isOpen) {
         return null;

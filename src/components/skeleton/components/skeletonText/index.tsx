@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonTextProps } from "../..";
+import { SkeletonTextProps } from "../../types";
 
 /** One or more text-line skeleton placeholders */
 const SkeletonText: FC<SkeletonTextProps> = ({

@@ -10,7 +10,7 @@ import Popover, { PopoverPosition } from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AvatarGroupProps } from "..";
+import { AvatarGroupProps } from "../types";
 
 /** Group of overlapping avatars with a `+N` overflow indicator */
 const AvatarGroup: FC<AvatarGroupProps> = ({

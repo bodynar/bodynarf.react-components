@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { ElementSize } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonAvatarProps } from "../..";
+import { SkeletonAvatarProps } from "../../types";
 
 const sizeToAvatarDimension: Map<ElementSize, string> = new Map([
     [ElementSize.Small, "2rem"],

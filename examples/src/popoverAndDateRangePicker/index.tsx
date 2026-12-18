@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Popover from "@bodynarf/react.components/components/popover";
 import DateRangePicker from "@bodynarf/react.components/components/dateRangePicker";
@@ -16,6 +16,8 @@ const PopoverAndDateRangePickerExamples: FC = () => {
     const [range5, setRange5] = useState<DateRange>({ start: undefined, end: undefined });
     const [range6, setRange6] = useState<DateRange>({ start: undefined, end: undefined });
     const [range7, setRange7] = useState<DateRange>({ start: undefined, end: undefined });
+    // The range is counted once: the initializer runs at the first render only
+    const [today] = useState(() => Date.now());
 
     return (
         <section className="section">
@@ -116,9 +118,9 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Hover trigger</p>
                     <p className="help mb-4">
-                        <code>trigger="hover"</code>: the panel opens when the cursor is over the trigger and closes when it leaves both the
-                        trigger and the panel. A click on the trigger does nothing. The keyboard focus on the trigger opens it as well: it
-                        closes when both the cursor and the focus have left the trigger and the panel.
+                        <code>trigger=&quot;hover&quot;</code>: the panel opens when the cursor is over the trigger and closes when it
+                        leaves both the trigger and the panel. A click on the trigger does nothing. The keyboard focus on the trigger opens
+                        it as well: it closes when both the cursor and the focus have left the trigger and the panel.
                     </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "4rem", flexWrap: "wrap" }}>
                         <Popover trigger={PopoverTriggerType.Hover} width={280}>
@@ -169,7 +171,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Delays</p>
                     <p className="help mb-4">
-                        <code>openDelay</code> and <code>closeDelay</code> work with <code>trigger="hover"</code> only.
+                        <code>openDelay</code> and <code>closeDelay</code> work with <code>trigger=&quot;hover&quot;</code> only.
                     </p>
                     <div className="is-flex" style={{ gap: "1rem", flexWrap: "wrap" }}>
                         <Popover trigger={PopoverTriggerType.Hover} openDelay={1000}>
@@ -218,7 +220,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                         <Popover width="20rem">
                             <Popover.Trigger>
                                 <button type="button" className="button is-light">
-                                    width="20rem"
+                                    width=&quot;20rem&quot;
                                 </button>
                             </Popover.Trigger>
                             <Popover.Content>
@@ -287,7 +289,7 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                     </Popover>
                     <p className="help mt-4 mb-2">
                         A trigger that cannot take the focus by itself, like this tag, is wrapped into a button by the component: the
-                        wrapper gets <code>role="button"</code>, a place in the Tab order and the same Enter / Space activation.
+                        wrapper gets <code>role=&quot;button&quot;</code>, a place in the Tab order and the same Enter / Space activation.
                     </p>
                     <Popover>
                         <Popover.Trigger>
@@ -310,11 +312,11 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                         range preview.
                     </p>
                     <DateRangePicker value={range1} onChange={setRange1} />
-                    {range1.start && range1.end && (
+                    {range1.start && range1.end ? (
                         <p className="help mt-2">
                             {range1.start.toLocaleDateString()} → {range1.end.toLocaleDateString()}
                         </p>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Pre-filled */}
@@ -372,8 +374,8 @@ const PopoverAndDateRangePickerExamples: FC = () => {
                     <p className="help mb-4">Restricted to ±7 days from today.</p>
                     <DateRangePicker
                         value={{ start: undefined, end: undefined }}
-                        minDate={new Date(Date.now() - 7 * 86400000)}
-                        maxDate={new Date(Date.now() + 7 * 86400000)}
+                        minDate={new Date(today - 7 * 86400000)}
+                        maxDate={new Date(today + 7 * 86400000)}
                     />
                 </div>
 

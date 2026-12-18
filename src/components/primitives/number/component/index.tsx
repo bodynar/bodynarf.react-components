@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { NumberProps } from "..";
+import { NumberProps } from "../types";
 import NumberField from "../components/field";
 
 /** Number input component. `ref` points at the `<input>` element */

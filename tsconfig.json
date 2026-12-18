@@ -6,6 +6,10 @@
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "strict": true,
+        // The tests have @types/node of their own: a library type must not depend on the globals of Node
+        "types": [],
+        "isolatedModules": true,
+        "noFallthroughCasesInSwitch": true,
         "skipLibCheck": true,
         "declaration": true,
         "outDir": "./dist",

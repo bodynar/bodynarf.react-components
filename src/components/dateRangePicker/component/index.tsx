@@ -10,7 +10,7 @@ import Popover from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DateRangePickerProps } from "..";
+import { DateRangePickerProps } from "../types";
 
 /** Single-calendar date range picker.
  *  First click sets the start, second click confirms the end.

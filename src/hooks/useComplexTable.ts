@@ -128,27 +128,22 @@ export function useComplexTable({
     onError
 }: UseComplexTableOptions): UseComplexTableResult {
     const [total, setTotal] = useState(totalCount);
+    const [seenTotalCount, setSeenTotalCount] = useState(totalCount);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<unknown>();
     const [search, setSearch] = useState<string | undefined>();
     const [sort, setSort] = useState<SortColumn | undefined>();
     const [selectedIds, setSelectedIds] = useState<Array<string>>([]);
+    // The page to load in place of the one that has fallen out of range, with the filter of that moment
+    const [outOfRangePage, setOutOfRangePage] = useState<ComplexTableFilter & { page: number }>();
 
     const tableContainerRef = useRef<HTMLDivElement>(null);
     const requestIdRef = useRef(0);
-
-    const pagesCount = Math.ceil(total / pageSize);
-
-    const searchRef = useRef(search);
-    const sortRef = useRef(sort);
+    // The handlers read the current filter and callbacks through these refs: they keep the same identity in every render
+    const filterRef = useRef<ComplexTableFilter>({ search, sort });
     const afterPageLoadRef = useRef(afterPageLoad);
     const onErrorRef = useRef(onError);
-
-    searchRef.current = search;
-    sortRef.current = sort;
-    afterPageLoadRef.current = afterPageLoad;
-    onErrorRef.current = onError;
 
     const scrollToTop = useCallback(() => {
         tableContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -156,34 +151,40 @@ export function useComplexTable({
 
     /** Loads one page and applies what it has returned; a request superseded by a newer one is ignored */
     const load = useCallback(
-        async (page: number, { search, sort }: ComplexTableFilter): Promise<void> => {
+        async (requestedPage: number, { search, sort }: ComplexTableFilter): Promise<void> => {
             const requestId = ++requestIdRef.current;
 
             setLoading(true);
             setError(undefined);
 
             try {
-                const newTotal = await loadPage({
-                    offset: (page - 1) * pageSize,
-                    limit: pageSize,
-                    search,
-                    sortBy: sort?.columnName,
-                    sortOrder: sort ? (sort.ascending ? "asc" : "desc") : undefined
-                });
+                let page = requestedPage;
 
-                if (requestId !== requestIdRef.current) {
-                    return;
+                for (;;) {
+                    const newTotal = await loadPage({
+                        offset: (page - 1) * pageSize,
+                        limit: pageSize,
+                        search,
+                        sortBy: sort?.columnName,
+                        sortOrder: sort ? (sort.ascending ? "asc" : "desc") : undefined
+                    });
+
+                    if (requestId !== requestIdRef.current) {
+                        return;
+                    }
+
+                    const lastPage = Math.max(1, Math.ceil(newTotal / pageSize));
+
+                    if (page <= lastPage) {
+                        setTotal(newTotal);
+                        setCurrentPage(page);
+                        (afterPageLoadRef.current ?? scrollToTop)();
+
+                        return;
+                    }
+
+                    page = lastPage;
                 }
-
-                const lastPage = Math.max(1, Math.ceil(newTotal / pageSize));
-
-                if (page > lastPage) {
-                    return loadRef.current(lastPage, { search, sort });
-                }
-
-                setTotal(newTotal);
-                setCurrentPage(page);
-                (afterPageLoadRef.current ?? scrollToTop)();
             } catch (reason) {
                 if (requestId !== requestIdRef.current) {
                     return;
@@ -200,53 +201,59 @@ export function useComplexTable({
         [loadPage, pageSize, scrollToTop]
     );
 
-    const currentPageRef = useRef(currentPage);
-    const pageSizeRef = useRef(pageSize);
     const loadRef = useRef(load);
 
-    currentPageRef.current = currentPage;
-    pageSizeRef.current = pageSize;
-    loadRef.current = load;
+    // Runs after every render, so an event handler always sees the values of the latest one
+    useEffect(() => {
+        filterRef.current = { search, sort };
+        afterPageLoadRef.current = afterPageLoad;
+        onErrorRef.current = onError;
+        loadRef.current = load;
+    });
 
     useEffect(() => {
-        setTotal(totalCount);
+        if (isNotNullish(outOfRangePage)) {
+            const { page, ...filter } = outOfRangePage;
 
-        const lastPage = Math.max(1, Math.ceil(totalCount / pageSizeRef.current));
-
-        if (currentPageRef.current > lastPage) {
-            setCurrentPage(lastPage);
-            loadRef.current(lastPage, { search: searchRef.current, sort: sortRef.current });
+            void loadRef.current(page, filter);
         }
-    }, [totalCount]);
+    }, [outOfRangePage]);
 
-    const onPageChange = useCallback(
-        (page: number): void => {
-            load(page, { search: searchRef.current, sort: sortRef.current });
-        },
-        [load]
-    );
+    const onPageChange = useCallback((page: number): void => {
+        void loadRef.current(page, filterRef.current);
+    }, []);
 
-    const onSearch = useCallback(
-        (query: string): void => {
-            const searchValue = query.length > 0 ? query : undefined;
+    const onSearch = useCallback((query: string): void => {
+        const searchValue = query.length > 0 ? query : undefined;
 
-            setSearch(searchValue);
-            load(1, { search: searchValue, sort: sortRef.current });
-        },
-        [load]
-    );
+        setSearch(searchValue);
+        void loadRef.current(1, { search: searchValue, sort: filterRef.current.sort });
+    }, []);
 
-    const onSortChange = useCallback(
-        (sortColumn?: SortColumn): void => {
-            setSort(sortColumn);
-            load(1, { search: searchRef.current, sort: sortColumn });
-        },
-        [load]
-    );
+    const onSortChange = useCallback((sortColumn?: SortColumn): void => {
+        setSort(sortColumn);
+        void loadRef.current(1, { search: filterRef.current.search, sort: sortColumn });
+    }, []);
 
     const onSelectionChange = useCallback((ids: Array<string>) => {
         setSelectedIds(ids);
     }, []);
+
+    // The owner has reported a new total: it replaces the one of the last loaded page,
+    // and a page that has fallen out of range is replaced with the last existing one
+    if (totalCount !== seenTotalCount) {
+        setSeenTotalCount(totalCount);
+        setTotal(totalCount);
+
+        const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
+
+        if (currentPage > lastPage) {
+            setCurrentPage(lastPage);
+            setOutOfRangePage({ page: lastPage, search, sort });
+        }
+    }
+
+    const pagesCount = Math.ceil(total / pageSize);
 
     return {
         selectedRows: selectedIds,

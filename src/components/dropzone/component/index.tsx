@@ -19,7 +19,7 @@ import InternalHint from "@bbr/components/primitives/internal/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DropzoneAcceptProps, DropzoneDragState, DropzoneIdleProps, DropzoneProps, DropzoneRejectProps } from "..";
+import { DropzoneAcceptProps, DropzoneDragState, DropzoneIdleProps, DropzoneProps, DropzoneRejectProps } from "../types";
 import DropzoneAccept from "../components/accept";
 import DropzoneIdle from "../components/idle";
 import DropzoneReject from "../components/reject";

@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import ConfirmDialog from "@bodynarf/react.components/components/confirmDialog";
 import { ElementColor } from "@bodynarf/react.components";
@@ -33,12 +33,12 @@ const ConfirmDialogExamples: FC = () => {
                     <code>cancellable</code> is <code>false</code>.
                 </p>
 
-                {result && (
+                {result ? (
                     <div className="notification is-success is-light mb-4">
                         {result}
                         <button type="button" className="delete" onClick={() => setResult("")} />
                     </div>
-                )}
+                ) : null}
 
                 {/* Default */}
                 <div className="box">

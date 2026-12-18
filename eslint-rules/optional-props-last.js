@@ -17,14 +17,14 @@ export default {
     meta: {
         type: "problem",
         docs: {
-            description: "Требует, чтобы опциональные свойства располагались после обязательных",
+            description: "Requires optional members to come after required ones and functions to come after non-functions",
             category: "Stylistic Issues",
             recommended: false
         },
         fixable: null,
         schema: [],
         messages: {
-            wrongMemberOrder: "Член '{{memberName}}' ({{currentType}}) должен располагаться {{direction}} {{expectedType}} членов"
+            wrongMemberOrder: "Member '{{memberName}}' ({{currentType}}) should come {{direction}} {{expectedType}} members"
         }
     },
 
@@ -44,17 +44,17 @@ export default {
 
             if (!isFunction && !isOptional) {
                 order = 1;
-                typeDescription = "обязательных не-функций";
+                typeDescription = "required non-function";
             } else if (!isFunction && isOptional) {
                 order = 2;
-                typeDescription = "необязательных не-функций";
+                typeDescription = "optional non-function";
             } else if (isFunction && !isOptional) {
                 order = 3;
-                typeDescription = "обязательных функций";
+                typeDescription = "required function";
             } else {
                 // isFunction && isOptional
                 order = 4;
-                typeDescription = "необязательных функций";
+                typeDescription = "optional function";
             }
 
             return { order, typeDescription, isOptional, isFunction };
@@ -179,7 +179,7 @@ export default {
                             data: {
                                 memberName,
                                 currentType: currentInfo.typeDescription,
-                                direction: "после",
+                                direction: "after",
                                 expectedType: nextInfo.typeDescription
                             }
                         });

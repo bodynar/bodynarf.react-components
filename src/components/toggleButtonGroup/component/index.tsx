@@ -8,7 +8,7 @@ import ToggleButton from "@bbr/components/toggleButton";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToggleButtonGroupItem, ToggleButtonGroupProps } from "..";
+import { ToggleButtonGroupItem, ToggleButtonGroupProps } from "../types";
 
 /** Normalize the incoming `value` / `defaultValue` into a list of selected values */
 const normalizeValue = (value?: string | string[]): string[] => {

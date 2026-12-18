@@ -1,4 +1,5 @@
-import { HorizontalPosition, ElementSize } from "@bbr/types";
+import { HorizontalPosition } from "./enums/elementPosition";
+import { ElementSize } from "./enums/elementSize";
 
 /** Icon for component  */
 export type ElementIcon = {

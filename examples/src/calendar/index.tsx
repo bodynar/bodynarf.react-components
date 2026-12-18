@@ -184,7 +184,7 @@ const CalendarExamples: FC = () => {
                     <p className="subtitle is-5">Today button</p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
                         <div>
-                            <p className="is-size-7 has-text-grey mb-2">Default label ("Today")</p>
+                            <p className="is-size-7 has-text-grey mb-2">Default label (&quot;Today&quot;)</p>
                             <CalendarDemo todayButtonConfig={{ caption: "Today" }} />
                         </div>
                         <div>
@@ -237,11 +237,11 @@ const CalendarExamples: FC = () => {
                     <p className="subtitle is-5">Initial view</p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
                         <div>
-                            <p className="is-size-7 has-text-grey mb-2">initialView="month"</p>
+                            <p className="is-size-7 has-text-grey mb-2">initialView=&quot;month&quot;</p>
                             <CalendarDemo initialView="month" />
                         </div>
                         <div>
-                            <p className="is-size-7 has-text-grey mb-2">initialView="year"</p>
+                            <p className="is-size-7 has-text-grey mb-2">initialView=&quot;year&quot;</p>
                             <CalendarDemo initialView="year" />
                         </div>
                     </div>
@@ -362,9 +362,10 @@ const CalendarExamples: FC = () => {
                         way to the month one, that one — to the days.
                     </p>
                     <p className="help mb-4">
-                        The days are buttons of a grid (<code>role="grid"</code>, a single Tab stop): the selected one is marked with{" "}
-                        <code>aria-selected</code>, today with <code>aria-current</code>.<kbd>&#8592;</kbd> / <kbd>&#8594;</kbd> move by a
-                        day, <kbd>&#8593;</kbd> /<kbd>&#8595;</kbd> by a week, <kbd>Enter</kbd> or <kbd>Space</kbd> picks the focused day.
+                        The days are buttons of a grid (<code>role=&quot;grid&quot;</code>, a single Tab stop): the selected one is marked
+                        with <code>aria-selected</code>, today with <code>aria-current</code>.<kbd>&#8592;</kbd> / <kbd>&#8594;</kbd> move
+                        by a day, <kbd>&#8593;</kbd> /<kbd>&#8595;</kbd> by a week, <kbd>Enter</kbd> or <kbd>Space</kbd> picks the focused
+                        day.
                     </p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", alignItems: "flex-start" }}>
                         <div>

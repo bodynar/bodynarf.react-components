@@ -7,7 +7,7 @@ import { mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TableOfContentsItem, TableOfContentsProps } from "..";
+import { TableOfContentsItem, TableOfContentsProps } from "../types";
 
 /** Pixels of left padding applied per {@link TableOfContentsItem.order} level. */
 const INDENT_PER_LEVEL = 16;

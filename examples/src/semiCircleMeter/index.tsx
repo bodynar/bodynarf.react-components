@@ -292,7 +292,7 @@ const SemiCircleMeterExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="storage"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;storage&quot;</code>
                                 </label>
                             </div>
                         </div>
@@ -326,8 +326,8 @@ const SemiCircleMeterExamples: FC = () => {
 
                             <p className="help">
                                 Hover the meter to see the <code>title</code>. The arc grows with the 0.4 s transition of the ring. The root
-                                carries <code>role="progressbar"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code> and{" "}
-                                <code>aria-valuemax</code>.
+                                carries <code>role=&quot;progressbar&quot;</code> with <code>aria-valuenow</code>,{" "}
+                                <code>aria-valuemin</code> and <code>aria-valuemax</code>.
                             </p>
                         </div>
                     </div>

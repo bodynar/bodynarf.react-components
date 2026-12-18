@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatButtonProps } from "..";
+import { FloatButtonProps } from "../types";
 
 /** Default corner the button is pinned to. */
 const DEFAULT_POSITION: FloatPosition = "bottom-right";

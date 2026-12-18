@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FlexboxProps } from "..";
+import { FlexboxProps } from "../types";
 
 /** Flexbox container: the items are laid out in a row or in a column with a gap between them */
 const Flexbox: FC<FlexboxProps> = ({

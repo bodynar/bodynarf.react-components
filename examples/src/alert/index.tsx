@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Alert from "@bodynarf/react.components/components/alert";
 import { ElementColor } from "@bodynarf/react.components";
@@ -75,7 +75,7 @@ const AlertExamples: FC = () => {
                         <code>closeLabel</code> (<code>Close</code> by default). <code>{"closable={false}"}</code> hides the button while
                         the handler stays with the parent.
                     </p>
-                    {persistentVisible && (
+                    {persistentVisible ? (
                         <Alert
                             color={ElementColor.Primary}
                             header="Persistent notice"
@@ -84,7 +84,7 @@ const AlertExamples: FC = () => {
                         >
                             This alert cannot be dismissed by the user: the × button is hidden.
                         </Alert>
-                    )}
+                    ) : null}
                     <div className="mb-4">
                         <button
                             type="button"
@@ -128,26 +128,26 @@ const AlertExamples: FC = () => {
                             Reset all
                         </button>
                     </div>
-                    {infoVisible && (
+                    {infoVisible ? (
                         <Alert color={ElementColor.Info} header="Info (closable)" onClose={() => setInfoVisible(false)}>
                             Dismiss this alert using the × button.
                         </Alert>
-                    )}
-                    {successVisible && (
+                    ) : null}
+                    {successVisible ? (
                         <Alert color={ElementColor.Success} header="Success (closable)" onClose={() => setSuccessVisible(false)}>
                             Your changes have been saved.
                         </Alert>
-                    )}
-                    {warningVisible && (
+                    ) : null}
+                    {warningVisible ? (
                         <Alert color={ElementColor.Warning} header="Warning (closable)" onClose={() => setWarningVisible(false)}>
                             Disk usage is above 90%.
                         </Alert>
-                    )}
-                    {dangerVisible && (
+                    ) : null}
+                    {dangerVisible ? (
                         <Alert color={ElementColor.Danger} header="Danger (closable)" onClose={() => setDangerVisible(false)}>
                             Your account has been locked. Contact support.
                         </Alert>
-                    )}
+                    ) : null}
                     {!infoVisible && !successVisible && !warningVisible && !dangerVisible && (
                         <p className="has-text-grey">All alerts dismissed.</p>
                     )}

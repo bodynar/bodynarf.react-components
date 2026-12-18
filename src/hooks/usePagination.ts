@@ -1,4 +1,4 @@
-import { DependencyList, useCallback, useEffect, useMemo, useState } from "react";
+import { DependencyList, useCallback, useMemo, useState } from "react";
 
 import { useUpdateEffect } from "./useUpdateEffect";
 
@@ -37,6 +37,7 @@ export const usePagination = <T = unknown>(
 ): [PaginationState, (data: Array<T>) => Array<T>] => {
     const [currentPage, setCurrentPage] = useState(initPage);
     const count = useMemo(() => Math.ceil(length / size), [size, length]);
+    const [seenCount, setSeenCount] = useState(count);
     const onChange = useCallback((page: number) => setCurrentPage(page), [setCurrentPage]);
 
     const paginate = useCallback(
@@ -58,9 +59,12 @@ export const usePagination = <T = unknown>(
         [currentPage, count, onChange]
     );
 
-    useEffect(() => {
-        setCurrentPage((page) => Math.min(page, Math.max(1, count)));
-    }, [count]);
+    // The data has become shorter: the page that has fallen out of range is replaced with the last existing one
+    if (count !== seenCount) {
+        setSeenCount(count);
+
+        setCurrentPage(Math.min(currentPage, Math.max(1, count)));
+    }
 
     useUpdateEffect(() => {
         setCurrentPage(1);

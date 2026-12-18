@@ -10,7 +10,7 @@ import Popover, { PopoverPosition } from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DropdownMenuItem, DropdownMenuProps } from "..";
+import { DropdownMenuItem, DropdownMenuProps } from "../types";
 
 /** Selector of the clickable items of the menu, in the DOM order */
 const itemSelector = ".bbr-dropdown-menu__item";
@@ -55,13 +55,22 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         [disabled, onToggle]
     );
 
-    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
+    const wasOpenRef = useRef(false);
+
+    // Tells the owner that the lock has closed the menu
     useEffect(() => {
-        if (disabled && visible) {
-            setVisible(false);
+        if (disabled && wasOpenRef.current) {
+            wasOpenRef.current = false;
+
             onToggle?.(false);
         }
-    }, [disabled, visible, onToggle]);
+    }, [disabled, onToggle]);
+
+    useEffect(() => {
+        if (!disabled) {
+            wasOpenRef.current = visible;
+        }
+    }, [disabled, visible]);
 
     const onItemClick = useCallback((item: DropdownMenuItem) => {
         setVisible(false);
@@ -103,6 +112,11 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
             focusItem(openingItemRef.current);
         }
     }, [visible, focusItem]);
+
+    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
+    if (disabled && visible) {
+        setVisible(false);
+    }
 
     // ArrowDown on the trigger opens the menu and brings the focus to its first item, ArrowUp — to the last one
     const onTriggerKeyDown = useCallback(

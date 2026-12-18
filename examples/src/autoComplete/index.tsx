@@ -1,4 +1,4 @@
-﻿import { FC, FormEvent, useRef, useState } from "react";
+import { FC, FormEvent, useRef, useState } from "react";
 
 import AutoComplete from "@bodynarf/react.components/components/primitives/autoComplete";
 import { AutoCompleteItem, ValidationState, ValidationStatus } from "@bodynarf/react.components";
@@ -120,11 +120,11 @@ const AutoCompleteExamples: FC = () => {
                         label={{ caption: "Country", horizontal: false }}
                         onSelect={setSelected1}
                     />
-                    {selected1 && (
+                    {selected1 ? (
                         <p className="help mt-2">
                             Selected: <strong>{selected1.label}</strong>
                         </p>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Separate value */}
@@ -134,11 +134,11 @@ const AutoCompleteExamples: FC = () => {
                         Each item has a distinct <code>value</code> (language code) separate from its displayed <code>label</code>.
                     </p>
                     <AutoComplete items={LANGS} placeholder="Search language…" onSelect={setSelected2} />
-                    {selected2 && (
+                    {selected2 ? (
                         <p className="help mt-2">
                             Value: <strong>{selected2.value}</strong>, Label: <strong>{selected2.label}</strong>
                         </p>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* maxSuggestions */}
@@ -151,7 +151,7 @@ const AutoCompleteExamples: FC = () => {
                 {/* noResultsText */}
                 <div className="box">
                     <p className="subtitle is-5">noResultsText</p>
-                    <p className="help mb-4">Shown when the query has no matches. Try typing "xyz".</p>
+                    <p className="help mb-4">Shown when the query has no matches. Try typing &quot;xyz&quot;.</p>
                     <AutoComplete items={COUNTRIES} placeholder="Search..." noResultsText="Nothing found - try a different term" />
                 </div>
 

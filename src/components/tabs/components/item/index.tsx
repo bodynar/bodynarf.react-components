@@ -5,7 +5,7 @@ import { getClassName, isNotNullish, Optional } from "@bodynarf/utils";
 import { ElementPosition } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 
-import { TabItem as Item } from "../..";
+import { TabItem as Item } from "../../types";
 
 /** Tabs panel single tab item component props type */
 export type TabItemProps = {

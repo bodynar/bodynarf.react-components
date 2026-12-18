@@ -127,10 +127,10 @@ const MaskInputExamples: FC = () => {
                     </p>
                     <MaskInput mask={PHONE_MASK} value={controlled} onValueChange={setControlled} />
                     <div className="buttons mt-2">
-                        <button className="button is-small" onClick={() => setControlled("(202) 555-0147")}>
+                        <button type="button" className="button is-small" onClick={() => setControlled("(202) 555-0147")}>
                             Set from parent
                         </button>
-                        <button className="button is-small" onClick={() => setControlled("")}>
+                        <button type="button" className="button is-small" onClick={() => setControlled("")}>
                             Clear from parent
                         </button>
                     </div>

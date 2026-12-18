@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ModalWrapperFooterProps } from "../..";
+import { ModalWrapperFooterProps } from "../../types";
 import { useModalWrapperContext } from "../../component/context";
 
 /** ModalWrapper footer section with action buttons */

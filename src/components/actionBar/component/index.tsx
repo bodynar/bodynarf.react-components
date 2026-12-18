@@ -9,7 +9,7 @@ import Button, { ButtonStyle } from "@bbr/components/button";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ActionBarPosition, ActionBarProps } from "..";
+import { ActionBarPosition, ActionBarProps } from "../types";
 
 /** Default screen edge the panel is pinned to. */
 const DEFAULT_POSITION: ActionBarPosition = "bottom";

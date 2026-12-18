@@ -10,7 +10,7 @@ import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { FloatingWindowContext, FloatingWindowSlot } from "./context";
-import { FloatingWindowProps } from "..";
+import { FloatingWindowProps } from "../types";
 import FloatingWindowBody from "../components/body";
 import FloatingWindowClose from "../components/close";
 import FloatingWindowHeader from "../components/header";

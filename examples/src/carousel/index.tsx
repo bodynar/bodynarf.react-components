@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Carousel from "@bodynarf/react.components/components/carousel";
 import { CarouselEffect } from "@bodynarf/react.components";

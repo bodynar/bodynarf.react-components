@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import TagGroup from "@bodynarf/react.components/components/tagGroup";
 import { ElementColor, ElementSize } from "@bodynarf/react.components";

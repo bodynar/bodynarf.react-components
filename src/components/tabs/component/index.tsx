@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, MouseEvent, KeyboardEvent, FC } from "react";
+import { useCallback, useState, MouseEvent, KeyboardEvent, FC } from "react";
 
 import { getClassName, isNullOrEmpty, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TabItem, TabsProps, TabsStyle } from "..";
+import { TabItem, TabsProps, TabsStyle } from "../types";
 import TabItemComponent from "../components/item";
 
 /**
@@ -86,12 +86,10 @@ const Tabs: FC<TabsProps> = ({
         [items]
     );
 
-    useEffect(() => {
-        // Items may arrive after the mount, when there was nothing to activate
-        if (isNullish(activeItem) && items.length > 0) {
-            setActiveItem(items[0]);
-        }
-    }, [activeItem, items]);
+    // Items may arrive after the mount, when there was nothing to activate
+    if (isNullish(activeItem) && items.length > 0) {
+        setActiveItem(items[0]);
+    }
 
     useUpdateEffect(() => {
         if (isNotNullish(activeItem)) {

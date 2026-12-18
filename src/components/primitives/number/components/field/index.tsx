@@ -8,7 +8,7 @@ import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClass
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { NumberProps } from "../..";
+import { NumberProps } from "../../types";
 
 /** Props of the number field: everything of {@link NumberProps} but the label, which the router renders */
 export type NumberFieldProps = Omit<NumberProps, "label"> & {

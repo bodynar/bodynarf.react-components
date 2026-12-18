@@ -11,7 +11,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ConfirmDialogProps } from "..";
+import { ConfirmDialogProps } from "../types";
 
 /** Confirmation dialog — a focused modal asking the user to confirm or cancel an action */
 const ConfirmDialog: FC<ConfirmDialogProps> = ({

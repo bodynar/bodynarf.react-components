@@ -134,7 +134,7 @@ const BurgerExamples: FC = () => {
                             <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
-                                    (<code>data</code>): <code>data-demo="navigation"</code>
+                                    (<code>data</code>): <code>data-demo=&quot;navigation&quot;</code>
                                 </label>
                             </div>
                         </div>

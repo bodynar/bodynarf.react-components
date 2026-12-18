@@ -7,7 +7,7 @@ import { ElementPosition } from "@bbr/types";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { NotificationContainerProps } from "..";
+import { NotificationContainerProps } from "../types";
 
 import { NotificationContext } from "./context";
 import { NotificationProvider } from "./provider";

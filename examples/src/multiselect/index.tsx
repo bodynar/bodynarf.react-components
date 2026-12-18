@@ -211,7 +211,7 @@ const MultiselectExamples: FC = () => {
                     />
                     <p className="help mt-2">
                         Value: <strong>{controlledSelection.join(", ") || "none"}</strong>
-                        <button className="button is-small ml-2" onClick={() => setControlledSelection(["2", "4"])}>
+                        <button type="button" className="button is-small ml-2" onClick={() => setControlledSelection(["2", "4"])}>
                             Set [&quot;2&quot;, &quot;4&quot;] from outside
                         </button>
                     </p>

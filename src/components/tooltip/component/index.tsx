@@ -20,7 +20,7 @@ import {
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TooltipAnimation, TooltipCloseOn, TooltipPosition, TooltipProps } from "..";
+import { TooltipAnimation, TooltipCloseOn, TooltipPosition, TooltipProps } from "../types";
 import TooltipContent from "../components/content";
 import TooltipHint from "../components/hint";
 import { TooltipContext, TooltipContextValue } from "./context";
@@ -142,17 +142,11 @@ const Tooltip: FC<TooltipProps> = ({
     const boxContextValue = useMemo<TooltipContextValue>(() => ({ ...contextValue, isInBox: true }), [contextValue]);
 
     // A hint found among the children is rendered inside the box; a wrapped one gets there through the context
-    let hintSlot: ReactNode = null;
+    const isHintSlot = (child: ReactNode): boolean => isValidElement(child) && child.type === TooltipHint;
 
-    const wrapperChildren = Children.map(children, (child) => {
-        if (isValidElement(child) && child.type === TooltipHint) {
-            hintSlot = child;
+    const hintSlot: ReactNode = Children.toArray(children).find(isHintSlot) ?? null;
 
-            return null;
-        }
-
-        return child;
-    });
+    const wrapperChildren = Children.map(children, (child) => (isHintSlot(child) ? null : child));
 
     const dataAttributes = mapDataAttributes(data);
 

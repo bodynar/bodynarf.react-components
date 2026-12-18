@@ -4,7 +4,7 @@ import { ActionFn, getClassName, isNullish } from "@bodynarf/utils";
 
 import Button from "@bbr/components/button";
 
-import { PaginatorProps } from "../..";
+import { PaginatorProps } from "../../types";
 
 /** Props for {@link PaginatorNextButtons} */
 export type PaginatorNextButtonsProps = Pick<PaginatorProps, "nextButtonsConfig" | "size" | "rounded"> & {

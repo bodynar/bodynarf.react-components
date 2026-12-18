@@ -8,11 +8,12 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AlertProps } from "..";
+import { AlertProps } from "../types";
 
 /** Persistent inline notification block based on Bulma `.message` */
 const Alert: FC<AlertProps> = ({
     children,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Info,
     style,
     header,

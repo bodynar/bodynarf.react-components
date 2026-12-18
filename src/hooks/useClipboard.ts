@@ -42,16 +42,15 @@ export const useClipboard = (resetDelay = 2000): UseClipboardResult => {
     useEffect(() => clearTimer, [clearTimer]);
 
     const copy = useCallback(
-        async (text: string): Promise<void> => {
-            try {
-                await navigator.clipboard.writeText(text);
-
-                clearTimer();
-                setCopied(true);
-                timerRef.current = setTimeout(reset, resetDelay);
-            } catch {
-                reset();
-            }
+        (text: string): void => {
+            navigator.clipboard
+                .writeText(text)
+                .then(() => {
+                    clearTimer();
+                    setCopied(true);
+                    timerRef.current = setTimeout(reset, resetDelay);
+                })
+                .catch(() => reset());
         },
         [clearTimer, reset, resetDelay]
     );

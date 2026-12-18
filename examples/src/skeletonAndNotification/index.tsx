@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Skeleton from "@bodynarf/react.components/components/skeleton";
 import NotificationContainer from "@bodynarf/react.components/components/notification";
@@ -70,7 +70,7 @@ const SkeletonAndNotificationExamples: FC = () => {
                         <Skeleton.Text lines={3} />
                     </div>
                     <div>
-                        <p className="help mb-1">5 lines, lastLineWidth="40%"</p>
+                        <p className="help mb-1">5 lines, lastLineWidth=&quot;40%&quot;</p>
                         <Skeleton.Text lines={5} lastLineWidth="40%" />
                     </div>
                 </div>
@@ -186,9 +186,9 @@ const SkeletonAndNotificationExamples: FC = () => {
                     <p className="subtitle is-5">Notification container</p>
                     <p className="help mb-4">
                         Colored buttons push a toast. Auto-close is 4 s. The persistent one (last button) has no auto-close and must be
-                        dismissed manually. The container is a single live region (<code>aria-live="polite"</code>): a new notification is
-                        announced when it appears. The × button of an entry is named by <code>dismissLabel</code> of the item,{" "}
-                        <code>Dismiss</code> by default.
+                        dismissed manually. The container is a single live region (<code>aria-live=&quot;polite&quot;</code>): a new
+                        notification is announced when it appears. The × button of an entry is named by <code>dismissLabel</code> of the
+                        item, <code>Dismiss</code> by default.
                     </p>
 
                     {/* Position selector */}

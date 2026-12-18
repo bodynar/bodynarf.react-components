@@ -47,8 +47,8 @@ const ToggleButtonGroupExamples: FC = () => {
 
                 <p className="block help">
                     Group of attached toggle buttons.
-                    <code> mode="single" </code> gives radio behavior (one active button),
-                    <code> mode="multiple" </code> gives checkbox behavior (independent toggles).
+                    <code> mode=&quot;single&quot; </code> gives radio behavior (one active button),
+                    <code> mode=&quot;multiple&quot; </code> gives checkbox behavior (independent toggles).
                 </p>
 
                 {/* Single mode */}
@@ -80,7 +80,7 @@ const ToggleButtonGroupExamples: FC = () => {
                         deselectable
                     />
                     <p className="help mt-2">
-                        Works only in <code>mode="single"</code>: a repeated click on the active button deselects it and{" "}
+                        Works only in <code>mode=&quot;single&quot;</code>: a repeated click on the active button deselects it and{" "}
                         <code>onChange</code> receives an empty string, like an empty array in the multiple mode.
                     </p>
 
@@ -108,9 +108,9 @@ const ToggleButtonGroupExamples: FC = () => {
                     <p className="subtitle is-5">Keyboard navigation</p>
                     <p className="help">
                         The group is a single stop in the Tab order. Focus a group and use the arrow keys,
-                        <code>Home</code> and <code>End</code>: disabled buttons are skipped. In <code>mode="single"</code> the button the
-                        focus has moved to gets selected, in <code>mode="multiple"</code> only the focus moves — press Space or Enter to
-                        toggle.
+                        <code>Home</code> and <code>End</code>: disabled buttons are skipped. In <code>mode=&quot;single&quot;</code> the
+                        button the focus has moved to gets selected, in <code>mode=&quot;multiple&quot;</code> only the focus moves — press
+                        Space or Enter to toggle.
                     </p>
 
                     <ToggleButtonGroup

@@ -255,8 +255,9 @@ const ComplexTableExamples: FC = () => {
                     <p className="subtitle is-5">Search by Button</p>
                     <p className="help mb-3">
                         Typing sends nothing, and every click on the button searches at once with the text in the field.
-                        <code>debounceTime</code> is set to {SEARCH_DEBOUNCE_MS} ms here: it works with <code>searchType: "byTyping"</code>{" "}
-                        only. Last query sent: <strong>{buttonQuery}</strong>, requests: <strong>{buttonRequests}</strong>
+                        <code>debounceTime</code> is set to {SEARCH_DEBOUNCE_MS} ms here: it works with{" "}
+                        <code>searchType: &quot;byTyping&quot;</code> only. Last query sent: <strong>{buttonQuery}</strong>, requests:{" "}
+                        <strong>{buttonRequests}</strong>
                     </p>
 
                     <ComplexTable

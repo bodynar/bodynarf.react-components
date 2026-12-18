@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToggleButtonContentRequirement, ToggleButtonProps } from "..";
+import { ToggleButtonContentRequirement, ToggleButtonProps } from "../types";
 
 /**
  * ToggleButton view: requires `caption` or `icon`, an empty one renders nothing.

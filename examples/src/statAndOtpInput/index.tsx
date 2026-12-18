@@ -1,4 +1,4 @@
-﻿import { FC, FormEvent, ReactNode, useRef, useState } from "react";
+import { FC, FormEvent, ReactNode, useRef, useState } from "react";
 
 import Stat, { StatProps, StatWrapper } from "@bodynarf/react.components/components/stat";
 import Icon from "@bodynarf/react.components/components/icon";
@@ -358,7 +358,7 @@ const StatAndOtpInputExamples: FC = () => {
                             </div>
                             <p className="help">
                                 A placeholder is shown in place of the value. The label and the icon stay, the root carries{" "}
-                                <code>aria-busy="true"</code>.
+                                <code>aria-busy=&quot;true&quot;</code>.
                             </p>
                         </div>
 
@@ -394,7 +394,7 @@ const StatAndOtpInputExamples: FC = () => {
                         {WRAPPERS.slice(1).map((option) => (
                             <div key={option.label} className="column">
                                 <p className="help mb-1">
-                                    <code>wrapper="{option.label}"</code>
+                                    <code>wrapper=&quot;{option.label}&quot;</code>
                                 </p>
 
                                 <Frame>

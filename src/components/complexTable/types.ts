@@ -1,6 +1,10 @@
 import { FC, Ref } from "react";
 
-import { IconProps, PaginatorProps, SearchProps, SortColumn, SplitButtonProps, TableProps, TableSelectionCellProps } from "@bbr/components";
+import { IconProps } from "@bbr/components/icon";
+import { PaginatorProps } from "@bbr/components/paginator";
+import { SearchProps } from "@bbr/components/search";
+import { SortColumn, TableProps, TableSelectionCellProps } from "@bbr/components/table";
+import { SplitButtonProps } from "@bbr/components/splitButton";
 import { ButtonProps } from "@bbr/components/button";
 import { BaseElementProps } from "@bbr/types";
 

@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { ElementSize } from "@bbr/types";
 import { getSizeClassName, getStyleClassName } from "@bbr/utils";
 
-import { ColorPickerProps } from "../..";
+import { ColorPickerProps } from "../../types";
 import ColorPickerControl from "../picker";
 
 /** Props of the color picker field: everything of {@link ColorPickerProps} but the label, which the router renders */

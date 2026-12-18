@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DataListProps } from "..";
+import { DataListProps } from "../types";
 
 /** List of «label — value» pairs */
 const DataList: FC<DataListProps> = ({

@@ -1,4 +1,4 @@
-﻿import { FC, useRef, useState } from "react";
+import { FC, useRef, useState } from "react";
 
 import ImageViewer from "@bodynarf/react.components/components/imageViewer";
 import Menu from "@bodynarf/react.components/components/menu";
@@ -102,7 +102,7 @@ const ImageViewerAndMenuExamples: FC = () => {
                     <div className="is-flex" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
                         {gallery.map((img, idx) => (
                             <button
-                                key={idx}
+                                key={img.src}
                                 type="button"
                                 style={{ padding: 0, border: 0, background: "none", cursor: "pointer", borderRadius: 4 }}
                                 onClick={() => {
@@ -147,8 +147,8 @@ const ImageViewerAndMenuExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Navigation menu with sections</p>
                     <p className="help mb-4">
-                        Controlled via <code>activeItemId</code> / <code>onItemClick</code>. "Billing" is disabled. The active item reports
-                        itself with <code>aria-current="page"</code>.
+                        Controlled via <code>activeItemId</code> / <code>onItemClick</code>. &quot;Billing&quot; is disabled. The active
+                        item reports itself with <code>aria-current=&quot;page&quot;</code>.
                     </p>
                     <div className="columns">
                         <div className="column is-narrow" style={{ minWidth: 220 }}>

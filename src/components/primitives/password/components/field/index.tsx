@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { PasswordProps } from "../..";
+import { PasswordProps } from "../../types";
 
 /** Props of the password field: everything of {@link PasswordProps} but the label, which the router renders */
 export type PasswordFieldProps = Omit<PasswordProps, "label"> & {

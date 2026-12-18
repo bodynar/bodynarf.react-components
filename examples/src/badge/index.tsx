@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Badge from "@bodynarf/react.components/components/badge";
 import { ElementColor } from "@bodynarf/react.components";
@@ -54,7 +54,7 @@ const BadgeExamples: FC = () => {
                 {/* Dot badge */}
                 <div className="box">
                     <p className="subtitle is-5">Dot badge</p>
-                    <p className="help mb-4">Small dot with no text — useful as a "has new" signal.</p>
+                    <p className="help mb-4">Small dot with no text — useful as a &quot;has new&quot; signal.</p>
                     <div className="is-flex" style={{ gap: "2rem", flexWrap: "wrap" }}>
                         <Badge dot>
                             <button type="button" className="button is-light">

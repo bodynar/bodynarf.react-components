@@ -21,7 +21,7 @@ const BreadcrumbsExamples: FC = () => (
             <h1 className="title is-3">Breadcrumbs</h1>
 
             <p className="block help">
-                The last item is the current page: it reports itself with <code>aria-current="page"</code>.
+                The last item is the current page: it reports itself with <code>aria-current=&quot;page&quot;</code>.
             </p>
 
             {/* Basic */}
@@ -53,8 +53,8 @@ const BreadcrumbsExamples: FC = () => (
                 <p className="subtitle is-5">Custom Element Generator</p>
                 <p className="help mb-2">
                     <code>elementGenerator</code> renders every breadcrumb and receives whether it is the current page: here the current one
-                    is plain text. <code>ariaLabel</code> names the <code>&lt;nav&gt;</code> landmark, <code>"Breadcrumbs"</code> by
-                    default.
+                    is plain text. <code>ariaLabel</code> names the <code>&lt;nav&gt;</code> landmark, <code>&quot;Breadcrumbs&quot;</code>{" "}
+                    by default.
                 </p>
                 <Breadcrumbs
                     ariaLabel="Catalog"

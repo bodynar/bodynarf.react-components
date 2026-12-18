@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SidePanelBodyProps } from "../..";
+import { SidePanelBodyProps } from "../../types";
 
 /** SidePanel scrollable body */
 const SidePanelBody: FC<SidePanelBodyProps> = ({ children, className, title, data }) => {

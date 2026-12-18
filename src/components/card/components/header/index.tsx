@@ -4,7 +4,7 @@ import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { getClickableElementProps, INTERACTIVE_CONTENT_SELECTOR, mapDataAttributes } from "@bbr/utils";
 
-import { CardHeaderProps } from "../..";
+import { CardHeaderProps } from "../../types";
 import { CardCollapseApiContext, CardCollapseStateContext } from "../../component/context";
 
 /** Card header section */

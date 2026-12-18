@@ -2,7 +2,9 @@
 import { FC, ReactElement, useCallback, useEffect, useMemo, useRef } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
-import { Paginator, SortColumn, Spinner, Table, TableHeading } from "@bbr/components";
+import Paginator from "@bbr/components/paginator";
+import Table, { SortColumn, TableHeading } from "@bbr/components/table";
+import Spinner from "@bbr/components/spinner";
 import { ElementColor, ElementSize } from "@bbr/types";
 
 import "../../../styles/tokens.scss";

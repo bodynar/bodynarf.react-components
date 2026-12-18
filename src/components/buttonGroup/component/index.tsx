@@ -8,7 +8,7 @@ import Button from "@bbr/components/button";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonGroupProps } from "..";
+import { ButtonGroupProps } from "../types";
 
 /** Group of attached buttons sharing a single style. */
 const ButtonGroup: FC<ButtonGroupProps> = ({

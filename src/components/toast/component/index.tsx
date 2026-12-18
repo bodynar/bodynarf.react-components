@@ -9,13 +9,14 @@ import { useTimeout } from "@bbr/hooks";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToastProps } from "..";
+import { ToastProps } from "../types";
 import ToastNotification from "../components/notification";
 import ToastFixedContainer from "../components/fixedContainer";
 
 /** Toast / Notification component */
 const Toast: FC<ToastProps> = ({
     children,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Default,
     style,
     closable = true,

@@ -5,7 +5,7 @@ import { getClassName } from "@bodynarf/utils";
 import { ElementSize } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonButtonProps } from "../..";
+import { SkeletonButtonProps } from "../../types";
 
 const sizeToButtonWidth: Map<ElementSize, string> = new Map([
     [ElementSize.Small, "4rem"],

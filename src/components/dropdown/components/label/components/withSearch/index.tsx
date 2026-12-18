@@ -5,7 +5,7 @@ import { getClassName, isNotNullish, isNullOrEmpty } from "@bodynarf/utils";
 import { ElementSize } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 
-import { DropdownLabelProps } from "../../component";
+import { DropdownLabelProps } from "../../types";
 
 import "../../../../../../styles/tokens.scss";
 import "./style.scss";

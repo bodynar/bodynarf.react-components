@@ -4,7 +4,7 @@ import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { CardFooterProps } from "../..";
+import { CardFooterProps } from "../../types";
 
 /** Card footer section */
 const CardFooter: FC<CardFooterProps> = ({ children, className, title, data }) => {

@@ -6,7 +6,7 @@ import { mapDataAttributes } from "@bbr/utils";
 
 import Icon from "@bbr/components/icon";
 
-import { ListItemProps } from "../..";
+import { ListItemProps } from "../../types";
 import { useListContext } from "../../component/context";
 
 /** Single item of the List */

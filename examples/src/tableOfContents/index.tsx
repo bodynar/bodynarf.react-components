@@ -27,8 +27,8 @@ const TableOfContentsExamples: FC = () => (
 
             <p className="block help">
                 Scroll the content — the active entry is highlighted via <code>IntersectionObserver</code>
-                and reports itself with <code>aria-current="location"</code>. Click an entry to smooth-scroll to it. <code>title</code> is
-                also the name of the <code>&lt;nav&gt;</code> landmark.
+                and reports itself with <code>aria-current=&quot;location&quot;</code>. Click an entry to smooth-scroll to it.{" "}
+                <code>title</code> is also the name of the <code>&lt;nav&gt;</code> landmark.
                 <code>order</code> controls the indent.
             </p>
 

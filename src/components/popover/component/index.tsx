@@ -34,7 +34,7 @@ import {
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { PopoverPosition, PopoverProps, PopoverTriggerType } from "..";
+import { PopoverPosition, PopoverProps, PopoverTriggerType } from "../types";
 import { PopoverContent, PopoverTrigger } from "../components";
 import { PopoverContext, PopoverContextValue } from "./context";
 import { focusTrigger } from "./focus";
@@ -268,17 +268,11 @@ const Popover: FC<PopoverProps> & {
 
     // A content slot found among the children is rendered by the popover inside its panel;
     // a wrapped one gets there through the context
-    let contentSlot: ReactNode = null;
+    const isContentSlot = (child: ReactNode): boolean => isValidElement(child) && child.type === PopoverContent;
 
-    const wrapperChildren = Children.map(children, (child) => {
-        if (isValidElement(child) && child.type === PopoverContent) {
-            contentSlot = child;
+    const contentSlot: ReactNode = Children.toArray(children).find(isContentSlot) ?? null;
 
-            return null;
-        }
-
-        return child;
-    });
+    const wrapperChildren = Children.map(children, (child) => (isContentSlot(child) ? null : child));
 
     const dataAttributes = mapDataAttributes(data);
 

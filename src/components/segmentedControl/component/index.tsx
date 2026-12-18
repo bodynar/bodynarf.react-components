@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SegmentedControlProps } from "..";
+import { SegmentedControlProps } from "../types";
 
 /** Selector of a segment: the element the roving tabindex lives on */
 const SEGMENT_SELECTOR = ".bbr-segmented-control__btn";
@@ -23,6 +23,7 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
     options,
     value,
     onChange,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     size = ElementSize.Normal,
@@ -111,6 +112,7 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
                     key={option.value}
 
                     size={size}
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
                     color={color}
                     style={style}
                     index={index}
@@ -150,6 +152,7 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
     disabled,
     index,
     tabStopIndex,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     size = ElementSize.Normal

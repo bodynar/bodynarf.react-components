@@ -9,7 +9,7 @@ import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/ut
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatingPanelProps } from "..";
+import { FloatingPanelProps } from "../types";
 
 /** A viewport side the panel is pinned to and its distance in px; without the distance the default one is used */
 interface PinnedSide {

@@ -6,7 +6,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 import { getClickableElementProps, mapDataAttributes } from "@bbr/utils";
 import { getTabbableElements, useIsomorphicLayoutEffect } from "@bbr/hooks";
 
-import { PopoverContentProps, PopoverTriggerProps, PopoverTriggerRender } from "../..";
+import { PopoverContentProps, PopoverTriggerProps, PopoverTriggerRender } from "../types";
 import { PopoverContext, PopoverTriggerAttributes } from "../component/context";
 import { isFocusableElement } from "../component/focus";
 

@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { MenuItemConfig, MenuProps } from "..";
+import { MenuItemConfig, MenuProps } from "../types";
 
 /** Vertical navigation menu based on Bulma `.menu` */
 const Menu: FC<MenuProps> = ({

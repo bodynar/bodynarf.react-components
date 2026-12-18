@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
-import { SearchProps } from "..";
+import { SearchProps } from "../types";
 
 /** Search component. `ref` points at the `<input>` element */
 const Search = forwardRef<HTMLInputElement, SearchProps>(

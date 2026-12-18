@@ -1,4 +1,4 @@
-﻿import { FC, useState } from "react";
+import { FC, useState } from "react";
 
 import Spinner from "@bodynarf/react.components/components/spinner";
 import EmptyState from "@bodynarf/react.components/components/emptyState";

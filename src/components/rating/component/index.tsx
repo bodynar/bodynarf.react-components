@@ -8,7 +8,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { RatingProps } from "..";
+import { RatingProps } from "../types";
 
 /**
  * Star rating component.

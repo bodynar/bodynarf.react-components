@@ -104,10 +104,10 @@ const IconExamples: FC = () => (
             <div className="box">
                 <p className="subtitle is-5">Clickable</p>
                 <p className="help mb-3">
-                    An icon with <code>onClick</code> is a real <code>&lt;button type="button"&gt;</code> with the <code>is-clickable</code>{" "}
-                    class: Tab to it, then Enter or Space; the focus ring marks the keyboard focus. It needs a name — <code>ariaLabel</code>
-                    , or <code>title</code> when the first is not set. <code>ariaHidden</code> is not applied to it: a control is never
-                    hidden.
+                    An icon with <code>onClick</code> is a real <code>&lt;button type=&quot;button&quot;&gt;</code> with the{" "}
+                    <code>is-clickable</code> class: Tab to it, then Enter or Space; the focus ring marks the keyboard focus. It needs a
+                    name — <code>ariaLabel</code>, or <code>title</code> when the first is not set. <code>ariaHidden</code> is not applied
+                    to it: a control is never hidden.
                 </p>
                 <div className="is-flex" style={{ gap: "16px" }}>
                     <Icon name="pencil" ariaLabel="Edit" onClick={() => alert("Edit clicked")} />

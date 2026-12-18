@@ -8,7 +8,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SpaceProps, SpaceSize } from "..";
+import { SpaceProps, SpaceSize } from "../types";
 
 /** The named sizes: each one is its own `--bbr-space-<name>` token */
 const NAMED_SIZES: Array<string> = Object.values(ElementSize);

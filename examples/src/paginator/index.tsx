@@ -26,8 +26,8 @@ const PaginatorExamples: FC = () => {
                     <p className="help mt-2">
                         Current page: <strong>{page1}</strong>. Each page number is a real <code>&lt;button&gt;</code>: it takes the focus
                         by <code>Tab</code> and is activated by <code>Enter</code> or <code>Space</code>. The current page reports itself
-                        with <code>aria-current="page"</code>; <code>ariaLabel</code> names the <code>&lt;nav&gt;</code> landmark,{" "}
-                        <code>"Pagination"</code> by default.
+                        with <code>aria-current=&quot;page&quot;</code>; <code>ariaLabel</code> names the <code>&lt;nav&gt;</code> landmark,{" "}
+                        <code>&quot;Pagination&quot;</code> by default.
                     </p>
                 </div>
 

@@ -4,7 +4,7 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { getElementColorClassName } from "@bbr/utils";
 import { CENTER, CIRCUMFERENCE, RADIUS, getMeterRatio, getRingSectionArcs } from "../../arc";
-import { CircularMeterProps } from "../..";
+import { CircularMeterProps } from "../../types";
 
 /** CircularMeterSections sub-component props */
 type CircularMeterSectionsProps = Required<

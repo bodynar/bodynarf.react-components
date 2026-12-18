@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { TextProps } from "..";
+import { TextProps } from "../types";
 import TextField from "../components/field";
 
 /** Textual input component. `ref` points at the `<input>` element */

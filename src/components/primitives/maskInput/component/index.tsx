@@ -10,7 +10,7 @@ import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import Icon from "@bbr/components/icon";
 
-import { MaskInputProps } from "..";
+import { MaskInputProps } from "../types";
 import { useMaskInput } from "./useMaskInput";
 
 import "../../../../styles/tokens.scss";

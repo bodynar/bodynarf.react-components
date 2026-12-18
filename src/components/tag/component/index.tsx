@@ -6,7 +6,7 @@ import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
-import { TagIconProps, TagProps, TagTextProps } from "..";
+import { TagIconProps, TagProps, TagTextProps } from "../types";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -17,6 +17,7 @@ const Tag: FC<TagProps> = ({
     style = ElementColor.Default,
     rounded = false,
     light = false,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     lightColor = false,
     outlined = false,
     customColor,

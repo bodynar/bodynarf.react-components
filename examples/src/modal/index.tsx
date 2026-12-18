@@ -35,7 +35,7 @@ const ModalExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Basic (title + actions)</p>
                     <Button style={ButtonStyle.Primary} caption="Open basic modal" onClick={() => setBasic(true)} />
-                    {basic && (
+                    {basic ? (
                         <Modal
                             title="Basic Modal"
                             onCloseClick={() => setBasic(false)}
@@ -46,7 +46,7 @@ const ModalExamples: FC = () => {
                         >
                             <p>This is the modal body content. You can put any React nodes here.</p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* With footer compound */}
@@ -56,7 +56,7 @@ const ModalExamples: FC = () => {
                         The header names the dialog. The × button of the modal is rendered at the end of <code>Modal.Header</code>.
                     </p>
                     <Button style={ButtonStyle.Info} caption="Open compound modal" onClick={() => setCompound(true)} />
-                    {compound && (
+                    {compound ? (
                         <Modal onCloseClick={() => setCompound(false)}>
                             <Modal.Header>
                                 <strong>Custom Header</strong>
@@ -74,7 +74,7 @@ const ModalExamples: FC = () => {
                                 <Button style={ButtonStyle.Default} caption="Dismiss" onClick={() => setCompound(false)} />
                             </Modal.Footer>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Slots next to content typed without a wrapper: the content is shown in the body */}
@@ -89,7 +89,7 @@ const ModalExamples: FC = () => {
                         <Button style={ButtonStyle.Info} caption="Without Modal.Body" onClick={() => setFreeContent(true)} />
                         <Button style={ButtonStyle.Info} caption="Next to Modal.Body" onClick={() => setFreeWithBody(true)} />
                     </div>
-                    {freeContent && (
+                    {freeContent ? (
                         <Modal onCloseClick={() => setFreeContent(false)}>
                             <Modal.Header>
                                 <strong>No Modal.Body here</strong>
@@ -102,8 +102,8 @@ const ModalExamples: FC = () => {
                                 <Button style={ButtonStyle.Default} caption="Close" onClick={() => setFreeContent(false)} />
                             </Modal.Footer>
                         </Modal>
-                    )}
-                    {freeWithBody && (
+                    ) : null}
+                    {freeWithBody ? (
                         <Modal onCloseClick={() => setFreeWithBody(false)}>
                             <Modal.Header>
                                 <strong>Content next to Modal.Body</strong>
@@ -121,7 +121,7 @@ const ModalExamples: FC = () => {
                                 <Button style={ButtonStyle.Default} caption="Close" onClick={() => setFreeWithBody(false)} />
                             </Modal.Footer>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Enter key: onEnterPress stands back for fields and buttons */}
@@ -140,7 +140,7 @@ const ModalExamples: FC = () => {
                             setEnterKey(true);
                         }}
                     />
-                    {enterKey && (
+                    {enterKey ? (
                         <Modal
                             title="Press Enter"
                             onCloseClick={() => setEnterKey(false)}
@@ -169,7 +169,7 @@ const ModalExamples: FC = () => {
                             </div>
                             <p className="help">Press Enter on the dialog itself, outside the field and the button, to call the handler.</p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Sizes */}
@@ -180,7 +180,7 @@ const ModalExamples: FC = () => {
                         <Button style={ButtonStyle.Default} caption="Medium" onClick={() => setMedium(true)} />
                         <Button style={ButtonStyle.Default} caption="Large" onClick={() => setLarge(true)} />
                     </div>
-                    {small && (
+                    {small ? (
                         <Modal
                             title="Small Modal"
                             size={ElementSize.Small}
@@ -189,8 +189,8 @@ const ModalExamples: FC = () => {
                         >
                             <p>A small-sized modal dialog.</p>
                         </Modal>
-                    )}
-                    {medium && (
+                    ) : null}
+                    {medium ? (
                         <Modal
                             title="Medium Modal"
                             size={ElementSize.Medium}
@@ -199,8 +199,8 @@ const ModalExamples: FC = () => {
                         >
                             <p>A medium-sized modal dialog.</p>
                         </Modal>
-                    )}
-                    {large && (
+                    ) : null}
+                    {large ? (
                         <Modal
                             title="Large Modal"
                             size={ElementSize.Large}
@@ -209,7 +209,7 @@ const ModalExamples: FC = () => {
                         >
                             <p>A large-sized modal dialog.</p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Close on backdrop */}
@@ -219,7 +219,7 @@ const ModalExamples: FC = () => {
                         The backdrop is exposed as a button for assistive technologies as well, named by <code>closeLabel</code>.
                     </p>
                     <Button style={ButtonStyle.Warning} caption="Open (click backdrop to close)" onClick={() => setBgClose(true)} />
-                    {bgClose && (
+                    {bgClose ? (
                         <Modal
                             title="Click outside to close"
                             closeOnBackgroundClick
@@ -228,14 +228,14 @@ const ModalExamples: FC = () => {
                         >
                             <p>Click the dark backdrop area to close this modal.</p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Close button hidden */}
                 <div className="box">
                     <p className="subtitle is-5">No Close Button</p>
                     <Button style={ButtonStyle.Danger} caption="Open (no X button)" onClick={() => setNoClose(true)} />
-                    {noClose && (
+                    {noClose ? (
                         <Modal
                             title="No close button"
                             showCloseButton={false}
@@ -244,14 +244,14 @@ const ModalExamples: FC = () => {
                         >
                             <p>This modal hides the default X close button. Use the action button below to close.</p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* With footer only */}
                 <div className="box">
                     <p className="subtitle is-5">Form in Modal</p>
                     <Button style={ButtonStyle.Success} caption="Open form modal" onClick={() => setWithFooter(true)} />
-                    {withFooter && (
+                    {withFooter ? (
                         <Modal
                             title="Edit User"
                             onCloseClick={() => setWithFooter(false)}
@@ -273,7 +273,7 @@ const ModalExamples: FC = () => {
                                 </div>
                             </div>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
 
                 {/* Without a title: the dialog is named by ariaLabel */}
@@ -285,7 +285,7 @@ const ModalExamples: FC = () => {
                         <code>closeLabel</code>, <code>maximizeLabel</code> and <code>restoreLabel</code>.
                     </p>
                     <Button style={ButtonStyle.Primary} caption="Open untitled modal" onClick={() => setUntitled(true)} />
-                    {untitled && (
+                    {untitled ? (
                         <Modal
                             ariaLabel="Keyboard shortcuts"
                             showMaximizeButton
@@ -296,7 +296,7 @@ const ModalExamples: FC = () => {
                                 <kbd>Ctrl+S</kbd> saves, <kbd>Ctrl+Z</kbd> undoes.
                             </p>
                         </Modal>
-                    )}
+                    ) : null}
                 </div>
             </div>
         </section>

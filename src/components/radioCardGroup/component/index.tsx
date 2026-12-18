@@ -18,7 +18,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { RadioCardGroupProps } from "..";
+import { RadioCardGroupProps } from "../types";
 
 /**
  * RadioCardGroup — single selection from a set of card-like options.

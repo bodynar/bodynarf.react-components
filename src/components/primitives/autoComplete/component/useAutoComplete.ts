@@ -4,7 +4,7 @@ import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
 import { useControllableState, useDebounce, useEventListener, useElementRef, ElementRef } from "@bbr/hooks";
 
-import { AutoCompleteItem, AutoCompleteProps } from "..";
+import { AutoCompleteItem, AutoCompleteProps } from "../types";
 
 /** Search request created by the input change handler and executed after the debounce delay */
 type SearchRequest = {
@@ -182,6 +182,9 @@ export const useAutoComplete = ({
 
                 setSuggestions(results.slice(0, max));
                 setIsOpen(true);
+            })
+            .catch(() => {
+                // A failed search shows no suggestions; the searching state is cleared below
             })
             .finally(() => {
                 if (currentSearchNumber === searchNumber.current) {
