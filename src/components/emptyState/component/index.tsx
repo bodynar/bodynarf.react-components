@@ -23,25 +23,17 @@ const EmptyState: FC<EmptyStateProps> = ({
     children,
     compact = false,
 
-    className, title: elTitle, data,
+    className,
+    title: elTitle,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-empty-state",
-        compact ? "bbr-empty-state--compact" : "",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-empty-state", compact ? "bbr-empty-state--compact" : "", className]);
 
-    const iconClassName = getClassName([
-        "bbr-empty-state__icon",
-        getElementColorClassName(style ?? color),
-    ]);
+    const iconClassName = getClassName(["bbr-empty-state__icon", getElementColorClassName(style ?? color)]);
 
-    const titleClassName = getClassName([
-        "bbr-empty-state__title",
-        getElementColorClassName(style ?? color),
-    ]);
+    const titleClassName = getClassName(["bbr-empty-state__title", getElementColorClassName(style ?? color)]);
 
     return (
         <div
@@ -50,20 +42,11 @@ const EmptyState: FC<EmptyStateProps> = ({
             title={elTitle}
             className={elClassName}
         >
-            <Icon
-                name={icon}
-                className={iconClassName}
-            />
+            <Icon name={icon} className={iconClassName} />
 
-            <p className={titleClassName}>
-                {title}
-            </p>
+            <p className={titleClassName}>{title}</p>
 
-            {isNotNullish(description) && (
-                <p className="bbr-empty-state__description">
-                    {description}
-                </p>
-            )}
+            {isNotNullish(description) && <p className="bbr-empty-state__description">{description}</p>}
 
             {isNotNullish(action) && (
                 <div className="bbr-empty-state__action">
@@ -71,11 +54,7 @@ const EmptyState: FC<EmptyStateProps> = ({
                 </div>
             )}
 
-            {isNotNullish(children) && (
-                <div className="bbr-empty-state__action">
-                    {children}
-                </div>
-            )}
+            {isNotNullish(children) && <div className="bbr-empty-state__action">{children}</div>}
         </div>
     );
 };

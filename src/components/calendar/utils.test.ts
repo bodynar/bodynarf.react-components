@@ -6,7 +6,7 @@ const today = new Date(2026, 0, 10);
 
 const addOneDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 
-const dayNumbers = (cells: DayCell[]): number[] => cells.map(cell => cell.date.getDate());
+const dayNumbers = (cells: DayCell[]): number[] => cells.map((cell) => cell.date.getDate());
 
 describe("buildDayCells", () => {
     const displayDate = new Date(2026, 4, 15);
@@ -55,7 +55,7 @@ describe("buildDayCells", () => {
                     });
                 }
             }
-        },
+        }
     );
 
     it("starts on Sunday when firstDayOfWeek is 0 and on Monday when it is 1", () => {
@@ -69,27 +69,27 @@ describe("buildDayCells", () => {
     it("marks the days of the displayed month and pads the grid with the adjacent months", () => {
         const cells = buildDayCells(displayDate, today);
 
-        expect(cells.slice(0, 4).map(cell => cell.isCurrentMonth)).toEqual([false, false, false, false]);
+        expect(cells.slice(0, 4).map((cell) => cell.isCurrentMonth)).toEqual([false, false, false, false]);
         expect(dayNumbers(cells.slice(4, 35))).toEqual(Array.from({ length: 31 }, (_, index) => index + 1));
-        expect(cells.slice(4, 35).every(cell => cell.isCurrentMonth)).toBe(true);
+        expect(cells.slice(4, 35).every((cell) => cell.isCurrentMonth)).toBe(true);
     });
 
     it("marks today only once, whatever time it has", () => {
         const cells = buildDayCells(displayDate, new Date(2026, 4, 15, 13, 45));
 
-        expect(cells.filter(cell => cell.isToday).map(cell => cell.date)).toEqual([new Date(2026, 4, 15)]);
+        expect(cells.filter((cell) => cell.isToday).map((cell) => cell.date)).toEqual([new Date(2026, 4, 15)]);
     });
 
     it("marks the selected date only once and selects nothing without it", () => {
-        expect(buildDayCells(displayDate, today).some(cell => cell.isSelected)).toBe(false);
+        expect(buildDayCells(displayDate, today).some((cell) => cell.isSelected)).toBe(false);
 
         const cells = buildDayCells(displayDate, today, new Date(2026, 4, 20, 10, 30));
 
-        expect(cells.filter(cell => cell.isSelected).map(cell => cell.date)).toEqual([new Date(2026, 4, 20)]);
+        expect(cells.filter((cell) => cell.isSelected).map((cell) => cell.date)).toEqual([new Date(2026, 4, 20)]);
     });
 
     it("disables nothing without a range", () => {
-        expect(buildDayCells(displayDate, today).some(cell => cell.isDisabled)).toBe(false);
+        expect(buildDayCells(displayDate, today).some((cell) => cell.isDisabled)).toBe(false);
     });
 
     it("disables the days outside the range, the days of minDate and maxDate included", () => {
@@ -98,7 +98,7 @@ describe("buildDayCells", () => {
 
         const cells = buildDayCells(displayDate, today, undefined, minDate, maxDate);
 
-        expect(dayNumbers(cells.filter(cell => !cell.isDisabled))).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
-        expect(cells.filter(cell => cell.isCurrentMonth && cell.isDisabled)).toHaveLength(20);
+        expect(dayNumbers(cells.filter((cell) => !cell.isDisabled))).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+        expect(cells.filter((cell) => cell.isCurrentMonth && cell.isDisabled)).toHaveLength(20);
     });
 });

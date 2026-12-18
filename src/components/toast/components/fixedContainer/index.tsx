@@ -10,15 +10,8 @@ type ToastFixedContainerProps = {
 };
 
 /** Fixed-position overlay container for Toast */
-const ToastFixedContainer: FC<ToastFixedContainerProps> = ({
-    children,
-    className,
-}) => {
-    return (
-        <div className={className}>
-            {children}
-        </div>
-    );
+const ToastFixedContainer: FC<ToastFixedContainerProps> = ({ children, className }) => {
+    return <div className={className}>{children}</div>;
 };
 
 export default ToastFixedContainer;

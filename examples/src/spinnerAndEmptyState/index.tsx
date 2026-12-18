@@ -15,7 +15,6 @@ const SpinnerAndEmptyStateExamples: FC = () => {
     return (
         <section className="section">
             <div className="container">
-
                 {/* ── Spinner ──────────────────────────────────────────── */}
                 <h1 className="title is-3">Spinner</h1>
 
@@ -23,7 +22,7 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
                     <div className="is-flex is-align-items-center" style={{ gap: "2rem", flexWrap: "wrap" }}>
-                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
+                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((s) => (
                             <div key={s} className="has-text-centered">
                                 <Spinner size={s} />
                                 <p className="help mt-2">{s}</p>
@@ -36,14 +35,16 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>
                     <div className="is-flex is-align-items-center" style={{ gap: "2rem", flexWrap: "wrap" }}>
-                        {([
-                            [ElementColor.Primary, "Primary"],
-                            [ElementColor.Link,    "Link"   ],
-                            [ElementColor.Info,    "Info"   ],
-                            [ElementColor.Success, "Success"],
-                            [ElementColor.Warning, "Warning"],
-                            [ElementColor.Danger,  "Danger" ],
-                        ] as const).map(([c, label]) => (
+                        {(
+                            [
+                                [ElementColor.Primary, "Primary"],
+                                [ElementColor.Link, "Link"],
+                                [ElementColor.Info, "Info"],
+                                [ElementColor.Success, "Success"],
+                                [ElementColor.Warning, "Warning"],
+                                [ElementColor.Danger, "Danger"]
+                            ] as const
+                        ).map(([c, label]) => (
                             <div key={c} className="has-text-centered">
                                 <Spinner color={c} />
                                 <p className="help mt-2">{label}</p>
@@ -56,8 +57,8 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Overlay spinner</p>
                     <p className="help mb-4">
-                        <code>overlay</code> covers the nearest <code>position: relative</code> ancestor with a semi-transparent backdrop.
-                        {" "}<code>visible</code> toggles the spinner without unmounting it.
+                        <code>overlay</code> covers the nearest <code>position: relative</code> ancestor with a semi-transparent backdrop.{" "}
+                        <code>visible</code> toggles the spinner without unmounting it.
                     </p>
                     <div style={{ position: "relative", minHeight: 120, padding: "1rem" }}>
                         <p>This is some content under the overlay.</p>
@@ -80,8 +81,8 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Overlay zIndex</p>
                     <p className="help mb-4">
-                        <code>zIndex</code> is the stack order of the overlay. Works only with <code>overlay</code>.
-                        {" "}The tag inside has <code>z-index: 20</code>: the default <code>10</code> leaves it above the backdrop.
+                        <code>zIndex</code> is the stack order of the overlay. Works only with <code>overlay</code>. The tag inside has{" "}
+                        <code>z-index: 20</code>: the default <code>10</code> leaves it above the backdrop.
                     </p>
                     <div style={{ position: "relative", minHeight: 120, padding: "1rem" }}>
                         <p>This is some content under the overlay.</p>
@@ -100,7 +101,7 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                         <button
                             type="button"
                             className={`button is-small ${zIndexVisible ? "is-light" : "is-primary"}`}
-                            onClick={() => setZIndexVisible(v => !v)}
+                            onClick={() => setZIndexVisible((v) => !v)}
                         >
                             {zIndexVisible ? "Hide overlay" : "Show overlay"}
                         </button>
@@ -108,7 +109,10 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                             type="button"
                             disabled={!zIndexVisible}
                             className={`button is-small ${zIndexVisible && zIndex === 10 ? "is-primary" : "is-light"}`}
-                            onClick={() => { setZIndexVisible(true); setZIndex(10); }}
+                            onClick={() => {
+                                setZIndexVisible(true);
+                                setZIndex(10);
+                            }}
                         >
                             zIndex: 10 (default)
                         </button>
@@ -116,7 +120,10 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                             type="button"
                             disabled={!zIndexVisible}
                             className={`button is-small ${zIndexVisible && zIndex === 30 ? "is-primary" : "is-light"}`}
-                            onClick={() => { setZIndexVisible(true); setZIndex(30); }}
+                            onClick={() => {
+                                setZIndexVisible(true);
+                                setZIndex(30);
+                            }}
                         >
                             zIndex: 30
                         </button>
@@ -134,12 +141,14 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Custom content (children)</p>
                     <p className="help mb-4">
-                        <code>children</code> replaces the spinning circle. Works with and without <code>overlay</code>:
-                        {" "}<code>size</code> sets the font size of the content, <code>style</code> — its text color.
+                        <code>children</code> replaces the spinning circle. Works with and without <code>overlay</code>: <code>size</code>{" "}
+                        sets the font size of the content, <code>style</code> — its text color.
                     </p>
                     <div className="is-flex is-align-items-flex-start" style={{ gap: "2rem", flexWrap: "wrap" }}>
                         <div style={{ flex: "1 1 16rem", minWidth: 0 }}>
-                            <p className="help">With <code>overlay</code>, <code>style: Info</code></p>
+                            <p className="help">
+                                With <code>overlay</code>, <code>style: Info</code>
+                            </p>
                             <div style={{ position: "relative", minHeight: 120, padding: "1rem" }}>
                                 <p>This is some content under the overlay.</p>
                                 <p className="is-size-7 has-text-grey">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
@@ -158,13 +167,15 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                             <button
                                 type="button"
                                 className={`button is-small mt-3 ${showCustom ? "is-light" : "is-primary"}`}
-                                onClick={() => setShowCustom(v => !v)}
+                                onClick={() => setShowCustom((v) => !v)}
                             >
                                 {showCustom ? "Hide overlay" : "Show overlay"}
                             </button>
                         </div>
                         <div style={{ flex: "1 1 16rem", minWidth: 0 }}>
-                            <p className="help">Without <code>overlay</code>, <code>size: Large</code>, <code>style: Success</code></p>
+                            <p className="help">
+                                Without <code>overlay</code>, <code>size: Large</code>, <code>style: Success</code>
+                            </p>
                             <Spinner size={ElementSize.Large} style={ElementColor.Success}>
                                 Loading…
                             </Spinner>
@@ -202,14 +213,16 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>
                     <div className="is-flex" style={{ flexDirection: "column", gap: "1rem" }}>
-                        {([
-                            [ElementColor.Default,  "Default" ],
-                            [ElementColor.Primary,  "Primary" ],
-                            [ElementColor.Success,  "Success" ],
-                            [ElementColor.Warning,  "Warning" ],
-                            [ElementColor.Danger,   "Danger"  ],
-                            [ElementColor.Info,     "Info"    ],
-                        ] as const).map(([c, label]) => (
+                        {(
+                            [
+                                [ElementColor.Default, "Default"],
+                                [ElementColor.Primary, "Primary"],
+                                [ElementColor.Success, "Success"],
+                                [ElementColor.Warning, "Warning"],
+                                [ElementColor.Danger, "Danger"],
+                                [ElementColor.Info, "Info"]
+                            ] as const
+                        ).map(([c, label]) => (
                             <EmptyState
                                 key={c}
                                 title={`${label} empty state`}
@@ -230,7 +243,9 @@ const SpinnerAndEmptyStateExamples: FC = () => {
                                 <input className="input is-small" type="email" placeholder="colleague@example.com" />
                             </div>
                             <div className="control">
-                                <button type="button" className="button is-primary is-small">Invite</button>
+                                <button type="button" className="button is-primary is-small">
+                                    Invite
+                                </button>
                             </div>
                         </div>
                     </EmptyState>

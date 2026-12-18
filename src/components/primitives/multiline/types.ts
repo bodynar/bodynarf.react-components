@@ -1,20 +1,17 @@
 import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Multiline textual input component props type */
-export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rounded">
-    & BlurableElement
-    & KeyboardElement
-    & {
+export type MultilineProps = Omit<BaseNotNullableInputElementProps<string>, "rounded"> &
+    BlurableElement &
+    KeyboardElement & {
         /** Makes the textarea non-resizable */
         fixed?: boolean;
 
         /** Number of initial rows count */
         rows?: number;
-    }
-    & ElementWithAddons
+    } & ElementWithAddons &
     // `pattern` is left out: a `<textarea>` ignores it
-    & Pick<TextFieldElement, "autoComplete" | "inputMode">
-    & {
+    Pick<TextFieldElement, "autoComplete" | "inputMode"> & {
         /**
          * Current value of the field. Makes the component controlled: the
          * displayed text is driven by this prop and updates only when it

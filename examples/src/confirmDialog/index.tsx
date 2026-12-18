@@ -10,8 +10,8 @@ const ConfirmDialogExamples: FC = () => {
     const [visible3, setVisible3] = useState(false);
     const [visible4, setVisible4] = useState(false);
     const [visible5, setVisible5] = useState(false);
-    const [loading,  setLoading]  = useState(false);
-    const [result,   setResult]   = useState("");
+    const [loading, setLoading] = useState(false);
+    const [result, setResult] = useState("");
 
     const handleAsyncConfirm = () => {
         setLoading(true);
@@ -28,10 +28,9 @@ const ConfirmDialogExamples: FC = () => {
                 <h1 className="title is-3">ConfirmDialog</h1>
 
                 <p className="block help">
-                    When the dialog opens, the focus lands on the Cancel button; <kbd>Tab</kbd> stays inside
-                    the dialog and after it closes the focus returns to the button that opened it.{" "}
-                    <kbd>Escape</kbd> and the backdrop act like the Cancel button while <code>cancellable</code>{" "}
-                    is <code>false</code>.
+                    When the dialog opens, the focus lands on the Cancel button; <kbd>Tab</kbd> stays inside the dialog and after it closes
+                    the focus returns to the button that opened it. <kbd>Escape</kbd> and the backdrop act like the Cancel button while{" "}
+                    <code>cancellable</code> is <code>false</code>.
                 </p>
 
                 {result && (
@@ -50,7 +49,10 @@ const ConfirmDialogExamples: FC = () => {
                     </button>
                     <ConfirmDialog
                         visible={visible1}
-                        onConfirm={() => { setVisible1(false); setResult("Item deleted!"); }}
+                        onConfirm={() => {
+                            setVisible1(false);
+                            setResult("Item deleted!");
+                        }}
                         onCancel={() => setVisible1(false)}
                     />
                 </div>
@@ -69,7 +71,10 @@ const ConfirmDialogExamples: FC = () => {
                         cancelLabel="Never mind"
                         confirmColor={ElementColor.Warning}
                         icon="archive"
-                        onConfirm={() => { setVisible2(false); setResult("Record archived!"); }}
+                        onConfirm={() => {
+                            setVisible2(false);
+                            setResult("Record archived!");
+                        }}
                         onCancel={() => setVisible2(false)}
                     />
                 </div>
@@ -89,7 +94,10 @@ const ConfirmDialogExamples: FC = () => {
                         confirmLabel="Publish"
                         confirmColor={ElementColor.Success}
                         icon="cloud-upload"
-                        onConfirm={() => { setVisible3(false); setResult("Published!"); }}
+                        onConfirm={() => {
+                            setVisible3(false);
+                            setResult("Published!");
+                        }}
                         onCancel={() => setVisible3(false)}
                     />
                 </div>
@@ -98,8 +106,8 @@ const ConfirmDialogExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">cancellable is true</p>
                     <p className="help mb-4">
-                        Clicking outside or pressing Escape does <strong>not</strong> close the dialog.
-                        It keeps <kbd>Escape</kbd> to itself: the window it was opened from stays open too.
+                        Clicking outside or pressing Escape does <strong>not</strong> close the dialog. It keeps <kbd>Escape</kbd> to
+                        itself: the window it was opened from stays open too.
                     </p>
                     <button type="button" className="button is-info is-light" onClick={() => setVisible4(true)}>
                         Non-dismissible dialog
@@ -109,7 +117,10 @@ const ConfirmDialogExamples: FC = () => {
                         title="Are you absolutely sure?"
                         message="You must explicitly choose an action."
                         cancellable
-                        onConfirm={() => { setVisible4(false); setResult("Confirmed via button!"); }}
+                        onConfirm={() => {
+                            setVisible4(false);
+                            setResult("Confirmed via button!");
+                        }}
                         onCancel={() => setVisible4(false)}
                     />
                 </div>
@@ -117,7 +128,9 @@ const ConfirmDialogExamples: FC = () => {
                 {/* Async loading */}
                 <div className="box">
                     <p className="subtitle is-5">isLoading — async confirm</p>
-                    <p className="help mb-4">Buttons are disabled while <code>isLoading</code> is true.</p>
+                    <p className="help mb-4">
+                        Buttons are disabled while <code>isLoading</code> is true.
+                    </p>
                     <button type="button" className="button is-primary is-light" onClick={() => setVisible5(true)}>
                         Save with async
                     </button>
@@ -137,7 +150,9 @@ const ConfirmDialogExamples: FC = () => {
                 {/* Rich message */}
                 <div className="box">
                     <p className="subtitle is-5">Rich ReactNode message</p>
-                    <p className="help mb-4"><code>message</code> accepts any React content.</p>
+                    <p className="help mb-4">
+                        <code>message</code> accepts any React content.
+                    </p>
                     <button type="button" className="button is-danger is-light" onClick={() => setVisible1(true)}>
                         Reset database
                     </button>

@@ -24,7 +24,9 @@ const SidePanel: FC<SidePanelProps> = ({
     closeLabel = "Close panel",
     ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [hasTitle, setHasTitle] = useState(false);
     const titleId = useStableId();
@@ -32,17 +34,20 @@ const SidePanel: FC<SidePanelProps> = ({
     const registerTitle = useCallback((isRegistered: boolean) => setHasTitle(isRegistered), []);
 
     // The key reaches the handler only while the panel is the top layer
-    const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            onClose();
-        }
-    }, [onClose]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                onClose();
+            }
+        },
+        [onClose]
+    );
 
     const { overlayRef, renderPortal } = useOverlay<HTMLElement>({
         open: isOpen,
         lockScroll: true,
         trapFocus: true,
-        onKeyDown: handleKeyDown,
+        onKeyDown: handleKeyDown
     });
 
     const contextValue = useMemo<SidePanelContextValue>(
@@ -50,30 +55,26 @@ const SidePanel: FC<SidePanelProps> = ({
         [closeLabel, onClose, registerTitle, titleId]
     );
 
-    const overlayClassName = getClassName([
-        "bbr-side-panel__overlay",
-        isOpen ? "bbr-side-panel__overlay--open" : undefined,
-    ]);
+    const overlayClassName = getClassName(["bbr-side-panel__overlay", isOpen ? "bbr-side-panel__overlay--open" : undefined]);
 
     const panelClassName = getClassName([
         "bbr-side-panel",
         `bbr-side-panel--${position}`,
         isOpen ? "bbr-side-panel--open" : undefined,
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
 
-    const panelStyle = customWidth !== undefined
-        ? { width: customWidth, maxWidth: "none" }
-        : size !== undefined
-            ? { width: `${size}vw`, maxWidth: "none" }
-            : undefined;
+    const panelStyle =
+        customWidth !== undefined
+            ? { width: customWidth, maxWidth: "none" }
+            : size !== undefined
+              ? { width: `${size}vw`, maxWidth: "none" }
+              : undefined;
 
     // The overlay closes the open panel, from the keyboard too
-    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLElement> = isOpen && closeOnOverlayClick
-        ? getClickableElementProps()
-        : {};
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLElement> = isOpen && closeOnOverlayClick ? getClickableElementProps() : {};
 
     return renderPortal(
         <SidePanelContext.Provider value={contextValue}>
@@ -99,7 +100,7 @@ const SidePanel: FC<SidePanelProps> = ({
                 aria-modal="true"
 
                 aria-labelledby={hasTitle ? titleId : undefined}
-                aria-label={hasTitle ? undefined : ariaLabel ?? title}
+                aria-label={hasTitle ? undefined : (ariaLabel ?? title)}
 
                 title={title}
                 style={panelStyle}

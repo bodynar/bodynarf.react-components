@@ -31,11 +31,9 @@ export interface TimelineItem extends StylableElement {
 }
 
 /** Timeline component props */
-export type TimelineProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type TimelineProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /** Array of timeline events to display */
         items: Array<TimelineItem>;
 

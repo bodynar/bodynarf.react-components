@@ -6,10 +6,7 @@ import { BaseElementProps, ElementSize } from "@bbr/types";
  * `large` 1.5rem by default; the tokens `--bbr-space-small`, `-normal`, `-medium`, `-large`) —
  * a number of pixels or a CSS value used as is
  */
-export type SpaceSize =
-    | ElementSize
-    | number
-    | string;
+export type SpaceSize = ElementSize | number | string;
 
 /** Empty block that pushes the neighbouring elements apart with its own size */
 export type SpaceProps = BaseElementProps & {

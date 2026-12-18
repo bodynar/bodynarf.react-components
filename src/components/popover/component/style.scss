@@ -15,6 +15,15 @@
         }
     }
 
+    &__arrow {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--bbr-white);
+        border: 1px solid var(--bbr-grey-lighter);
+        transform: rotate(45deg);
+    }
+
     &__panel {
         position: fixed;
         max-width: calc(100vw - 16px);
@@ -103,15 +112,6 @@
             right: -9px;
             width: 10px;
         }
-    }
-
-    &__arrow {
-        position: absolute;
-        width: 8px;
-        height: 8px;
-        background: var(--bbr-white);
-        border: 1px solid var(--bbr-grey-lighter);
-        transform: rotate(45deg);
     }
 
     &__content {

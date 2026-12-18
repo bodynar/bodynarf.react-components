@@ -7,14 +7,8 @@ import { mapDataAttributes } from "@bbr/utils";
 import { DataListItemProps } from "../..";
 
 /** One «label — value» pair of the DataList */
-const DataListItem: FC<DataListItemProps> = ({
-    children,
-    className, title, data,
-}) => {
-    const elClassName = getClassName([
-        "bbr-data-list__item",
-        className,
-    ]);
+const DataListItem: FC<DataListItemProps> = ({ children, className, title, data }) => {
+    const elClassName = getClassName(["bbr-data-list__item", className]);
 
     const dataAttributes = mapDataAttributes(data);
 

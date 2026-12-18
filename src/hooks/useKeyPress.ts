@@ -15,17 +15,25 @@ import { useEventListener } from "./useEventListener";
 export const useKeyPress = (targetKey: string): boolean => {
     const [pressed, setPressed] = useState(false);
 
-    useEventListener("keydown", (event) => {
-        if (event.key === targetKey) {
-            setPressed(true);
-        }
-    }, "window");
+    useEventListener(
+        "keydown",
+        (event) => {
+            if (event.key === targetKey) {
+                setPressed(true);
+            }
+        },
+        "window"
+    );
 
-    useEventListener("keyup", (event) => {
-        if (event.key === targetKey) {
-            setPressed(false);
-        }
-    }, "window");
+    useEventListener(
+        "keyup",
+        (event) => {
+            if (event.key === targetKey) {
+                setPressed(false);
+            }
+        },
+        "window"
+    );
 
     useEventListener("blur", () => setPressed(false), "window");
 

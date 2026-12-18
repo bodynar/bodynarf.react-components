@@ -44,10 +44,11 @@ export type CardProps = BaseElementProps & {
  * In a collapsible card the header is the toggle of the body; a header with `onClick` is operable
  * from the keyboard either way
  */
-export type CardHeaderProps = BaseElementProps & ClickableElement & {
-    /** Header content */
-    children: ReactNode;
-};
+export type CardHeaderProps = BaseElementProps &
+    ClickableElement & {
+        /** Header content */
+        children: ReactNode;
+    };
 
 /**
  * Card.Body sub-component props.

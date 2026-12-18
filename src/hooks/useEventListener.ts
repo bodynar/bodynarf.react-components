@@ -3,12 +3,7 @@ import { useEffect, useRef } from "react";
 import { isNullish } from "@bodynarf/utils";
 
 /** Target of a DOM event listener: an element or the name of a global one */
-export type EventListenerTarget =
-    | "window"
-    | "document"
-    | Window
-    | Document
-    | HTMLElement;
+export type EventListenerTarget = "window" | "document" | Window | Document | HTMLElement;
 
 const resolveTarget = (target: EventListenerTarget | null | undefined): Window | Document | HTMLElement | undefined => {
     if (target === "window") {

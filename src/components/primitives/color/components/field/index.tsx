@@ -15,51 +15,67 @@ export type ColorPickerFieldProps = Omit<ColorPickerProps, "label"> & {
 };
 
 /** Color picker field: the `<input type="color">` and, with `preview`, the swatch button */
-const ColorPickerField = forwardRef<HTMLInputElement, ColorPickerFieldProps>(({
-    preview,
-    name, id, required,
-    defaultValue, value, onValueChange,
-    validationState,
-    disabled = false, rounded = false, size = ElementSize.Normal,
-    autoFocus = false, autoComplete, onFocus, onBlur,
+const ColorPickerField = forwardRef<HTMLInputElement, ColorPickerFieldProps>(
+    (
+        {
+            preview,
+            name,
+            id,
+            required,
+            defaultValue,
+            value,
+            onValueChange,
+            validationState,
+            disabled = false,
+            rounded = false,
+            size = ElementSize.Normal,
+            autoFocus = false,
+            autoComplete,
+            onFocus,
+            onBlur,
 
-    hint,
-    className, title, data,
-}, ref) => {
-    const inputName = name ?? id;
+            hint,
+            className,
+            title,
+            data
+        },
+        ref
+    ) => {
+        const inputName = name ?? id;
 
-    const elClassName = getClassName([
-        className,
-        rounded ? "is-rounded" : "",
-        getStyleClassName(undefined, validationState),
-        getSizeClassName(size, ElementSize.Normal),
-        "input",
-    ]);
+        const elClassName = getClassName([
+            className,
+            rounded ? "is-rounded" : "",
+            getStyleClassName(undefined, validationState),
+            getSizeClassName(size, ElementSize.Normal),
+            "input"
+        ]);
 
-    return (
-        <ColorPickerControl
-            id={id}
-            ref={ref}
-            size={size}
-            hint={hint}
-            data={data}
-            value={value}
-            title={title}
-            onBlur={onBlur}
-            name={inputName}
-            preview={preview}
-            onFocus={onFocus}
-            required={required}
-            disabled={disabled}
-            autoFocus={autoFocus}
-            autoComplete={autoComplete}
-            defaultValue={defaultValue}
-            onValueChange={onValueChange}
-            elementClassName={elClassName}
-            validationState={validationState}
-        />
-    );
-});
+        return (
+            <ColorPickerControl
+                id={id}
+                ref={ref}
+                size={size}
+                hint={hint}
+                data={data}
+                value={value}
+                title={title}
+                onBlur={onBlur}
+                name={inputName}
+                preview={preview}
+                onFocus={onFocus}
+                required={required}
+                disabled={disabled}
+                autoFocus={autoFocus}
+                autoComplete={autoComplete}
+                defaultValue={defaultValue}
+                onValueChange={onValueChange}
+                elementClassName={elClassName}
+                validationState={validationState}
+            />
+        );
+    }
+);
 
 ColorPickerField.displayName = "ColorPickerField";
 

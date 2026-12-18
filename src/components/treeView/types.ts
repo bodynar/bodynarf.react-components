@@ -104,4 +104,3 @@ export type TreeViewProps = BaseElementProps & {
      */
     onSelect?: (id: string, selected: boolean) => void;
 };
-

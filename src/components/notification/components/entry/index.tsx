@@ -23,23 +23,16 @@ const NotificationEntry: FC<NotificationEntryProps> = ({ item, onClose }) => {
     const notificationClassName = getClassName([
         "bbr-notification-entry",
         "notification",
-        getElementColorClassName(item.style ?? item.color ?? ElementColor.Default),
+        getElementColorClassName(item.style ?? item.color ?? ElementColor.Default)
     ]);
 
     const handleClose = () => onClose(item.id);
 
     return (
         <div className={notificationClassName}>
-            {(item.closable ?? true)
-                ? (
-                    <button
-                        type="button"
-                        className="delete"
-                        onClick={handleClose}
-                        aria-label={item.dismissLabel ?? "Dismiss"}
-                    />
-                )
-                : null}
+            {(item.closable ?? true) ? (
+                <button type="button" className="delete" onClick={handleClose} aria-label={item.dismissLabel ?? "Dismiss"} />
+            ) : null}
             {item.content}
         </div>
     );

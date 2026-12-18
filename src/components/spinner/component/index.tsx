@@ -22,7 +22,9 @@ const Spinner: FC<SpinnerProps> = ({
 
     children,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     if (!visible) {
         return null;
@@ -34,7 +36,7 @@ const Spinner: FC<SpinnerProps> = ({
         isNotNullish(children) ? "bbr-spinner__content" : "bbr-spinner",
         getElementColorClassName(style ?? color),
         getSizeClassName(size),
-        className,
+        className
     ]);
 
     const spinner = (

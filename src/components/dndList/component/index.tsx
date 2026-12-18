@@ -52,7 +52,9 @@ const DndList = <T extends DndListItem>({
     onReorder,
     withHandle = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }: DndListProps<T>): ReactElement => {
     const [draggedId, setDraggedId] = useState<T["id"] | null>(null);
     const [dragOverId, setDragOverId] = useState<T["id"] | null>(null);
@@ -63,13 +65,13 @@ const DndList = <T extends DndListItem>({
     const containerRef = useElementRef<HTMLDivElement>();
 
     const fromIndex = useMemo(
-        () => keyboardMove === null ? -1 : items.findIndex(item => item.id === keyboardMove.fromId),
+        () => (keyboardMove === null ? -1 : items.findIndex((item) => item.id === keyboardMove.fromId)),
         [items, keyboardMove]
     );
 
     // While a keyboard move is in progress the list is shown in the order that is applied on drop
     const displayItems = useMemo(
-        () => keyboardMove !== null && fromIndex !== -1 ? arrayMove(items, fromIndex, keyboardMove.toIndex) : items,
+        () => (keyboardMove !== null && fromIndex !== -1 ? arrayMove(items, fromIndex, keyboardMove.toIndex) : items),
         [items, keyboardMove, fromIndex]
     );
 
@@ -113,7 +115,7 @@ const DndList = <T extends DndListItem>({
             return;
         }
 
-        const currentIndex = displayItems.findIndex(item => item.id === id);
+        const currentIndex = displayItems.findIndex((item) => item.id === id);
 
         if (currentIndex === -1) {
             return;
@@ -139,9 +141,8 @@ const DndList = <T extends DndListItem>({
             case "ArrowDown": {
                 event.preventDefault();
 
-                const toIndex = event.key === "ArrowUp"
-                    ? Math.max(0, keyboardMove.toIndex - 1)
-                    : Math.min(items.length - 1, keyboardMove.toIndex + 1);
+                const toIndex =
+                    event.key === "ArrowUp" ? Math.max(0, keyboardMove.toIndex - 1) : Math.min(items.length - 1, keyboardMove.toIndex + 1);
 
                 setKeyboardMove({ fromId: id, toIndex });
                 setAnnouncement(`Item at position ${toIndex + 1} of ${items.length}.`);
@@ -189,8 +190,8 @@ const DndList = <T extends DndListItem>({
         event.preventDefault();
 
         if (draggedId !== null && draggedId !== id) {
-            const from = items.findIndex(item => item.id === draggedId);
-            const to = items.findIndex(item => item.id === id);
+            const from = items.findIndex((item) => item.id === draggedId);
+            const to = items.findIndex((item) => item.id === id);
 
             if (from !== -1 && to !== -1) {
                 onReorder(arrayMove(items, from, to));
@@ -209,7 +210,7 @@ const DndList = <T extends DndListItem>({
     const containerClassName = getClassName([
         "bbr-dnd-list",
         draggedId !== null || keyboardMove !== null ? "is-drag-active" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -222,17 +223,10 @@ const DndList = <T extends DndListItem>({
             ref={containerRef}
             className={containerClassName}
         >
-            <span
-                id={instructionsId}
-                className="is-sr-only"
-            >
+            <span id={instructionsId} className="is-sr-only">
                 Press Space to lift an item, move it with the up and down arrow keys, press Space again to drop it or Escape to cancel.
             </span>
-            <span
-                id={statusId}
-                aria-live="polite"
-                className="is-sr-only"
-            >
+            <span id={statusId} aria-live="polite" className="is-sr-only">
                 {announcement}
             </span>
 
@@ -244,7 +238,7 @@ const DndList = <T extends DndListItem>({
                     withHandle ? "has-handle" : "",
                     draggedId === itemId ? "is-dragging" : "",
                     keyboardMove?.fromId === itemId ? "is-lifted" : "",
-                    dragOverId === itemId ? "is-drag-over" : "",
+                    dragOverId === itemId ? "is-drag-over" : ""
                 ]);
 
                 return (
@@ -262,13 +256,11 @@ const DndList = <T extends DndListItem>({
                         onDragOver={onItemDragOver(itemId)}
                         onDragStart={onItemDragStart(itemId)}
                     >
-                        {withHandle
-                            ? (
-                                <span className="bbr-dnd-list__handle">
-                                    <Icon name={HANDLE_ICON_NAME} />
-                                </span>
-                            )
-                            : null}
+                        {withHandle ? (
+                            <span className="bbr-dnd-list__handle">
+                                <Icon name={HANDLE_ICON_NAME} />
+                            </span>
+                        ) : null}
                         {children(item, index)}
                     </div>
                 );

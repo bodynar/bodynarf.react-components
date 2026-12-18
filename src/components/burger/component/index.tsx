@@ -17,15 +17,11 @@ const Burger: FC<BurgerProps> = ({
 
     onClick,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-burger",
-        "navbar-burger",
-        getSizeClassName(size),
-        opened ? "is-active" : "",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-burger", "navbar-burger", getSizeClassName(size), opened ? "is-active" : "", className]);
 
     const dataAttributes = mapDataAttributes(data);
 

@@ -20,8 +20,7 @@ export const DEFAULT_START_ANGLE = 270;
 export const DEFAULT_TRANSITION_DURATION = 400;
 
 /** Clamp `value` into the `[min, max]` range. */
-export const clamp = (value: number, min: number, max: number): number =>
-    Math.min(max, Math.max(min, value));
+export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
 /**
  * Share of the `[min, max]` range that `value` covers, from `0` to `1`.
@@ -51,11 +50,10 @@ export const getRingSectionArcs = (shares: number[], gap: number): Array<RingSec
     const halfGap = clamp(gap, 0, 360) / 2;
     let filled = 0;
 
-    return shares.map(share => {
+    return shares.map((share) => {
         const span = Math.max(0, Math.min(share * 360, 360 - filled));
-        const arc: RingSectionArc | undefined = span > 0
-            ? { startAngle: filled + halfGap, angle: Math.max(0, span - halfGap * 2) }
-            : undefined;
+        const arc: RingSectionArc | undefined =
+            span > 0 ? { startAngle: filled + halfGap, angle: Math.max(0, span - halfGap * 2) } : undefined;
 
         filled += span;
         return arc;

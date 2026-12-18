@@ -18,11 +18,15 @@ const List: FC<ListProps> = ({
     center = false,
     withPadding = false,
     reversed = false,
-    icon, spacing,
-    listStyleType, start,
+    icon,
+    spacing,
+    listStyleType,
+    start,
     size,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const contextValue = useMemo(() => ({ icon, center, size }), [icon, center, size]);
 
@@ -34,12 +38,12 @@ const List: FC<ListProps> = ({
         getSizeClassName(size),
         withIcon ? "bbr-list--with-icon" : "",
         withPadding ? "bbr-list--with-padding" : "",
-        className,
+        className
     ]);
 
     const elStyle = {
         "--bbr-list-spacing": typeof spacing === "number" ? `${spacing}px` : spacing,
-        listStyleType: withIcon ? undefined : listStyleType,
+        listStyleType: withIcon ? undefined : listStyleType
     } as CSSProperties;
 
     const elProps = {
@@ -49,28 +53,23 @@ const List: FC<ListProps> = ({
         role: withIcon ? "list" : undefined,
         title,
         style: elStyle,
-        className: elClassName,
+        className: elClassName
     };
 
     return (
         <ListContext.Provider value={contextValue}>
-            {type === "ordered"
-                ? (
-                    <ol
-                        {...elProps}
+            {type === "ordered" ? (
+                <ol
+                    {...elProps}
 
-                        start={start}
-                        reversed={reversed}
-                    >
-                        {children}
-                    </ol>
-                )
-                : (
-                    <ul {...elProps}>
-                        {children}
-                    </ul>
-                )
-            }
+                    start={start}
+                    reversed={reversed}
+                >
+                    {children}
+                </ol>
+            ) : (
+                <ul {...elProps}>{children}</ul>
+            )}
         </ListContext.Provider>
     );
 };

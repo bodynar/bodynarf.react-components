@@ -8,7 +8,7 @@ export type ElementIcon = {
      * @example <Icon name="info-square-fill" />
      * // Will render icon "Info square fill"
      * // https://icons.getbootstrap.com/icons/info-square-fill/
-    */
+     */
     name: string;
 
     /** Additional classname */
@@ -20,6 +20,6 @@ export type ElementIcon = {
     /**
      * Position
      * Works only with other content
-    */
+     */
     position?: HorizontalPosition;
 };

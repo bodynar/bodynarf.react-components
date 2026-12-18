@@ -14,5 +14,4 @@ import { useWebStorage } from "./utils/useWebStorage";
  * @example
  * const [token, setToken] = useLocalStorage("token", "");
  */
-export const useLocalStorage = <T>(key: string, initial: T) =>
-    useWebStorage<T>("local", key, initial);
+export const useLocalStorage = <T>(key: string, initial: T) => useWebStorage<T>("local", key, initial);

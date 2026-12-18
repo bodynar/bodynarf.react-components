@@ -12,7 +12,9 @@ import { FloatingWindowContext } from "../../component/context";
 const FloatingWindowBody: FC<FloatingWindowBodyProps> = ({
     children,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const registerSlot = useContext(FloatingWindowContext)?.registerSlot;
 
@@ -24,17 +26,10 @@ const FloatingWindowBody: FC<FloatingWindowBodyProps> = ({
         return () => registerSlot?.("body", false);
     }, [registerSlot]);
 
-    const elClassName = getClassName([
-        "bbr-floating-window__body",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-floating-window__body", className]);
 
     return (
-        <Card.Body
-            data={data}
-            title={title}
-            className={elClassName}
-        >
+        <Card.Body data={data} title={title} className={elClassName}>
             {children}
         </Card.Body>
     );

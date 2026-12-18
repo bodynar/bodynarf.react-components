@@ -1,10 +1,4 @@
-import {
-    PointerEvent as ReactPointerEvent,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from "react";
+import { PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -14,13 +8,7 @@ import { FloatingWindowPosition, FloatingWindowProps } from "../types";
 
 type DraggableOptions = Pick<
     FloatingWindowProps,
-    | "axis"
-    | "constrainOffset"
-    | "constrainToViewport"
-    | "dragHandleSelector"
-    | "enabled"
-    | "excludeDragHandleSelector"
-    | "initialPosition"
+    "axis" | "constrainOffset" | "constrainToViewport" | "dragHandleSelector" | "enabled" | "excludeDragHandleSelector" | "initialPosition"
 >;
 
 /** Window coordinates, in px from the top / left viewport edges */
@@ -35,11 +23,12 @@ type Size = {
     height: number;
 };
 
-type DragSession = Coordinates & Size & {
-    /** Pointer position when the drag started */
-    pointerTop: number;
-    pointerLeft: number;
-};
+type DragSession = Coordinates &
+    Size & {
+        /** Pointer position when the drag started */
+        pointerTop: number;
+        pointerLeft: number;
+    };
 
 const ORIGIN: Coordinates = { top: 0, left: 0 };
 const NO_POSITION: FloatingWindowPosition = {};
@@ -69,7 +58,7 @@ const constrainAxis = (value: number, size: number, viewport: number, offset: nu
 
 const constrainPosition = ({ top, left }: Coordinates, { height, width }: Size, offset: number): Coordinates => ({
     top: constrainAxis(top, height, window.innerHeight, offset),
-    left: constrainAxis(left, width, window.innerWidth, offset),
+    left: constrainAxis(left, width, window.innerWidth, offset)
 });
 
 const resolveInitialPosition = (position: FloatingWindowPosition | undefined, { height, width }: Size): Coordinates => {
@@ -77,7 +66,7 @@ const resolveInitialPosition = (position: FloatingWindowPosition | undefined, { 
 
     return {
         top: top ?? (isNotNullish(bottom) ? window.innerHeight - height - bottom : 0),
-        left: left ?? (isNotNullish(right) ? window.innerWidth - width - right : 0),
+        left: left ?? (isNotNullish(right) ? window.innerWidth - width - right : 0)
     };
 };
 
@@ -98,7 +87,7 @@ export const useDraggableWindow = ({
     constrainOffset = 0,
     constrainToViewport = true,
     dragHandleSelector,
-    excludeDragHandleSelector,
+    excludeDragHandleSelector
 }: DraggableOptions) => {
     const ref = useElementRef<HTMLDivElement>();
     const dragSessionRef = useRef<DragSession | undefined>(undefined);
@@ -107,11 +96,14 @@ export const useDraggableWindow = ({
     const [isDragging, setIsDragging] = useState(false);
 
     /** Moves the window; keeps the previous object when the position does not change */
-    const move = useCallback((next: Coordinates, size: Size) => {
-        const constrained = constrainToViewport ? constrainPosition(next, size, constrainOffset) : next;
+    const move = useCallback(
+        (next: Coordinates, size: Size) => {
+            const constrained = constrainToViewport ? constrainPosition(next, size, constrainOffset) : next;
 
-        setPosition(previous => isSamePosition(previous, constrained) ? previous : constrained);
-    }, [constrainOffset, constrainToViewport]);
+            setPosition((previous) => (isSamePosition(previous, constrained) ? previous : constrained));
+        },
+        [constrainOffset, constrainToViewport]
+    );
 
     const endDrag = useCallback(() => {
         if (isNullish(dragSessionRef.current)) {
@@ -152,55 +144,64 @@ export const useDraggableWindow = ({
         move({ top, left }, { height, width });
     });
 
-    const onPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-        const element = ref.current;
-        const target = event.target;
+    const onPointerDown = useCallback(
+        (event: ReactPointerEvent<HTMLDivElement>) => {
+            const element = ref.current;
+            const target = event.target;
 
-        if (
-            !enabled
-            || event.button !== 0
-            || isNotNullish(dragSessionRef.current)
-            || isNullish(element)
-            || !(target instanceof Element)
-        ) {
-            return;
-        }
+            if (
+                !enabled ||
+                event.button !== 0 ||
+                isNotNullish(dragSessionRef.current) ||
+                isNullish(element) ||
+                !(target instanceof Element)
+            ) {
+                return;
+            }
 
-        const handle = target.closest(dragHandleSelector ?? DEFAULT_DRAG_HANDLE_SELECTOR);
+            const handle = target.closest(dragHandleSelector ?? DEFAULT_DRAG_HANDLE_SELECTOR);
 
-        if (isNullish(handle) || !element.contains(handle) || isExcluded(target, handle, excludeDragHandleSelector)) {
-            return;
-        }
+            if (isNullish(handle) || !element.contains(handle) || isExcluded(target, handle, excludeDragHandleSelector)) {
+                return;
+            }
 
-        const { height, left, top, width } = element.getBoundingClientRect();
+            const { height, left, top, width } = element.getBoundingClientRect();
 
-        event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
+            event.preventDefault();
+            event.currentTarget.setPointerCapture(event.pointerId);
 
-        dragSessionRef.current = { height, left, pointerLeft: event.clientX, pointerTop: event.clientY, top, width };
-        setIsDragging(true);
-    }, [dragHandleSelector, enabled, excludeDragHandleSelector, ref]);
+            dragSessionRef.current = { height, left, pointerLeft: event.clientX, pointerTop: event.clientY, top, width };
+            setIsDragging(true);
+        },
+        [dragHandleSelector, enabled, excludeDragHandleSelector, ref]
+    );
 
-    const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-        const session = dragSessionRef.current;
+    const onPointerMove = useCallback(
+        (event: ReactPointerEvent<HTMLDivElement>) => {
+            const session = dragSessionRef.current;
 
-        if (isNullish(session)) {
-            return;
-        }
+            if (isNullish(session)) {
+                return;
+            }
 
-        // The pointer is captured, so a drag finished with a missed `pointerup` shows as a released button
-        if (event.buttons === 0) {
-            endDrag();
-            return;
-        }
+            // The pointer is captured, so a drag finished with a missed `pointerup` shows as a released button
+            if (event.buttons === 0) {
+                endDrag();
+                return;
+            }
 
-        const { height, left, pointerLeft, pointerTop, top, width } = session;
+            const { height, left, pointerLeft, pointerTop, top, width } = session;
 
-        move({
-            top: axis === "x" ? top : Math.round(top + event.clientY - pointerTop),
-            left: axis === "y" ? left : Math.round(left + event.clientX - pointerLeft),
-        }, { height, width });
-    }, [axis, move, endDrag]);
+            move(
+                {
+                    top: axis === "x" ? top : Math.round(top + event.clientY - pointerTop),
+                    left: axis === "y" ? left : Math.round(left + event.clientX - pointerLeft)
+                },
+                { height, width }
+            );
+        },
+        [axis, move, endDrag]
+    );
 
     // The captured pointer can leave the window, so the cursor and text selection are managed page-wide
     useEffect(() => {
@@ -220,6 +221,6 @@ export const useDraggableWindow = ({
         onPointerDown,
         onPointerMove,
         onPointerUp: endDrag,
-        onPointerCancel: endDrag,
+        onPointerCancel: endDrag
     };
 };

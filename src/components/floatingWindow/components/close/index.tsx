@@ -11,7 +11,8 @@ import { useFloatingWindowContext } from "../../component/context";
 const FloatingWindowClose: FC<FloatingWindowCloseProps> = ({
     className = "delete",
 
-    title, data,
+    title,
+    data
 }) => {
     const { closeLabel, onClose } = useFloatingWindowContext();
 

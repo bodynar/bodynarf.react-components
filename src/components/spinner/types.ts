@@ -3,10 +3,8 @@ import { ReactNode } from "react";
 import { BaseElementProps, ElementColor, SizableElement } from "@bbr/types";
 
 /** Spinner component props */
-export type SpinnerProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type SpinnerProps = BaseElementProps &
+    SizableElement & {
         /**
          * Custom content rendered in place of the spinning circle.
          * Works with and without `overlay`: `size` sets the font size of the content,

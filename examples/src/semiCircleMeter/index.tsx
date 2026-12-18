@@ -1,15 +1,17 @@
 import { FC, useState } from "react";
 
-import SemiCircleMeter, { SemiCircleMeterFillDirection, SemiCircleMeterOrientation } from "@bodynarf/react.components/components/semiCircleMeter";
+import SemiCircleMeter, {
+    SemiCircleMeterFillDirection,
+    SemiCircleMeterOrientation
+} from "@bodynarf/react.components/components/semiCircleMeter";
 import CircularMeter from "@bodynarf/react.components/components/circularMeter";
 import { ElementColor, ElementSize } from "@bodynarf/react.components";
-
 
 const SIZES: Array<{ label: string; value: ElementSize | undefined }> = [
     { label: "default", value: undefined },
     { label: "small", value: ElementSize.Small },
     { label: "medium", value: ElementSize.Medium },
-    { label: "large", value: ElementSize.Large },
+    { label: "large", value: ElementSize.Large }
 ];
 
 const ORIENTATIONS: Array<SemiCircleMeterOrientation> = ["up", "down"];
@@ -23,31 +25,36 @@ const COLORS: Array<{ label: string; value: ElementColor | undefined }> = [
     { label: "success", value: ElementColor.Success },
     { label: "warning", value: ElementColor.Warning },
     { label: "danger", value: ElementColor.Danger },
-    { label: "default", value: ElementColor.Default },
+    { label: "default", value: ElementColor.Default }
 ];
 
 const RANGES: Array<{ label: string; min: number; max: number }> = [
     { label: "0 – 100", min: 0, max: 100 },
     { label: "50 – 100", min: 50, max: 100 },
-    { label: "0 – 50", min: 0, max: 50 },
+    { label: "0 – 50", min: 0, max: 50 }
 ];
 
 const STROKE_WIDTHS: Array<{ label: string; value: number | undefined }> = [
     { label: "4", value: 4 },
     { label: "8 (default)", value: undefined },
-    { label: "10", value: 10 },
+    { label: "10", value: 10 }
 ];
 
 const STEPS: Array<{ label: string; value: number | undefined }> = [
     { label: "1 (default)", value: undefined },
     { label: "0.1", value: 0.1 },
-    { label: "0.01", value: 0.01 },
+    { label: "0.01", value: 0.01 }
 ];
 
-const labels = (items: Array<{ label: string }>): Array<string> => items.map(item => item.label);
+const labels = (items: Array<{ label: string }>): Array<string> => items.map((item) => item.label);
 
 /** A row of toggle buttons: one setting of the meter */
-const Choices: FC<{ items: Array<string>; active: number; disabled?: boolean; onSelect: (index: number) => void }> = ({ items, active, disabled, onSelect }) => (
+const Choices: FC<{ items: Array<string>; active: number; disabled?: boolean; onSelect: (index: number) => void }> = ({
+    items,
+    active,
+    disabled,
+    onSelect
+}) => (
     <div className="buttons">
         {items.map((item, index) => (
             <button
@@ -92,17 +99,18 @@ const SemiCircleMeterExamples: FC = () => {
                         <h1 className="title is-3">Semi Circle Meter</h1>
 
                         <p className="block help">
-                            A read-only half of the <code>CircularMeter</code> ring: the same sizes, colors,
-                            track and transition, with the caption outside the SVG. The full ring that can be
-                            dragged is <code>CircularMeter</code>. Everything on this page configures the
-                            meter in the box below.
+                            A read-only half of the <code>CircularMeter</code> ring: the same sizes, colors, track and transition, with the
+                            caption outside the SVG. The full ring that can be dragged is <code>CircularMeter</code>. Everything on this
+                            page configures the meter in the box below.
                         </p>
 
                         <div className="box">
                             <p className="subtitle is-5">Configuration</p>
 
                             <div className="field">
-                                <label className="label">Value (<code>value</code>)</label>
+                                <label className="label">
+                                    Value (<code>value</code>)
+                                </label>
                                 <div className="is-flex is-align-items-center">
                                     <input
                                         type="range"
@@ -110,7 +118,7 @@ const SemiCircleMeterExamples: FC = () => {
                                         max={100}
                                         step={step}
                                         value={value}
-                                        onChange={e => setValue(Number(e.target.value))}
+                                        onChange={(e) => setValue(Number(e.target.value))}
                                         style={{ width: "16rem" }}
                                     />
                                     <button
@@ -122,54 +130,48 @@ const SemiCircleMeterExamples: FC = () => {
                                     </button>
                                 </div>
                                 <p className="help">
-                                    The arc shows the share of the range that the value covers; how the number
-                                    inside is displayed is set by <code>step</code>.
+                                    The arc shows the share of the range that the value covers; how the number inside is displayed is set by{" "}
+                                    <code>step</code>.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Range (<code>min</code> / <code>max</code>)</label>
-                                <Choices
-                                    items={labels(RANGES)}
-                                    active={rangeIndex}
-                                    onSelect={setRangeIndex}
-                                />
+                                <label className="label">
+                                    Range (<code>min</code> / <code>max</code>)
+                                </label>
+                                <Choices items={labels(RANGES)} active={rangeIndex} onSelect={setRangeIndex} />
                                 <p className="help">
-                                    With the range <code>50 – 100</code> the value <code>60</code> fills a
-                                    fifth of the arc. With the maximum of <code>50</code> it is above the
-                                    maximum and the arc is full; below the minimum it is empty. The number
-                                    inside stays the value itself.
+                                    With the range <code>50 – 100</code> the value <code>60</code> fills a fifth of the arc. With the
+                                    maximum of <code>50</code> it is above the maximum and the arc is full; below the minimum it is empty.
+                                    The number inside stays the value itself.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Step (<code>step</code>)</label>
-                                <Choices
-                                    items={labels(STEPS)}
-                                    active={stepIndex}
-                                    onSelect={setStepIndex}
-                                />
+                                <label className="label">
+                                    Step (<code>step</code>)
+                                </label>
+                                <Choices items={labels(STEPS)} active={stepIndex} onSelect={setStepIndex} />
                                 <p className="help">
-                                    The number inside has as many digits after the decimal point as the step
-                                    has; with the default step of <code>1</code> it is rounded to an integer.
-                                    The value slider moves by the same step.
+                                    The number inside has as many digits after the decimal point as the step has; with the default step of{" "}
+                                    <code>1</code> it is rounded to an integer. The value slider moves by the same step.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Orientation (<code>orientation</code>)</label>
-                                <Choices
-                                    items={ORIENTATIONS}
-                                    active={orientationIndex}
-                                    onSelect={setOrientationIndex}
-                                />
+                                <label className="label">
+                                    Orientation (<code>orientation</code>)
+                                </label>
+                                <Choices items={ORIENTATIONS} active={orientationIndex} onSelect={setOrientationIndex} />
                                 <p className="help">
                                     <code>down</code> turns the arch into a bowl and moves the caption over it.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Fill direction (<code>fillDirection</code>)</label>
+                                <label className="label">
+                                    Fill direction (<code>fillDirection</code>)
+                                </label>
                                 <Choices
                                     items={FILL_DIRECTIONS}
                                     active={fillDirectionIndex}
@@ -177,60 +179,47 @@ const SemiCircleMeterExamples: FC = () => {
                                     onSelect={setFillDirectionIndex}
                                 />
                                 <p className="help">
-                                    The end of the arc the fill starts from. Works only while the value is
-                                    inside the (<code>{min}</code>, <code>{max}</code>) range: an empty or a
-                                    full arc looks the same from both ends
+                                    The end of the arc the fill starts from. Works only while the value is inside the (<code>{min}</code>,{" "}
+                                    <code>{max}</code>) range: an empty or a full arc looks the same from both ends
                                     {canTurn ? "." : ` — set a value between ${min} and ${max} to switch it.`}
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Color (<code>style</code>)</label>
-                                <Choices
-                                    items={labels(COLORS)}
-                                    active={colorIndex}
-                                    onSelect={setColorIndex}
-                                />
+                                <label className="label">
+                                    Color (<code>style</code>)
+                                </label>
+                                <Choices items={labels(COLORS)} active={colorIndex} onSelect={setColorIndex} />
                                 <p className="help">
-                                    The color of the arc — the colors of the ring of{" "}
-                                    <code>CircularMeter</code>. The track keeps its own color.
+                                    The color of the arc — the colors of the ring of <code>CircularMeter</code>. The track keeps its own
+                                    color.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Size (<code>size</code>)</label>
-                                <Choices
-                                    items={labels(SIZES)}
-                                    active={sizeIndex}
-                                    onSelect={setSizeIndex}
-                                />
+                                <label className="label">
+                                    Size (<code>size</code>)
+                                </label>
+                                <Choices items={labels(SIZES)} active={sizeIndex} onSelect={setSizeIndex} />
                                 <p className="help">
-                                    The width of the arc: 80 / 120 / 160 / 200 px. It is half as tall, the
-                                    value inside scales along.
+                                    The width of the arc: 80 / 120 / 160 / 200 px. It is half as tall, the value inside scales along.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Stroke width (<code>strokeWidth</code>)</label>
-                                <Choices
-                                    items={labels(STROKE_WIDTHS)}
-                                    active={strokeWidthIndex}
-                                    onSelect={setStrokeWidthIndex}
-                                />
+                                <label className="label">
+                                    Stroke width (<code>strokeWidth</code>)
+                                </label>
+                                <Choices items={labels(STROKE_WIDTHS)} active={strokeWidthIndex} onSelect={setStrokeWidthIndex} />
                                 <p className="help">
-                                    The thickness of the arc and the track. <code>10</code> is the widest
-                                    that keeps the arc inside the SVG.
+                                    The thickness of the arc and the track. <code>10</code> is the widest that keeps the arc inside the SVG.
                                 </p>
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={customTrack}
-                                        onChange={e => setCustomTrack(e.target.checked)}
-                                    />
-                                    {" "}Track color (<code>trackColor</code>): <code>var(--bbr-grey)</code>
+                                    <input type="checkbox" checked={customTrack} onChange={(e) => setCustomTrack(e.target.checked)} /> Track
+                                    color (<code>trackColor</code>): <code>var(--bbr-grey)</code>
                                 </label>
                             </div>
                             <p className="help">
@@ -238,75 +227,72 @@ const SemiCircleMeterExamples: FC = () => {
                             </p>
 
                             <div className="field">
-                                <label className="label">Label (<code>label</code>)</label>
+                                <label className="label">
+                                    Label (<code>label</code>)
+                                </label>
                                 <div className="control" style={{ width: "16rem" }}>
                                     <input
                                         className="input is-small"
                                         type="text"
                                         value={label}
-                                        onChange={e => setLabel(e.target.value)}
+                                        onChange={(e) => setLabel(e.target.value)}
                                     />
                                 </div>
                                 <p className="help">
                                     The caption is HTML outside the SVG: under the arc, over it with{" "}
-                                    <code>orientation=&quot;down&quot;</code>. An empty label draws no caption.
-                                    It also names the meter for screen readers.
+                                    <code>orientation=&quot;down&quot;</code>. An empty label draws no caption. It also names the meter for
+                                    screen readers.
                                 </p>
                             </div>
 
                             <div className="field">
-                                <label className="label">Value template (<code>valueTemplate</code>)</label>
+                                <label className="label">
+                                    Value template (<code>valueTemplate</code>)
+                                </label>
                                 <div className="control" style={{ width: "16rem" }}>
                                     <input
                                         className="input is-small"
                                         type="text"
                                         value={valueTemplate}
-                                        onChange={e => setValueTemplate(e.target.value)}
+                                        onChange={(e) => setValueTemplate(e.target.value)}
                                     />
                                 </div>
                                 <p className="help">
-                                    <code>&#123;value&#125;</code> is replaced with the current value. The
-                                    default template is <code>&#123;value&#125;</code>. The text sits inside
-                                    the arch: six or seven digits fit, a longer one runs into the arc — move
-                                    the rest into <code>label</code>.
+                                    <code>&#123;value&#125;</code> is replaced with the current value. The default template is{" "}
+                                    <code>&#123;value&#125;</code>. The text sits inside the arch: six or seven digits fit, a longer one
+                                    runs into the arc — move the rest into <code>label</code>.
                                 </p>
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={shifted}
-                                        onChange={e => setShifted(e.target.checked)}
-                                    />
-                                    {" "}Extra class (<code>className</code>): <code>ml-auto</code>
+                                    <input type="checkbox" checked={shifted} onChange={(e) => setShifted(e.target.checked)} /> Extra class (
+                                    <code>className</code>): <code>ml-auto</code>
                                 </label>
                             </div>
                             <p className="help">
-                                Bulma helpers passed in <code>className</code> keep working:{" "}
-                                <code>ml-auto</code> pushes the meter to the right edge of the row.
+                                Bulma helpers passed in <code>className</code> keep working: <code>ml-auto</code> pushes the meter to the
+                                right edge of the row.
                             </p>
 
                             <div className="field">
-                                <label className="label">Title (<code>title</code>)</label>
+                                <label className="label">
+                                    Title (<code>title</code>)
+                                </label>
                                 <div className="control" style={{ width: "16rem" }}>
                                     <input
                                         className="input is-small"
                                         type="text"
                                         value={title}
-                                        onChange={e => setTitle(e.target.value)}
+                                        onChange={(e) => setTitle(e.target.value)}
                                     />
                                 </div>
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={tagged}
-                                        onChange={e => setTagged(e.target.checked)}
-                                    />
-                                    {" "}Data attribute (<code>data</code>): <code>data-demo="storage"</code>
+                                    <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
+                                    (<code>data</code>): <code>data-demo="storage"</code>
                                 </label>
                             </div>
                         </div>
@@ -315,7 +301,9 @@ const SemiCircleMeterExamples: FC = () => {
                             <p className="subtitle is-5">Result</p>
 
                             <div className="is-flex is-align-items-center">
-                                <span className="mr-3">Used: <code>{value}</code> of <code>{max}</code></span>
+                                <span className="mr-3">
+                                    Used: <code>{value}</code> of <code>{max}</code>
+                                </span>
 
                                 <SemiCircleMeter
                                     value={value}
@@ -337,9 +325,8 @@ const SemiCircleMeterExamples: FC = () => {
                             </div>
 
                             <p className="help">
-                                Hover the meter to see the <code>title</code>. The arc grows with the 0.4 s
-                                transition of the ring. The root carries <code>role="progressbar"</code> with{" "}
-                                <code>aria-valuenow</code>, <code>aria-valuemin</code> and{" "}
+                                Hover the meter to see the <code>title</code>. The arc grows with the 0.4 s transition of the ring. The root
+                                carries <code>role="progressbar"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code> and{" "}
                                 <code>aria-valuemax</code>.
                             </p>
                         </div>
@@ -368,15 +355,17 @@ const SemiCircleMeterExamples: FC = () => {
                         <div className="column">
                             <p className="help mb-1">Orientation and fill direction</p>
                             <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
-                                {ORIENTATIONS.map(o => FILL_DIRECTIONS.map(f => (
-                                    <SemiCircleMeter
-                                        key={`${o} ${f}`}
-                                        value={60}
-                                        orientation={o}
-                                        fillDirection={f}
-                                        label={`${o}, from the ${f === "left-to-right" ? "left" : "right"}`}
-                                    />
-                                )))}
+                                {ORIENTATIONS.map((o) =>
+                                    FILL_DIRECTIONS.map((f) => (
+                                        <SemiCircleMeter
+                                            key={`${o} ${f}`}
+                                            value={60}
+                                            orientation={o}
+                                            fillDirection={f}
+                                            label={`${o}, from the ${f === "left-to-right" ? "left" : "right"}`}
+                                        />
+                                    ))
+                                )}
                             </div>
                         </div>
                     </div>
@@ -388,22 +377,11 @@ const SemiCircleMeterExamples: FC = () => {
                             </p>
                             <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
                                 {COLORS.map((c, index) => (
-                                    <SemiCircleMeter
-                                        key={c.label}
-                                        value={40 + index * 8}
-                                        style={c.value}
-                                        label={c.label}
-                                    />
+                                    <SemiCircleMeter key={c.label} value={40 + index * 8} style={c.value} label={c.label} />
                                 ))}
                             </div>
                             <div className="is-flex is-flex-wrap-wrap is-align-items-center mt-4" style={{ gap: "1.5rem" }}>
-                                <SemiCircleMeter
-                                    value={175}
-                                    min={0}
-                                    max={250}
-                                    label="of 250 points"
-                                    size={ElementSize.Medium}
-                                />
+                                <SemiCircleMeter value={175} min={0} max={250} label="of 250 points" size={ElementSize.Medium} />
                                 <SemiCircleMeter
                                     value={72}
                                     trackColor="var(--bbr-info-light)"
@@ -417,22 +395,10 @@ const SemiCircleMeterExamples: FC = () => {
                         </div>
 
                         <div className="column">
-                            <p className="help mb-1">
-                                Next to the full ring: the same sizes and colors
-                            </p>
+                            <p className="help mb-1">Next to the full ring: the same sizes and colors</p>
                             <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
-                                <SemiCircleMeter
-                                    value={62}
-                                    valueTemplate="{value}%"
-                                    label="half-ring"
-                                    style={ElementColor.Success}
-                                />
-                                <CircularMeter
-                                    value={62}
-                                    valueTemplate="{value}%"
-                                    label="ring"
-                                    style={ElementColor.Success}
-                                />
+                                <SemiCircleMeter value={62} valueTemplate="{value}%" label="half-ring" style={ElementColor.Success} />
+                                <CircularMeter value={62} valueTemplate="{value}%" label="ring" style={ElementColor.Success} />
                             </div>
                         </div>
                     </div>

@@ -5,37 +5,89 @@
             "title": "Inputs",
             "description": "Every field takes a stable `id` and `name`, `required`, and gives its `<input>` through `ref`. A hint and a validation message are linked to the field with `aria-describedby`.",
             "items": [
-                { "name": "AutoComplete", "description": "text input with a suggestion dropdown (static list or async search with debounce)" },
-                { "name": "Checkbox", "description": "checkbox drawn by the styles of the library (sizes, colors, circle and block variants); controlled (`checked`) or uncontrolled" },
+                {
+                    "name": "AutoComplete",
+                    "description": "text input with a suggestion dropdown (static list or async search with debounce)"
+                },
+                {
+                    "name": "Checkbox",
+                    "description": "checkbox drawn by the styles of the library (sizes, colors, circle and block variants); controlled (`checked`) or uncontrolled"
+                },
                 { "name": "Color", "description": "color picking with an optional preview element" },
-                { "name": "DateInput", "description": "masked manual date entry with a calendar popover, configurable format and min/max bounds" },
-                { "name": "DateRangePicker", "description": "calendar-based date range selector with a live hover preview; a range of one day can be picked" },
-                { "name": "MaskInput", "since": "1.17", "description": "text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled" },
+                {
+                    "name": "DateInput",
+                    "description": "masked manual date entry with a calendar popover, configurable format and min/max bounds"
+                },
+                {
+                    "name": "DateRangePicker",
+                    "description": "calendar-based date range selector with a live hover preview; a range of one day can be picked"
+                },
+                {
+                    "name": "MaskInput",
+                    "since": "1.17",
+                    "description": "text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled"
+                },
                 { "name": "Multiline", "description": "textarea with fixed/autosized height; controlled (`value`) or uncontrolled" },
                 { "name": "NumberInput", "description": "numeric input with step and reset-on-blur" },
                 { "name": "Password", "description": "password input with an optional visibility toggle" },
-                { "name": "RadioCardGroup", "since": "1.16", "description": "single selection from card-like options laid out in a grid; takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)" },
-                { "name": "RadioGroup", "description": "group of radio buttons drawn by the styles of the library, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`); takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)" },
+                {
+                    "name": "RadioCardGroup",
+                    "since": "1.16",
+                    "description": "single selection from card-like options laid out in a grid; takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)"
+                },
+                {
+                    "name": "RadioGroup",
+                    "description": "group of radio buttons drawn by the styles of the library, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`); takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)"
+                },
                 { "name": "Slider", "description": "range input with value, min/max labels and a progress track" },
                 { "name": "Switch", "description": "toggle switch (rounded, outlined, thin, RTL variants); `role=\"switch\"`" },
                 { "name": "Text", "description": "single line text input; controlled (`value`) or uncontrolled" },
-                { "name": "TimePicker", "description": "time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM); `periodToggleLabel` names the AM/PM button, `columnLabels` name the columns of the picker" }
+                {
+                    "name": "TimePicker",
+                    "description": "time input: masked typing or picker popover (hours / minutes / seconds, 12h AM/PM); `periodToggleLabel` names the AM/PM button, `columnLabels` name the columns of the picker"
+                }
             ]
         },
         {
             "id": "buttons-and-menus",
             "title": "Buttons and menus",
             "items": [
-                { "name": "Button", "description": "standard button with styles, sizes, icons and loading state; a loading or static button takes no click and keys, like a disabled one" },
-                { "name": "ButtonGroup", "since": "1.16", "description": "attached buttons sharing one style, horizontal or vertical; `ariaLabel` names the group" },
-                { "name": "SplitButton", "description": "primary action plus a dropdown of alternatives; `toggleLabel` names the toggle button" },
+                {
+                    "name": "Button",
+                    "description": "standard button with styles, sizes, icons and loading state; a loading or static button takes no click and keys, like a disabled one"
+                },
+                {
+                    "name": "ButtonGroup",
+                    "since": "1.16",
+                    "description": "attached buttons sharing one style, horizontal or vertical; `ariaLabel` names the group"
+                },
+                {
+                    "name": "SplitButton",
+                    "description": "primary action plus a dropdown of alternatives; `toggleLabel` names the toggle button"
+                },
                 { "name": "MenuButton", "description": "icon button opening a dropdown of actions; `toggleLabel` names the toggle button" },
                 { "name": "DropdownMenu", "since": "1.16", "description": "popover menu (items, separators, headers) over any trigger" },
                 { "name": "ToggleButton", "since": "1.16", "description": "pressable button with an active state" },
-                { "name": "ToggleButtonGroup", "since": "1.16", "description": "attached toggle buttons with single (radio) or multiple (checkbox) selection; optional deselection in the single mode, keyboard navigation (arrows, `Home` / `End`) and the group `disabled`" },
-                { "name": "FloatButton", "since": "1.16", "description": "floating action button pinned to a screen corner; `ariaLabel` names the button" },
-                { "name": "ActionBar", "since": "1.16", "description": "floating panel with actions for selected items; `closeLabel` names the close (×) button" },
-                { "name": "Burger", "since": "1.17", "description": "«burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button" }
+                {
+                    "name": "ToggleButtonGroup",
+                    "since": "1.16",
+                    "description": "attached toggle buttons with single (radio) or multiple (checkbox) selection; optional deselection in the single mode, keyboard navigation (arrows, `Home` / `End`) and the group `disabled`"
+                },
+                {
+                    "name": "FloatButton",
+                    "since": "1.16",
+                    "description": "floating action button pinned to a screen corner; `ariaLabel` names the button"
+                },
+                {
+                    "name": "ActionBar",
+                    "since": "1.16",
+                    "description": "floating panel with actions for selected items; `closeLabel` names the close (×) button"
+                },
+                {
+                    "name": "Burger",
+                    "since": "1.17",
+                    "description": "«burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button"
+                }
             ]
         },
         {
@@ -44,7 +96,10 @@
             "items": [
                 { "name": "Breadcrumbs", "description": "navigation chain with separators and optional icons" },
                 { "name": "Paginator", "description": "pagination with page-number windows and configurable prev/next buttons" },
-                { "name": "Tabs", "description": "tabbed content switching (with optional icons); keyboard navigation (arrows, `Home` / `End`)" },
+                {
+                    "name": "Tabs",
+                    "description": "tabbed content switching (with optional icons); keyboard navigation (arrows, `Home` / `End`)"
+                },
                 { "name": "Stepper", "description": "step indicator, horizontal or vertical; `panel` variant renders attached flag steps" },
                 { "name": "Timeline", "description": "vertical chronological timeline" },
                 { "name": "TableOfContents", "since": "1.16", "description": "scrollspy contents list with smooth scrolling" },
@@ -56,16 +111,46 @@
             "title": "Overlays and feedback",
             "description": "The overlays are drawn from a portal at the end of `body` and stacked: a key goes to the top overlay only.",
             "items": [
-                { "name": "Modal", "exportName": "ModalWrapper", "description": "modal window with header/body/actions; the focus stays inside and returns on close, Escape closes it (`closeOnEscape`); `closeLabel`, `maximizeLabel`, `restoreLabel` and `ariaLabel` name the controls and the window" },
-                { "name": "ConfirmDialog", "description": "confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `cancellable` is `false`" },
+                {
+                    "name": "Modal",
+                    "exportName": "ModalWrapper",
+                    "description": "modal window with header/body/actions; the focus stays inside and returns on close, Escape closes it (`closeOnEscape`); `closeLabel`, `maximizeLabel`, `restoreLabel` and `ariaLabel` name the controls and the window"
+                },
+                {
+                    "name": "ConfirmDialog",
+                    "description": "confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `cancellable` is `false`"
+                },
                 { "name": "SidePanel", "description": "sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`" },
-                { "name": "FloatingWindow", "since": "1.17", "description": "draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay" },
-                { "name": "FloatingPanel", "since": "1.17", "description": "card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay" },
-                { "name": "Popover", "description": "floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`); the trigger carries `aria-expanded` / `aria-controls` / `aria-haspopup`, `popupRole` tells what the panel is; Escape and Tab leaving the panel close it" },
-                { "name": "Tooltip", "description": "hint on hover and on keyboard focus with open / close delays (compound: `Tooltip.Hint` slot)" },
-                { "name": "ContextMenu", "description": "context menu invoked by a trigger, by Shift+F10 or by the context menu key; `role=\"menu\"` with the arrow-key navigation; `ariaLabel` names it" },
-                { "name": "Notification", "description": "toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region" },
-                { "name": "Toast", "description": "lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button" }
+                {
+                    "name": "FloatingWindow",
+                    "since": "1.17",
+                    "description": "draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay"
+                },
+                {
+                    "name": "FloatingPanel",
+                    "since": "1.17",
+                    "description": "card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay"
+                },
+                {
+                    "name": "Popover",
+                    "description": "floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`); the trigger carries `aria-expanded` / `aria-controls` / `aria-haspopup`, `popupRole` tells what the panel is; Escape and Tab leaving the panel close it"
+                },
+                {
+                    "name": "Tooltip",
+                    "description": "hint on hover and on keyboard focus with open / close delays (compound: `Tooltip.Hint` slot)"
+                },
+                {
+                    "name": "ContextMenu",
+                    "description": "context menu invoked by a trigger, by Shift+F10 or by the context menu key; `role=\"menu\"` with the arrow-key navigation; `ariaLabel` names it"
+                },
+                {
+                    "name": "Notification",
+                    "description": "toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region"
+                },
+                {
+                    "name": "Toast",
+                    "description": "lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button"
+                }
             ]
         },
         {
@@ -74,11 +159,31 @@
             "items": [
                 { "name": "Card", "description": "Bulma card wrapper" },
                 { "name": "Center", "since": "1.16", "description": "absolute centering of content relative to a positioned parent" },
-                { "name": "Stack", "since": "1.17", "description": "flexbox column with a gap: an item is as wide as the stack; `align`, `justify` (works when the stack is taller than its items), `reverse` (the column from the bottom edge), `gap` (a number is rem)" },
-                { "name": "Toolbar", "since": "1.17", "description": "flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border; `align`, `gap` and `justify` like the other containers, `ariaLabel` names the toolbar; `role=\"toolbar\"` with one Tab stop and arrow-key navigation between the controls" },
-                { "name": "Space", "since": "1.17", "description": "empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value" },
-                { "name": "Group", "since": "1.17", "description": "flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)" },
-                { "name": "Flexbox", "since": "1.17", "description": "generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)" },
+                {
+                    "name": "Stack",
+                    "since": "1.17",
+                    "description": "flexbox column with a gap: an item is as wide as the stack; `align`, `justify` (works when the stack is taller than its items), `reverse` (the column from the bottom edge), `gap` (a number is rem)"
+                },
+                {
+                    "name": "Toolbar",
+                    "since": "1.17",
+                    "description": "flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border; `align`, `gap` and `justify` like the other containers, `ariaLabel` names the toolbar; `role=\"toolbar\"` with one Tab stop and arrow-key navigation between the controls"
+                },
+                {
+                    "name": "Space",
+                    "since": "1.17",
+                    "description": "empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value"
+                },
+                {
+                    "name": "Group",
+                    "since": "1.17",
+                    "description": "flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)"
+                },
+                {
+                    "name": "Flexbox",
+                    "since": "1.17",
+                    "description": "generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)"
+                },
                 { "name": "Accordion", "description": "collapsible panel with the `Accordion.Header` slot; keyboard-operable header" },
                 { "name": "Carousel", "description": "sliding carousel of arbitrary content" },
                 { "name": "Menu", "description": "vertical Bulma menu" }
@@ -88,27 +193,64 @@
             "id": "content-display",
             "title": "Content display",
             "items": [
-                { "name": "Icon", "description": "Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`" },
-                { "name": "Tag", "description": "tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`" },
+                {
+                    "name": "Icon",
+                    "description": "Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`"
+                },
+                {
+                    "name": "Tag",
+                    "description": "tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`"
+                },
                 { "name": "TagGroup", "description": "group of tags" },
                 { "name": "Chip", "description": "compact tag with an inner delete button named by `removeLabel`" },
                 { "name": "Badge", "description": "small count/label badge" },
-                { "name": "Alert", "description": "inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`" },
+                {
+                    "name": "Alert",
+                    "description": "inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`"
+                },
                 { "name": "Progress", "description": "progress bar with percentage and indeterminate state" },
                 { "name": "Spinner", "description": "loading indicator" },
                 { "name": "Skeleton", "description": "loading placeholder" },
                 { "name": "EmptyState", "description": "placeholder for empty lists/results" },
-                { "name": "Stat", "description": "compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node" },
-                { "name": "DataList", "since": "1.17", "description": "list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes" },
-                { "name": "List", "since": "1.17", "description": "ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting" },
+                {
+                    "name": "Stat",
+                    "description": "compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node"
+                },
+                {
+                    "name": "DataList",
+                    "since": "1.17",
+                    "description": "list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes"
+                },
+                {
+                    "name": "List",
+                    "since": "1.17",
+                    "description": "ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting"
+                },
                 { "name": "Rating", "description": "star rating (half stars, clearable, readonly)" },
-                { "name": "SegmentedControl", "description": "segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`" },
-                { "name": "CircularMeter", "since": "1.16", "description": "SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips" },
-                { "name": "SemiCircleMeter", "since": "1.17", "description": "read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable" },
-                { "name": "Avatar", "description": "user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar" },
+                {
+                    "name": "SegmentedControl",
+                    "description": "segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`"
+                },
+                {
+                    "name": "CircularMeter",
+                    "since": "1.16",
+                    "description": "SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips"
+                },
+                {
+                    "name": "SemiCircleMeter",
+                    "since": "1.17",
+                    "description": "read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable"
+                },
+                {
+                    "name": "Avatar",
+                    "description": "user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar"
+                },
                 { "name": "AvatarGroup", "since": "1.16", "description": "overlapping avatar stack with a `+N` overflow popover" },
                 { "name": "ImageViewer", "description": "image with a fullscreen viewer" },
-                { "name": "Calendar", "description": "standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again, `firstDayOfWeek` sets the first column" }
+                {
+                    "name": "Calendar",
+                    "description": "standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again, `firstDayOfWeek` sets the first column"
+                }
             ]
         },
         {
@@ -116,13 +258,23 @@
             "title": "Data and files",
             "items": [
                 { "name": "Table", "description": "table with sortable headers and multi-row selection" },
-                { "name": "ComplexTable", "description": "table with built-in pagination, search and sorting; `rowActionsLabel` names the group with the actions of a row" },
+                {
+                    "name": "ComplexTable",
+                    "description": "table with built-in pagination, search and sorting; `rowActionsLabel` names the group with the actions of a row"
+                },
                 { "name": "TreeView", "description": "hierarchical tree with checkboxes and keyboard navigation" },
                 { "name": "DndList", "since": "1.16", "description": "reorderable list via native drag-and-drop" },
                 { "name": "Search", "description": "search bar with an optional search button; `clearTitle` names the clear button" },
-                { "name": "Multiselect", "description": "dropdown with multiple selection (plain or chips result) and an optional search field; controlled (`value`) or uncontrolled" },
+                {
+                    "name": "Multiselect",
+                    "description": "dropdown with multiple selection (plain or chips result) and an optional search field; controlled (`value`) or uncontrolled"
+                },
                 { "name": "File", "description": "file upload with type filtering and a boxed variant" },
-                { "name": "Dropzone", "since": "1.16", "description": "drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`" },
+                {
+                    "name": "Dropzone",
+                    "since": "1.16",
+                    "description": "drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`"
+                },
                 { "name": "OtpInput", "description": "one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell" }
             ]
         }

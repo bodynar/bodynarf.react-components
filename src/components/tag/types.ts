@@ -34,23 +34,21 @@ export type TagIconProps = {
  * Tag item prop types.
  * A tag with `onClick` is rendered as a `<button>`, without it — as a `<span>`
  */
-export type TagProps =
-    & BaseElementProps
-    & ClickableElement
-    & StylableElement
-    & OutlinedElement
-    & RoundedElement
-    & {
+export type TagProps = BaseElementProps &
+    ClickableElement &
+    StylableElement &
+    OutlinedElement &
+    RoundedElement & {
         /**
          * Element size.
          * `Small` isn"t allowed
-        */
+         */
         size?: Exclude<ElementSize, ElementSize.Small>;
 
         /**
          * Is element has light color.
          * @deprecated [Will be removed in v1.18] Use `light` prop instead.
-        */
+         */
         lightColor?: boolean;
 
         /** Is element has light color. Synonym of `lightColor` */
@@ -69,7 +67,7 @@ export type TagProps =
          * `aria-label` of the delete (×) button.
          * Works only with `onRemove`
          * @default "Remove"
-        */
+         */
         removeLabel?: string;
 
         /**
@@ -77,5 +75,4 @@ export type TagProps =
          * When provided, a delete button is rendered alongside the tag.
          */
         onRemove?: () => void;
-    }
-    & (TagTextProps | TagIconProps);
+    } & (TagTextProps | TagIconProps);

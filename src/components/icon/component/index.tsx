@@ -16,10 +16,15 @@ import { IconProps } from "../..";
  * is not hidden from assistive technology
  */
 const Icon: FC<IconProps> = ({
-    name, size = ElementSize.Normal, ariaHidden,
+    name,
+    size = ElementSize.Normal,
+    ariaHidden,
 
-    className, title, data,
-    onClick, ariaLabel,
+    className,
+    title,
+    data,
+    onClick,
+    ariaLabel
 }) => {
     const isInteractive = !isNullish(onClick);
 
@@ -39,7 +44,7 @@ const Icon: FC<IconProps> = ({
         `bi-${name}`,
         className,
         getSizeClassName(size),
-        isNullish(onClick) ? undefined : "is-clickable",
+        isNullish(onClick) ? undefined : "is-clickable"
     ]);
 
     const dataAttributes = mapDataAttributes(data);

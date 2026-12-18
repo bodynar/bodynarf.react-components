@@ -1,14 +1,10 @@
 import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Password component props type */
-export type PasswordProps = Omit<
-    & BaseNotNullableInputElementProps<string>,
-    | "readonly"
->
-    & BlurableElement
-    & KeyboardElement
-    & TextFieldElement
-    & {
+export type PasswordProps = Omit<BaseNotNullableInputElementProps<string>, "readonly"> &
+    BlurableElement &
+    KeyboardElement &
+    TextFieldElement & {
         /**
          * Is clickable icon "Show password" visible.
          * Will show password on click
@@ -32,5 +28,4 @@ export type PasswordProps = Omit<
          * it shows an empty text then, not `defaultValue`
          */
         value?: string;
-    }
-    & ElementWithAddons;
+    } & ElementWithAddons;

@@ -28,7 +28,9 @@ const MenuButton: FC<MenuButtonProps> = ({
     disabled = false,
     hideOnOuterClick = true,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     if (isNullOrEmpty(icon)) {
         warnInDevelopment("[MenuButton] No content provided: set the icon");
@@ -43,26 +45,22 @@ const MenuButton: FC<MenuButtonProps> = ({
         warnInDevelopment("[MenuButton] The toggle has no accessible name: set toggleLabel or title");
     }
 
-    const menuItems: DropdownMenuItem[] = actions.map(entry =>
+    const menuItems: DropdownMenuItem[] = actions.map((entry) =>
         isMenuButtonDivider(entry)
             ? { key: entry.id, type: "separator" }
             : {
-                key: entry.id,
-                label: entry.caption,
-                icon: entry.icon,
-                title: entry.title,
-                disabled: entry.disabled,
-                onClick: entry.onClick,
-            }
+                  key: entry.id,
+                  label: entry.caption,
+                  icon: entry.icon,
+                  title: entry.title,
+                  disabled: entry.disabled,
+                  onClick: entry.onClick
+              }
     );
 
     const sizeClass = getSizeClassName(size);
 
-    const iconSize = size === ElementSize.Large
-        ? ElementSize.Medium
-        : size === ElementSize.Medium
-            ? ElementSize.Normal
-            : ElementSize.Small;
+    const iconSize = size === ElementSize.Large ? ElementSize.Medium : size === ElementSize.Medium ? ElementSize.Normal : ElementSize.Small;
 
     const toggleClassName = getClassName([
         "bbr-button",
@@ -72,13 +70,10 @@ const MenuButton: FC<MenuButtonProps> = ({
         light ? "is-light" : "",
         sizeClass,
         outlined ? "is-outlined" : "",
-        rounded ? "is-rounded" : "",
+        rounded ? "is-rounded" : ""
     ]);
 
-    const containerClassName = getClassName([
-        "bbr-menu-button",
-        className,
-    ]);
+    const containerClassName = getClassName(["bbr-menu-button", className]);
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -90,23 +85,14 @@ const MenuButton: FC<MenuButtonProps> = ({
             className={containerClassName}
         >
             <DropdownMenu
-
                 items={menuItems}
                 disabled={disabled}
 
                 hideOnOuterClick={hideOnOuterClick}
 
                 trigger={
-                    <button
-                        type="button"
-                        disabled={disabled}
-                        aria-label={toggleName}
-                        className={toggleClassName}
-                    >
-                        <Icon
-                            name={icon}
-                            size={iconSize}
-                        />
+                    <button type="button" disabled={disabled} aria-label={toggleName} className={toggleClassName}>
+                        <Icon name={icon} size={iconSize} />
                     </button>
                 }
             />
@@ -117,5 +103,4 @@ const MenuButton: FC<MenuButtonProps> = ({
 export default MenuButton;
 
 /** Returns true if the entry is a divider */
-const isMenuButtonDivider = (entry: MenuButtonEntry): entry is MenuButtonDivider =>
-    (entry as MenuButtonDivider).type === "divider";
+const isMenuButtonDivider = (entry: MenuButtonEntry): entry is MenuButtonDivider => (entry as MenuButtonDivider).type === "divider";

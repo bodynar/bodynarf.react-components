@@ -1,13 +1,20 @@
-import {
-    Children, CSSProperties, FC, HTMLAttributes, MouseEvent, ReactNode, isValidElement, useCallback, useMemo, useState,
-} from "react";
+import { Children, CSSProperties, FC, HTMLAttributes, MouseEvent, ReactNode, isValidElement, useCallback, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { getClickableElementProps, getInertAttributes, mapDataAttributes } from "@bbr/utils";
 import {
-    getTabbableElements, useAnchoredPosition, useComponentOutsideClick, useDelayedVisibility, useElementRef,
-    useHoverFocus, useIsomorphicLayoutEffect, useMergeRefs, useOverlay, useStableId, useTimeout,
+    getTabbableElements,
+    useAnchoredPosition,
+    useComponentOutsideClick,
+    useDelayedVisibility,
+    useElementRef,
+    useHoverFocus,
+    useIsomorphicLayoutEffect,
+    useMergeRefs,
+    useOverlay,
+    useStableId,
+    useTimeout
 } from "@bbr/hooks";
 
 import "../../../styles/tokens.scss";
@@ -38,7 +45,9 @@ const Tooltip: FC<TooltipProps> = ({
     visible: controlledVisible,
     onToggle,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isControlled = isNotNullish(controlledVisible);
     const isClosableByLeaving = closeOn === TooltipCloseOn.MouseLeave;
@@ -66,21 +75,21 @@ const Tooltip: FC<TooltipProps> = ({
         setHasTabbableContent(!isNullish(wrapper) && getTabbableElements(wrapper).length > 0);
     }, [isClickable, wrapperRef, children]);
 
-    const { visible: internalVisible, show, hide, scheduleHide, cancel } = useDelayedVisibility(
-        { openDelay, closeDelay },
-        onToggle,
-    );
+    const { visible: internalVisible, show, hide, scheduleHide, cancel } = useDelayedVisibility({ openDelay, closeDelay }, onToggle);
 
     const visible = useMemo(
-        () => isControlled ? controlledVisible! : internalVisible,
-        [isControlled, controlledVisible, internalVisible],
+        () => (isControlled ? controlledVisible! : internalVisible),
+        [isControlled, controlledVisible, internalVisible]
     );
 
-    const onKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            hide();
-        }
-    }, [hide]);
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                hide();
+            }
+        },
+        [hide]
+    );
 
     const { isReady, overlayRef, renderPortal } = useOverlay<HTMLDivElement>({ open: visible, onKeyDown, handledKeys });
     const boxRef = useMergeRefs([overlayRef], setBoxHost);
@@ -90,43 +99,36 @@ const Tooltip: FC<TooltipProps> = ({
         anchorRef: wrapperRef,
         floatingRef: overlayRef,
         placement: position,
-        offset: tooltipOffset,
+        offset: tooltipOffset
     });
 
     useComponentOutsideClick({
         selector: `#${wrapperId}, #${contentId}`,
         enabled: visible && closeOn === TooltipCloseOn.OutsideClick,
         onOutsideClick: hide,
-        listening: true,
+        listening: true
     });
 
     useTimeout(hide, visible && isNotNullish(lifetime) ? lifetime : null);
 
     const isInside = useCallback(
         (element: EventTarget | null): boolean =>
-            !!wrapperRef.current?.contains(element as Node | null)
-            || !!overlayRef.current?.contains(element as Node | null),
-        [overlayRef, wrapperRef],
+            !!wrapperRef.current?.contains(element as Node | null) || !!overlayRef.current?.contains(element as Node | null),
+        [overlayRef, wrapperRef]
     );
 
     const isHovered = useCallback(
         (): boolean => !!wrapperRef.current?.matches(":hover") || !!overlayRef.current?.matches(":hover"),
-        [overlayRef, wrapperRef],
+        [overlayRef, wrapperRef]
     );
 
     const { onMouseEnter, onMouseLeave, onFocus, onBlur } = useHoverFocus({
         isInside,
         isHovered,
-        onEnter: isSelfOpened
-            ? visible ? cancel : show
-            : doNothing,
-        onLeave: isClosableByLeaving
-            ? visible ? scheduleHide : cancel
-            : doNothing,
+        onEnter: isSelfOpened ? (visible ? cancel : show) : doNothing,
+        onLeave: isClosableByLeaving ? (visible ? scheduleHide : cancel) : doNothing,
         // A tooltip closed by a click outside is closed by the focus leaving it too: by the Tab key nothing else closes it
-        onFocusLeave: isClickable
-            ? visible ? hide : cancel
-            : undefined,
+        onFocusLeave: isClickable ? (visible ? hide : cancel) : undefined
     });
 
     // Shown means visible and already measured: until then the box stays hidden
@@ -134,18 +136,15 @@ const Tooltip: FC<TooltipProps> = ({
 
     const contextValue = useMemo<TooltipContextValue>(
         () => ({ contentId, visible: isShown, boxHost, isInBox: false }),
-        [contentId, isShown, boxHost],
+        [contentId, isShown, boxHost]
     );
 
-    const boxContextValue = useMemo<TooltipContextValue>(
-        () => ({ ...contextValue, isInBox: true }),
-        [contextValue],
-    );
+    const boxContextValue = useMemo<TooltipContextValue>(() => ({ ...contextValue, isInBox: true }), [contextValue]);
 
     // A hint found among the children is rendered inside the box; a wrapped one gets there through the context
     let hintSlot: ReactNode = null;
 
-    const wrapperChildren = Children.map(children, child => {
+    const wrapperChildren = Children.map(children, (child) => {
         if (isValidElement(child) && child.type === TooltipHint) {
             hintSlot = child;
 
@@ -157,23 +156,20 @@ const Tooltip: FC<TooltipProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const wrapperClassName = getClassName([
-        "bbr-tooltip",
-        className,
-    ]);
+    const wrapperClassName = getClassName(["bbr-tooltip", className]);
 
     // A click on the target opens the tooltip. With nothing focusable inside the target becomes a button
     // of its own: the tooltip opens when it takes the focus, and closes when it leaves it
     const isWrapperInteractive = isClickable && !hasTabbableContent;
 
     const {
-        role, tabIndex, onKeyDown: onButtonKeyDown,
-    }: HTMLAttributes<HTMLDivElement> = isWrapperInteractive
-        ? getClickableElementProps<HTMLDivElement>()
-        : {};
+        role,
+        tabIndex,
+        onKeyDown: onButtonKeyDown
+    }: HTMLAttributes<HTMLDivElement> = isWrapperInteractive ? getClickableElementProps<HTMLDivElement>() : {};
 
     const targetAttributes = {
-        "aria-describedby": isShown ? contentId : undefined,
+        "aria-describedby": isShown ? contentId : undefined
     };
 
     const maxHeight = placement?.maxHeight;
@@ -183,7 +179,7 @@ const Tooltip: FC<TooltipProps> = ({
         left: placement?.left,
         maxHeight: isNullish(maxHeight) ? undefined : `${maxHeight}px`,
         visibility: isShown ? undefined : "hidden",
-        "--bbr-tooltip-arrow-offset": isNullish(placement) ? undefined : `${placement.arrowOffset}px`,
+        "--bbr-tooltip-arrow-offset": isNullish(placement) ? undefined : `${placement.arrowOffset}px`
     } as CSSProperties;
 
     // Enter or Space on the target toggles the tooltip. A mouse click only opens it: the focus that the click
@@ -220,14 +216,11 @@ const Tooltip: FC<TooltipProps> = ({
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
             >
-                <TooltipContext.Provider value={contextValue}>
-                    {wrapperChildren}
-                </TooltipContext.Provider>
+                <TooltipContext.Provider value={contextValue}>{wrapperChildren}</TooltipContext.Provider>
             </div>
             {renderPortal(
                 <TooltipContext.Provider value={boxContextValue}>
                     <TooltipContent
-
                         {...getInertAttributes(!isShown)}
 
                         id={contentId}
@@ -239,7 +232,6 @@ const Tooltip: FC<TooltipProps> = ({
                         onMouseLeave={onMouseLeave}
                         isLimited={!isNullish(maxHeight)}
                         position={placement?.placement ?? position}
-
                     >
                         {hintSlot}
                     </TooltipContent>

@@ -13,12 +13,10 @@ export interface TimeValue {
 }
 
 /** TimePicker component props type */
-export type TimePickerProps =
-    & BaseNullableInputElementProps<TimeValue>
-    & BlurableElement
-    & KeyboardElement
-    & TextFieldElement
-    & {
+export type TimePickerProps = BaseNullableInputElementProps<TimeValue> &
+    BlurableElement &
+    KeyboardElement &
+    TextFieldElement & {
         /**
          * Control variant.
          * - `input` — single masked text input with keyboard segment stepping.
@@ -55,8 +53,7 @@ export type TimePickerProps =
          * in the `picker` variant such cells are disabled
          */
         max?: string;
-    }
-    & {
+    } & {
         /**
          * Value of the field kept by the parent. Once provided, the field stays controlled:
          * the shown time follows it and changes only when it does; edits are reported through `onValueChange`.
@@ -92,5 +89,4 @@ export type TimePickerProps =
          * Works only with `variant="picker"`
          */
         columnLabels?: Partial<Record<"hours" | "minutes" | "seconds" | "period", string>>;
-    }
-    & ElementWithAddons;
+    } & ElementWithAddons;

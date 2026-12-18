@@ -10,16 +10,16 @@
         width: 100%;
     }
 
+    &__head {
+        gap: 0.5rem;
+    }
+
     &__card--compact {
         .bbr-confirm-dialog__head,
         .bbr-confirm-dialog__foot {
             background-color: var(--bbr-white);
             border: none;
         }
-    }
-
-    &__head {
-        gap: 0.5rem;
     }
 
     &__icon {

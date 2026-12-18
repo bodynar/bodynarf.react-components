@@ -13,10 +13,7 @@ import { DependencyList, EffectCallback, useEffect, useRef } from "react";
  * }, [someState]);
  * ```
  */
-export const useUpdateEffect = (
-    effect: EffectCallback,
-    deps?: DependencyList
-) => {
+export const useUpdateEffect = (effect: EffectCallback, deps?: DependencyList) => {
     const isFirstRender = useRef(true);
 
     useEffect(() => {

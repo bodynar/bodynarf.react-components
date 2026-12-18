@@ -21,8 +21,7 @@ interface PinnedSide {
 }
 
 /** Is the position a corner name of the `FloatPosition` type */
-const isCorner = (position: FloatingPanelProps["position"]): position is FloatPosition =>
-    typeof position === "string";
+const isCorner = (position: FloatingPanelProps["position"]): position is FloatPosition => typeof position === "string";
 
 /** Vertical side the panel is pinned to: `top` over `bottom`; an axis without any value falls back to `bottom` */
 const resolveVertical = (position: FloatingPanelProps["position"]): PinnedSide => {
@@ -30,9 +29,7 @@ const resolveVertical = (position: FloatingPanelProps["position"]): PinnedSide =
         return { side: position === "top-left" || position === "top-right" ? "top" : "bottom" };
     }
 
-    return isNotNullish(position?.top)
-        ? { side: "top", offset: position.top }
-        : { side: "bottom", offset: position?.bottom };
+    return isNotNullish(position?.top) ? { side: "top", offset: position.top } : { side: "bottom", offset: position?.bottom };
 };
 
 /** Horizontal side the panel is pinned to: `left` over `right`; an axis without any value falls back to `right` */
@@ -41,14 +38,11 @@ const resolveHorizontal = (position: FloatingPanelProps["position"]): PinnedSide
         return { side: position === "top-left" || position === "bottom-left" ? "left" : "right" };
     }
 
-    return isNotNullish(position?.left)
-        ? { side: "left", offset: position.left }
-        : { side: "right", offset: position?.right };
+    return isNotNullish(position?.left) ? { side: "left", offset: position.left } : { side: "right", offset: position?.right };
 };
 
 /** Style variable with the offset of the side; without a distance in px nothing is set and the style default is used */
-const toOffset = ({ side, offset }: PinnedSide) =>
-    ({ [`--bbr-floating-panel-${side}`]: isNotNullish(offset) ? `${offset}px` : undefined });
+const toOffset = ({ side, offset }: PinnedSide) => ({ [`--bbr-floating-panel-${side}`]: isNotNullish(offset) ? `${offset}px` : undefined });
 
 /** A panel does not cover the page: it takes the Escape key only, the keys pressed on the page stay theirs */
 const handledKeys: ReadonlyArray<string> = ["Escape"];
@@ -64,14 +58,19 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
     size,
     onClose,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     // The key reaches the handler only while the panel is the top overlay
-    const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            onClose?.();
-        }
-    }, [onClose]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                onClose?.();
+            }
+        },
+        [onClose]
+    );
 
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
         open: opened,
@@ -79,7 +78,7 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
         initialFocus: "first",
         zIndex,
         onKeyDown: handleKeyDown,
-        handledKeys,
+        handledKeys
     });
 
     const vertical = resolveVertical(position);
@@ -93,12 +92,12 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
         getSizeClassName(size, ElementSize.Normal),
         withCloseButton ? "bbr-floating-panel--with-close-button" : "",
         opened ? "" : "bbr-floating-panel--hidden",
-        className,
+        className
     ]);
 
     const elStyle = {
         ...toOffset(vertical),
-        ...toOffset(horizontal),
+        ...toOffset(horizontal)
     } as CSSProperties;
 
     return renderPortal(
@@ -113,17 +112,12 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
             style={elStyle}
             className={elClassName}
         >
-            {withCloseButton
-                ? <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={closeLabel}
-                    className="delete bbr-floating-panel__close"
-                  />
-                : null}
+            {withCloseButton ? (
+                <button type="button" onClick={onClose} aria-label={closeLabel} className="delete bbr-floating-panel__close" />
+            ) : null}
 
             {children}
-        </div>,
+        </div>
     );
 };
 

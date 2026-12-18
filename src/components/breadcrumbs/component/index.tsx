@@ -11,27 +11,24 @@ import "./style.scss";
 
 import { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "..";
 
-const DefaultElementGenerator: BreadCrumbElementGenerator = (
-    (bc, isCurrent) => (
-        <BreadCrumbItem
-            item={bc}
-            isCurrent={isCurrent}
-        />
-    )
-);
+const DefaultElementGenerator: BreadCrumbElementGenerator = (bc, isCurrent) => <BreadCrumbItem item={bc} isCurrent={isCurrent} />;
 
 /**
  * Breadcrumbs navigation panel.
  * Renders nothing without `items`, with an empty array or with a single item: there is nowhere to navigate back.
  * The last item reports itself as the current page with `aria-current`
-*/
+ */
 const BreadCrumbs: FC<BreadcrumbsProps> = ({
     items,
-    position = ElementPosition.Left, size = ElementSize.Normal, separator = "arrow",
+    position = ElementPosition.Left,
+    size = ElementSize.Normal,
+    separator = "arrow",
     elementGenerator = DefaultElementGenerator,
     ariaLabel = "Breadcrumbs",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     if (isNullish(items) || items.length <= 1) {
         return null;
@@ -43,7 +40,7 @@ const BreadCrumbs: FC<BreadcrumbsProps> = ({
         className,
         getSizeClassName(size),
         `has-${separator}-separator`,
-        getPositionClassName(position),
+        getPositionClassName(position)
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -57,7 +54,7 @@ const BreadCrumbs: FC<BreadcrumbsProps> = ({
             className={elClassName}
         >
             <ul>
-                {items.map((breadCrumb, i, a) =>
+                {items.map((breadCrumb, i, a) => (
                     <li
                         key={breadCrumb.href}
 
@@ -65,7 +62,7 @@ const BreadCrumbs: FC<BreadcrumbsProps> = ({
                     >
                         {elementGenerator(breadCrumb, i === a.length - 1)}
                     </li>
-                )}
+                ))}
             </ul>
         </nav>
     );
@@ -83,15 +80,10 @@ type BreadCrumbItemProps = {
 };
 
 /** Template for single breadcrumb */
-const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
-    item, isCurrent
-}) => {
+const BreadCrumbItem: FC<BreadCrumbItemProps> = ({ item, isCurrent }) => {
     if (isNullish(item.icon)) {
         return (
-            <a
-                href={item.href}
-                aria-current={isCurrent ? "page" : undefined}
-            >
+            <a href={item.href} aria-current={isCurrent ? "page" : undefined}>
                 {item.caption}
             </a>
         );
@@ -99,10 +91,7 @@ const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
 
     if (item.icon.position === ElementPosition.Right) {
         return (
-            <a
-                href={item.href}
-                aria-current={isCurrent ? "page" : undefined}
-            >
+            <a href={item.href} aria-current={isCurrent ? "page" : undefined}>
                 {item.caption}
                 <Icon {...item.icon} />
             </a>
@@ -110,11 +99,7 @@ const BreadCrumbItem: FC<BreadCrumbItemProps> = ({
     }
 
     return (
-        <a
-            href={item.href}
-            aria-current={isCurrent ? "page" : undefined}
-        >
-
+        <a href={item.href} aria-current={isCurrent ? "page" : undefined}>
             <Icon {...item.icon} />
             {item.caption}
         </a>

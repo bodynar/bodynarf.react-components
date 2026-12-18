@@ -23,7 +23,9 @@ const Progress: FC<ProgressProps> = ({
     loadingText = "Loading...",
     animated = true,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     if (indeterminate) {
         const elClassName = getClassName([
@@ -31,7 +33,7 @@ const Progress: FC<ProgressProps> = ({
             "bbr-progress--indeterminate",
             className,
             getElementColorClassName(style ?? color),
-            getSizeClassName(size),
+            getSizeClassName(size)
         ]);
 
         const dataAttributes = mapDataAttributes(data);
@@ -52,11 +54,7 @@ const Progress: FC<ProgressProps> = ({
                     className={elClassName}
                     aria-label={indeterminateLabel}
                 />
-                {!!showValue && (
-                    <div className="bbr-progress-value">
-                        {loadingText}
-                    </div>
-                )}
+                {!!showValue && <div className="bbr-progress-value">{loadingText}</div>}
             </div>
         );
     }
@@ -64,9 +62,7 @@ const Progress: FC<ProgressProps> = ({
     const clampedValue = isNullish(value) ? 0 : Math.min(max, Math.max(min, value));
 
     // A range without room (`max` not greater than `min`) is either reached or not
-    const ratio = max > min
-        ? (clampedValue - min) / (max - min)
-        : Number((value ?? 0) >= max);
+    const ratio = max > min ? (clampedValue - min) / (max - min) : Number((value ?? 0) >= max);
 
     const displayValue = Math.round(ratio * 100);
 
@@ -79,7 +75,7 @@ const Progress: FC<ProgressProps> = ({
         animated ? "bbr-progress--animated" : "",
         getElementColorClassName(style ?? color),
         getSizeClassName(size),
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -121,12 +117,7 @@ const Progress: FC<ProgressProps> = ({
                     aria-valuenow={clampedValue}
                 />
             )}
-            {!!showValue && (
-                <div className="bbr-progress-value">
-                    {displayValue}
-                    %
-                </div>
-            )}
+            {!!showValue && <div className="bbr-progress-value">{displayValue}%</div>}
         </div>
     );
 };

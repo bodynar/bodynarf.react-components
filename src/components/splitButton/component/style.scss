@@ -2,6 +2,15 @@
     position: relative;
     display: inline-flex;
 
+    &__toggle {
+        padding-left: 0.5em;
+        padding-right: 0.5em;
+
+        .bbr-icon {
+            transition: 0.25s ease-in-out transform;
+        }
+    }
+
     &__buttons {
         display: inline-flex;
 
@@ -28,15 +37,6 @@
         .bbr-split-button__toggle.is-rounded-right {
             border-top-right-radius: var(--bbr-radius-pill);
             border-bottom-right-radius: var(--bbr-radius-pill);
-        }
-    }
-
-    &__toggle {
-        padding-left: 0.5em;
-        padding-right: 0.5em;
-
-        .bbr-icon {
-            transition: 0.25s ease-in-out transform;
         }
     }
 

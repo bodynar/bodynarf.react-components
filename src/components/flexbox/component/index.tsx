@@ -12,9 +12,17 @@ import { FlexboxProps } from "..";
 const Flexbox: FC<FlexboxProps> = ({
     children,
 
-    align, columnGap, direction, gap, justify, rowGap, wrap,
+    align,
+    columnGap,
+    direction,
+    gap,
+    justify,
+    rowGap,
+    wrap,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName(["bbr-flexbox", className]);
 
@@ -25,7 +33,7 @@ const Flexbox: FC<FlexboxProps> = ({
         "--bbr-flexbox-gap": getSizeValue(gap),
         "--bbr-flexbox-justify": justify,
         "--bbr-flexbox-row-gap": getSizeValue(rowGap),
-        "--bbr-flexbox-wrap": wrap,
+        "--bbr-flexbox-wrap": wrap
     } as CSSProperties;
 
     return (

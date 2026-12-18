@@ -4,20 +4,17 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import path from "path";
 
 export default defineConfig({
-    plugins: [
-        react(),
-        tsconfigPaths({ root: path.resolve(__dirname, "..") }),
-    ],
+    plugins: [react(), tsconfigPaths({ root: path.resolve(__dirname, "..") })],
     resolve: {
         alias: {
-            "@bodynarf/react.components": path.resolve(__dirname, "../dist"),
-        },
+            "@bodynarf/react.components": path.resolve(__dirname, "../dist")
+        }
     },
     css: {
         preprocessorOptions: {
             scss: {
-                api: "modern-compiler",
-            },
-        },
-    },
+                api: "modern-compiler"
+            }
+        }
+    }
 });

@@ -6,10 +6,8 @@ import { BaseElementProps, SizableElement } from "@bbr/types";
 import { ButtonProps } from "@bbr/components/button";
 
 /** Modal window component props */
-export type ModalWrapperProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type ModalWrapperProps = BaseElementProps &
+    SizableElement & {
         /**
          * Modal window content.
          * Plain content (legacy API) is wrapped into the body, with the header and the footer

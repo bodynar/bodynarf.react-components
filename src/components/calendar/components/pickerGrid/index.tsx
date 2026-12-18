@@ -56,15 +56,11 @@ const optionSelector = "[role='option']";
  * Grid of the months or of the years: a listbox with a single Tab stop.
  * The arrows, Home and End move the focus, Enter and Space pick the focused option
  */
-const CalendarPickerGrid: FC<CalendarPickerGridProps> = ({
-    id, ariaLabel, columns, containerRef, options,
-    disabled = false,
-    onEscape,
-}) => {
+const CalendarPickerGrid: FC<CalendarPickerGridProps> = ({ id, ariaLabel, columns, containerRef, options, disabled = false, onEscape }) => {
     const { handleKeyDown: handleNavigation } = useKeyboardNavigation({
         containerRef,
         itemSelector: optionSelector,
-        orientation: "horizontal",
+        orientation: "horizontal"
     });
 
     const tabStopIndex = useMemo(() => getTabStopIndex(options), [options]);
@@ -110,20 +106,13 @@ const CalendarPickerGrid: FC<CalendarPickerGridProps> = ({
     };
 
     return (
-        <div
-            id={id}
-            role="listbox"
-            ref={containerRef}
-            onKeyDown={onKeyDown}
-            aria-label={ariaLabel}
-            className="bbr-calendar__picker"
-        >
+        <div id={id} role="listbox" ref={containerRef} onKeyDown={onKeyDown} aria-label={ariaLabel} className="bbr-calendar__picker">
             {options.map((option, index) => {
                 const itemClassName = getClassName([
                     "bbr-calendar__picker-item",
                     option.selected ? "bbr-calendar__picker-item--selected" : "",
                     option.current && !option.selected ? "bbr-calendar__picker-item--current" : "",
-                    option.disabled ? "bbr-calendar__picker-item--disabled" : "",
+                    option.disabled ? "bbr-calendar__picker-item--disabled" : ""
                 ]);
 
                 return (

@@ -10,13 +10,11 @@ export type DateRange = {
 };
 
 /** DateRangePicker component props */
-export type DateRangePickerProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & Pick<DisableableElement, "disabled">
-    & Pick<BlurableElement, "onBlur">
-    & {
+export type DateRangePickerProps = BaseElementProps &
+    SizableElement &
+    StylableElement &
+    Pick<DisableableElement, "disabled"> &
+    Pick<BlurableElement, "onBlur"> & {
         /** Currently selected range */
         value?: DateRange;
 

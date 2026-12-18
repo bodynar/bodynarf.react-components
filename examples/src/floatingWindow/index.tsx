@@ -3,7 +3,6 @@ import { CSSProperties, FC, useState } from "react";
 import FloatingWindow from "@bodynarf/react.components/components/floatingWindow";
 import { FloatingWindowAxis, FloatingWindowPosition } from "@bodynarf/react.components";
 
-
 const AXES: Array<FloatingWindowAxis | undefined> = [undefined, "x", "y"];
 
 /** The bottom-right corner is shared with the second window */
@@ -11,7 +10,7 @@ const CORNERS: Array<{ label: string; position: FloatingWindowPosition; code: st
     { label: "top-right", position: { top: 96, right: 32 }, code: "{ top: 96, right: 32 }" },
     { label: "top-left", position: { top: 96, left: 32 }, code: "{ top: 96, left: 32 }" },
     { label: "bottom-left", position: { bottom: 32, left: 32 }, code: "{ bottom: 32, left: 32 }" },
-    { label: "bottom-right", position: { bottom: 32, right: 32 }, code: "{ bottom: 32, right: 32 }" },
+    { label: "bottom-right", position: { bottom: 32, right: 32 }, code: "{ bottom: 32, right: 32 }" }
 ];
 
 // A custom drag handle is styled by the consumer
@@ -41,17 +40,17 @@ const FloatingWindowExamples: FC = () => {
     /** `initialPosition` is applied on mount only, so another corner remounts the window */
     const mountAt = (index: number): void => {
         setCornerIndex(index);
-        setResetKey(key => key + 1);
+        setResetKey((key) => key + 1);
         setClosed(false);
     };
 
     const reset = (): void => {
-        setResetKey(key => key + 1);
+        setResetKey((key) => key + 1);
         setClosed(false);
     };
 
     const close = (): void => {
-        setCloses(count => count + 1);
+        setCloses((count) => count + 1);
         setClosed(true);
     };
 
@@ -66,11 +65,7 @@ const FloatingWindowExamples: FC = () => {
             </div>
 
             <div className="buttons">
-                <button
-                    type="button"
-                    className="button is-small is-primary"
-                    onClick={() => setClicks(c => c + 1)}
-                >
+                <button type="button" className="button is-small is-primary" onClick={() => setClicks((c) => c + 1)}>
                     Click me
                 </button>
             </div>
@@ -85,42 +80,45 @@ const FloatingWindowExamples: FC = () => {
                         <h1 className="title is-3">Floating Window</h1>
 
                         <p className="block help">
-                            A draggable card pinned to the viewport. Drag the first window by its header — the controls
-                            inside it stay clickable and never start a drag. Everything on this page configures it.
-                            The second window has a custom drag handle with an area that does not drag.
+                            A draggable card pinned to the viewport. Drag the first window by its header — the controls inside it stay
+                            clickable and never start a drag. Everything on this page configures it. The second window has a custom drag
+                            handle with an area that does not drag.
                         </p>
 
                         <p className="block help">
-                            For screen readers the window is a <code>dialog</code> named by the{" "}
-                            <code>title</code> — with a custom header too, where the title is not shown.
+                            For screen readers the window is a <code>dialog</code> named by the <code>title</code> — with a custom header
+                            too, where the title is not shown.
                         </p>
 
                         <p className="block help">
-                            The window is rendered at the end of <code>body</code>, like every overlay of the
-                            library. <kbd>Escape</kbd> calls <code>onClose</code> while the window is the top
-                            overlay. When the window unmounts with the focus inside it, the focus returns to the
-                            element that had it before the window appeared.
+                            The window is rendered at the end of <code>body</code>, like every overlay of the library. <kbd>Escape</kbd>{" "}
+                            calls <code>onClose</code> while the window is the top overlay. When the window unmounts with the focus inside
+                            it, the focus returns to the element that had it before the window appeared.
                         </p>
 
                         <div className="box">
                             <p className="subtitle is-5">Configuration</p>
 
                             <div className="field">
-                                <label className="label">Title (<code>title</code>)</label>
+                                <label className="label">
+                                    Title (<code>title</code>)
+                                </label>
                                 <div className="control" style={{ width: "16rem" }}>
                                     <input
                                         className="input is-small"
                                         type="text"
                                         value={title}
-                                        onChange={e => setTitle(e.target.value)}
+                                        onChange={(e) => setTitle(e.target.value)}
                                     />
                                 </div>
                             </div>
 
                             <div className="field">
-                                <label className="label">Axis (<code>axis</code>)</label>
+                                <label className="label">
+                                    Axis (<code>axis</code>)
+                                </label>
                                 <div className="buttons">
-                                    {AXES.map(a => (
+                                    {AXES.map((a) => (
                                         <button
                                             key={a ?? "both"}
                                             type="button"
@@ -134,7 +132,9 @@ const FloatingWindowExamples: FC = () => {
                             </div>
 
                             <div className="field">
-                                <label className="label">Initial position (<code>initialPosition</code>)</label>
+                                <label className="label">
+                                    Initial position (<code>initialPosition</code>)
+                                </label>
                                 <div className="buttons">
                                     {CORNERS.map((c, index) => (
                                         <button
@@ -147,48 +147,44 @@ const FloatingWindowExamples: FC = () => {
                                         </button>
                                     ))}
 
-                                    <button
-                                        type="button"
-                                        className="button is-small"
-                                        onClick={reset}
-                                    >
+                                    <button type="button" className="button is-small" onClick={reset}>
                                         Reset position
                                     </button>
                                 </div>
                                 <p className="help">
-                                    <code>{corner.code}</code> — applied once, on mount. A left corner puts the
-                                    window over the sidebar: drag it away or pick another corner.
+                                    <code>{corner.code}</code> — applied once, on mount. A left corner puts the window over the sidebar:
+                                    drag it away or pick another corner.
                                 </p>
                             </div>
 
                             <div className="field is-grouped is-grouped-multiline">
                                 <div className="control">
                                     <label className="checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={enabled}
-                                            onChange={e => setEnabled(e.target.checked)}
-                                        />
-                                        {" "}Draggable (<code>enabled</code>)
+                                        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> Draggable
+                                        (<code>enabled</code>)
                                     </label>
                                 </div>
 
                                 <div className="control">
                                     <label className="is-flex is-align-items-center">
-                                        <span className="mr-2">z-index (<code>index</code>)</span>
+                                        <span className="mr-2">
+                                            z-index (<code>index</code>)
+                                        </span>
                                         <input
                                             className="input is-small"
                                             style={{ width: "4rem" }}
                                             type="number"
                                             value={stackOrder}
-                                            onChange={e => setStackOrder(Number(e.target.value))}
+                                            onChange={(e) => setStackOrder(Number(e.target.value))}
                                         />
                                     </label>
                                 </div>
 
                                 <div className="control">
                                     <label className="is-flex is-align-items-center">
-                                        <span className="mr-2">width (<code>width</code>), px</span>
+                                        <span className="mr-2">
+                                            width (<code>width</code>), px
+                                        </span>
                                         <input
                                             className="input is-small"
                                             style={{ width: "5rem" }}
@@ -196,46 +192,44 @@ const FloatingWindowExamples: FC = () => {
                                             min={0}
                                             placeholder="20rem"
                                             value={width ?? ""}
-                                            onChange={e => setWidth(e.target.value === "" ? undefined : Number(e.target.value))}
+                                            onChange={(e) => setWidth(e.target.value === "" ? undefined : Number(e.target.value))}
                                         />
                                     </label>
                                 </div>
                             </div>
 
                             <p className="help">
-                                The second window has <code>{"index={112}"}</code>, one above the default: it is drawn over the first
-                                one where they overlap. Drag the first window onto it or pick <code>bottom-right</code>,
-                                then type a greater value to raise the first window.
+                                The second window has <code>{"index={112}"}</code>, one above the default: it is drawn over the first one
+                                where they overlap. Drag the first window onto it or pick <code>bottom-right</code>, then type a greater
+                                value to raise the first window.
                             </p>
 
                             <p className="help">
-                                Empty width — <code>20rem</code>. A number is taken in px, a string is any CSS value.
-                                The overlays of the library get <code>1001</code> and higher, so a window stays under
-                                them until its <code>index</code> is greater.
+                                Empty width — <code>20rem</code>. A number is taken in px, a string is any CSS value. The overlays of the
+                                library get <code>1001</code> and higher, so a window stays under them until its <code>index</code> is
+                                greater.
                             </p>
 
                             <div className="field is-grouped is-grouped-multiline">
                                 <div className="control">
                                     <label className="checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={constrain}
-                                            onChange={e => setConstrain(e.target.checked)}
-                                        />
-                                        {" "}Keep inside the viewport (<code>constrainToViewport</code>)
+                                        <input type="checkbox" checked={constrain} onChange={(e) => setConstrain(e.target.checked)} /> Keep
+                                        inside the viewport (<code>constrainToViewport</code>)
                                     </label>
                                 </div>
 
                                 <div className="control">
                                     <label className="is-flex is-align-items-center">
-                                        <span className="mr-2">gap (<code>constrainOffset</code>), px</span>
+                                        <span className="mr-2">
+                                            gap (<code>constrainOffset</code>), px
+                                        </span>
                                         <input
                                             className="input is-small"
                                             style={{ width: "4rem" }}
                                             type="number"
                                             min={0}
                                             value={offset}
-                                            onChange={e => setOffset(Number(e.target.value))}
+                                            onChange={(e) => setOffset(Number(e.target.value))}
                                         />
                                     </label>
                                 </div>
@@ -244,25 +238,23 @@ const FloatingWindowExamples: FC = () => {
                             <div className="field is-grouped is-grouped-multiline">
                                 <div className="control">
                                     <label className="checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={closable}
-                                            onChange={e => setClosable(e.target.checked)}
-                                        />
-                                        {" "}Close (×) button (<code>onClose</code>)
+                                        <input type="checkbox" checked={closable} onChange={(e) => setClosable(e.target.checked)} /> Close
+                                        (×) button (<code>onClose</code>)
                                     </label>
                                 </div>
 
                                 <div className="control">
                                     <label className="is-flex is-align-items-center">
-                                        <span className="mr-2">its label (<code>closeLabel</code>)</span>
+                                        <span className="mr-2">
+                                            its label (<code>closeLabel</code>)
+                                        </span>
                                         <input
                                             className="input is-small"
                                             style={{ width: "9rem" }}
                                             type="text"
                                             value={closeLabel}
                                             disabled={!closable}
-                                            onChange={e => setCloseLabel(e.target.value)}
+                                            onChange={(e) => setCloseLabel(e.target.value)}
                                         />
                                     </label>
                                 </div>
@@ -270,102 +262,78 @@ const FloatingWindowExamples: FC = () => {
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={custom}
-                                        onChange={e => setCustom(e.target.checked)}
-                                    />
-                                    {" "}Custom header and body (<code>FloatingWindow.Header</code> / <code>FloatingWindow.Body</code>)
+                                    <input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> Custom header
+                                    and body (<code>FloatingWindow.Header</code> / <code>FloatingWindow.Body</code>)
                                 </label>
                             </div>
 
                             <p className="help">
-                                Off — the default look: the window renders a <code>Card</code> header with the{" "}
-                                <code>title</code> and the <code>delete</code> button and wraps the content into the body.
-                                On — the header and the body are yours: <code>FloatingWindow.Header</code> is a plain{" "}
-                                <code>{"<header>"}</code>, the window adds no markup and no styles to it (the Bulma{" "}
-                                <code>card-header</code> class gives it the default look). <code>FloatingWindow.Close</code>{" "}
-                                renders the close button from <code>onClose</code> and <code>closeLabel</code>. The header
-                                stays the drag handle.
+                                Off — the default look: the window renders a <code>Card</code> header with the <code>title</code> and the{" "}
+                                <code>delete</code> button and wraps the content into the body. On — the header and the body are yours:{" "}
+                                <code>FloatingWindow.Header</code> is a plain <code>{"<header>"}</code>, the window adds no markup and no
+                                styles to it (the Bulma <code>card-header</code> class gives it the default look).{" "}
+                                <code>FloatingWindow.Close</code> renders the close button from <code>onClose</code> and{" "}
+                                <code>closeLabel</code>. The header stays the drag handle.
                             </p>
 
                             <p className="help">
-                                Both slots are also found when they are nested into other elements. With{" "}
-                                <code>FloatingWindow.Body</code> present the rest of the content is rendered as
-                                is: nothing is wrapped into a body.
+                                Both slots are also found when they are nested into other elements. With <code>FloatingWindow.Body</code>{" "}
+                                present the rest of the content is rendered as is: nothing is wrapped into a body.
                             </p>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={tinted}
-                                        onChange={e => setTinted(e.target.checked)}
-                                    />
-                                    {" "}Extra class (<code>className</code>): <code>has-background-info-light</code>
+                                    <input type="checkbox" checked={tinted} onChange={(e) => setTinted(e.target.checked)} /> Extra class (
+                                    <code>className</code>): <code>has-background-info-light</code>
                                 </label>
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={tagged}
-                                        onChange={e => setTagged(e.target.checked)}
-                                    />
-                                    {" "}Data attribute (<code>data</code>): <code>data-demo-window="tasks"</code>
+                                    <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
+                                    (<code>data</code>): <code>data-demo-window="tasks"</code>
                                 </label>
                             </div>
 
                             <p className="help">
-                                Clicks on the button inside the window: <strong>{clicks}</strong>.
-                                {" "}<code>onClose</code> calls: <strong>{closes}</strong>
+                                Clicks on the button inside the window: <strong>{clicks}</strong>. <code>onClose</code> calls:{" "}
+                                <strong>{closes}</strong>
                             </p>
                         </div>
 
-                        {closed
-                            ? (
-                                <button
-                                    type="button"
-                                    className="button is-small is-primary"
-                                    onClick={() => setClosed(false)}
-                                >
-                                    Show the closed window
-                                </button>
-                            )
-                            : (
-                                <FloatingWindow
-                                    key={resetKey}
-                                    title={title}
-                                    className={tinted ? "has-background-info-light" : undefined}
-                                    data={tagged ? { "data-demo-window": "tasks" } : undefined}
-                                    enabled={enabled}
-                                    index={stackOrder}
-                                    width={width}
-                                    axis={axis}
-                                    constrainToViewport={constrain}
-                                    constrainOffset={offset}
-                                    initialPosition={corner.position}
-                                    closeLabel={closeLabel}
-                                    onClose={closable ? close : undefined}
-                                >
-                                    {custom
-                                        ? (
-                                            <FloatingWindow.Header className="is-flex is-align-items-center px-3 py-2 has-background-info-light is-unselectable">
-                                                <i className="bi bi-list-task mr-2" />
+                        {closed ? (
+                            <button type="button" className="button is-small is-primary" onClick={() => setClosed(false)}>
+                                Show the closed window
+                            </button>
+                        ) : (
+                            <FloatingWindow
+                                key={resetKey}
+                                title={title}
+                                className={tinted ? "has-background-info-light" : undefined}
+                                data={tagged ? { "data-demo-window": "tasks" } : undefined}
+                                enabled={enabled}
+                                index={stackOrder}
+                                width={width}
+                                axis={axis}
+                                constrainToViewport={constrain}
+                                constrainOffset={offset}
+                                initialPosition={corner.position}
+                                closeLabel={closeLabel}
+                                onClose={closable ? close : undefined}
+                            >
+                                {custom ? (
+                                    <FloatingWindow.Header className="is-flex is-align-items-center px-3 py-2 has-background-info-light is-unselectable">
+                                        <i className="bi bi-list-task mr-2" />
 
-                                                <strong className="mr-auto">{title}</strong>
+                                        <strong className="mr-auto">{title}</strong>
 
-                                                <FloatingWindow.Close />
-                                            </FloatingWindow.Header>
-                                        )
-                                        : null}
+                                        <FloatingWindow.Close />
+                                    </FloatingWindow.Header>
+                                ) : null}
 
-                                    {custom
-                                        ? <FloatingWindow.Body>{content}</FloatingWindow.Body>
-                                        : content}
-                                </FloatingWindow>
-                            )}
+                                {custom ? <FloatingWindow.Body>{content}</FloatingWindow.Body> : content}
+                            </FloatingWindow>
+                        )}
                     </div>
                 </div>
 
@@ -377,19 +345,15 @@ const FloatingWindowExamples: FC = () => {
                     dragHandleSelector=".demo-floating-window__handle"
                     excludeDragHandleSelector=".demo-floating-window__no-drag"
                 >
-                    <div
-                        className="demo-floating-window__handle is-flex is-align-items-center"
-                        style={HANDLE_STYLE}
-                    >
+                    <div className="demo-floating-window__handle is-flex is-align-items-center" style={HANDLE_STYLE}>
                         <i className="bi bi-grip-horizontal mr-2" />
                         <span className="has-text-grey">Drag from this strip</span>
                         <span className="tag is-light ml-auto demo-floating-window__no-drag">no drag</span>
                     </div>
 
                     <p className="mt-4">
-                        The window follows only the strip above — its header is a plain caption here. The tag inside
-                        the strip is excluded with <code>excludeDragHandleSelector</code>, and the window keeps a 16px
-                        gap from the viewport edges.
+                        The window follows only the strip above — its header is a plain caption here. The tag inside the strip is excluded
+                        with <code>excludeDragHandleSelector</code>, and the window keeps a 16px gap from the viewport edges.
                     </p>
                 </FloatingWindow>
             </div>

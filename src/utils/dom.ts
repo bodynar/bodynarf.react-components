@@ -41,7 +41,7 @@ export type ClickableElementParams = {
  */
 export const getClickableElementProps = <TElement extends HTMLElement = HTMLElement>({
     disabled = false,
-    onKeyDown,
+    onKeyDown
 }: ClickableElementParams = {}): HTMLAttributes<TElement> => ({
     role: "button",
     tabIndex: disabled ? undefined : 0,
@@ -59,7 +59,7 @@ export const getClickableElementProps = <TElement extends HTMLElement = HTMLElem
 
             event.currentTarget.click();
         }
-    },
+    }
 });
 
 /**
@@ -83,7 +83,7 @@ export const INTERACTIVE_CONTENT_SELECTOR = [
     "[role='radio']",
     "[role='switch']",
     "[role='tab']",
-    "[role='menuitem']",
+    "[role='menuitem']"
 ].join(", ");
 
 // React 18 drops `inert={true}` as an unknown boolean attribute, React 19 warns about the string "true"
@@ -96,8 +96,7 @@ const inertValue: boolean | "true" = Number.parseInt(reactVersion, 10) >= 19 ? t
  * @param inert - Whether the element is inert now
  * @returns Attributes to spread over the element
  */
-export const getInertAttributes = (inert: boolean): Record<string, string | boolean> =>
-    inert ? { inert: inertValue } : {};
+export const getInertAttributes = (inert: boolean): Record<string, string | boolean> => (inert ? { inert: inertValue } : {});
 
 /** `input` types that take no text and handle no keys: the keys pressed on them are free for the outer navigation */
 const plainInputTypes: ReadonlyArray<string> = ["checkbox", "button", "submit", "reset", "image", "file", "hidden", "color"];
@@ -124,5 +123,5 @@ export const handlesKeysByItself = (target: EventTarget | null): boolean => {
 
     const roles = target.getAttribute("role")?.split(/\s+/) ?? [];
 
-    return roles.some(role => selfNavigatingRoles.includes(role));
+    return roles.some((role) => selfNavigatingRoles.includes(role));
 };

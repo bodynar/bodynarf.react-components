@@ -1,11 +1,9 @@
 import { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
 
 /** Icon component props */
-export type IconProps =
-    & BaseElementProps
-    & ClickableElement
-    & SizableElement
-    & {
+export type IconProps = BaseElementProps &
+    ClickableElement &
+    SizableElement & {
         /**
          * Icon name: the part of its Bootstrap Icons class name after `bi-`.
          * For the class names check the Bootstrap Icons website

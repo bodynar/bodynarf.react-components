@@ -1,6 +1,4 @@
-import {
-    FC, HTMLAttributes, KeyboardEvent, ReactElement, cloneElement, isValidElement, useContext, useState,
-} from "react";
+import { FC, HTMLAttributes, KeyboardEvent, ReactElement, cloneElement, isValidElement, useContext, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
@@ -33,7 +31,7 @@ export const PopoverTrigger: FC<PopoverTriggerProps> = ({ children, popupRole, o
     const triggerAttributes: PopoverTriggerAttributes = {
         "aria-expanded": visible,
         "aria-controls": visible ? panelId : undefined,
-        "aria-haspopup": popupRole,
+        "aria-haspopup": popupRole
     };
 
     // A host element that takes the focus by itself is the control the user works with: it carries the attributes
@@ -46,16 +44,14 @@ export const PopoverTrigger: FC<PopoverTriggerProps> = ({ children, popupRole, o
     const content = isRenderProp
         ? (children as PopoverTriggerRender)(triggerAttributes)
         : isMergedIntoChild
-            ? cloneElement(hostChild as ReactElement<PopoverTriggerAttributes>, triggerAttributes)
-            : children;
+          ? cloneElement(hostChild as ReactElement<PopoverTriggerAttributes>, triggerAttributes)
+          : children;
 
     // The wrapper carries the trigger attributes only when it is the control by itself
     const wrapperAttributes = isMergedIntoChild || isRenderProp ? {} : triggerAttributes;
 
     // The wrapper is the button: Enter and Space on it act as the click on it
-    const { onKeyDown: onButtonKeyDown }: HTMLAttributes<HTMLDivElement> = isButton
-        ? getClickableElementProps<HTMLDivElement>()
-        : {};
+    const { onKeyDown: onButtonKeyDown }: HTMLAttributes<HTMLDivElement> = isButton ? getClickableElementProps<HTMLDivElement>() : {};
 
     const onTriggerKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
         onKeyDown?.(event);
@@ -88,12 +84,10 @@ export const PopoverContent: FC<PopoverContentProps> = ({ children, className, t
 
     const content = (
         <div
-
             {...dataAttributes}
 
             title={title}
             className={getClassName(["bbr-popover__content", className])}
-
         >
             {children}
         </div>

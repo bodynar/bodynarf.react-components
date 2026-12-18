@@ -18,9 +18,11 @@ const renderGroup = ({ title, description, items }) => [
     `## ${title}`,
     "",
     ...(description ? [description, ""] : []),
-    ...items.map(({ name, since, exportName, description: text }) =>
-        ` - **${name}**${since ? ` *(new in v${since})*` : ""}${exportName ? ` (\`${exportName}\`)` : ""} — ${text}`),
-    "",
+    ...items.map(
+        ({ name, since, exportName, description: text }) =>
+            ` - **${name}**${since ? ` *(new in v${since})*` : ""}${exportName ? ` (\`${exportName}\`)` : ""} — ${text}`
+    ),
+    ""
 ];
 
 const lines = markdown.split(eol);
@@ -59,7 +61,7 @@ for (let index = 0; index < lines.length; index++) {
 const missing = groups.filter(({ id }) => !rendered.has(id)).map(({ id }) => id);
 
 if (missing.length > 0) {
-    throw new Error(`COMPONENTS.md has no marker for the groups: ${missing.map(id => `<!-- COMPONENTS.json:${id} -->`).join(", ")}`);
+    throw new Error(`COMPONENTS.md has no marker for the groups: ${missing.map((id) => `<!-- COMPONENTS.json:${id} -->`).join(", ")}`);
 }
 
 const result = output.join(eol);
@@ -68,4 +70,6 @@ if (result !== markdown) {
     writeFileSync(join(root, "COMPONENTS.md"), result);
 }
 
-console.log(`${groups.length} groups, ${groups.reduce((sum, { items }) => sum + items.length, 0)} components: COMPONENTS.md ${result === markdown ? "is up to date" : "updated"}`);
+console.log(
+    `${groups.length} groups, ${groups.reduce((sum, { items }) => sum + items.length, 0)} components: COMPONENTS.md ${result === markdown ? "is up to date" : "updated"}`
+);

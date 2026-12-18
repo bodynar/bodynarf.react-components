@@ -5,10 +5,9 @@ import { Color } from "@bodynarf/utils";
 import { HorizontalPosition, BaseNotNullableInputElementProps } from "@bbr/types";
 
 /** Color picker props type */
-export interface ColorPickerProps extends Omit<BaseNotNullableInputElementProps<Color>,
-    | "style" | "loading"
-    | "readonly" | "placeholder"
-    | "onKeyDown" | "onKeyUp"
+export interface ColorPickerProps extends Omit<
+    BaseNotNullableInputElementProps<Color>,
+    "style" | "loading" | "readonly" | "placeholder" | "onKeyDown" | "onKeyUp"
 > {
     /**
      * Preview text configuration.

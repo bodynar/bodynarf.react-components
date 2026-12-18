@@ -5,10 +5,8 @@ import { ActionFn } from "@bodynarf/utils";
 import { BaseElementProps, ElementColor, HorizontalPosition, StylableElement } from "@bbr/types";
 
 /** Toast / Notification component props */
-export type ToastProps =
-    & BaseElementProps
-    & StylableElement
-    & {
+export type ToastProps = BaseElementProps &
+    StylableElement & {
         /** Toast message content */
         children: ReactNode;
 

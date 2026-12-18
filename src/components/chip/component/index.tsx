@@ -13,11 +13,19 @@ import "./style.scss";
 /** Single chip item */
 const Chip: FC<ChipProps> = ({
     content,
-    size = ElementSize.Normal, style = ElementColor.Default,
-    rounded = false, lightColor = false, light = false, customColor,
+    size = ElementSize.Normal,
+    style = ElementColor.Default,
+    rounded = false,
+    lightColor = false,
+    light = false,
+    customColor,
 
-    onClick, onRemove, removeLabel = "Remove",
-    className, title, data,
+    onClick,
+    onRemove,
+    removeLabel = "Remove",
+    className,
+    title,
+    data
 }) => {
     if (isNotNullish(customColor)) {
         style = ElementColor.Default;
@@ -32,13 +40,16 @@ const Chip: FC<ChipProps> = ({
         (light || lightColor) && isNullish(customColor) ? "is-light" : "",
         rounded ? "is-rounded" : "",
         getSizeClassName(size, ElementSize.Normal),
-        isNullish(onClick) ? "" : "is-clickable",
+        isNullish(onClick) ? "" : "is-clickable"
     ]);
 
-    const onDeleteClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation();
-        onRemove!();
-    }, [onRemove]);
+    const onDeleteClick = useCallback(
+        (e: React.MouseEvent<HTMLButtonElement>) => {
+            e.stopPropagation();
+            onRemove!();
+        },
+        [onRemove]
+    );
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -51,9 +62,9 @@ const Chip: FC<ChipProps> = ({
     const chipStyle = isNullish(customColor)
         ? undefined
         : {
-            color: customColor?.color,
-            backgroundColor: customColor?.backgroundColor,
-        };
+              color: customColor?.color,
+              backgroundColor: customColor?.backgroundColor
+          };
 
     return (
         <span

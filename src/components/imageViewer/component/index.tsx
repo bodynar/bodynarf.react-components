@@ -28,37 +28,42 @@ const ImageViewer: FC<ImageViewerProps> = ({
     nextLabel = "Next image",
     ariaLabel = "Image viewer",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isOpen = visible && images.length > 0;
 
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
     const prev = useCallback(() => {
-        setCurrentIndex(i => (fitIndex(i, images.length) - 1 + images.length) % images.length);
+        setCurrentIndex((i) => (fitIndex(i, images.length) - 1 + images.length) % images.length);
     }, [images.length]);
 
     const next = useCallback(() => {
-        setCurrentIndex(i => (fitIndex(i, images.length) + 1) % images.length);
+        setCurrentIndex((i) => (fitIndex(i, images.length) + 1) % images.length);
     }, [images.length]);
 
     // The keys reach the handler only while the viewer is the top layer
-    const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            onClose();
-        } else if (event.key === "ArrowLeft" && images.length > 1) {
-            prev();
-        } else if (event.key === "ArrowRight" && images.length > 1) {
-            next();
-        }
-    }, [images.length, prev, next, onClose]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                onClose();
+            } else if (event.key === "ArrowLeft" && images.length > 1) {
+                prev();
+            } else if (event.key === "ArrowRight" && images.length > 1) {
+                next();
+            }
+        },
+        [images.length, prev, next, onClose]
+    );
 
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
         open: isOpen,
         lockScroll: true,
         trapFocus: true,
         initialFocus: "container",
-        onKeyDown: handleKeyDown,
+        onKeyDown: handleKeyDown
     });
 
     // Reset to initialIndex each time the viewer opens
@@ -78,12 +83,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
 
     const hasMultiple = images.length > 1;
 
-    const elClassName = getClassName([
-        "bbr-image-viewer",
-        "modal",
-        "is-active",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-image-viewer", "modal", "is-active", className]);
 
     const { role, tabIndex, onKeyDown } = getClickableElementProps<HTMLDivElement>();
 
@@ -116,12 +116,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
                 className="bbr-image-viewer__content"
             >
                 {/* Close */}
-                <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={closeLabel}
-                    className="bbr-image-viewer__close modal-close is-large"
-                />
+                <button type="button" onClick={onClose} aria-label={closeLabel} className="bbr-image-viewer__close modal-close is-large" />
 
                 {/* Prev */}
                 {hasMultiple ? (
@@ -137,17 +132,8 @@ const ImageViewer: FC<ImageViewerProps> = ({
 
                 {/* Image */}
                 <figure className="bbr-image-viewer__figure">
-                    <img
-                        src={image.src}
-                        draggable={false}
-                        alt={image.alt ?? ""}
-                        className="bbr-image-viewer__img"
-                    />
-                    {image.caption ? (
-                        <figcaption className="bbr-image-viewer__caption">
-                            {image.caption}
-                        </figcaption>
-                    ) : null}
+                    <img src={image.src} draggable={false} alt={image.alt ?? ""} className="bbr-image-viewer__img" />
+                    {image.caption ? <figcaption className="bbr-image-viewer__caption">{image.caption}</figcaption> : null}
                 </figure>
 
                 {/* Next */}
@@ -164,10 +150,7 @@ const ImageViewer: FC<ImageViewerProps> = ({
 
                 {/* Counter */}
                 {hasMultiple ? (
-                    <div
-                        aria-live="polite"
-                        className="bbr-image-viewer__counter"
-                    >
+                    <div aria-live="polite" className="bbr-image-viewer__counter">
                         {`${index + 1} / ${images.length}`}
                     </div>
                 ) : null}

@@ -19,25 +19,23 @@ const toCssSize = (size: SpaceSize | undefined): string | undefined => {
         return undefined;
     }
 
-    return typeof size === "string" && NAMED_SIZES.includes(size)
-        ? `var(--bbr-space-${size})`
-        : getSizeValue(size, "px");
+    return typeof size === "string" && NAMED_SIZES.includes(size) ? `var(--bbr-space-${size})` : getSizeValue(size, "px");
 };
 
 /** Empty block that pushes the neighbouring elements apart with its own size */
 const Space: FC<SpaceProps> = ({
-    h, w,
+    h,
+    w,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-space",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-space", className]);
 
     const elStyle = {
         "--bbr-space-height": toCssSize(h),
-        "--bbr-space-width": toCssSize(w),
+        "--bbr-space-width": toCssSize(w)
     } as CSSProperties;
 
     return (

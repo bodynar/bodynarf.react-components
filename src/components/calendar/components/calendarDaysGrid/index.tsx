@@ -63,12 +63,7 @@ const daySelector = ".bbr-calendar__day";
 const rowSelector = ".bbr-calendar__row";
 
 /** Returns the BEM modifier class for a day cell based on the active date range. */
-function computeRangeClass(
-    cellDate: Date,
-    rangeStart: Date | undefined,
-    rangeEnd: Date | undefined,
-    hoverDate: Date | undefined,
-): string {
+function computeRangeClass(cellDate: Date, rangeStart: Date | undefined, rangeEnd: Date | undefined, hoverDate: Date | undefined): string {
     if (!rangeStart) {
         return "";
     }
@@ -130,25 +125,20 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
     rangeEnd,
     hoverDate,
     onDayClick,
-    onDayHover,
+    onDayHover
 }) => {
     const gridRef = useElementRef<HTMLDivElement>();
 
     // The labels come Monday first: a week that starts on Sunday takes the last one to the front
-    const weekdayLabels = useMemo(
-        () => {
-            const labels = getWeekdayLabels(locale);
+    const weekdayLabels = useMemo(() => {
+        const labels = getWeekdayLabels(locale);
 
-            return firstDayOfWeek === 1
-                ? labels
-                : [...labels.slice(6), ...labels.slice(0, 6)];
-        },
-        [locale, firstDayOfWeek]
-    );
+        return firstDayOfWeek === 1 ? labels : [...labels.slice(6), ...labels.slice(0, 6)];
+    }, [locale, firstDayOfWeek]);
 
     const days = useMemo<DayCell[]>(
         () => buildDayCells(displayDate, today, selectedDate, minDate, maxDate, firstDayOfWeek),
-        [displayDate, today, selectedDate, minDate, maxDate, firstDayOfWeek],
+        [displayDate, today, selectedDate, minDate, maxDate, firstDayOfWeek]
     );
 
     const rows = useMemo(() => chunkIntoRows(days), [days]);
@@ -157,15 +147,15 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
 
     /** Index of the day that stays in the Tab order: the selected one or the first enabled one */
     const tabStopIndex = useMemo(
-        () => getTabStopIndex(days.map(cell => ({ selected: cell.isSelected, disabled: cell.isDisabled }))),
-        [days],
+        () => getTabStopIndex(days.map((cell) => ({ selected: cell.isSelected, disabled: cell.isDisabled }))),
+        [days]
     );
 
     const { handleKeyDown } = useKeyboardNavigation({
         containerRef: gridRef,
         itemSelector: daySelector,
         groupSelector: rowSelector,
-        orientation: "horizontal",
+        orientation: "horizontal"
     });
 
     return (
@@ -177,11 +167,8 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                 className="bbr-calendar__days"
                 onMouseLeave={() => onDayHover?.(undefined)}
             >
-                <div
-                    role="row"
-                    className="bbr-calendar__weekdays"
-                >
-                    {weekdayLabels.map(label => (
+                <div role="row" className="bbr-calendar__weekdays">
+                    {weekdayLabels.map((label) => (
                         <span
                             key={label}
 
@@ -193,21 +180,22 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                     ))}
                 </div>
 
-                {rows.map(row =>
+                {rows.map((row) => (
                     <div
                         key={row[0].date.toISOString()}
 
                         role="row"
                         className="bbr-calendar__row"
                     >
-                        {row.map(cell => {
+                        {row.map((cell) => {
                             const flatIndex = days.indexOf(cell);
                             const rangeClass = computeRangeClass(cell.date, rangeStart, rangeEnd, hoverDate);
 
                             // The ends of the range are the selected days of the range mode
-                            const isRangeBound = rangeClass === "bbr-calendar__day--range-start"
-                                || rangeClass === "bbr-calendar__day--range-end"
-                                || rangeClass === "bbr-calendar__day--range-anchor";
+                            const isRangeBound =
+                                rangeClass === "bbr-calendar__day--range-start" ||
+                                rangeClass === "bbr-calendar__day--range-end" ||
+                                rangeClass === "bbr-calendar__day--range-anchor";
 
                             const isSelected = cell.isSelected || isRangeBound;
                             const isDisabled = disabled || cell.isDisabled;
@@ -215,10 +203,10 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                             const dayClassName = getClassName([
                                 "bbr-calendar__day",
                                 cell.isToday ? "bbr-calendar__day--today" : "",
-                                (!isRangeMode && cell.isSelected) ? "bbr-calendar__day--selected" : "",
+                                !isRangeMode && cell.isSelected ? "bbr-calendar__day--selected" : "",
                                 !cell.isCurrentMonth ? "bbr-calendar__day--other-month" : "",
                                 isDisabled ? "bbr-calendar__day--disabled" : "",
-                                rangeClass,
+                                rangeClass
                             ]);
 
                             return (
@@ -235,14 +223,12 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                                     aria-current={cell.isToday ? "date" : undefined}
                                     tabIndex={flatIndex === tabStopIndex && !isDisabled ? 0 : -1}
                                 >
-                                    <span className="bbr-calendar__day-inner">
-                                        {cell.date.getDate()}
-                                    </span>
+                                    <span className="bbr-calendar__day-inner">{cell.date.getDate()}</span>
                                 </button>
                             );
                         })}
                     </div>
-                )}
+                ))}
             </div>
         </div>
     );

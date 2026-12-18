@@ -7,7 +7,7 @@ export enum TooltipPosition {
     Top = "top",
     Bottom = "bottom",
     Left = "left",
-    Right = "right",
+    Right = "right"
 }
 
 /** Tooltip entrance / exit animation style */
@@ -19,7 +19,7 @@ export enum TooltipAnimation {
     Fade = "fade",
 
     /** Slide in from the tooltip side */
-    Slide = "slide",
+    Slide = "slide"
 }
 
 /** How the tooltip is dismissed */
@@ -31,7 +31,7 @@ export enum TooltipCloseOn {
     OutsideClick = "outsideClick",
 
     /** Never opens or closes the tooltip by itself — it is shown by `visible`; without it the tooltip is never shown */
-    Manual = "manual",
+    Manual = "manual"
 }
 
 /** Tooltip.Hint slot props */

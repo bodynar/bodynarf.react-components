@@ -1,12 +1,4 @@
-import {
-    CSSProperties,
-    FC,
-    KeyboardEvent,
-    PointerEvent,
-    useCallback,
-    useMemo,
-    useRef,
-} from "react";
+import { CSSProperties, FC, KeyboardEvent, PointerEvent, useCallback, useMemo, useRef } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -22,7 +14,7 @@ import {
     RADIUS,
     clamp,
     formatMeterValue,
-    getMeterRatio,
+    getMeterRatio
 } from "../arc";
 
 import "../../../styles/tokens.scss";
@@ -52,7 +44,9 @@ const CircularMeter: FC<CircularMeterProps> = ({
     transitionDuration = DEFAULT_TRANSITION_DURATION,
     onChange,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const svgRef = useRef<SVGSVGElement>(null);
     const draggingRef = useRef(false);
@@ -60,71 +54,83 @@ const CircularMeter: FC<CircularMeterProps> = ({
 
     const pct = useMemo(() => getMeterRatio(value, min, max), [value, min, max]);
 
-    const updateFromPointer = useCallback((event: PointerEvent<SVGSVGElement>) => {
-        const svg = svgRef.current;
+    const updateFromPointer = useCallback(
+        (event: PointerEvent<SVGSVGElement>) => {
+            const svg = svgRef.current;
 
-        if (isNullish(svg) || isNullish(onChange)) {
-            return;
-        }
+            if (isNullish(svg) || isNullish(onChange)) {
+                return;
+            }
 
-        const rect = svg.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
+            const rect = svg.getBoundingClientRect();
+            const dx = event.clientX - (rect.left + rect.width / 2);
+            const dy = event.clientY - (rect.top + rect.height / 2);
 
-        // Angle measured clockwise from 12 o'clock (top): atan2(dx, -dy)
-        let angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+            // Angle measured clockwise from 12 o'clock (top): atan2(dx, -dy)
+            let angle = (Math.atan2(dx, -dy) * 180) / Math.PI;
 
-        if (angle < 0) {
-            angle += 360;
-        }
+            if (angle < 0) {
+                angle += 360;
+            }
 
-        const ratio = angle / 360;
-        const range = max - min;
-        const snapped = Math.round((min + ratio * range) / step) * step;
+            const ratio = angle / 360;
+            const range = max - min;
+            const snapped = Math.round((min + ratio * range) / step) * step;
 
-        onChange(clamp(snapped, min, max));
-    }, [onChange, min, max, step]);
+            onChange(clamp(snapped, min, max));
+        },
+        [onChange, min, max, step]
+    );
 
-    const onPointerDown = useCallback((event: PointerEvent<SVGSVGElement>) => {
-        if (readonly || isNullish(onChange)) {
-            return;
-        }
+    const onPointerDown = useCallback(
+        (event: PointerEvent<SVGSVGElement>) => {
+            if (readonly || isNullish(onChange)) {
+                return;
+            }
 
-        draggingRef.current = true;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        updateFromPointer(event);
-    }, [readonly, onChange, updateFromPointer]);
+            draggingRef.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            updateFromPointer(event);
+        },
+        [readonly, onChange, updateFromPointer]
+    );
 
-    const onPointerMove = useCallback((event: PointerEvent<SVGSVGElement>) => {
-        if (!draggingRef.current) {
-            return;
-        }
+    const onPointerMove = useCallback(
+        (event: PointerEvent<SVGSVGElement>) => {
+            if (!draggingRef.current) {
+                return;
+            }
 
-        updateFromPointer(event);
-    }, [updateFromPointer]);
+            updateFromPointer(event);
+        },
+        [updateFromPointer]
+    );
 
     const stopDrag = useCallback(() => {
         draggingRef.current = false;
     }, []);
 
-    const onKeyDown = useCallback((event: KeyboardEvent<SVGSVGElement>) => {
-        if (readonly || isNullish(onChange)) {
-            return;
-        }
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent<SVGSVGElement>) => {
+            if (readonly || isNullish(onChange)) {
+                return;
+            }
 
-        let next = value;
+            let next = value;
 
-        if (event.key === "ArrowUp" || event.key === "ArrowRight") {
-            next = value + step;
-        } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
-            next = value - step;
-        } else {
-            return;
-        }
+            if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+                next = value + step;
+            } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+                next = value - step;
+            } else {
+                return;
+            }
 
-        event.preventDefault();
-        onChange(clamp(next, min, max));
-    }, [readonly, onChange, value, step, min, max]);
+            event.preventDefault();
+            onChange(clamp(next, min, max));
+        },
+        [readonly, onChange, value, step, min, max]
+    );
 
     const interactive = !readonly && isNotNullish(onChange);
 
@@ -139,7 +145,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
         getSizeClassName(size, ElementSize.Normal),
         getElementColorClassName(style ?? color),
         interactive ? "is-editable" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -169,11 +175,7 @@ const CircularMeter: FC<CircularMeterProps> = ({
             tabIndex={interactive ? 0 : undefined}
             aria-labelledby={label ? labelId : undefined}
         >
-            {title ? (
-                <title>
-                    {title}
-                </title>
-            ) : null}
+            {title ? <title>{title}</title> : null}
             <circle
                 r={RADIUS}
                 cx={CENTER}
@@ -182,58 +184,45 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 style={trackStyle}
                 strokeWidth={strokeWidth}
                 className="bbr-circular-meter__track"
-
             />
-            {visibleSections
-                ? (
-                    <CircularMeterSections
-                        min={min}
-                        max={max}
-                        sectionGap={sectionGap}
-                        startAngle={startAngle}
-                        strokeWidth={strokeWidth}
-                        sections={visibleSections}
-                    />
-                )
-                : (
-                    <circle
-                        r={RADIUS}
-                        cx={CENTER}
-                        cy={CENTER}
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeWidth={strokeWidth}
-                        strokeDashoffset={dashOffset}
-                        strokeDasharray={CIRCUMFERENCE}
-                        className="bbr-circular-meter__arc"
-                        transform={`rotate(${interactive ? DEFAULT_START_ANGLE : startAngle} ${CENTER} ${CENTER})`}
-                    />
-                )
-            }
-            <text
-                x={CENTER}
-                y={CENTER}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="bbr-circular-meter__value"
-            >
+            {visibleSections ? (
+                <CircularMeterSections
+                    min={min}
+                    max={max}
+                    sectionGap={sectionGap}
+                    startAngle={startAngle}
+                    strokeWidth={strokeWidth}
+                    sections={visibleSections}
+                />
+            ) : (
+                <circle
+                    r={RADIUS}
+                    cx={CENTER}
+                    cy={CENTER}
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeWidth={strokeWidth}
+                    strokeDashoffset={dashOffset}
+                    strokeDasharray={CIRCUMFERENCE}
+                    className="bbr-circular-meter__arc"
+                    transform={`rotate(${interactive ? DEFAULT_START_ANGLE : startAngle} ${CENTER} ${CENTER})`}
+                />
+            )}
+            <text x={CENTER} y={CENTER} textAnchor="middle" dominantBaseline="central" className="bbr-circular-meter__value">
                 {formatMeterValue(value, valueTemplate, step)}
             </text>
-            {label
-                ? (
-                    <text
-                        x={CENTER}
-                        id={labelId}
-                        y={CENTER + 16}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        className="bbr-circular-meter__label"
-                    >
-                        {label}
-                    </text>
-                )
-                : null
-            }
+            {label ? (
+                <text
+                    x={CENTER}
+                    id={labelId}
+                    y={CENTER + 16}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="bbr-circular-meter__label"
+                >
+                    {label}
+                </text>
+            ) : null}
         </svg>
     );
 };

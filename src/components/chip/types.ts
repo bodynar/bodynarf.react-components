@@ -5,25 +5,23 @@ import { BaseElementProps, ClickableElement, ElementSize, RoundedElement, Stylab
  * A chip with `onClick` gets `role="button"` and a place in the Tab order (the element stays a `<span>`
  * because the delete button sits inside it)
  */
-export type ChipProps =
-    & BaseElementProps
-    & ClickableElement
-    & StylableElement
-    & RoundedElement
-    & {
+export type ChipProps = BaseElementProps &
+    ClickableElement &
+    StylableElement &
+    RoundedElement & {
         /** Chip content */
         content: string;
 
         /**
          * Element size.
          * `Small` isn't allowed
-        */
+         */
         size?: Exclude<ElementSize, ElementSize.Small>;
 
         /**
          * Is element has light color.
          * @deprecated [Will be removed in v1.18] Use `light` prop instead.
-        */
+         */
         lightColor?: boolean;
 
         /** Is element has light color */
@@ -42,7 +40,7 @@ export type ChipProps =
          * `aria-label` of the remove (×) button.
          * Works only with `onRemove`
          * @default "Remove"
-        */
+         */
         removeLabel?: string;
 
         /**

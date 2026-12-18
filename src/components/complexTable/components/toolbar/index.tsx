@@ -7,22 +7,13 @@ import { ComplexTableProps } from "@bbr/components/complexTable";
 import Search from "@bbr/components/search";
 
 /** Props for the {@link ComplexTableToolbar} component */
-export type ComplexTableToolbarProps =
-    Pick<
-        ComplexTableProps,
-        | "searchConfig"
-        | "loading"
-        | "onSearch"
-    > & {
-        /** Whether the toolbar is disabled */
-        disabled?: boolean;
-    };
+export type ComplexTableToolbarProps = Pick<ComplexTableProps, "searchConfig" | "loading" | "onSearch"> & {
+    /** Whether the toolbar is disabled */
+    disabled?: boolean;
+};
 
 /** Complex table toolbar (selection toggle + Search) */
-const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({
-    searchConfig, onSearch,
-    loading, disabled = false,
-}) => {
+const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({ searchConfig, onSearch, loading, disabled = false }) => {
     const debounceTime = searchConfig?.debounceTime ?? 0;
     const shouldDebounce = debounceTime > 0 && searchConfig?.searchProps?.searchType !== "byButton";
 
@@ -47,13 +38,10 @@ const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({
         "block",
         "columns",
         "is-vcentered",
-        searchConfig.containerClassName,
+        searchConfig.containerClassName
     ]);
 
-    const className = getClassName([
-        "column",
-        searchConfig?.wrapperClassName,
-    ]);
+    const className = getClassName(["column", searchConfig?.wrapperClassName]);
 
     return (
         <div className={containerClassName}>
@@ -68,7 +56,6 @@ const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({
                     searchType={searchConfig.searchProps?.searchType ?? "byTyping"}
                 />
             </div>
-
         </div>
     );
 };

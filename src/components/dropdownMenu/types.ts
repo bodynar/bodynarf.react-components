@@ -34,10 +34,8 @@ export type DropdownMenuItem = {
 };
 
 /** DropdownMenu component props type */
-export type DropdownMenuProps =
-    & BaseElementProps
-    & DisableableElement
-    & {
+export type DropdownMenuProps = BaseElementProps &
+    DisableableElement & {
         /**
          * Element which toggles the menu.
          * When it is a focusable HTML element (a `button`, an `a` with `href` and so on),

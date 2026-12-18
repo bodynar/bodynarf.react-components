@@ -8,29 +8,24 @@ import { getClickableElementProps } from "@bbr/utils";
 import ComplexTableRowAction from "../rowAction";
 
 /** Table item component */
-const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<
-    ComplexTableItem & Record<string, unknown>
->> = ({
+const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<ComplexTableItem & Record<string, unknown>>> = ({
     headings,
     item,
     selected = false,
     actions,
     rowActionsLabel,
     onRowClick,
-    selectionCell,
+    selectionCell
 }) => {
     const isRowClickable = isNotNullish(onRowClick);
 
     const rowClassName = getClassName([
         "bbr-complex-table__row",
         selected ? "is-selected" : undefined,
-        isRowClickable ? "is-clickable" : undefined,
+        isRowClickable ? "is-clickable" : undefined
     ]);
 
-    const handleRowClick = useCallback(
-        () => onRowClick?.(item.id),
-        [onRowClick, item.id],
-    );
+    const handleRowClick = useCallback(() => onRowClick?.(item.id), [onRowClick, item.id]);
 
     // A row cannot be a `<button>`: the shared attributes make it operable from the keyboard,
     // while the row keeps announcing itself as a table row instead of a button
@@ -47,19 +42,13 @@ const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<
         >
             {selectionCell}
             {headings.map((heading, index) => (
-                <td key={heading.name ?? index}>
-                    {heading.name ? String(item[heading.name] ?? "") : ""}
-                </td>
+                <td key={heading.name ?? index}>{heading.name ? String(item[heading.name] ?? "") : ""}</td>
             ))}
 
             {isNotNullish(actions) && actions.length > 0 && (
                 <td className="bbr-complex-table__actions-cell">
-                    <div
-                        role="group"
-                        aria-label={rowActionsLabel}
-                        className="bbr-complex-table__actions-group"
-                    >
-                        {actions.map(action => (
+                    <div role="group" aria-label={rowActionsLabel} className="bbr-complex-table__actions-group">
+                        {actions.map((action) => (
                             <ComplexTableRowAction
                                 key={action.name}
 

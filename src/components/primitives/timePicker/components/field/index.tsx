@@ -1,13 +1,21 @@
 import {
-    ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent as ReactMouseEvent, forwardRef, useCallback,
-    useEffect, useMemo, useRef, useState,
+    ChangeEvent,
+    FocusEvent,
+    KeyboardEvent,
+    MouseEvent as ReactMouseEvent,
+    forwardRef,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
 } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
@@ -67,13 +75,13 @@ const MINUTES_SECONDS: ReadonlyArray<number> = Array.from({ length: 60 }, (_, i)
 const PERIODS: ReadonlyArray<TimePeriod> = ["AM", "PM"];
 
 /** Mask length: "HH:mm" => 5, "HH:mm:ss" => 8. */
-const getMaskLength = (showSeconds: boolean): number => showSeconds ? 8 : 5;
+const getMaskLength = (showSeconds: boolean): number => (showSeconds ? 8 : 5);
 
 /** Segment [start, end) ranges within the masked text. */
 const SEGMENT_RANGES: Record<TimeSegment, [number, number]> = {
     hours: [0, 2],
     minutes: [3, 5],
-    seconds: [6, 8],
+    seconds: [6, 8]
 };
 
 /** Check if a mask position holds the separator. */
@@ -113,7 +121,7 @@ const buildCellCandidate = (
     base: TimeValue,
     activePeriod: TimePeriod,
     use12Hours: boolean,
-    showSeconds: boolean,
+    showSeconds: boolean
 ): TimeValue | undefined => {
     const seconds = showSeconds ? (base.seconds ?? 0) : undefined;
 
@@ -126,7 +134,7 @@ const buildCellCandidate = (
             return {
                 hours: use12Hours ? from12h(cellValue, activePeriod) : cellValue,
                 minutes: base.minutes,
-                seconds,
+                seconds
             };
         }
         case "minutes": {
@@ -151,7 +159,7 @@ const buildCellCandidate = (
             return {
                 hours: from12h(to12h(base.hours).hour12, cellValue),
                 minutes: base.minutes,
-                seconds,
+                seconds
             };
         }
     }
@@ -163,7 +171,7 @@ const isCellActiveValue = (
     cellValue: number | TimePeriod,
     value: TimeValue | undefined,
     displayPeriod: TimePeriod,
-    use12Hours: boolean,
+    use12Hours: boolean
 ): boolean => {
     if (column === "period") {
         return displayPeriod === cellValue;
@@ -189,12 +197,7 @@ const isCellActiveValue = (
  * Validate a single typed character at a mask position.
  * Returns the character when accepted, or "" when it must be rejected.
  */
-const validateCharAtPosition = (
-    char: string,
-    position: number,
-    currentText: string,
-    use12Hours: boolean,
-): string => {
+const validateCharAtPosition = (char: string, position: number, currentText: string, use12Hours: boolean): string => {
     // Separator positions accept only the separator itself
     if (isSeparatorPosition(position)) {
         return char === SEPARATOR ? SEPARATOR : "";
@@ -238,11 +241,7 @@ const validateCharAtPosition = (
 };
 
 /** Format a TimeValue into masked display text. */
-const formatMaskedValue = (
-    value: TimeValue | undefined,
-    showSeconds: boolean,
-    use12Hours: boolean,
-): string => {
+const formatMaskedValue = (value: TimeValue | undefined, showSeconds: boolean, use12Hours: boolean): string => {
     if (isNullish(value)) {
         return "";
     }
@@ -254,17 +253,10 @@ const formatMaskedValue = (
 };
 
 const isSameTime = (left: TimeValue | undefined, right: TimeValue | undefined): boolean =>
-    left?.hours === right?.hours
-    && left?.minutes === right?.minutes
-    && (left?.seconds ?? 0) === (right?.seconds ?? 0);
+    left?.hours === right?.hours && left?.minutes === right?.minutes && (left?.seconds ?? 0) === (right?.seconds ?? 0);
 
 /** Parse complete masked text into a TimeValue. Returns undefined while incomplete or invalid. */
-const parseMaskedValue = (
-    text: string,
-    showSeconds: boolean,
-    use12Hours: boolean,
-    period: TimePeriod,
-): TimeValue | undefined => {
+const parseMaskedValue = (text: string, showSeconds: boolean, use12Hours: boolean, period: TimePeriod): TimeValue | undefined => {
     if (text.length !== getMaskLength(showSeconds)) {
         return undefined;
     }
@@ -286,7 +278,7 @@ const parseMaskedValue = (
     return {
         hours: use12Hours ? from12h(hour12, period) : hour12,
         minutes: parseInt(minutesRaw, 10),
-        seconds: showSeconds ? parseInt(secondsRaw, 10) : undefined,
+        seconds: showSeconds ? parseInt(secondsRaw, 10) : undefined
     };
 };
 
@@ -312,51 +304,59 @@ const boundToSeconds = (bound: string | undefined): number | undefined => {
 /**
  * Time picker field — masked input or popover picker
  */
-const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(function TimePickerField({
-    defaultValue,
-    value,
-    onValueChange,
-    validationState,
-    name,
-    id,
-    required,
-    style,
-    size = ElementSize.Normal,
-    readonly = false,
-    disabled = false,
-    rounded = false,
-    loading = false,
-    autoFocus = false,
-    onBlur,
-    onFocus,
-    onKeyDown,
-    onKeyUp,
-    showSeconds = false,
-    min,
-    max,
-    placeholder,
-    use12Hours = false,
-    clearable = false,
-    clearTitle = "Clear",
-    periodToggleLabel = "Toggle AM/PM",
-    columnLabels,
-    variant = "input",
-    autoComplete,
-    pattern,
-    inputMode,
+const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(function TimePickerField(
+    {
+        defaultValue,
+        value,
+        onValueChange,
+        validationState,
+        name,
+        id,
+        required,
+        style,
+        size = ElementSize.Normal,
+        readonly = false,
+        disabled = false,
+        rounded = false,
+        loading = false,
+        autoFocus = false,
+        onBlur,
+        onFocus,
+        onKeyDown,
+        onKeyUp,
+        showSeconds = false,
+        min,
+        max,
+        placeholder,
+        use12Hours = false,
+        clearable = false,
+        clearTitle = "Clear",
+        periodToggleLabel = "Toggle AM/PM",
+        columnLabels,
+        variant = "input",
+        autoComplete,
+        pattern,
+        inputMode,
 
-    className,
-    title,
-    data,
-    hint,
-    addonLeft,
-    addonRight,
-}, ref) {
+        className,
+        title,
+        data,
+        hint,
+        addonLeft,
+        addonRight
+    },
+    ref
+) {
     const maskLength = getMaskLength(showSeconds);
     const sizeClassName = getSizeClassName(size, ElementSize.Normal);
     const inputName = name ?? id;
 
-    const { hours: hoursColumnLabel, minutes: minutesColumnLabel, seconds: secondsColumnLabel, period: periodColumnLabel } = columnLabels ?? {};
+    const {
+        hours: hoursColumnLabel,
+        minutes: minutesColumnLabel,
+        seconds: secondsColumnLabel,
+        period: periodColumnLabel
+    } = columnLabels ?? {};
 
     const inputRef = useElementRef<HTMLInputElement>();
     const mergedRef = useMergeRefs([ref, inputRef]);
@@ -368,39 +368,30 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
     const focusPickerRef = useRef(false);
 
     /** Picker columns for the current configuration: hours and minutes, then the enabled seconds and AM/PM ones */
-    const pickerColumns = useMemo<ReadonlyArray<PickerColumnConfig>>(() => [
-        { column: "hours", cells: use12Hours ? HOURS_12 : HOURS_24, label: hoursColumnLabel ?? "Hours" },
-        { column: "minutes", cells: MINUTES_SECONDS, label: minutesColumnLabel ?? "Minutes" },
-        ...(showSeconds ? [{ column: "seconds" as const, cells: MINUTES_SECONDS, label: secondsColumnLabel ?? "Seconds" }] : []),
-        ...(use12Hours ? [{ column: "period" as const, cells: PERIODS, label: periodColumnLabel ?? "AM or PM" }] : []),
-    ], [showSeconds, use12Hours, hoursColumnLabel, minutesColumnLabel, secondsColumnLabel, periodColumnLabel]);
+    const pickerColumns = useMemo<ReadonlyArray<PickerColumnConfig>>(
+        () => [
+            { column: "hours", cells: use12Hours ? HOURS_12 : HOURS_24, label: hoursColumnLabel ?? "Hours" },
+            { column: "minutes", cells: MINUTES_SECONDS, label: minutesColumnLabel ?? "Minutes" },
+            ...(showSeconds ? [{ column: "seconds" as const, cells: MINUTES_SECONDS, label: secondsColumnLabel ?? "Seconds" }] : []),
+            ...(use12Hours ? [{ column: "period" as const, cells: PERIODS, label: periodColumnLabel ?? "AM or PM" }] : [])
+        ],
+        [showSeconds, use12Hours, hoursColumnLabel, minutesColumnLabel, secondsColumnLabel, periodColumnLabel]
+    );
 
     /** Sticky flag: the component stays controlled once a value has been provided. */
     const [everControlled] = useState(() => isNotNullish(value));
 
     const [internalValue, setInternalValue] = useState<TimeValue | undefined>(defaultValue);
-    const [period, setPeriod] = useState<TimePeriod>(
-        () => isNullish(defaultValue) ? "AM" : to12h(defaultValue.hours).period
-    );
-    const [text, setText] = useState<string>(
-        () => formatMaskedValue(defaultValue, showSeconds, use12Hours)
-    );
+    const [period, setPeriod] = useState<TimePeriod>(() => (isNullish(defaultValue) ? "AM" : to12h(defaultValue.hours).period));
+    const [text, setText] = useState<string>(() => formatMaskedValue(defaultValue, showSeconds, use12Hours));
     const [pickerVisible, setPickerVisible] = useState(false);
 
-    const isControlled = useMemo(
-        () => everControlled || isNotNullish(value),
-        [everControlled, value],
-    );
+    const isControlled = useMemo(() => everControlled || isNotNullish(value), [everControlled, value]);
 
-    const currentValue = useMemo(
-        () => isControlled ? value : internalValue,
-        [isControlled, value, internalValue],
-    );
+    const currentValue = useMemo(() => (isControlled ? value : internalValue), [isControlled, value, internalValue]);
 
     /** Period shown in the picker: derived from the committed value, or the remembered one. */
-    const displayPeriod: TimePeriod = isNotNullish(currentValue)
-        ? to12h(currentValue.hours).period
-        : period;
+    const displayPeriod: TimePeriod = isNotNullish(currentValue) ? to12h(currentValue.hours).period : period;
 
     const minSeconds = useMemo(() => boundToSeconds(min), [min]);
     const maxSeconds = useMemo(() => boundToSeconds(max), [max]);
@@ -412,27 +403,33 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
     );
 
     /** Check a value against optional min/max bounds. */
-    const isInRange = useCallback((candidate: TimeValue): boolean => {
-        const seconds = candidate.hours * 3600 + candidate.minutes * 60 + (candidate.seconds ?? 0);
+    const isInRange = useCallback(
+        (candidate: TimeValue): boolean => {
+            const seconds = candidate.hours * 3600 + candidate.minutes * 60 + (candidate.seconds ?? 0);
 
-        if (isNotNullish(minSeconds) && seconds < minSeconds) {
-            return false;
-        }
+            if (isNotNullish(minSeconds) && seconds < minSeconds) {
+                return false;
+            }
 
-        if (isNotNullish(maxSeconds) && seconds > maxSeconds) {
-            return false;
-        }
+            if (isNotNullish(maxSeconds) && seconds > maxSeconds) {
+                return false;
+            }
 
-        return true;
-    }, [minSeconds, maxSeconds]);
+            return true;
+        },
+        [minSeconds, maxSeconds]
+    );
 
-    const commit = useCallback((next: TimeValue | undefined) => {
-        if (!isControlled) {
-            setInternalValue(next);
-        }
+    const commit = useCallback(
+        (next: TimeValue | undefined) => {
+            if (!isControlled) {
+                setInternalValue(next);
+            }
 
-        onValueChange?.(next);
-    }, [isControlled, onValueChange]);
+            onValueChange?.(next);
+        },
+        [isControlled, onValueChange]
+    );
 
     // Sync the internal mirror and the display with external value changes (controlled mode).
     // The sticky controlled flag keeps currentValue consistent after the controlled
@@ -465,27 +462,29 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
      * of the current value, so it stays enabled while any minute of its hour is inside the allowed range:
      * the pick is then cut to the nearest bound (with `min="09:30"` the hour `09` gives `09:30`)
      */
-    const isCellDisabled = useCallback((column: PickerColumn, cellValue: number | TimePeriod): boolean => {
-        const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
-        const candidate = buildCellCandidate(column, cellValue, base, displayPeriod, use12Hours, showSeconds);
+    const isCellDisabled = useCallback(
+        (column: PickerColumn, cellValue: number | TimePeriod): boolean => {
+            const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
+            const candidate = buildCellCandidate(column, cellValue, base, displayPeriod, use12Hours, showSeconds);
 
-        if (isNullish(candidate)) {
-            return true;
-        }
+            if (isNullish(candidate)) {
+                return true;
+            }
 
-        if (isInRange(candidate)) {
-            return false;
-        }
+            if (isInRange(candidate)) {
+                return false;
+            }
 
-        if (column !== "hours" && column !== "period") {
-            return true;
-        }
+            if (column !== "hours" && column !== "period") {
+                return true;
+            }
 
-        const hourStart = candidate.hours * 3600;
+            const hourStart = candidate.hours * 3600;
 
-        return (isNotNullish(minSeconds) && hourStart + 3599 < minSeconds)
-            || (isNotNullish(maxSeconds) && hourStart > maxSeconds);
-    }, [currentValue, displayPeriod, use12Hours, showSeconds, isInRange, minSeconds, maxSeconds]);
+            return (isNotNullish(minSeconds) && hourStart + 3599 < minSeconds) || (isNotNullish(maxSeconds) && hourStart > maxSeconds);
+        },
+        [currentValue, displayPeriod, use12Hours, showSeconds, isInRange, minSeconds, maxSeconds]
+    );
 
     /**
      * The cell that stays in the Tab order: the active one of the first column that has it,
@@ -533,9 +532,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         if (focusPickerRef.current) {
             focusPickerRef.current = false;
 
-            element
-                .querySelector<HTMLButtonElement>(".bbr-time-picker__cell:not(:disabled)[tabindex='0']")
-                ?.focus();
+            element.querySelector<HTMLButtonElement>(".bbr-time-picker__cell:not(:disabled)[tabindex='0']")?.focus();
         }
     });
 
@@ -543,143 +540,137 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         containerRef: columnsRef,
         itemSelector: ".bbr-time-picker__cell:not(:disabled)",
         groupSelector: ".bbr-time-picker__column",
-        orientation: "vertical",
+        orientation: "vertical"
     });
 
-    const onInputChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-        const raw = event.target.value;
+    const onInputChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => {
+            const raw = event.target.value;
 
-        // Fully cleared text resets the value
-        if (raw === "") {
-            setText("");
-            commit(undefined);
-            return;
-        }
+            // Fully cleared text resets the value
+            if (raw === "") {
+                setText("");
+                commit(undefined);
+                return;
+            }
 
-        const isDeletion = raw.length < text.length;
+            const isDeletion = raw.length < text.length;
 
-        // Rebuild the masked text character by character
-        let validated = "";
-        let srcIdx = 0;
+            // Rebuild the masked text character by character
+            let validated = "";
+            let srcIdx = 0;
 
-        while (validated.length < maskLength && srcIdx < raw.length) {
-            const position = validated.length;
+            while (validated.length < maskLength && srcIdx < raw.length) {
+                const position = validated.length;
 
-            // Separator positions: typed separator is consumed, otherwise auto-inserted
-            if (isSeparatorPosition(position)) {
-                if (raw[srcIdx] === SEPARATOR) {
-                    srcIdx++;
+                // Separator positions: typed separator is consumed, otherwise auto-inserted
+                if (isSeparatorPosition(position)) {
+                    if (raw[srcIdx] === SEPARATOR) {
+                        srcIdx++;
+                    }
+
+                    validated += SEPARATOR;
+                    continue;
                 }
 
+                const char = raw[srcIdx];
+
+                // Auto-prefix "0" when the typed digit exceeds the segment first digit cap
+                // (e.g. "9" in hours becomes "09")
+                const isFirstDigitOfSegment = position === 0 || position === 3 || position === 6;
+                const firstDigitCap = position === 0 ? (use12Hours ? 1 : 2) : 5;
+
+                if (isFirstDigitOfSegment && /^\d$/.test(char) && parseInt(char, 10) > firstDigitCap) {
+                    validated += "0";
+                    continue;
+                }
+
+                const validChar = validateCharAtPosition(char, position, validated, use12Hours);
+
+                srcIdx++;
+
+                if (validChar !== "") {
+                    validated += validChar;
+                }
+            }
+
+            // Auto-insert the trailing separator after a fully typed segment (not on deletion)
+            if (!isDeletion && (validated.length === 2 || (showSeconds && validated.length === 5))) {
                 validated += SEPARATOR;
-                continue;
             }
 
-            const char = raw[srcIdx];
+            setText(validated);
 
-            // Auto-prefix "0" when the typed digit exceeds the segment first digit cap
-            // (e.g. "9" in hours becomes "09")
-            const isFirstDigitOfSegment = position === 0 || position === 3 || position === 6;
-            const firstDigitCap = position === 0
-                ? (use12Hours ? 1 : 2)
-                : 5;
+            const parsed = parseMaskedValue(validated, showSeconds, use12Hours, period);
 
-            if (isFirstDigitOfSegment && /^\d$/.test(char) && parseInt(char, 10) > firstDigitCap) {
-                validated += "0";
-                continue;
+            if (isNotNullish(parsed) && isInRange(parsed)) {
+                commit(parsed);
+            } else if (validated === "") {
+                commit(undefined);
             }
-
-            const validChar = validateCharAtPosition(char, position, validated, use12Hours);
-
-            srcIdx++;
-
-            if (validChar !== "") {
-                validated += validChar;
-            }
-        }
-
-        // Auto-insert the trailing separator after a fully typed segment (not on deletion)
-        if (!isDeletion && (validated.length === 2 || (showSeconds && validated.length === 5))) {
-            validated += SEPARATOR;
-        }
-
-        setText(validated);
-
-        const parsed = parseMaskedValue(validated, showSeconds, use12Hours, period);
-
-        if (isNotNullish(parsed) && isInRange(parsed)) {
-            commit(parsed);
-        } else if (validated === "") {
-            commit(undefined);
-        }
-    }, [text, maskLength, showSeconds, use12Hours, period, isInRange, commit]);
+        },
+        [text, maskLength, showSeconds, use12Hours, period, isInRange, commit]
+    );
 
     /** Step the segment under the caret up (1) or down (-1) with wrap-around. */
-    const bumpSegment = useCallback((delta: 1 | -1) => {
-        const input = inputRef.current;
-        const caret = isNullish(input) || isNullish(input.selectionStart)
-            ? 0
-            : input.selectionStart;
+    const bumpSegment = useCallback(
+        (delta: 1 | -1) => {
+            const input = inputRef.current;
+            const caret = isNullish(input) || isNullish(input.selectionStart) ? 0 : input.selectionStart;
 
-        // Hours occupy [0,2), minutes [3,5), seconds [6,8); separators belong to the left segment
-        const segment: TimeSegment =
-            caret < 3
-                ? "hours"
-                : caret < 6 || !showSeconds
-                    ? "minutes"
-                    : "seconds";
+            // Hours occupy [0,2), minutes [3,5), seconds [6,8); separators belong to the left segment
+            const segment: TimeSegment = caret < 3 ? "hours" : caret < 6 || !showSeconds ? "minutes" : "seconds";
 
-        const [start, end] = SEGMENT_RANGES[segment];
+            const [start, end] = SEGMENT_RANGES[segment];
 
-        // Prefer fully typed digits of the target segment, then the committed value, then defaults
-        const source = parseMaskedValue(text, showSeconds, use12Hours, period) ?? currentValue;
+            // Prefer fully typed digits of the target segment, then the committed value, then defaults
+            const source = parseMaskedValue(text, showSeconds, use12Hours, period) ?? currentValue;
 
-        const readTypedSegment = (): number | undefined => {
-            const raw = text.substring(start, end);
+            const readTypedSegment = (): number | undefined => {
+                const raw = text.substring(start, end);
 
-            return raw.length === 2 && /^\d+$/.test(raw) ? parseInt(raw, 10) : undefined;
-        };
+                return raw.length === 2 && /^\d+$/.test(raw) ? parseInt(raw, 10) : undefined;
+            };
 
-        const wrap = (segmentValue: number, bound: number): number =>
-            (segmentValue + delta + bound) % bound;
+            const wrap = (segmentValue: number, bound: number): number => (segmentValue + delta + bound) % bound;
 
-        let hours = isNotNullish(source)
-            ? (use12Hours ? to12h(source.hours).hour12 : source.hours)
-            : (use12Hours ? 12 : 0);
-        let minutes = source?.minutes ?? 0;
-        let seconds = source?.seconds ?? 0;
+            let hours = isNotNullish(source) ? (use12Hours ? to12h(source.hours).hour12 : source.hours) : use12Hours ? 12 : 0;
+            let minutes = source?.minutes ?? 0;
+            let seconds = source?.seconds ?? 0;
 
-        switch (segment) {
-            case "hours": {
-                const base = readTypedSegment() ?? hours;
-                hours = use12Hours ? wrap(base - 1, 12) + 1 : wrap(base, 24);
-                break;
+            switch (segment) {
+                case "hours": {
+                    const base = readTypedSegment() ?? hours;
+                    hours = use12Hours ? wrap(base - 1, 12) + 1 : wrap(base, 24);
+                    break;
+                }
+                case "minutes": {
+                    minutes = wrap(readTypedSegment() ?? minutes, 60);
+                    break;
+                }
+                case "seconds": {
+                    seconds = wrap(readTypedSegment() ?? seconds, 60);
+                    break;
+                }
             }
-            case "minutes": {
-                minutes = wrap(readTypedSegment() ?? minutes, 60);
-                break;
+
+            const next: TimeValue = {
+                hours: use12Hours ? from12h(hours, period) : hours,
+                minutes,
+                seconds: showSeconds ? seconds : undefined
+            };
+
+            // Wrap-around would leave the allowed min/max range — keep the current value
+            if (!isInRange(next)) {
+                return;
             }
-            case "seconds": {
-                seconds = wrap(readTypedSegment() ?? seconds, 60);
-                break;
-            }
-        }
 
-        const next: TimeValue = {
-            hours: use12Hours ? from12h(hours, period) : hours,
-            minutes,
-            seconds: showSeconds ? seconds : undefined,
-        };
-
-        // Wrap-around would leave the allowed min/max range — keep the current value
-        if (!isInRange(next)) {
-            return;
-        }
-
-        setText(formatMaskedValue(next, showSeconds, use12Hours));
-        selectionRef.current = [start, end];
-        commit(next);
-    }, [text, currentValue, showSeconds, use12Hours, period, isInRange, commit, inputRef]);
+            setText(formatMaskedValue(next, showSeconds, use12Hours));
+            selectionRef.current = [start, end];
+            commit(next);
+        },
+        [text, currentValue, showSeconds, use12Hours, period, isInRange, commit, inputRef]
+    );
 
     /** Commit the typed text, or revert the display to the last committed value (Enter/blur). */
     const finalize = useCallback(() => {
@@ -704,28 +695,34 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         }
     }, [text, showSeconds, use12Hours, period, isInRange, commit, currentValue]);
 
-    const onInputKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
-        if (!readonly && !disabled) {
-            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-                event.preventDefault();
+    const onInputKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLInputElement>) => {
+            if (!readonly && !disabled) {
+                if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                    event.preventDefault();
 
-                bumpSegment(event.key === "ArrowUp" ? 1 : -1);
+                    bumpSegment(event.key === "ArrowUp" ? 1 : -1);
 
-                return;
+                    return;
+                }
+
+                if (event.key === "Enter") {
+                    finalize();
+                }
             }
 
-            if (event.key === "Enter") {
-                finalize();
-            }
-        }
+            onKeyDown?.(event);
+        },
+        [readonly, disabled, bumpSegment, finalize, onKeyDown]
+    );
 
-        onKeyDown?.(event);
-    }, [readonly, disabled, bumpSegment, finalize, onKeyDown]);
-
-    const onInputBlur = useCallback((event: FocusEvent<HTMLInputElement>) => {
-        finalize();
-        onBlur?.(event);
-    }, [finalize, onBlur]);
+    const onInputBlur = useCallback(
+        (event: FocusEvent<HTMLInputElement>) => {
+            finalize();
+            onBlur?.(event);
+        },
+        [finalize, onBlur]
+    );
 
     const onPeriodToggle = useCallback(() => {
         if (readonly || disabled) {
@@ -746,7 +743,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
         const flipped: TimeValue = {
             ...parsed,
-            hours: from12h(to12h(parsed.hours).hour12, nextPeriod),
+            hours: from12h(to12h(parsed.hours).hour12, nextPeriod)
         };
 
         // A flipped time outside the range is not taken: the period stays the one of the value
@@ -763,88 +760,104 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
      * Cut the value to the nearest bound of the allowed range, keeping its hour:
      * for an hour cell that crosses the range with other minutes
      */
-    const clampIntoRange = useCallback((candidate: TimeValue): TimeValue => {
-        const seconds = toSeconds(candidate);
+    const clampIntoRange = useCallback(
+        (candidate: TimeValue): TimeValue => {
+            const seconds = toSeconds(candidate);
 
-        const bound = isNotNullish(minSeconds) && seconds < minSeconds
-            ? minSeconds
-            : isNotNullish(maxSeconds) && seconds > maxSeconds
-                ? maxSeconds
-                : undefined;
+            const bound =
+                isNotNullish(minSeconds) && seconds < minSeconds
+                    ? minSeconds
+                    : isNotNullish(maxSeconds) && seconds > maxSeconds
+                      ? maxSeconds
+                      : undefined;
 
-        if (isNullish(bound)) {
-            return candidate;
-        }
+            if (isNullish(bound)) {
+                return candidate;
+            }
 
-        return {
-            hours: candidate.hours,
-            minutes: Math.floor(bound / 60) % 60,
-            seconds: showSeconds ? bound % 60 : undefined,
-        };
-    }, [minSeconds, maxSeconds, showSeconds, toSeconds]);
+            return {
+                hours: candidate.hours,
+                minutes: Math.floor(bound / 60) % 60,
+                seconds: showSeconds ? bound % 60 : undefined
+            };
+        },
+        [minSeconds, maxSeconds, showSeconds, toSeconds]
+    );
 
     /** Select a picker column cell: hours / minutes / seconds / AM-PM. */
-    const onCellSelect = useCallback((column: PickerColumn, cellValue: number | TimePeriod) => {
-        if (readonly || disabled) {
-            return;
-        }
+    const onCellSelect = useCallback(
+        (column: PickerColumn, cellValue: number | TimePeriod) => {
+            if (readonly || disabled) {
+                return;
+            }
 
-        // No committed value yet: a period cell only remembers the period for the next selection
-        if (isNullish(currentValue)) {
-            if (column === "period") {
-                if (typeof cellValue === "string") {
-                    setPeriod(cellValue);
+            // No committed value yet: a period cell only remembers the period for the next selection
+            if (isNullish(currentValue)) {
+                if (column === "period") {
+                    if (typeof cellValue === "string") {
+                        setPeriod(cellValue);
+                    }
+
+                    return;
+                }
+
+                const candidate = buildCellCandidate(
+                    column,
+                    cellValue,
+                    { hours: 0, minutes: 0, seconds: 0 },
+                    period,
+                    use12Hours,
+                    showSeconds
+                );
+
+                // An enabled hour cell means its hour has minutes inside the range: the zero minutes are cut to the bound
+                if (isNotNullish(candidate) && (isInRange(candidate) || column === "hours")) {
+                    commit(isInRange(candidate) ? candidate : clampIntoRange(candidate));
                 }
 
                 return;
             }
 
             const candidate = buildCellCandidate(
-                column, cellValue, { hours: 0, minutes: 0, seconds: 0 }, period, use12Hours, showSeconds,
+                column,
+                cellValue,
+                currentValue,
+                to12h(currentValue.hours).period,
+                use12Hours,
+                showSeconds
             );
 
-            // An enabled hour cell means its hour has minutes inside the range: the zero minutes are cut to the bound
-            if (isNotNullish(candidate) && (isInRange(candidate) || column === "hours")) {
-                commit(isInRange(candidate) ? candidate : clampIntoRange(candidate));
+            if (isNullish(candidate)) {
+                return;
             }
 
-            return;
-        }
+            // An hour or a period cell keeps the minutes of the value: they are cut to the range when it has none of them
+            const next = isInRange(candidate) ? candidate : isCellDisabled(column, cellValue) ? undefined : clampIntoRange(candidate);
 
-        const candidate = buildCellCandidate(
-            column, cellValue, currentValue, to12h(currentValue.hours).period, use12Hours, showSeconds,
-        );
+            if (isNullish(next)) {
+                return;
+            }
 
-        if (isNullish(candidate)) {
-            return;
-        }
+            if (column === "period" && typeof cellValue === "string") {
+                setPeriod(cellValue);
+            }
 
-        // An hour or a period cell keeps the minutes of the value: they are cut to the range when it has none of them
-        const next = isInRange(candidate)
-            ? candidate
-            : isCellDisabled(column, cellValue)
-                ? undefined
-                : clampIntoRange(candidate);
-
-        if (isNullish(next)) {
-            return;
-        }
-
-        if (column === "period" && typeof cellValue === "string") {
-            setPeriod(cellValue);
-        }
-
-        commit(next);
-    }, [readonly, disabled, currentValue, period, use12Hours, showSeconds, isInRange, isCellDisabled, clampIntoRange, commit]);
+            commit(next);
+        },
+        [readonly, disabled, currentValue, period, use12Hours, showSeconds, isInRange, isCellDisabled, clampIntoRange, commit]
+    );
 
     /** Open/close the picker popover (guarded against readonly/disabled). */
-    const onPickerToggle = useCallback((next: boolean) => {
-        if (readonly || disabled) {
-            return;
-        }
+    const onPickerToggle = useCallback(
+        (next: boolean) => {
+            if (readonly || disabled) {
+                return;
+            }
 
-        setPickerVisible(next);
-    }, [readonly, disabled]);
+            setPickerVisible(next);
+        },
+        [readonly, disabled]
+    );
 
     /** Close the picker and bring the focus back to the field: the panel leaves the DOM with the focus inside */
     const closePicker = useCallback(() => {
@@ -852,42 +865,51 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         inputRef.current?.focus();
     }, [inputRef]);
 
-    const onPickerKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Escape") {
-            closePicker();
-        } else if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
-            if (!readonly && !disabled) {
+    const onPickerKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLInputElement>) => {
+            if (event.key === "Escape") {
+                closePicker();
+            } else if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
+                if (!readonly && !disabled) {
+                    event.preventDefault();
+
+                    focusPickerRef.current = true;
+                    setPickerVisible(true);
+                }
+            }
+
+            onKeyDown?.(event);
+        },
+        [readonly, disabled, closePicker, onKeyDown]
+    );
+
+    const onGridKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            if (event.key === "Escape" || event.key === "Tab") {
+                // A Tab out of the panel would drop the focus together with the panel
                 event.preventDefault();
 
-                focusPickerRef.current = true;
-                setPickerVisible(true);
+                closePicker();
+
+                return;
             }
-        }
 
-        onKeyDown?.(event);
-    }, [readonly, disabled, closePicker, onKeyDown]);
-
-    const onGridKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Escape" || event.key === "Tab") {
-            // A Tab out of the panel would drop the focus together with the panel
-            event.preventDefault();
-
-            closePicker();
-
-            return;
-        }
-
-        onCellKeyDown(event);
-    }, [closePicker, onCellKeyDown]);
+            onCellKeyDown(event);
+        },
+        [closePicker, onCellKeyDown]
+    );
 
     /** The panel is a portal: the field blurs when the focus goes into it, which is not a leave */
-    const onPickerBlur = useCallback((event: FocusEvent<HTMLInputElement>) => {
-        if (pickerVisible && !(event.relatedTarget instanceof Element && event.relatedTarget.closest(".bbr-popover__panel"))) {
-            setPickerVisible(false);
-        }
+    const onPickerBlur = useCallback(
+        (event: FocusEvent<HTMLInputElement>) => {
+            if (pickerVisible && !(event.relatedTarget instanceof Element && event.relatedTarget.closest(".bbr-popover__panel"))) {
+                setPickerVisible(false);
+            }
 
-        onBlur?.(event);
-    }, [pickerVisible, onBlur]);
+            onBlur?.(event);
+        },
+        [pickerVisible, onBlur]
+    );
 
     /** Keep the focus on the field when the click lands on a disabled cell or on the panel padding */
     const onPanelMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
@@ -902,14 +924,18 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         commit(undefined);
     }, [commit]);
 
-    const elClassName = useMemo(() => getClassName([
-        className,
-        sizeClassName,
-        getStyleClassName(style, validationState),
-        rounded === true ? "is-rounded" : "",
-        "input",
-        variant === "picker" ? "bbr-time-picker__picker-input" : "bbr-time-picker__input",
-    ]), [className, sizeClassName, style, validationState, rounded, variant]);
+    const elClassName = useMemo(
+        () =>
+            getClassName([
+                className,
+                sizeClassName,
+                getStyleClassName(style, validationState),
+                rounded === true ? "is-rounded" : "",
+                "input",
+                variant === "picker" ? "bbr-time-picker__picker-input" : "bbr-time-picker__input"
+            ]),
+        [className, sizeClassName, style, validationState, rounded, variant]
+    );
 
     const showClear = clearable && isNotNullish(currentValue) && !disabled && !readonly && !loading;
     const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
@@ -920,7 +946,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         loading === true ? "is-loading" : "",
         showClear ? "has-icons-right" : "",
         use12Hours && variant === "input" ? "has-period" : "",
-        hasAddons ? "is-expanded" : "",
+        hasAddons ? "is-expanded" : ""
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -929,33 +955,26 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
     /** Read-only text of the picker trigger. */
     const pickerValue = formatMaskedValue(currentValue, showSeconds, use12Hours);
-    const pickerDisplayValue = pickerValue === ""
-        ? ""
-        : use12Hours ? `${pickerValue} ${displayPeriod}` : pickerValue;
+    const pickerDisplayValue = pickerValue === "" ? "" : use12Hours ? `${pickerValue} ${displayPeriod}` : pickerValue;
 
     /** Check if the cell matches the committed value. */
     const isCellActive = (column: PickerColumn, cellValue: number | TimePeriod): boolean =>
         isCellActiveValue(column, cellValue, currentValue, displayPeriod, use12Hours);
 
-    const clearButton = showClear
-        ? (
-            <button
-                type="button"
-                onClick={onClear}
-                title={clearTitle}
-                aria-label={clearTitle}
-                className={getClassName(["icon", "is-right", sizeClassName, "bbr-time-picker__clear"])}
-            >
-                <Icon
-                    name="x-lg"
-                    size={size}
-                />
-            </button>
-        )
-        : null;
+    const clearButton = showClear ? (
+        <button
+            type="button"
+            onClick={onClear}
+            title={clearTitle}
+            aria-label={clearTitle}
+            className={getClassName(["icon", "is-right", sizeClassName, "bbr-time-picker__clear"])}
+        >
+            <Icon name="x-lg" size={size} />
+        </button>
+    ) : null;
 
-    const control = variant === "picker"
-        ? (
+    const control =
+        variant === "picker" ? (
             <Popover
                 visible={pickerVisible}
                 onToggle={onPickerToggle}
@@ -1016,16 +1035,11 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                                 aria-label={label}
                                 className="bbr-time-picker__column"
                             >
-                                {cells.map(cellValue => {
+                                {cells.map((cellValue) => {
                                     const active = isCellActive(column, cellValue);
                                     const cellDisabled = isCellDisabled(column, cellValue);
-                                    const isTabStop = !cellDisabled
-                                        && tabStop?.column === column
-                                        && tabStop.cellValue === cellValue;
-                                    const cellClassName = getClassName([
-                                        "bbr-time-picker__cell",
-                                        active ? "is-active" : "",
-                                    ]);
+                                    const isTabStop = !cellDisabled && tabStop?.column === column && tabStop.cellValue === cellValue;
+                                    const cellClassName = getClassName(["bbr-time-picker__cell", active ? "is-active" : ""]);
 
                                     return (
                                         <button
@@ -1048,8 +1062,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                     </div>
                 </Popover.Content>
             </Popover>
-        )
-        : (
+        ) : (
             <div
                 {...dataAttributes}
 
@@ -1082,37 +1095,27 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                     onKeyDown={onInputKeyDown}
                     placeholder={placeholder ?? getMaskPlaceholder(showSeconds, use12Hours)}
                 />
-                {use12Hours
-                    ? (
-                        <button
-                            type="button"
+                {use12Hours ? (
+                    <button
+                        type="button"
 
-                            onClick={onPeriodToggle}
-                            title={periodToggleLabel}
-                            aria-label={periodToggleLabel}
-                            disabled={disabled || readonly}
-                            className={getClassName(["bbr-time-picker__period", sizeClassName])}
-                        >
-                            {period}
-                        </button>
-                    )
-                    : null}
+                        onClick={onPeriodToggle}
+                        title={periodToggleLabel}
+                        aria-label={periodToggleLabel}
+                        disabled={disabled || readonly}
+                        className={getClassName(["bbr-time-picker__period", sizeClassName])}
+                    >
+                        {period}
+                    </button>
+                ) : null}
                 {clearButton}
             </div>
         );
 
     return (
         <>
-            {renderControlWithAddons(
-                control,
-                addonLeft,
-                addonRight
-            )}
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            {renderControlWithAddons(control, addonLeft, addonRight)}
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );
 });

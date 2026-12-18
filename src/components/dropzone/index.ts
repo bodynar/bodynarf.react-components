@@ -8,5 +8,5 @@ export * from "./types";
 export default Object.assign(Dropzone, {
     Idle: DropzoneIdle,
     Accept: DropzoneAccept,
-    Reject: DropzoneReject,
+    Reject: DropzoneReject
 });

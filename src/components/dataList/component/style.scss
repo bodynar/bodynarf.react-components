@@ -25,13 +25,6 @@
         }
     }
 
-    &--with-divider {
-        .bbr-data-list__item + .bbr-data-list__item {
-            padding-top: var(--bbr-data-list-gap);
-            border-top: 1px solid var(--bbr-grey-lighter);
-        }
-    }
-
     &--reverse {
         .bbr-data-list__item {
             // The `dd` indent of the Bulma `content` stays on the left of the value
@@ -45,6 +38,13 @@
         .bbr-data-list__value {
             order: -1;
             margin-left: 0;
+        }
+    }
+
+    &--with-divider {
+        .bbr-data-list__item + .bbr-data-list__item {
+            padding-top: var(--bbr-data-list-gap);
+            border-top: 1px solid var(--bbr-grey-lighter);
         }
     }
 }

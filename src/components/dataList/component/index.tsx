@@ -20,7 +20,9 @@ const DataList: FC<DataListProps> = ({
     labelWidth = "6rem",
     size,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName([
         "bbr-data-list",
@@ -29,12 +31,12 @@ const DataList: FC<DataListProps> = ({
         `bbr-data-list--${orientation}`,
         withDivider ? "bbr-data-list--with-divider" : "",
         reverse ? "bbr-data-list--reverse" : "",
-        className,
+        className
     ]);
 
     const elStyle = {
         "--bbr-data-list-gap": typeof gap === "number" ? `${gap}px` : gap,
-        "--bbr-data-list-label-width": typeof labelWidth === "number" ? `${labelWidth}px` : labelWidth,
+        "--bbr-data-list-label-width": typeof labelWidth === "number" ? `${labelWidth}px` : labelWidth
     } as CSSProperties;
 
     return (

@@ -8,4 +8,3 @@ export type ClickableElement = {
      */
     onClick?: MouseEventHandler<HTMLElement>;
 };
-

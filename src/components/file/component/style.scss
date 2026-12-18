@@ -20,12 +20,6 @@
         }
     }
 
-    /* The input is transparent and covers the button: the ring goes around the button */
-    .file-input:focus-visible + .file-cta {
-        outline: 2px solid var(--bbr-focus-ring);
-        outline-offset: 2px;
-    }
-
     &.is-success {
         .file-cta,
         .file-name {
@@ -40,7 +34,20 @@
         }
     }
 
+    /* The input is transparent and covers the button: the ring goes around the button */
+    .file-input:focus-visible + .file-cta {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+
     &.has-name {
+        &.is-boxed {
+            .file-clear {
+                align-items: end;
+                padding-bottom: 0.75rem;
+            }
+        }
+
         &:not(.is-right) {
             &.is-small {
                 .file-name {
@@ -69,17 +76,6 @@
 
                 .file-clear {
                     margin-left: -2.5rem;
-                }
-            }
-
-            &:not(.is-small):not(.is-medium):not(.is-large) {
-                .file-name {
-                    padding-right: 1.75rem;
-                    max-width: 17rem;
-                }
-
-                .file-clear {
-                    margin-left: -1.5rem;
                 }
             }
         }
@@ -114,23 +110,27 @@
                     margin-right: -2.5rem;
                 }
             }
+        }
 
-            &:not(.is-small):not(.is-medium):not(.is-large) {
-                .file-name {
-                    padding-left: 1.75rem;
-                    max-width: 17rem;
-                }
+        &:not(.is-right):not(.is-small):not(.is-medium):not(.is-large) {
+            .file-name {
+                padding-right: 1.75rem;
+                max-width: 17rem;
+            }
 
-                .file-clear {
-                    margin-right: -1.5rem;
-                }
+            .file-clear {
+                margin-left: -1.5rem;
             }
         }
 
-        &.is-boxed {
+        &.is-right:not(.is-small):not(.is-medium):not(.is-large) {
+            .file-name {
+                padding-left: 1.75rem;
+                max-width: 17rem;
+            }
+
             .file-clear {
-                align-items: end;
-                padding-bottom: 0.75rem;
+                margin-right: -1.5rem;
             }
         }
     }

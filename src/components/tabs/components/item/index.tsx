@@ -20,24 +20,14 @@ export type TabItemProps = {
 };
 
 /** Tabs panel single tab item component */
-const TabItem: FC<TabItemProps> = ({
-    item, activeItem
-}) => {
+const TabItem: FC<TabItemProps> = ({ item, activeItem }) => {
     if (isNotNullish(item.icon)) {
-        return (
-            <TabItemWithIcon
-                item={item}
-                activeItem={activeItem}
-            />
-        );
+        return <TabItemWithIcon item={item} activeItem={activeItem} />;
     }
 
     const isActive = activeItem === item.id;
 
-    const className = getClassName([
-        "bbr-tabs__tab",
-        isActive ? "is-active" : undefined,
-    ]);
+    const className = getClassName(["bbr-tabs__tab", isActive ? "is-active" : undefined]);
 
     return (
         <li
@@ -47,11 +37,7 @@ const TabItem: FC<TabItemProps> = ({
             className={className}
             data-item-id={item.id}
         >
-            <a
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-            >
+            <a role="tab" aria-selected={isActive} tabIndex={isActive ? 0 : -1}>
                 {item.caption}
             </a>
         </li>
@@ -61,16 +47,11 @@ const TabItem: FC<TabItemProps> = ({
 export default TabItem;
 
 /** Tabs panel single tab item with icon component */
-const TabItemWithIcon: FC<TabItemProps> = ({
-    item, activeItem
-}) => {
+const TabItemWithIcon: FC<TabItemProps> = ({ item, activeItem }) => {
     const iconConfig = item.icon!;
     const isActive = activeItem === item.id;
 
-    const className = getClassName([
-        "bbr-tabs__tab",
-        isActive ? "is-active" : undefined,
-    ]);
+    const className = getClassName(["bbr-tabs__tab", isActive ? "is-active" : undefined]);
 
     if (iconConfig.position === ElementPosition.Right) {
         return (
@@ -81,14 +62,8 @@ const TabItemWithIcon: FC<TabItemProps> = ({
                 className={className}
                 data-item-id={item.id}
             >
-                <a
-                    role="tab"
-                    aria-selected={isActive}
-                    tabIndex={isActive ? 0 : -1}
-                >
-                    <span>
-                        {item.caption}
-                    </span>
+                <a role="tab" aria-selected={isActive} tabIndex={isActive ? 0 : -1}>
+                    <span>{item.caption}</span>
 
                     <Icon {...iconConfig} />
                 </a>
@@ -104,16 +79,10 @@ const TabItemWithIcon: FC<TabItemProps> = ({
             className={className}
             data-item-id={item.id}
         >
-            <a
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-            >
+            <a role="tab" aria-selected={isActive} tabIndex={isActive ? 0 : -1}>
                 <Icon {...iconConfig} />
 
-                <span>
-                    {item.caption}
-                </span>
+                <span>{item.caption}</span>
             </a>
         </li>
     );

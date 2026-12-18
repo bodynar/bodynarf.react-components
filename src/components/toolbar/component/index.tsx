@@ -22,29 +22,17 @@ const FOCUSABLE = [
     "audio[controls]",
     "video[controls]",
     "[contenteditable]:not([contenteditable='false'])",
-    "[tabindex]",
+    "[tabindex]"
 ].join(", ");
 
 /** The popups the controls of the toolbar open: a menu, a list of suggestions, a dialog */
-const POPUPS = [
-    ".bbr-popover__panel",
-    ".dropdown-menu",
-    "[role='menu']",
-    "[role='listbox']",
-    "[role='dialog']",
-    "[role='tooltip']",
-];
+const POPUPS = [".bbr-popover__panel", ".dropdown-menu", "[role='menu']", "[role='listbox']", "[role='dialog']", "[role='tooltip']"];
 
 /** The same popups as a selector to look up from the focused element */
 const POPUP_SELECTOR = POPUPS.join(", ");
 
 /** Not the controls of the toolbar: the popups, their content and the elements hidden from the user */
-const NOT_A_CONTROL = [
-    "[hidden]",
-    "[aria-hidden='true']",
-    ...POPUPS,
-    ...POPUPS.map(selector => `${selector} *`),
-].join(", ");
+const NOT_A_CONTROL = ["[hidden]", "[aria-hidden='true']", ...POPUPS, ...POPUPS.map((selector) => `${selector} *`)].join(", ");
 
 /**
  * The controls of the toolbar: every element that can take the focus, the buttons of a group
@@ -58,8 +46,8 @@ const NOT_TEXT_FIELD_TYPES = ["button", "checkbox", "color", "file", "image", "r
 
 /** Text fields: the arrows `Left` / `Right` move the caret there */
 const isTextField = (element: HTMLElement): boolean =>
-    element.matches("textarea, [contenteditable]:not([contenteditable='false'])")
-    || (element instanceof HTMLInputElement && !NOT_TEXT_FIELD_TYPES.includes(element.type));
+    element.matches("textarea, [contenteditable]:not([contenteditable='false'])") ||
+    (element instanceof HTMLInputElement && !NOT_TEXT_FIELD_TYPES.includes(element.type));
 
 /** Sliders: the arrows `Left` / `Right` change their value */
 const SLIDERS = "input[type='range'], [role='slider']";
@@ -72,9 +60,7 @@ const MULTILINE_TEXT_FIELDS = "textarea, [contenteditable]:not([contenteditable=
 
 /** A control that uses the arrow keys itself: a text field, a slider, a spin button or a `select` */
 const usesArrowKeys = (element: HTMLElement): boolean =>
-    isTextField(element)
-    || element instanceof HTMLSelectElement
-    || element.matches(`${SLIDERS}, ${SPIN_BUTTONS}`);
+    isTextField(element) || element instanceof HTMLSelectElement || element.matches(`${SLIDERS}, ${SPIN_BUTTONS}`);
 
 /**
  * Whether the focused control keeps the key to itself: the toolbar does not move the focus then.
@@ -106,30 +92,26 @@ const keepsKey = (element: HTMLElement, key: string): boolean => {
 /** The arrows across the main axis of the toolbar: they move the focus to the previous and the next control too */
 const CROSS_AXIS_KEYS: Readonly<Record<ToolbarOrientation, ReadonlyArray<string>>> = {
     horizontal: ["ArrowUp", "ArrowDown"],
-    vertical: ["ArrowLeft", "ArrowRight"],
+    vertical: ["ArrowLeft", "ArrowRight"]
 };
 
 /**
  * A disabled control is skipped by the arrows and never becomes the Tab stop:
  * the `disabled` attribute, a disabled `<fieldset>` or `aria-disabled`
  */
-const isItemDisabled = (item: HTMLElement): boolean =>
-    item.matches(":disabled") || item.getAttribute("aria-disabled") === "true";
+const isItemDisabled = (item: HTMLElement): boolean => item.matches(":disabled") || item.getAttribute("aria-disabled") === "true";
 
 /**
  * The control that stays in the Tab order: the one the focus was on last. Without such a one it is
  * the control the children have made the Tab stop themselves (the selected button of a group), or
  * the first enabled one
  */
-const getTabStopItem = (
-    enabledItems: ReadonlyArray<HTMLElement>,
-    activeItem: HTMLElement | undefined
-): HTMLElement | undefined => {
+const getTabStopItem = (enabledItems: ReadonlyArray<HTMLElement>, activeItem: HTMLElement | undefined): HTMLElement | undefined => {
     if (isNotNullish(activeItem) && enabledItems.includes(activeItem)) {
         return activeItem;
     }
 
-    return enabledItems.find(item => item.tabIndex === 0) ?? enabledItems[0];
+    return enabledItems.find((item) => item.tabIndex === 0) ?? enabledItems[0];
 };
 
 /**
@@ -157,10 +139,14 @@ const Toolbar: FC<ToolbarProps> = ({
     variant = "default",
     withBorder = false,
     size,
-    align, gap, justify,
+    align,
+    gap,
+    justify,
     ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const containerRef = useElementRef<HTMLDivElement>();
 
@@ -172,7 +158,7 @@ const Toolbar: FC<ToolbarProps> = ({
         orientation,
         loop: true,
         isItemDisabled,
-        onFocusItem: setActiveItem,
+        onFocusItem: setActiveItem
     });
 
     // The same navigation for the arrows across the main axis: they work as if the toolbar had
@@ -183,58 +169,57 @@ const Toolbar: FC<ToolbarProps> = ({
         orientation: orientation === "horizontal" ? "vertical" : "horizontal",
         loop: true,
         isItemDisabled,
-        onFocusItem: setActiveItem,
+        onFocusItem: setActiveItem
     });
 
-    const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        const target = event.target;
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            const target = event.target;
 
-        if (!(target instanceof HTMLElement)) {
-            return;
-        }
-
-        // The combinations with Ctrl, Alt and Meta belong to the browser
-        if (event.ctrlKey || event.metaKey || event.altKey) {
-            return;
-        }
-
-        // A popup opened from a control (a menu, a list of suggestions) has the focus: it manages it itself
-        if (isNotNullish(target.closest(POPUP_SELECTOR))) {
-            return;
-        }
-
-        // The control uses this pair of the arrows itself: the caret of a text field, the value of a slider
-        if (keepsKey(target, event.key)) {
-            return;
-        }
-
-        if (event.defaultPrevented) {
-            // Another control of the toolbar has handled the key: it has moved the focus (a group
-            // of buttons) or works with the key keeping the focus (a text field: the time of a
-            // `TimePicker`, a suggestion of an `AutoComplete`) — nothing to add there.
-            // A group that has stopped at its edge swallows the key and keeps the focus where
-            // it is: there the focus goes on, to the next control
-            if (document.activeElement !== target || isTextField(target)) {
+            if (!(target instanceof HTMLElement)) {
                 return;
             }
-        }
 
-        if (CROSS_AXIS_KEYS[orientation].includes(event.key)) {
-            handleCrossAxisKeyDown(event);
-        } else {
-            handleKeyDown(event);
-        }
-    }, [orientation, handleKeyDown, handleCrossAxisKeyDown]);
+            // The combinations with Ctrl, Alt and Meta belong to the browser
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+
+            // A popup opened from a control (a menu, a list of suggestions) has the focus: it manages it itself
+            if (isNotNullish(target.closest(POPUP_SELECTOR))) {
+                return;
+            }
+
+            // The control uses this pair of the arrows itself: the caret of a text field, the value of a slider
+            if (keepsKey(target, event.key)) {
+                return;
+            }
+
+            if (event.defaultPrevented) {
+                // Another control of the toolbar has handled the key: it has moved the focus (a group
+                // of buttons) or works with the key keeping the focus (a text field: the time of a
+                // `TimePicker`, a suggestion of an `AutoComplete`) — nothing to add there.
+                // A group that has stopped at its edge swallows the key and keeps the focus where
+                // it is: there the focus goes on, to the next control
+                if (document.activeElement !== target || isTextField(target)) {
+                    return;
+                }
+            }
+
+            if (CROSS_AXIS_KEYS[orientation].includes(event.key)) {
+                handleCrossAxisKeyDown(event);
+            } else {
+                handleKeyDown(event);
+            }
+        },
+        [orientation, handleKeyDown, handleCrossAxisKeyDown]
+    );
 
     // A click, a Tab move or the arrows of a group inside the toolbar make the focused control the Tab stop
     const onFocus = useCallback((event: FocusEvent<HTMLDivElement>) => {
         const target = event.target;
 
-        if (
-            target instanceof HTMLElement
-            && event.currentTarget.contains(target)
-            && target.matches(ITEM_SELECTOR)
-        ) {
+        if (target instanceof HTMLElement && event.currentTarget.contains(target) && target.matches(ITEM_SELECTOR)) {
             setActiveItem(target);
         }
     }, []);
@@ -250,7 +235,10 @@ const Toolbar: FC<ToolbarProps> = ({
         }
 
         const items = Array.from(container.querySelectorAll<HTMLElement>(ITEM_SELECTOR));
-        const tabStopItem = getTabStopItem(items.filter(item => !isItemDisabled(item)), activeItem);
+        const tabStopItem = getTabStopItem(
+            items.filter((item) => !isItemDisabled(item)),
+            activeItem
+        );
 
         if (isNullish(tabStopItem)) {
             return;
@@ -271,13 +259,13 @@ const Toolbar: FC<ToolbarProps> = ({
         variant === "boxed" ? "bbr-toolbar--boxed" : "",
         withBorder ? "bbr-toolbar--with-border" : "",
         getSizeClassName(size),
-        className,
+        className
     ]);
 
     const elStyle = {
         "--bbr-toolbar-align": align,
         "--bbr-toolbar-gap": getSizeValue(gap),
-        "--bbr-toolbar-justify": justify,
+        "--bbr-toolbar-justify": justify
     } as CSSProperties;
 
     const dataAttributes = mapDataAttributes(data);

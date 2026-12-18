@@ -41,18 +41,11 @@ type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {
  * Single item in multiselect component: an option of the listbox and the focus target of the keyboard.
  * The checkbox shows the state of the option; it is left out of the Tab order so that the item is a single stop
  */
-const MultiselectItem: FC<MultiselectItemProps> = ({
-    item, selected, rootId, tabStop,
-    onItemClick, onChange,
-    checkboxConfig,
-}) => {
-    const onChecked = useCallback(
-        (value?: boolean) => onChange(item, value ?? false),
-        [item, onChange]
-    );
+const MultiselectItem: FC<MultiselectItemProps> = ({ item, selected, rootId, tabStop, onItemClick, onChange, checkboxConfig }) => {
+    const onChecked = useCallback((value?: boolean) => onChange(item, value ?? false), [item, onChange]);
 
     // The checkbox component does not take `tabIndex`: the attribute is set on its input directly
-    const checkboxRef = useMergeRefs<HTMLInputElement>([], element => {
+    const checkboxRef = useMergeRefs<HTMLInputElement>([], (element) => {
         if (isNotNullish(element)) {
             element.tabIndex = -1;
         }
@@ -75,18 +68,10 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
         "bbr-dropdown-item",
         isNotNullish(icon) ? "bbr-dropdown-item--with-icon" : "",
         isNotNullish(icon) ? "is-align-items-center" : "",
-        "is-flex",
+        "is-flex"
     ]);
 
-    const iconElement = isNotNullish(icon)
-        ? (
-            <Icon
-                name={icon.name}
-                size={icon.size}
-                className={icon.className}
-            />
-        )
-        : null;
+    const iconElement = isNotNullish(icon) ? <Icon name={icon.name} size={icon.size} className={icon.className} /> : null;
 
     let content: ReactNode;
 
@@ -109,9 +94,7 @@ const MultiselectItem: FC<MultiselectItemProps> = ({
     }
 
     // The caption next to the icon is not the label of the checkbox: it gets a hidden one for assistive technology
-    const checkboxClassName = isNullish(icon)
-        ? checkboxConfig?.className
-        : getClassName([checkboxConfig?.className, "mb-1", "mr-2"]);
+    const checkboxClassName = isNullish(icon) ? checkboxConfig?.className : getClassName([checkboxConfig?.className, "mb-1", "mr-2"]);
 
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter and Space on the focused option are handled by the list

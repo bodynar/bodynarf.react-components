@@ -4,8 +4,7 @@ import { createInterface } from "node:readline/promises";
 // the list is confirmed. Without a terminal (CI, pipe) there is nobody to ask.
 
 if (process.stdin.isTTY) {
-    const answer = await createInterface({ input: process.stdin, output: process.stdout })
-        .question("Publish this file list? (y/N) ");
+    const answer = await createInterface({ input: process.stdin, output: process.stdout }).question("Publish this file list? (y/N) ");
 
     if (!["y", "yes"].includes(answer.trim().toLowerCase())) {
         console.log("Publishing cancelled.");

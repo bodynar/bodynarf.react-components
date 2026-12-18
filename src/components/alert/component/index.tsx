@@ -20,14 +20,11 @@ const Alert: FC<AlertProps> = ({
     onClose,
     closeLabel = "Close",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-alert",
-        "message",
-        getElementColorClassName(style ?? color),
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-alert", "message", getElementColorClassName(style ?? color), className]);
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -40,23 +37,14 @@ const Alert: FC<AlertProps> = ({
         >
             {isNotNullish(header) && (
                 <div className="message-header">
-                    <p>
-                        {header}
-                    </p>
+                    <p>{header}</p>
 
                     {closable && isNotNullish(onClose) ? (
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="delete"
-                            aria-label={closeLabel}
-                        />
+                        <button type="button" onClick={onClose} className="delete" aria-label={closeLabel} />
                     ) : null}
                 </div>
             )}
-            <div className="message-body">
-                {children}
-            </div>
+            <div className="message-body">{children}</div>
         </article>
     );
 };

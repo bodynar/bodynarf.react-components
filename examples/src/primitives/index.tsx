@@ -2,14 +2,14 @@ import { FC, FormEvent, useRef, useState } from "react";
 
 import { Color } from "@bodynarf/utils";
 
-import Text       from "@bodynarf/react.components/components/primitives/text";
+import Text from "@bodynarf/react.components/components/primitives/text";
 import NumberInput from "@bodynarf/react.components/components/primitives/number";
-import Multiline  from "@bodynarf/react.components/components/primitives/multiline";
-import Password   from "@bodynarf/react.components/components/primitives/password";
+import Multiline from "@bodynarf/react.components/components/primitives/multiline";
+import Password from "@bodynarf/react.components/components/primitives/password";
 import ColorPicker from "@bodynarf/react.components/components/primitives/color";
-import Checkbox   from "@bodynarf/react.components/components/primitives/checkbox";
-import Switch     from "@bodynarf/react.components/components/primitives/switch";
-import Slider     from "@bodynarf/react.components/components/primitives/slider";
+import Checkbox from "@bodynarf/react.components/components/primitives/checkbox";
+import Switch from "@bodynarf/react.components/components/primitives/switch";
+import Slider from "@bodynarf/react.components/components/primitives/slider";
 import RadioGroup from "@bodynarf/react.components/components/primitives/radioGroup";
 import TimePicker from "@bodynarf/react.components/components/primitives/timePicker";
 import {
@@ -20,28 +20,35 @@ import {
     RadioItem,
     TimeValue,
     ValidationState,
-    ValidationStatus,
+    ValidationStatus
 } from "@bodynarf/react.components";
 
 const LABEL = (caption: string, horizontal = false): LabelConfiguration => ({ caption, horizontal });
 
-const COLORS = [ElementColor.Default, ElementColor.Primary, ElementColor.Info, ElementColor.Success, ElementColor.Warning, ElementColor.Danger];
-const SIZES  = [ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large];
+const COLORS = [
+    ElementColor.Default,
+    ElementColor.Primary,
+    ElementColor.Info,
+    ElementColor.Success,
+    ElementColor.Warning,
+    ElementColor.Danger
+];
+const SIZES = [ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large];
 
 const RADIO_ITEMS: Array<RadioItem> = [
     { id: "opt1", value: "option1", displayValue: "Option 1" },
     { id: "opt2", value: "option2", displayValue: "Option 2" },
     { id: "opt3", value: "option3", displayValue: "Option 3", disabled: true },
-    { id: "opt4", value: "option4", displayValue: "Option 4" },
+    { id: "opt4", value: "option4", displayValue: "Option 4" }
 ];
 
-const VALID: ValidationState   = { status: ValidationStatus.Valid,   messages: ["Looks good!"] };
+const VALID: ValidationState = { status: ValidationStatus.Valid, messages: ["Looks good!"] };
 const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: ["This field is required"] };
 
 const SHIPPING_ITEMS: Array<RadioItem> = [
     { id: "pickup", value: "pickup", displayValue: "Store pickup" },
     { id: "courier", value: "courier", displayValue: "Courier" },
-    { id: "mail", value: "mail", displayValue: "Mail" },
+    { id: "mail", value: "mail", displayValue: "Mail" }
 ];
 
 const INVALID_SHIPPING: ValidationState = { status: ValidationStatus.Invalid, messages: ["Courier is not available for this address"] };
@@ -49,22 +56,22 @@ const INVALID_SHIPPING: ValidationState = { status: ValidationStatus.Invalid, me
 const CONTROLLED_COLORS: Array<{ caption: string; value: Color }> = [
     { caption: "Red", value: { red: 231, green: 76, blue: 60 } },
     { caption: "Green", value: { red: 35, green: 209, blue: 96 } },
-    { caption: "Blue", value: { red: 50, green: 115, blue: 220 } },
+    { caption: "Blue", value: { red: 50, green: 115, blue: 220 } }
 ];
 
 const PrimitivesExamples: FC = () => {
-    const [textVal,     setTextVal]     = useState("");
-    const [numVal,      setNumVal]      = useState<number | undefined>(42);
-    const [multiVal,    setMultiVal]    = useState("");
+    const [textVal, setTextVal] = useState("");
+    const [numVal, setNumVal] = useState<number | undefined>(42);
+    const [multiVal, setMultiVal] = useState("");
     const [controlledTextVal, setControlledTextVal] = useState("Editable text");
     const [controlledMultiVal, setControlledMultiVal] = useState("Editable text");
-    const [passVal,     setPassVal]     = useState("");
-    const [colorVal,    setColorVal]    = useState<Color | undefined>(undefined);
-    const [checkVal,    setCheckVal]    = useState(false);
-    const [switchVal,   setSwitchVal]   = useState(false);
-    const [sliderVal,   setSliderVal]   = useState(50);
-    const [radioVal,    setRadioVal]    = useState<RadioItem | undefined>(RADIO_ITEMS[0]);
-    const [timeVal,     setTimeVal]     = useState<TimeValue | undefined>();
+    const [passVal, setPassVal] = useState("");
+    const [colorVal, setColorVal] = useState<Color | undefined>(undefined);
+    const [checkVal, setCheckVal] = useState(false);
+    const [switchVal, setSwitchVal] = useState(false);
+    const [sliderVal, setSliderVal] = useState(50);
+    const [radioVal, setRadioVal] = useState<RadioItem | undefined>(RADIO_ITEMS[0]);
+    const [timeVal, setTimeVal] = useState<TimeValue | undefined>();
     const [controlledTime, setControlledTime] = useState<TimeValue | undefined>({ hours: 14, minutes: 30 });
     const [controlledNum, setControlledNum] = useState<number | undefined>(7);
     const [controlledPassVal, setControlledPassVal] = useState("secret");
@@ -78,9 +85,7 @@ const PrimitivesExamples: FC = () => {
     const emailRef = useRef<HTMLInputElement>(null);
 
     // ColorPicker reports an {red, green, blue} object — format it for display
-    const colorCss = colorVal
-        ? `rgb(${colorVal.red}, ${colorVal.green}, ${colorVal.blue})`
-        : undefined;
+    const colorCss = colorVal ? `rgb(${colorVal.red}, ${colorVal.green}, ${colorVal.blue})` : undefined;
 
     const onEmailSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
@@ -88,7 +93,8 @@ const PrimitivesExamples: FC = () => {
     };
 
     // Each of these forms has one field: the line under it shows what the browser submitted under its name
-    const submitForm = (setResult: (result: string) => void, fieldName: string) =>
+    const submitForm =
+        (setResult: (result: string) => void, fieldName: string) =>
         (event: FormEvent<HTMLFormElement>): void => {
             event.preventDefault();
             setResult(String(new FormData(event.currentTarget).get(fieldName) ?? ""));
@@ -103,10 +109,14 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Text</p>
                     <Text label={LABEL("Name:")} placeholder="Enter your name..." onValueChange={setTextVal} />
-                    <p className="help mt-1">Value: <strong>{textVal || "(empty)"}</strong></p>
+                    <p className="help mt-1">
+                        Value: <strong>{textVal || "(empty)"}</strong>
+                    </p>
 
                     <hr />
-                    <p className="help mb-2">Controlled value (<code>value</code> prop — driven by state):</p>
+                    <p className="help mb-2">
+                        Controlled value (<code>value</code> prop — driven by state):
+                    </p>
                     <Text
                         label={LABEL("Controlled:")}
                         placeholder="Driven by state..."
@@ -120,7 +130,7 @@ const PrimitivesExamples: FC = () => {
                     <hr />
                     <p className="help mb-2 mt-2">All colors:</p>
                     <div className="columns is-multiline">
-                        {COLORS.map(c => (
+                        {COLORS.map((c) => (
                             <div key={c} className="column is-4">
                                 <Text label={LABEL(c)} placeholder={c} style={c} onValueChange={() => {}} />
                             </div>
@@ -130,7 +140,7 @@ const PrimitivesExamples: FC = () => {
                     <hr />
                     <p className="help mb-2">All sizes:</p>
                     <div className="columns">
-                        {SIZES.map(s => (
+                        {SIZES.map((s) => (
                             <div key={s} className="column is-3">
                                 <Text label={LABEL(s)} placeholder={s} size={s} onValueChange={() => {}} />
                             </div>
@@ -174,7 +184,9 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Number</p>
                     <NumberInput label={LABEL("Quantity:")} defaultValue={numVal} onValueChange={setNumVal} />
-                    <p className="help mt-1">Value: <strong>{numVal ?? "(empty)"}</strong></p>
+                    <p className="help mt-1">
+                        Value: <strong>{numVal ?? "(empty)"}</strong>
+                    </p>
 
                     <hr />
                     <div className="columns">
@@ -190,19 +202,27 @@ const PrimitivesExamples: FC = () => {
                     </div>
 
                     <hr />
-                    <p className="help mb-2">Controlled (<code>value</code>); an empty field is reported as <code>undefined</code>:</p>
+                    <p className="help mb-2">
+                        Controlled (<code>value</code>); an empty field is reported as <code>undefined</code>:
+                    </p>
                     <NumberInput label={LABEL("Controlled:")} value={controlledNum} onValueChange={setControlledNum} />
-                    <button className="button is-small mt-1" onClick={() => setControlledNum(100)}>Set 100 from outside</button>
+                    <button className="button is-small mt-1" onClick={() => setControlledNum(100)}>
+                        Set 100 from outside
+                    </button>
                 </div>
 
                 {/* Multiline */}
                 <div className="box">
                     <p className="subtitle is-5">Multiline (Textarea)</p>
                     <Multiline label={LABEL("Message:")} placeholder="Enter your message..." rows={4} onValueChange={setMultiVal} />
-                    <p className="help mt-1">Characters: <strong>{multiVal.length}</strong></p>
+                    <p className="help mt-1">
+                        Characters: <strong>{multiVal.length}</strong>
+                    </p>
 
                     <hr />
-                    <p className="help mb-2">Controlled value (<code>value</code> prop — driven by state):</p>
+                    <p className="help mb-2">
+                        Controlled value (<code>value</code> prop — driven by state):
+                    </p>
                     <Multiline
                         label={LABEL("Controlled:")}
                         placeholder="Driven by state..."
@@ -217,7 +237,13 @@ const PrimitivesExamples: FC = () => {
                     <hr />
                     <div className="columns">
                         <div className="column is-4">
-                            <Multiline label={LABEL("Fixed height")} placeholder="Fixed height..." fixed rows={3} onValueChange={() => {}} />
+                            <Multiline
+                                label={LABEL("Fixed height")}
+                                placeholder="Fixed height..."
+                                fixed
+                                rows={3}
+                                onValueChange={() => {}}
+                            />
                         </div>
                         <div className="column is-4">
                             <Multiline label={LABEL("Disabled")} placeholder="disabled" disabled onValueChange={() => {}} />
@@ -232,12 +258,19 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Password</p>
                     <Password label={LABEL("Password:")} placeholder="Enter password..." onValueChange={setPassVal} />
-                    <p className="help mt-1">Length: <strong>{passVal.length} chars</strong></p>
+                    <p className="help mt-1">
+                        Length: <strong>{passVal.length} chars</strong>
+                    </p>
 
                     <hr />
                     <div className="columns">
                         <div className="column is-4">
-                            <Password label={LABEL("Show toggle")} placeholder="Toggle visibility" canShowPassword onValueChange={() => {}} />
+                            <Password
+                                label={LABEL("Show toggle")}
+                                placeholder="Toggle visibility"
+                                canShowPassword
+                                onValueChange={() => {}}
+                            />
                         </div>
                         <div className="column is-4">
                             <Password label={LABEL("Disabled")} placeholder="disabled" disabled onValueChange={() => {}} />
@@ -245,7 +278,9 @@ const PrimitivesExamples: FC = () => {
                     </div>
 
                     <hr />
-                    <p className="help mb-2">Controlled (<code>value</code>) with a custom name of the show button:</p>
+                    <p className="help mb-2">
+                        Controlled (<code>value</code>) with a custom name of the show button:
+                    </p>
                     <Password
                         label={LABEL("Controlled:")}
                         placeholder="Driven by state..."
@@ -255,8 +290,8 @@ const PrimitivesExamples: FC = () => {
                         showPasswordIconTitle="Reveal the password"
                     />
                     <p className="help">
-                        The show button is a real button: it is reached with <kbd>Tab</kbd>, reports its pressed
-                        state and takes its accessible name from <code>showPasswordIconTitle</code>
+                        The show button is a real button: it is reached with <kbd>Tab</kbd>, reports its pressed state and takes its
+                        accessible name from <code>showPasswordIconTitle</code>
                     </p>
                 </div>
 
@@ -265,14 +300,13 @@ const PrimitivesExamples: FC = () => {
                     <p className="subtitle is-5">Color Picker</p>
                     <ColorPicker label={LABEL("Pick color:")} onValueChange={setColorVal} />
                     <p className="help mt-1">
-                        Selected:{" "}
-                        <strong style={colorCss ? { color: colorCss } : undefined}>
-                            {colorCss ?? "(none)"}
-                        </strong>
+                        Selected: <strong style={colorCss ? { color: colorCss } : undefined}>{colorCss ?? "(none)"}</strong>
                     </p>
 
                     <hr />
-                    <p className="help mb-2">With preview (<code>preview</code>) and hint:</p>
+                    <p className="help mb-2">
+                        With preview (<code>preview</code>) and hint:
+                    </p>
                     <div className="columns">
                         <div className="column is-4">
                             <ColorPicker
@@ -293,11 +327,15 @@ const PrimitivesExamples: FC = () => {
                     </div>
 
                     <hr />
-                    <p className="help mb-2">Controlled (<code>value</code>):</p>
+                    <p className="help mb-2">
+                        Controlled (<code>value</code>):
+                    </p>
                     <ColorPicker label={LABEL("Controlled:")} value={controlledColor} onValueChange={setControlledColor} />
                     <div className="buttons mt-1">
                         {CONTROLLED_COLORS.map(({ caption, value }) => (
-                            <button key={caption} className="button is-small" onClick={() => setControlledColor(value)}>{caption}</button>
+                            <button key={caption} className="button is-small" onClick={() => setControlledColor(value)}>
+                                {caption}
+                            </button>
                         ))}
                     </div>
                 </div>
@@ -306,12 +344,20 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Checkbox</p>
                     <Checkbox label={{ caption: "I agree to the terms" }} defaultValue={checkVal} onValueChange={setCheckVal} />
-                    <p className="help mt-1">Checked: <strong>{String(checkVal)}</strong></p>
+                    <p className="help mt-1">
+                        Checked: <strong>{String(checkVal)}</strong>
+                    </p>
 
                     <hr />
                     <div className="is-flex is-flex-wrap-wrap" style={{ gap: "12px", marginTop: "8px" }}>
-                        {COLORS.map(c => (
-                            <Checkbox key={c} label={{ caption: c }} style={c} defaultValue={c === ElementColor.Primary} onValueChange={() => {}} />
+                        {COLORS.map((c) => (
+                            <Checkbox
+                                key={c}
+                                label={{ caption: c }}
+                                style={c}
+                                defaultValue={c === ElementColor.Primary}
+                                onValueChange={() => {}}
+                            />
                         ))}
                     </div>
 
@@ -320,8 +366,19 @@ const PrimitivesExamples: FC = () => {
                     <div className="is-flex" style={{ gap: "16px" }}>
                         <Checkbox label={{ caption: "Disabled" }} disabled onValueChange={() => {}} />
                         <Checkbox label={{ caption: "Rounded" }} rounded onValueChange={() => {}} />
-                        <Checkbox label={{ caption: "With background" }} style={ElementColor.Primary} hasBackgroundColor onValueChange={() => {}} />
-                        <Checkbox label={{ caption: "Fixed background" }} style={ElementColor.Info} hasBackgroundColor fixBackgroundColor onValueChange={() => {}} />
+                        <Checkbox
+                            label={{ caption: "With background" }}
+                            style={ElementColor.Primary}
+                            hasBackgroundColor
+                            onValueChange={() => {}}
+                        />
+                        <Checkbox
+                            label={{ caption: "Fixed background" }}
+                            style={ElementColor.Info}
+                            hasBackgroundColor
+                            fixBackgroundColor
+                            onValueChange={() => {}}
+                        />
                         <Checkbox label={{ caption: "Indeterminate" }} indeterminate onValueChange={() => {}} />
                     </div>
                 </div>
@@ -339,14 +396,16 @@ const PrimitivesExamples: FC = () => {
                             required
                             hint={{ content: "The consent can be withdrawn at any time" }}
                         />
-                        <button type="submit" className="button is-small is-primary">Submit</button>
+                        <button type="submit" className="button is-small is-primary">
+                            Submit
+                        </button>
                     </form>
                     <p className="help mt-1">
                         Submitted <code>terms</code>: <strong>{submittedTerms || "(not submitted)"}</strong>
                     </p>
                     <p className="help">
-                        With the box unchecked the browser blocks the submit; a checked box submits{" "}
-                        <code>on</code>. The hint is linked to the input with <code>aria-describedby</code>
+                        With the box unchecked the browser blocks the submit; a checked box submits <code>on</code>. The hint is linked to
+                        the input with <code>aria-describedby</code>
                     </p>
 
                     <hr />
@@ -356,8 +415,7 @@ const PrimitivesExamples: FC = () => {
                         <Checkbox label={{ caption: "Invalid" }} defaultValue validationState={INVALID} onValueChange={() => {}} />
                     </div>
                     <p className="help">
-                        The checkmark takes the state color; an invalid state is reported through{" "}
-                        <code>aria-invalid</code>
+                        The checkmark takes the state color; an invalid state is reported through <code>aria-invalid</code>
                     </p>
                 </div>
 
@@ -365,12 +423,20 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Switch</p>
                     <Switch label={{ caption: "Enable notifications" }} defaultValue={switchVal} onValueChange={setSwitchVal} />
-                    <p className="help mt-1">On: <strong>{String(switchVal)}</strong></p>
+                    <p className="help mt-1">
+                        On: <strong>{String(switchVal)}</strong>
+                    </p>
 
                     <hr />
                     <div className="is-flex is-flex-wrap-wrap" style={{ gap: "12px", marginTop: "8px" }}>
-                        {COLORS.map(c => (
-                            <Switch key={c} label={{ caption: c }} style={c} defaultValue={c === ElementColor.Success} onValueChange={() => {}} />
+                        {COLORS.map((c) => (
+                            <Switch
+                                key={c}
+                                label={{ caption: c }}
+                                style={c}
+                                defaultValue={c === ElementColor.Success}
+                                onValueChange={() => {}}
+                            />
                         ))}
                     </div>
 
@@ -385,10 +451,16 @@ const PrimitivesExamples: FC = () => {
                     </div>
 
                     <hr />
-                    <p className="help mb-2">Controlled (<code>checked</code>):</p>
+                    <p className="help mb-2">
+                        Controlled (<code>checked</code>):
+                    </p>
                     <Switch label={{ caption: "Controlled switch" }} checked={controlledSwitch} onValueChange={setControlledSwitch} />
-                    <button className="button is-small mt-1" onClick={() => setControlledSwitch(true)}>Turn on from outside</button>
-                    <p className="help">The switch has the <code>switch</code> role: a screen reader reads its state as on or off</p>
+                    <button className="button is-small mt-1" onClick={() => setControlledSwitch(true)}>
+                        Turn on from outside
+                    </button>
+                    <p className="help">
+                        The switch has the <code>switch</code> role: a screen reader reads its state as on or off
+                    </p>
                 </div>
 
                 {/* Switch: required, hint and validation */}
@@ -404,14 +476,16 @@ const PrimitivesExamples: FC = () => {
                             required
                             hint={{ content: "The firmware can be updated only while the device is off" }}
                         />
-                        <button type="submit" className="button is-small is-primary">Submit</button>
+                        <button type="submit" className="button is-small is-primary">
+                            Submit
+                        </button>
                     </form>
                     <p className="help mt-1">
                         Submitted <code>power-off</code>: <strong>{submittedPowerOff || "(not submitted)"}</strong>
                     </p>
                     <p className="help">
-                        With the switch off the browser blocks the submit; a switch that is on submits{" "}
-                        <code>on</code>. The hint is linked to the input with <code>aria-describedby</code>
+                        With the switch off the browser blocks the submit; a switch that is on submits <code>on</code>. The hint is linked
+                        to the input with <code>aria-describedby</code>
                     </p>
 
                     <hr />
@@ -421,8 +495,7 @@ const PrimitivesExamples: FC = () => {
                         <Switch label={{ caption: "Invalid" }} defaultValue validationState={INVALID} onValueChange={() => {}} />
                     </div>
                     <p className="help">
-                        An on switch takes the state color; an invalid state is reported through{" "}
-                        <code>aria-invalid</code>
+                        An on switch takes the state color; an invalid state is reported through <code>aria-invalid</code>
                     </p>
                 </div>
 
@@ -430,7 +503,9 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Slider</p>
                     <Slider defaultValue={sliderVal} showValue showMinMax onValueChange={setSliderVal} />
-                    <p className="help mt-1">Value: <strong>{sliderVal}</strong></p>
+                    <p className="help mt-1">
+                        Value: <strong>{sliderVal}</strong>
+                    </p>
 
                     <hr />
                     <p className="help mb-2">With custom min/max and step:</p>
@@ -441,19 +516,29 @@ const PrimitivesExamples: FC = () => {
                     <Slider defaultValue={60} showProgress showValue onValueChange={() => {}} />
 
                     <hr />
-                    <p className="help mb-2">Label, hint and controlled (<code>value</code>):</p>
-                    <Slider label={LABEL("Volume:")} hint={{ content: "0 is mute" }} value={controlledSlider} onValueChange={setControlledSlider} showValue />
-                    <button className="button is-small mt-1" onClick={() => setControlledSlider(80)}>Set 80 from outside</button>
+                    <p className="help mb-2">
+                        Label, hint and controlled (<code>value</code>):
+                    </p>
+                    <Slider
+                        label={LABEL("Volume:")}
+                        hint={{ content: "0 is mute" }}
+                        value={controlledSlider}
+                        onValueChange={setControlledSlider}
+                        showValue
+                    />
+                    <button className="button is-small mt-1" onClick={() => setControlledSlider(80)}>
+                        Set 80 from outside
+                    </button>
                     <p className="help">
                         The hint is linked to the field with <code>aria-describedby</code>, an invalid
-                        <code>validationState</code> marks it with <code>aria-invalid</code>. The shown value is
-                        an <code>output</code> element bound to the field
+                        <code>validationState</code> marks it with <code>aria-invalid</code>. The shown value is an <code>output</code>{" "}
+                        element bound to the field
                     </p>
 
                     <hr />
                     <p className="help mb-2">Colors:</p>
                     <div className="columns is-multiline">
-                        {COLORS.filter(c => c !== ElementColor.Default).map(c => (
+                        {COLORS.filter((c) => c !== ElementColor.Default).map((c) => (
                             <div key={c} className="column is-6">
                                 <p className="help mb-1">{c}</p>
                                 <Slider defaultValue={50} style={c} showProgress onValueChange={() => {}} />
@@ -472,20 +557,24 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Radio Group</p>
                     <RadioGroup items={RADIO_ITEMS} value={radioVal?.id} onValueChange={setRadioVal} />
-                    <p className="help mt-1">Selected: <strong>{radioVal?.displayValue ?? "none"}</strong></p>
+                    <p className="help mt-1">
+                        Selected: <strong>{radioVal?.displayValue ?? "none"}</strong>
+                    </p>
 
                     <hr />
                     <p className="help mb-2">Horizontal:</p>
                     <RadioGroup items={RADIO_ITEMS} horizontal onValueChange={() => {}} />
 
                     <hr />
-                    <p className="help mb-2">Uncontrolled (<code>defaultValue</code> without <code>value</code>):</p>
+                    <p className="help mb-2">
+                        Uncontrolled (<code>defaultValue</code> without <code>value</code>):
+                    </p>
                     <RadioGroup items={RADIO_ITEMS} defaultValue="opt2" onValueChange={() => {}} />
 
                     <hr />
                     <p className="help mb-2">Colors:</p>
                     <div className="columns is-multiline">
-                        {COLORS.filter(c => c !== ElementColor.Default).map(c => (
+                        {COLORS.filter((c) => c !== ElementColor.Default).map((c) => (
                             <div key={c} className="column is-4">
                                 <p className="help mb-1">{c}</p>
                                 <RadioGroup items={RADIO_ITEMS.slice(0, 2)} style={c} value="opt1" onValueChange={() => {}} />
@@ -500,7 +589,13 @@ const PrimitivesExamples: FC = () => {
                             <RadioGroup items={RADIO_ITEMS.slice(0, 3)} circle value="opt1" onValueChange={() => {}} />
                         </div>
                         <div className="column is-4">
-                            <RadioGroup items={RADIO_ITEMS.slice(0, 3)} style={ElementColor.Primary} hasBackgroundColor value="opt1" onValueChange={() => {}} />
+                            <RadioGroup
+                                items={RADIO_ITEMS.slice(0, 3)}
+                                style={ElementColor.Primary}
+                                hasBackgroundColor
+                                value="opt1"
+                                onValueChange={() => {}}
+                            />
                         </div>
                         <div className="column is-4">
                             <RadioGroup items={RADIO_ITEMS.slice(0, 3)} withoutBorder value="opt1" onValueChange={() => {}} />
@@ -508,11 +603,13 @@ const PrimitivesExamples: FC = () => {
                     </div>
 
                     <hr />
-                    <p className="help mb-2">Group label (<code>label</code>):</p>
+                    <p className="help mb-2">
+                        Group label (<code>label</code>):
+                    </p>
                     <RadioGroup items={RADIO_ITEMS.slice(0, 3)} label="Shipping method" horizontal onValueChange={() => {}} />
                     <p className="help">
-                        The label is rendered above the options and names the group; the <code>name</code> of the
-                        radio inputs defaults to the group <code>id</code>
+                        The label is rendered above the options and names the group; the <code>name</code> of the radio inputs defaults to
+                        the group <code>id</code>
                     </p>
                 </div>
 
@@ -531,15 +628,17 @@ const PrimitivesExamples: FC = () => {
                             hint={{ content: "Courier is free for orders over $50" }}
                             onValueChange={() => {}}
                         />
-                        <button type="submit" className="button is-small is-primary">Submit</button>
+                        <button type="submit" className="button is-small is-primary">
+                            Submit
+                        </button>
                     </form>
                     <p className="help mt-1">
                         Submitted <code>shipping</code>: <strong>{submittedShipping || "(not submitted)"}</strong>
                     </p>
                     <p className="help">
-                        <code>required</code> goes to every radio of the group: with nothing selected the
-                        browser blocks the submit. The hint is linked to the group with{" "}
-                        <code>aria-describedby</code>; the form submits the <code>id</code> of the selected item
+                        <code>required</code> goes to every radio of the group: with nothing selected the browser blocks the submit. The
+                        hint is linked to the group with <code>aria-describedby</code>; the form submits the <code>id</code> of the selected
+                        item
                     </p>
 
                     <hr />
@@ -569,21 +668,16 @@ const PrimitivesExamples: FC = () => {
                         </div>
                     </div>
                     <p className="help">
-                        Both groups also have a <code>hint</code>. An invalid state is reported through{" "}
-                        <code>aria-invalid</code>
+                        Both groups also have a <code>hint</code>. An invalid state is reported through <code>aria-invalid</code>
                     </p>
 
                     <hr />
-                    <p className="help mb-2">Without a visible label: <code>ariaLabel</code> names the group</p>
-                    <RadioGroup
-                        ariaLabel="Delivery method"
-                        items={SHIPPING_ITEMS}
-                        horizontal
-                        onValueChange={() => {}}
-                    />
+                    <p className="help mb-2">
+                        Without a visible label: <code>ariaLabel</code> names the group
+                    </p>
+                    <RadioGroup ariaLabel="Delivery method" items={SHIPPING_ITEMS} horizontal onValueChange={() => {}} />
                     <p className="help">
-                        With <code>label</code> set the visible label names the group instead and{" "}
-                        <code>ariaLabel</code> has no effect
+                        With <code>label</code> set the visible label names the group instead and <code>ariaLabel</code> has no effect
                     </p>
                 </div>
 
@@ -592,10 +686,9 @@ const PrimitivesExamples: FC = () => {
                     <p className="subtitle is-5">Time Picker</p>
                     <TimePicker label={LABEL("Time:")} onValueChange={setTimeVal} />
                     <p className="help mt-1">
-                        Selected: <strong>
-                            {timeVal
-                                ? `${String(timeVal.hours).padStart(2, "0")}:${String(timeVal.minutes).padStart(2, "0")}`
-                                : "(none)"}
+                        Selected:{" "}
+                        <strong>
+                            {timeVal ? `${String(timeVal.hours).padStart(2, "0")}:${String(timeVal.minutes).padStart(2, "0")}` : "(none)"}
                         </strong>
                     </p>
 
@@ -627,7 +720,9 @@ const PrimitivesExamples: FC = () => {
                                 columnLabels={{ period: "Before noon / after noon" }}
                                 onValueChange={() => {}}
                             />
-                            <p className="help mt-1">The names of the columns come from <code>columnLabels</code>.</p>
+                            <p className="help mt-1">
+                                The names of the columns come from <code>columnLabels</code>.
+                            </p>
                         </div>
                         <div className="column is-4">
                             <TimePicker
@@ -655,7 +750,9 @@ const PrimitivesExamples: FC = () => {
                                 periodToggleLabel="Before noon / after noon"
                                 onValueChange={() => {}}
                             />
-                            <p className="help mt-1">The AM/PM button is named by <code>periodToggleLabel</code>.</p>
+                            <p className="help mt-1">
+                                The AM/PM button is named by <code>periodToggleLabel</code>.
+                            </p>
                         </div>
                         <div className="column is-4">
                             <TimePicker
@@ -668,13 +765,12 @@ const PrimitivesExamples: FC = () => {
                     </div>
                     <div className="columns">
                         <div className="column is-4">
-                            <TimePicker
-                                label={LABEL("Controlled")}
-                                value={controlledTime}
-                                onValueChange={setControlledTime}
-                            />
+                            <TimePicker label={LABEL("Controlled")} value={controlledTime} onValueChange={setControlledTime} />
                             <p className="help mt-1">
-                                Value: {controlledTime ? `${String(controlledTime.hours).padStart(2, "0")}:${String(controlledTime.minutes).padStart(2, "0")}` : "—"}
+                                Value:{" "}
+                                {controlledTime
+                                    ? `${String(controlledTime.hours).padStart(2, "0")}:${String(controlledTime.minutes).padStart(2, "0")}`
+                                    : "—"}
                             </p>
                         </div>
                         <div className="column is-4">
@@ -695,18 +791,12 @@ const PrimitivesExamples: FC = () => {
                     <p className="help mb-4">
                         With <code>min=&quot;09:30&quot;</code> and <code>max=&quot;17:15&quot;</code> the hour
                         <code>09</code> stays enabled in the picker: picking it gives <code>09:30</code>, and
-                        <code>17</code> gives <code>17:15</code>. The AM/PM button of the 12-hour field does not
-                        switch to a time outside the limits.
+                        <code>17</code> gives <code>17:15</code>. The AM/PM button of the 12-hour field does not switch to a time outside
+                        the limits.
                     </p>
                     <div className="columns">
                         <div className="column is-4">
-                            <TimePicker
-                                label={LABEL("Picker")}
-                                variant="picker"
-                                min="09:30"
-                                max="17:15"
-                                onValueChange={() => {}}
-                            />
+                            <TimePicker label={LABEL("Picker")} variant="picker" min="09:30" max="17:15" onValueChange={() => {}} />
                         </div>
                         <div className="column is-4">
                             <TimePicker
@@ -725,8 +815,8 @@ const PrimitivesExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Field attributes</p>
                     <p className="help mb-2">
-                        Every field takes the native attributes. <code>id</code> ties the label, the hint and the
-                        validation message to the field, <code>name</code> defaults to the id, <code>required</code>
+                        Every field takes the native attributes. <code>id</code> ties the label, the hint and the validation message to the
+                        field, <code>name</code> defaults to the id, <code>required</code>
                         lets the browser block the submit, <code>ref</code> points at the input element
                     </p>
                     <form onSubmit={onEmailSubmit}>
@@ -743,15 +833,20 @@ const PrimitivesExamples: FC = () => {
                             onValueChange={() => {}}
                         />
                         <div className="buttons mt-2">
-                            <button type="button" className="button is-small" onClick={() => emailRef.current?.focus()}>Focus the field</button>
-                            <button type="submit" className="button is-small is-primary">Submit</button>
+                            <button type="button" className="button is-small" onClick={() => emailRef.current?.focus()}>
+                                Focus the field
+                            </button>
+                            <button type="submit" className="button is-small is-primary">
+                                Submit
+                            </button>
                         </div>
                     </form>
-                    <p className="help mt-2">Submitted <code>email</code>: <strong>{submittedEmail || "(not submitted)"}</strong></p>
+                    <p className="help mt-2">
+                        Submitted <code>email</code>: <strong>{submittedEmail || "(not submitted)"}</strong>
+                    </p>
                     <p className="help">
-                        Without <code>id</code> a stable generated one is used, so <code>name</code> is stable between
-                        renders too. <code>autoComplete</code>, <code>inputMode</code> and <code>pattern</code> go to
-                        the input as is
+                        Without <code>id</code> a stable generated one is used, so <code>name</code> is stable between renders too.{" "}
+                        <code>autoComplete</code>, <code>inputMode</code> and <code>pattern</code> go to the input as is
                     </p>
                 </div>
             </div>

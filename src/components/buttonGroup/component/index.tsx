@@ -21,7 +21,9 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
     vertical = false,
     ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const containerClassName = getClassName([
         "bbr-button-group",
@@ -29,7 +31,7 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
         "has-addons",
         vertical ? "is-vertical" : "",
         rounded ? "bbr-button-group--rounded" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);

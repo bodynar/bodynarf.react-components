@@ -17,6 +17,19 @@
         outline-offset: 2px;
     }
 
+    &__inner {
+        width: 100%;
+        height: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background-color: var(--bbr-grey-light);
+
+        // Dark on the light grey; a background set through `color` comes with a white text
+        color: var(--bbr-grey-darker);
+    }
+
     &--circle {
         .bbr-avatar__inner {
             border-radius: 50%;
@@ -26,6 +39,33 @@
     &--rounded-square {
         .bbr-avatar__inner {
             border-radius: var(--bbr-radius);
+        }
+    }
+
+    &__icon {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    &__status {
+        position: absolute;
+        bottom: 1px;
+        right: 1px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 2px solid var(--bbr-white);
+
+        &--online {
+            background-color: var(--bbr-success);
+        }
+
+        &--offline {
+            background-color: var(--bbr-grey-light);
+        }
+
+        &--away {
+            background-color: var(--bbr-warning);
         }
     }
 
@@ -76,19 +116,6 @@
         }
     }
 
-    &__inner {
-        width: 100%;
-        height: 100%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background-color: var(--bbr-grey-light);
-
-        // Dark on the light grey; a background set through `color` comes with a white text
-        color: var(--bbr-grey-darker);
-    }
-
     &__image {
         width: 100%;
         height: 100%;
@@ -100,33 +127,6 @@
         font-weight: 500;
         line-height: 1;
         font-size: 1em;
-    }
-
-    &__icon {
-        font-size: 1.25rem;
-        line-height: 1;
-    }
-
-    &__status {
-        position: absolute;
-        bottom: 1px;
-        right: 1px;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        border: 2px solid var(--bbr-white);
-
-        &--online {
-            background-color: var(--bbr-success);
-        }
-
-        &--offline {
-            background-color: var(--bbr-grey-light);
-        }
-
-        &--away {
-            background-color: var(--bbr-warning);
-        }
     }
 }
 

@@ -1,13 +1,6 @@
 import { FocusEventHandler } from "react";
 
-import {
-    BaseElementProps,
-    DisableableElement,
-    HintConfiguration,
-    SizableElement,
-    StylableElement,
-    ValidationState,
-} from "@bbr/types";
+import { BaseElementProps, DisableableElement, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
 
 /** Single radio item */
 export interface RadioItem {
@@ -28,12 +21,10 @@ export interface RadioItem {
 }
 
 /** RadioGroup component props type */
-export type RadioGroupProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & DisableableElement
-    & {
+export type RadioGroupProps = BaseElementProps &
+    SizableElement &
+    StylableElement &
+    DisableableElement & {
         /** Radio items to display */
         items: Array<RadioItem>;
 

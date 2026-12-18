@@ -3,15 +3,11 @@ import { ReactNode } from "react";
 import { BaseElementProps, SizableElement } from "@bbr/types";
 
 /** Placement of the label relative to the value: to the left of it or above it */
-export type DataListOrientation =
-    | "horizontal"
-    | "vertical";
+export type DataListOrientation = "horizontal" | "vertical";
 
 /** List of «label — value» pairs */
-export type DataListProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type DataListProps = BaseElementProps &
+    SizableElement & {
         /** Items — `DataList.Item` elements */
         children: ReactNode;
 

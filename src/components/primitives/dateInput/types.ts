@@ -1,13 +1,18 @@
-import { BaseInputElementProps, BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
+import {
+    BaseInputElementProps,
+    BaseNullableInputElementProps,
+    BlurableElement,
+    ElementWithAddons,
+    KeyboardElement,
+    TextFieldElement
+} from "@bbr/types";
 import { CalendarProps } from "../../calendar";
 
 /** DateInput component props */
-export type DateInputProps =
-    & Omit<BaseNullableInputElementProps<Date>, "placeholder">
-    & BlurableElement
-    & KeyboardElement
-    & TextFieldElement
-    & {
+export type DateInputProps = Omit<BaseNullableInputElementProps<Date>, "placeholder"> &
+    BlurableElement &
+    KeyboardElement &
+    TextFieldElement & {
         /**
          * Date of the field kept by the parent. When the prop is passed, even as `undefined`,
          * the field is controlled: the shown date follows it and changes only when it does;
@@ -43,18 +48,27 @@ export type DateInputProps =
         maxDate?: Date;
 
         /** Calendar appearance configuration */
-        calendarConfig?: Omit<CalendarProps,
-            | "value" | "onChange"
-            | "minDate" | "maxDate"
-            | "locale" | "size" | "style"
-            | "rangeStart" | "rangeEnd" | "hoverDate" | "onDayHover"
-            | "className" | "title" | "data"
+        calendarConfig?: Omit<
+            CalendarProps,
+            | "value"
+            | "onChange"
+            | "minDate"
+            | "maxDate"
+            | "locale"
+            | "size"
+            | "style"
+            | "rangeStart"
+            | "rangeEnd"
+            | "hoverDate"
+            | "onDayHover"
+            | "className"
+            | "title"
+            | "data"
         >;
 
         /** Label configuration. When provided, input is wrapped with a label */
         label?: BaseInputElementProps<unknown>["label"];
-    }
-    & ElementWithAddons;
+    } & ElementWithAddons;
 
 /**
  * Parsed date format descriptor.

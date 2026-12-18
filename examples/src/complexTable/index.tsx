@@ -21,16 +21,16 @@ const ALL_EMPLOYEES: Array<Employee> = Array.from({ length: 47 }, (_, i) => ({
     department: ["Engineering", "Design", "Marketing", "HR", "Finance"][i % 5],
     role: ["Developer", "Designer", "Manager", "Analyst", "Lead"][i % 5],
     salary: 50000 + (i % 10) * 5000,
-    active: i % 7 !== 0,
+    active: i % 7 !== 0
 }));
 
 const HEADINGS: Array<TableHeading> = [
-    { caption: "ID",         sortable: true,  name: "id"         },
-    { caption: "Name",       sortable: true,  name: "name"       },
-    { caption: "Department", sortable: true,  name: "department" },
-    { caption: "Role",       sortable: true,  name: "role"       },
-    { caption: "Salary",     sortable: true,  name: "salary"     },
-    { caption: "Active",     sortable: false, name: "active"     },
+    { caption: "ID", sortable: true, name: "id" },
+    { caption: "Name", sortable: true, name: "name" },
+    { caption: "Department", sortable: true, name: "department" },
+    { caption: "Role", sortable: true, name: "role" },
+    { caption: "Salary", sortable: true, name: "salary" },
+    { caption: "Active", sortable: false, name: "active" }
 ];
 
 const PAGE_SIZE = 10;
@@ -50,10 +50,8 @@ const queryEmployees = async (params: QueryParams, source: Array<Employee> = ALL
 
     if (params.search) {
         const q = params.search.toLowerCase();
-        data = data.filter(e =>
-            e.name.toLowerCase().includes(q) ||
-            e.department.toLowerCase().includes(q) ||
-            e.role.toLowerCase().includes(q)
+        data = data.filter(
+            (e) => e.name.toLowerCase().includes(q) || e.department.toLowerCase().includes(q) || e.role.toLowerCase().includes(q)
         );
     }
 
@@ -68,7 +66,7 @@ const queryEmployees = async (params: QueryParams, source: Array<Employee> = ALL
     return { page: data.slice(params.offset, params.offset + params.limit), total: data.length };
 };
 
-const RESTORED_MATCHES = ALL_EMPLOYEES.filter(e => e.name.includes(RESTORED_QUERY));
+const RESTORED_MATCHES = ALL_EMPLOYEES.filter((e) => e.name.includes(RESTORED_QUERY));
 
 const ACTION_POOL = ALL_EMPLOYEES.slice(0, 12);
 const ACTION_PAGE_SIZE = 5;
@@ -85,9 +83,7 @@ const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell 
         <td>{item.role}</td>
         <td>${item.salary.toLocaleString()}</td>
         <td>
-            <span className={`tag ${item.active ? "is-success" : "is-danger"}`}>
-                {item.active ? "Active" : "Inactive"}
-            </span>
+            <span className={`tag ${item.active ? "is-success" : "is-danger"}`}>{item.active ? "Active" : "Inactive"}</span>
         </td>
     </tr>
 );
@@ -124,39 +120,42 @@ const ComplexTableExamples: FC = () => {
 
         setButtonItems(page);
         setButtonQuery(params.search ?? "(empty)");
-        setButtonRequests(count => count + 1);
+        setButtonRequests((count) => count + 1);
         return total;
     }, []);
 
-    const loadShrinkingPage = useCallback(async (params: QueryParams) => {
-        const { page, total } = await queryEmployees(params, shrinkingPool);
+    const loadShrinkingPage = useCallback(
+        async (params: QueryParams) => {
+            const { page, total } = await queryEmployees(params, shrinkingPool);
 
-        setShrinkingItems(page);
-        return total;
-    }, [shrinkingPool]);
+            setShrinkingItems(page);
+            return total;
+        },
+        [shrinkingPool]
+    );
 
     const { tableProps, selectedRows } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
-        loadPage,
+        loadPage
     });
 
     const { tableProps: restoredTableProps } = useComplexTable({
         totalCount: RESTORED_MATCHES.length,
         pageSize: PAGE_SIZE,
-        loadPage: loadRestoredPage,
+        loadPage: loadRestoredPage
     });
 
     const { tableProps: buttonTableProps } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
-        loadPage: loadButtonPage,
+        loadPage: loadButtonPage
     });
 
     const { tableProps: shrinkingTableProps } = useComplexTable({
         totalCount: shrinkingPool.length,
         pageSize: PAGE_SIZE,
-        loadPage: loadShrinkingPage,
+        loadPage: loadShrinkingPage
     });
 
     const requestedPoolRef = useRef(shrinkingPool);
@@ -187,7 +186,7 @@ const ComplexTableExamples: FC = () => {
     const { tableProps: actionTableProps } = useComplexTable({
         totalCount: ACTION_POOL.length,
         pageSize: ACTION_PAGE_SIZE,
-        loadPage: loadActionPage,
+        loadPage: loadActionPage
     });
 
     return (
@@ -198,9 +197,9 @@ const ComplexTableExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Full-featured Table with Pagination, Search &amp; Sort</p>
                     <p className="help mb-3">
-                        {ALL_EMPLOYEES.length} total employees. Selected: <strong>{selectedRows.length > 0 ? selectedRows.join(", ") : "none"}</strong>
-                        <br />
-                        A sortable heading is a real button: Tab to it and press Enter or Space.
+                        {ALL_EMPLOYEES.length} total employees. Selected:{" "}
+                        <strong>{selectedRows.length > 0 ? selectedRows.join(", ") : "none"}</strong>
+                        <br />A sortable heading is a real button: Tab to it and press Enter or Space.
                     </p>
 
                     <ComplexTable
@@ -211,13 +210,13 @@ const ComplexTableExamples: FC = () => {
                         itemComponent={EmployeeRow}
                         searchConfig={{
                             searchPlaceholder: "Search by name, department, role...",
-                            noItemsFoundBySearchCaption: "No employees match the search query",
+                            noItemsFoundBySearchCaption: "No employees match the search query"
                         }}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,
                             fullWidth: true,
-                            zebra: true,
+                            zebra: true
                         }}
                     />
                 </div>
@@ -225,10 +224,10 @@ const ComplexTableExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Restored Search Query with Debounce</p>
                     <p className="help mb-3">
-                        The search field starts with <code>searchProps.defaultValue</code> (<code>{RESTORED_QUERY}</code>), as if restored from storage,
-                        and the table is already filtered by it. Clear the field in one go (select all + Delete):
-                        after the <code>debounceTime</code> ({SEARCH_DEBOUNCE_MS} ms) the table resets to all employees.
-                        Last query sent: <strong>{lastQuery}</strong>
+                        The search field starts with <code>searchProps.defaultValue</code> (<code>{RESTORED_QUERY}</code>), as if restored
+                        from storage, and the table is already filtered by it. Clear the field in one go (select all + Delete): after the{" "}
+                        <code>debounceTime</code> ({SEARCH_DEBOUNCE_MS} ms) the table resets to all employees. Last query sent:{" "}
+                        <strong>{lastQuery}</strong>
                     </p>
 
                     <ComplexTable
@@ -241,13 +240,13 @@ const ComplexTableExamples: FC = () => {
                             searchPlaceholder: "Search by name, department, role...",
                             noItemsFoundBySearchCaption: "No employees match the search query",
                             debounceTime: SEARCH_DEBOUNCE_MS,
-                            searchProps: { defaultValue: RESTORED_QUERY, searchType: "byTyping" },
+                            searchProps: { defaultValue: RESTORED_QUERY, searchType: "byTyping" }
                         }}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,
                             fullWidth: true,
-                            zebra: true,
+                            zebra: true
                         }}
                     />
                 </div>
@@ -256,9 +255,8 @@ const ComplexTableExamples: FC = () => {
                     <p className="subtitle is-5">Search by Button</p>
                     <p className="help mb-3">
                         Typing sends nothing, and every click on the button searches at once with the text in the field.
-                        <code>debounceTime</code> is set to {SEARCH_DEBOUNCE_MS} ms here: it works
-                        with <code>searchType: "byTyping"</code> only.
-                        Last query sent: <strong>{buttonQuery}</strong>, requests: <strong>{buttonRequests}</strong>
+                        <code>debounceTime</code> is set to {SEARCH_DEBOUNCE_MS} ms here: it works with <code>searchType: "byTyping"</code>{" "}
+                        only. Last query sent: <strong>{buttonQuery}</strong>, requests: <strong>{buttonRequests}</strong>
                     </p>
 
                     <ComplexTable
@@ -271,13 +269,13 @@ const ComplexTableExamples: FC = () => {
                             searchPlaceholder: "Search by name, department, role...",
                             noItemsFoundBySearchCaption: "No employees match the search query",
                             debounceTime: SEARCH_DEBOUNCE_MS,
-                            searchProps: { searchType: "byButton" },
+                            searchProps: { searchType: "byButton" }
                         }}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,
                             fullWidth: true,
-                            zebra: true,
+                            zebra: true
                         }}
                     />
                 </div>
@@ -286,15 +284,15 @@ const ComplexTableExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Fewer Pages Than the Current One</p>
                     <p className="help mb-3">
-                        {shrinkingPool.length} records. Go to the last page and remove the last {PAGE_SIZE} records:
-                        the current page no longer exists, so the last existing one is loaded.
+                        {shrinkingPool.length} records. Go to the last page and remove the last {PAGE_SIZE} records: the current page no
+                        longer exists, so the last existing one is loaded.
                     </p>
                     <div className="buttons mb-3">
                         <button
                             type="button"
                             className="button is-light"
                             disabled={shrinkingPool.length <= PAGE_SIZE}
-                            onClick={() => setShrinkingPool(prev => prev.slice(0, prev.length - PAGE_SIZE))}
+                            onClick={() => setShrinkingPool((prev) => prev.slice(0, prev.length - PAGE_SIZE))}
                         >
                             Remove the last {PAGE_SIZE} records
                         </button>
@@ -310,7 +308,7 @@ const ComplexTableExamples: FC = () => {
                             hoverable: true,
                             hasBorder: true,
                             fullWidth: true,
-                            zebra: true,
+                            zebra: true
                         }}
                     />
                 </div>
@@ -318,12 +316,10 @@ const ComplexTableExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Row Actions and Clickable Rows</p>
                     <p className="help mb-3">
-                        Every action is a real button. Its accessible name is <code>ariaLabel</code>, or{" "}
-                        <code>title</code> without it. A row with <code>onRowClick</code> is reached by Tab and
-                        activated by Enter / Space. The rows come from the default <code>itemComponent</code>:
-                        a custom one receives <code>actions</code>, <code>rowActionsLabel</code>,{" "}
-                        <code>onRowClick</code> and <code>selectionCell</code> in its props. Last activated:{" "}
-                        <strong>{lastAction}</strong>
+                        Every action is a real button. Its accessible name is <code>ariaLabel</code>, or <code>title</code> without it. A
+                        row with <code>onRowClick</code> is reached by Tab and activated by Enter / Space. The rows come from the default{" "}
+                        <code>itemComponent</code>: a custom one receives <code>actions</code>, <code>rowActionsLabel</code>,{" "}
+                        <code>onRowClick</code> and <code>selectionCell</code> in its props. Last activated: <strong>{lastAction}</strong>
                     </p>
 
                     <ComplexTable
@@ -331,16 +327,21 @@ const ComplexTableExamples: FC = () => {
                         items={actionItems}
                         headings={ACTION_HEADINGS}
                         noItemsCaption="No employees found"
-                        onRowClick={id => setLastAction(`row #${id}`)}
+                        onRowClick={(id) => setLastAction(`row #${id}`)}
                         rowActionsLabel="Employee actions"
                         actions={[
-                            { name: "pencil", title: "Edit", ariaLabel: "Edit the employee", onClick: id => setLastAction(`edit #${id}`) },
-                            { name: "trash", title: "Delete", onClick: id => setLastAction(`delete #${id}`) },
+                            {
+                                name: "pencil",
+                                title: "Edit",
+                                ariaLabel: "Edit the employee",
+                                onClick: (id) => setLastAction(`edit #${id}`)
+                            },
+                            { name: "trash", title: "Delete", onClick: (id) => setLastAction(`delete #${id}`) }
                         ]}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,
-                            fullWidth: true,
+                            fullWidth: true
                         }}
                     />
                 </div>

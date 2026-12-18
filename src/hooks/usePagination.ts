@@ -49,14 +49,17 @@ export const usePagination = <T = unknown>(
         [size, currentPage]
     );
 
-    const state = useMemo(() => ({
-        currentPage: currentPage,
-        pagesCount: count,
-        onPageChange: onChange
-    }), [currentPage, count, onChange]);
+    const state = useMemo(
+        () => ({
+            currentPage: currentPage,
+            pagesCount: count,
+            onPageChange: onChange
+        }),
+        [currentPage, count, onChange]
+    );
 
     useEffect(() => {
-        setCurrentPage(page => Math.min(page, Math.max(1, count)));
+        setCurrentPage((page) => Math.min(page, Math.max(1, count)));
     }, [count]);
 
     useUpdateEffect(() => {

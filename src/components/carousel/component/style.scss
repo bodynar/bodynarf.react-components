@@ -61,13 +61,13 @@
         justify-content: center;
         transition: background 0.15s;
 
-        &:hover:not(:disabled) {
-            background: color-mix(in srgb, var(--bbr-black) 65%, transparent);
-        }
-
         &:disabled {
             opacity: 0.35;
             cursor: not-allowed;
+        }
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--bbr-black) 65%, transparent);
         }
 
         &--prev { left: 0.6rem; }

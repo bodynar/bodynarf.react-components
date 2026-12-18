@@ -89,11 +89,7 @@ export type UseAutoCompleteOptions = Pick<
     | "loading"
 >;
 
-const filterStaticItems = (
-    items: AutoCompleteItem[] | undefined,
-    query: string,
-    maxSuggestions: number
-): AutoCompleteItem[] => {
+const filterStaticItems = (items: AutoCompleteItem[] | undefined, query: string, maxSuggestions: number): AutoCompleteItem[] => {
     if (isNullish(items)) {
         return [];
     }
@@ -104,9 +100,7 @@ const filterStaticItems = (
 
     const lower = query.toLowerCase();
 
-    return items
-        .filter(item => item.label.toLowerCase().includes(lower))
-        .slice(0, maxSuggestions);
+    return items.filter((item) => item.label.toLowerCase().includes(lower)).slice(0, maxSuggestions);
 };
 
 /** Shared logic for AutoComplete variants */
@@ -122,7 +116,7 @@ export const useAutoComplete = ({
     isSearching: externalSearching = false,
     clearable = false,
     defaultValue = "",
-    loading,
+    loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
     const [suggestions, setSuggestions] = useState<AutoCompleteItem[]>([]);
     const [isOpen, setIsOpen] = useState(false);
@@ -181,7 +175,7 @@ export const useAutoComplete = ({
         setIsInternalSearching(true);
 
         Promise.resolve(searchFn(query))
-            .then(results => {
+            .then((results) => {
                 if (currentSearchNumber !== searchNumber.current || query !== wantedQueryRef.current) {
                     return;
                 }
@@ -219,66 +213,78 @@ export const useAutoComplete = ({
     /** Text of the last finished composition: the `input` event that follows `compositionend` in some browsers repeats it */
     const composedQueryRef = useRef<string | undefined>(undefined);
 
-    const applyQuery = useCallback((query: string) => {
-        setValue(query);
+    const applyQuery = useCallback(
+        (query: string) => {
+            setValue(query);
 
-        setActiveIndex(-1);
-        setSelectedItem(undefined);
-        setIsInvalid(false);
+            setActiveIndex(-1);
+            setSelectedItem(undefined);
+            setIsInvalid(false);
 
-        if (!isNotNullOrEmpty(query)) {
-            resetDropdown();
-            onSelect?.(undefined);
+            if (!isNotNullOrEmpty(query)) {
+                resetDropdown();
+                onSelect?.(undefined);
 
-            return;
-        }
+                return;
+            }
 
-        wantedQueryRef.current = query;
-        setSearchRequest({ query });
-    }, [setValue, onSelect, resetDropdown]);
+            wantedQueryRef.current = query;
+            setSearchRequest({ query });
+        },
+        [setValue, onSelect, resetDropdown]
+    );
 
-    const handleInputChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-        const native = e.nativeEvent as InputEvent;
+    const handleInputChange = useCallback(
+        (e: ChangeEvent<HTMLInputElement>) => {
+            const native = e.nativeEvent as InputEvent;
 
-        if (composingRef.current || native.isComposing === true) {
-            return;
-        }
+            if (composingRef.current || native.isComposing === true) {
+                return;
+            }
 
-        if (e.target.value === composedQueryRef.current) {
-            composedQueryRef.current = undefined;
+            if (e.target.value === composedQueryRef.current) {
+                composedQueryRef.current = undefined;
 
-            return;
-        }
+                return;
+            }
 
-        applyQuery(e.target.value);
-    }, [applyQuery]);
+            applyQuery(e.target.value);
+        },
+        [applyQuery]
+    );
 
     const handleCompositionStart = useCallback(() => {
         composingRef.current = true;
     }, []);
 
-    const handleCompositionEnd = useCallback((e: CompositionEvent<HTMLInputElement>) => {
-        composingRef.current = false;
+    const handleCompositionEnd = useCallback(
+        (e: CompositionEvent<HTMLInputElement>) => {
+            composingRef.current = false;
 
-        // The field was left before the composition was over: nothing is searched for it
-        if (document.activeElement !== e.currentTarget) {
-            return;
-        }
+            // The field was left before the composition was over: nothing is searched for it
+            if (document.activeElement !== e.currentTarget) {
+                return;
+            }
 
-        composedQueryRef.current = e.currentTarget.value;
+            composedQueryRef.current = e.currentTarget.value;
 
-        applyQuery(e.currentTarget.value);
-    }, [applyQuery]);
+            applyQuery(e.currentTarget.value);
+        },
+        [applyQuery]
+    );
 
-    const selectItem = useCallback((item: AutoCompleteItem) => {
-        if (selectedItem?.id !== item.id) {
-            setValue(item.label);
-            onSelect?.(item);
-            setSelectedItem(item);
-        }
+    const selectItem = useCallback(
+        (item: AutoCompleteItem) => {
+            if (selectedItem?.id !== item.id) {
+                setValue(item.label);
+                onSelect?.(item);
+                setSelectedItem(item);
+            }
 
-        resetDropdown();
-    }, [selectedItem, onSelect, setValue, resetDropdown]);
+            resetDropdown();
+        },
+        [selectedItem, onSelect, setValue, resetDropdown]
+    );
 
     const handleClear = useCallback(() => {
         // An empty field is not reported as changed
@@ -291,33 +297,36 @@ export const useAutoComplete = ({
         onSelect?.(undefined);
     }, [inputValue, onSelect, setValue, resetDropdown]);
 
-    const handleKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
-        if (!isOpen) {
-            return;
-        }
+    const handleKeyDown = useCallback(
+        (e: KeyboardEvent<HTMLInputElement>) => {
+            if (!isOpen) {
+                return;
+            }
 
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setActiveIndex(prev => Math.min(prev + 1, suggestions.length - 1));
-        } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActiveIndex(prev => Math.max(prev - 1, -1));
-        } else if (e.key === "Home") {
-            e.preventDefault();
-            setActiveIndex(suggestions.length > 0 ? 0 : -1);
-        } else if (e.key === "End") {
-            e.preventDefault();
-            setActiveIndex(suggestions.length - 1);
-        } else if (e.key === "Enter" && activeIndex >= 0 && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            selectItem(suggestions[activeIndex]);
-        } else if (e.key === "Escape") {
-            // The found suggestions stay, so the next focus opens the list without a new request
-            cancelSearch();
-            setIsOpen(false);
-            setActiveIndex(-1);
-        }
-    }, [isOpen, suggestions, activeIndex, selectItem, cancelSearch]);
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActiveIndex((prev) => Math.min(prev + 1, suggestions.length - 1));
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActiveIndex((prev) => Math.max(prev - 1, -1));
+            } else if (e.key === "Home") {
+                e.preventDefault();
+                setActiveIndex(suggestions.length > 0 ? 0 : -1);
+            } else if (e.key === "End") {
+                e.preventDefault();
+                setActiveIndex(suggestions.length - 1);
+            } else if (e.key === "Enter" && activeIndex >= 0 && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                selectItem(suggestions[activeIndex]);
+            } else if (e.key === "Escape") {
+                // The found suggestions stay, so the next focus opens the list without a new request
+                cancelSearch();
+                setIsOpen(false);
+                setActiveIndex(-1);
+            }
+        },
+        [isOpen, suggestions, activeIndex, selectItem, cancelSearch]
+    );
 
     const openDropdown = useCallback(() => {
         if (isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
@@ -349,7 +358,7 @@ export const useAutoComplete = ({
 
         if (isNotNullish(staticItems)) {
             const lower = inputValue.toLowerCase();
-            const exactMatch = staticItems.find(item => item.label.toLowerCase() === lower);
+            const exactMatch = staticItems.find((item) => item.label.toLowerCase() === lower);
 
             if (isNotNullish(exactMatch)) {
                 selectItem(exactMatch);
@@ -358,9 +367,7 @@ export const useAutoComplete = ({
             }
         }
 
-        const exactInSuggestions = suggestions.find(
-            item => item.label.toLowerCase() === inputValue.toLowerCase()
-        );
+        const exactInSuggestions = suggestions.find((item) => item.label.toLowerCase() === inputValue.toLowerCase());
 
         if (isNotNullish(exactInSuggestions)) {
             selectItem(exactInSuggestions);
@@ -368,9 +375,7 @@ export const useAutoComplete = ({
             return;
         }
 
-        if (suggestions.length === 1
-            && suggestions[0].label.toLowerCase().startsWith(inputValue.toLowerCase())
-        ) {
+        if (suggestions.length === 1 && suggestions[0].label.toLowerCase().startsWith(inputValue.toLowerCase())) {
             selectItem(suggestions[0]);
 
             return;
@@ -382,16 +387,19 @@ export const useAutoComplete = ({
         onSelect?.(undefined);
     }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, cancelSearch]);
 
-    const onDocumentClick = useCallback((event: MouseEvent) => {
-        if (!isOpen) {
-            return;
-        }
+    const onDocumentClick = useCallback(
+        (event: MouseEvent) => {
+            if (!isOpen) {
+                return;
+            }
 
-        if (!containerRef.current?.contains(event.target as Node)) {
-            setIsOpen(false);
-            setActiveIndex(-1);
-        }
-    }, [isOpen, containerRef]);
+            if (!containerRef.current?.contains(event.target as Node)) {
+                setIsOpen(false);
+                setActiveIndex(-1);
+            }
+        },
+        [isOpen, containerRef]
+    );
 
     useEventListener("click", onDocumentClick, "document");
 
@@ -417,6 +425,6 @@ export const useAutoComplete = ({
         handleBlur,
         handleClear,
         openDropdown,
-        selectItem,
+        selectItem
     };
 };

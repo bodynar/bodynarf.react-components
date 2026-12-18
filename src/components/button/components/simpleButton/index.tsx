@@ -6,11 +6,15 @@ import { SimpleButtonProps } from "../..";
 
 /** Simple button component, without icon */
 const SimpleButton: FC<SimpleButtonProps> = ({
-    className, disabled, isLoading, static: isStatic,
+    className,
+    disabled,
+    isLoading,
+    static: isStatic,
     onClick,
     caption,
 
-    title, data
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 

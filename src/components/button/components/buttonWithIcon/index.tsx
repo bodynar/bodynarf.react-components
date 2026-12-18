@@ -10,24 +10,22 @@ import { ButtonWithIconProps } from "../..";
 
 /** Button with icon component */
 const ButtonWithIcon: FC<ButtonWithIconProps> = ({
-    className, disabled, isLoading, static: isStatic,
+    className,
+    disabled,
+    isLoading,
+    static: isStatic,
     onClick,
-    caption, icon,
+    caption,
+    icon,
 
-    title, data,
+    title,
+    data
 }) => {
     const iconClassName: string | undefined = isNullOrEmpty(caption)
         ? icon.className
-        : getClassName([
-            icon.className,
-            icon.position === ElementPosition.Right
-                ? "bbr-icon--right"
-                : "bbr-icon--left"
-        ]);
+        : getClassName([icon.className, icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"]);
 
-    className = isNullOrEmpty(caption)
-        ? getClassName([className, "bbr-button--icon-only"])
-        : className;
+    className = isNullOrEmpty(caption) ? getClassName([className, "bbr-button--icon-only"]) : className;
 
     const dataAttributes = mapDataAttributes(data);
 

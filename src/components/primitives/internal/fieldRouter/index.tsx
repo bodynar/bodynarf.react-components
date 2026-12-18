@@ -36,8 +36,7 @@ export type FieldRouterOptions = {
 };
 
 /** Size of the label: the size of the field, the normal one when the field has no size */
-const getLabelSize = (props: object): ElementSize =>
-    (props as { size?: ElementSize }).size ?? ElementSize.Normal;
+const getLabelSize = (props: object): ElementSize => (props as { size?: ElementSize }).size ?? ElementSize.Normal;
 
 /**
  * Creates a field component with one body for both layouts: with the `label` prop it is
@@ -55,17 +54,16 @@ export const createFieldRouter = <TProps extends RoutedProps, TElement extends H
     displayName: string,
     { wrapperClassName }: FieldRouterOptions = {}
 ): ForwardRefExoticComponent<PropsWithoutRef<TProps> & RefAttributes<TElement>> => {
-    const WithLabel = forwardRef<TElement, Omit<TProps, "label"> & LabeledElement>(function FieldWithLabel(props: PropsWithoutRef<Omit<TProps, "label"> & LabeledElement>, ref: ForwardedRef<TElement>) {
+    const WithLabel = forwardRef<TElement, Omit<TProps, "label"> & LabeledElement>(function FieldWithLabel(
+        props: PropsWithoutRef<Omit<TProps, "label"> & LabeledElement>,
+        ref: ForwardedRef<TElement>
+    ) {
         // TypeScript cannot look into the generic props to pick the keys out of them
         const { id, label, ...rest } = props as unknown as Omit<TProps, "label"> & LabeledElement;
         const elementId = useStableId(id);
 
         return (
-            <ComponentWithLabel
-                label={label}
-                id={elementId}
-                size={getLabelSize(rest)}
-            >
+            <ComponentWithLabel label={label} id={elementId} size={getLabelSize(rest)}>
                 <Field
                     {...(rest as unknown as Omit<TProps, "label">)}
 
@@ -76,7 +74,10 @@ export const createFieldRouter = <TProps extends RoutedProps, TElement extends H
         );
     });
 
-    const WithoutLabel = forwardRef<TElement, Omit<TProps, "label">>(function FieldWithoutLabel(props: PropsWithoutRef<Omit<TProps, "label">>, ref: ForwardedRef<TElement>) {
+    const WithoutLabel = forwardRef<TElement, Omit<TProps, "label">>(function FieldWithoutLabel(
+        props: PropsWithoutRef<Omit<TProps, "label">>,
+        ref: ForwardedRef<TElement>
+    ) {
         const { id, ...rest } = props as unknown as Omit<TProps, "label">;
         const elementId = useStableId(id);
 
@@ -93,11 +94,7 @@ export const createFieldRouter = <TProps extends RoutedProps, TElement extends H
             return field;
         }
 
-        return (
-            <div className={wrapperClassName}>
-                {field}
-            </div>
-        );
+        return <div className={wrapperClassName}>{field}</div>;
     });
 
     return createLabelRouter<TProps, TElement>(WithoutLabel, WithLabel, displayName);

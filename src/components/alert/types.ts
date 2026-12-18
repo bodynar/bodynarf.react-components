@@ -5,10 +5,8 @@ import { ActionFn } from "@bodynarf/utils";
 import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
 
 /** Alert component props */
-export type AlertProps =
-    & BaseElementProps
-    & StylableElement
-    & {
+export type AlertProps = BaseElementProps &
+    StylableElement & {
         /** Alert body content */
         children: ReactNode;
 

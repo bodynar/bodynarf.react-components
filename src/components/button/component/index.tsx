@@ -24,14 +24,7 @@ const ButtonView: FC<ButtonProps> = (props) => {
         return null;
     }
 
-    const {
-        light = false,
-        outlined = false,
-        rounded = false,
-        isLoading = false,
-        static: isStatic = false,
-        disabled = false,
-    } = props;
+    const { light = false, outlined = false, rounded = false, isLoading = false, static: isStatic = false, disabled = false } = props;
 
     const className: string = getClassName([
         "bbr-button",
@@ -44,7 +37,7 @@ const ButtonView: FC<ButtonProps> = (props) => {
         rounded ? "is-rounded" : "",
         isLoading ? "is-loading" : "",
         isStatic ? "is-static" : "",
-        !disabled && (isLoading || isStatic) ? "bbr-button--locked" : "",
+        !disabled && (isLoading || isStatic) ? "bbr-button--locked" : ""
     ]);
 
     if (isNotNullish(props.icon)) {
@@ -73,7 +66,6 @@ const ButtonView: FC<ButtonProps> = (props) => {
  * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
  * A props object without both renders nothing and warns in development
  */
-const Button = <TProps extends ButtonProps>(props: TProps & ButtonContentRequirement<TProps>) =>
-    ButtonView(props);
+const Button = <TProps extends ButtonProps>(props: TProps & ButtonContentRequirement<TProps>) => ButtonView(props);
 
 export default Button;

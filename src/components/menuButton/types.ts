@@ -1,13 +1,6 @@
 import { ActionFn } from "@bodynarf/utils";
 
-import {
-    BaseElementProps,
-    DisableableElement,
-    ElementIcon,
-    OutlinedElement,
-    RoundedElement,
-    SizableElement,
-} from "@bbr/types";
+import { BaseElementProps, DisableableElement, ElementIcon, OutlinedElement, RoundedElement, SizableElement } from "@bbr/types";
 
 import { ButtonStyle } from "@bbr/components/button";
 
@@ -45,13 +38,11 @@ export interface MenuButtonDivider {
 export type MenuButtonEntry = MenuButtonAction | MenuButtonDivider;
 
 /** MenuButton component props type */
-export type MenuButtonProps =
-    & BaseElementProps
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & DisableableElement
-    & {
+export type MenuButtonProps = BaseElementProps &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement &
+    DisableableElement & {
         /** Style */
         style: ButtonStyle;
 

@@ -30,46 +30,56 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
     disabled = false,
     ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const containerRef = useElementRef<HTMLDivElement>();
 
     // The focus reaches a segment only by the arrows, so the focused segment is selected at once
-    const selectFocusedSegment = useCallback((_: HTMLElement, index: number) => {
-        const option = options[index];
+    const selectFocusedSegment = useCallback(
+        (_: HTMLElement, index: number) => {
+            const option = options[index];
 
-        if (option !== undefined && option.value !== value) {
-            onChange(option.value);
-        }
-    }, [options, value, onChange]);
+            if (option !== undefined && option.value !== value) {
+                onChange(option.value);
+            }
+        },
+        [options, value, onChange]
+    );
 
     const { handleKeyDown: handleHorizontalKeys } = useKeyboardNavigation({
         containerRef,
         itemSelector: SEGMENT_SELECTOR,
         orientation: "horizontal",
-        onFocusItem: selectFocusedSegment,
+        onFocusItem: selectFocusedSegment
     });
 
     const { handleKeyDown: handleVerticalKeys } = useKeyboardNavigation({
         containerRef,
         itemSelector: SEGMENT_SELECTOR,
         orientation: "vertical",
-        onFocusItem: selectFocusedSegment,
+        onFocusItem: selectFocusedSegment
     });
 
-    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        // Both axes act the same: a vertical arrow is not the main axis of the horizontal navigation
-        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-            handleVerticalKeys(event);
-        } else {
-            handleHorizontalKeys(event);
-        }
-    }, [handleHorizontalKeys, handleVerticalKeys]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            // Both axes act the same: a vertical arrow is not the main axis of the horizontal navigation
+            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                handleVerticalKeys(event);
+            } else {
+                handleHorizontalKeys(event);
+            }
+        },
+        [handleHorizontalKeys, handleVerticalKeys]
+    );
 
-    const tabStopIndex = getTabStopIndex(options.map(option => ({
-        disabled: disabled || option.disabled,
-        selected: option.value === value,
-    })));
+    const tabStopIndex = getTabStopIndex(
+        options.map((option) => ({
+            disabled: disabled || option.disabled,
+            selected: option.value === value
+        }))
+    );
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -82,7 +92,7 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
         getSizeClassName(size, ElementSize.Normal),
         fullWidth ? "bbr-segmented-control--full bbr-segmented--full" : "",
         disabled ? "bbr-segmented-control--disabled bbr-segmented--disabled" : "",
-        className,
+        className
     ]);
 
     return (
@@ -118,26 +128,31 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
 export default SegmentedControl;
 
 /** Props for a single option within the segmented control */
-type SegmentedControlOptionProps =
-    & Pick<SegmentedControlProps, "value" | "onChange" | "color" | "style" | "size">
-    & {
-        /** The option data for this segment */
-        option: SegmentedControlProps["options"][number];
+type SegmentedControlOptionProps = Pick<SegmentedControlProps, "value" | "onChange" | "color" | "style" | "size"> & {
+    /** The option data for this segment */
+    option: SegmentedControlProps["options"][number];
 
-        /** Position of the segment, from `0` */
-        index: number;
+    /** Position of the segment, from `0` */
+    index: number;
 
-        /** Position of the segment that stays in the Tab order */
-        tabStopIndex: number;
+    /** Position of the segment that stays in the Tab order */
+    tabStopIndex: number;
 
-        /** Whether the option is disabled */
-        disabled?: boolean;
-    };
+    /** Whether the option is disabled */
+    disabled?: boolean;
+};
 
 /** A single option within the segmented control */
 const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
-    option, value, onChange, disabled, index, tabStopIndex,
-    color = ElementColor.Primary, style, size = ElementSize.Normal,
+    option,
+    value,
+    onChange,
+    disabled,
+    index,
+    tabStopIndex,
+    color = ElementColor.Primary,
+    style,
+    size = ElementSize.Normal
 }) => {
     const isActive = option.value === value;
     const isDisabled = disabled || option.disabled;
@@ -151,7 +166,7 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
         "bbr-segmented-control__btn",
         "bbr-segmented__btn",
         isActive ? `is-selected ${activeColorClass}` : "",
-        getSizeClassName(size, ElementSize.Normal),
+        getSizeClassName(size, ElementSize.Normal)
     ]);
 
     const iconContainerClassName = isNotNullOrEmpty(option.label) ? "icon" : undefined;
@@ -171,15 +186,10 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
         >
             {option.icon ? (
                 <span className={iconContainerClassName}>
-                    <Icon
-                        size={size}
-                        name={option.icon}
-                    />
+                    <Icon size={size} name={option.icon} />
                 </span>
             ) : null}
-            <span>
-                {option.label}
-            </span>
+            <span>{option.label}</span>
         </button>
     );
 };

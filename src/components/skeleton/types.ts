@@ -29,16 +29,18 @@ export type SkeletonTextProps = SkeletonBaseProps & {
 };
 
 /** Props for the Skeleton.Avatar variant — circular or square placeholder */
-export type SkeletonAvatarProps = SkeletonBaseProps & SizableElement & {
-    /**
-     * Render as a square instead of a circle.
-     * @default false
-     */
-    square?: boolean;
-};
+export type SkeletonAvatarProps = SkeletonBaseProps &
+    SizableElement & {
+        /**
+         * Render as a square instead of a circle.
+         * @default false
+         */
+        square?: boolean;
+    };
 
 /** Props for the Skeleton.Button variant — button-shaped placeholder */
-export type SkeletonButtonProps = SkeletonBaseProps & SizableElement & {
-    /** Explicit width (CSS value). Overrides size-based width. */
-    width?: string;
-};
+export type SkeletonButtonProps = SkeletonBaseProps &
+    SizableElement & {
+        /** Explicit width (CSS value). Overrides size-based width. */
+        width?: string;
+    };

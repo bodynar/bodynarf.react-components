@@ -1,18 +1,17 @@
-import {
-    ChangeEvent,
-    Children,
-    DragEvent,
-    forwardRef,
-    isValidElement,
-    MouseEvent,
-    ReactNode,
-    useRef,
-    useState,
-} from "react";
+import { ChangeEvent, Children, DragEvent, forwardRef, isValidElement, MouseEvent, ReactNode, useRef, useState } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { getFieldAriaAttributes, getFieldHintId, getClickableElementProps, getSizeClassName, getStyleClassName, isFileAccepted, mapDataAttributes, tokenizeFileAccept } from "@bbr/utils";
+import {
+    getFieldAriaAttributes,
+    getFieldHintId,
+    getClickableElementProps,
+    getSizeClassName,
+    getStyleClassName,
+    isFileAccepted,
+    mapDataAttributes,
+    tokenizeFileAccept
+} from "@bbr/utils";
 import { useElementRef, useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
@@ -20,13 +19,7 @@ import InternalHint from "@bbr/components/primitives/internal/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import {
-    DropzoneAcceptProps,
-    DropzoneDragState,
-    DropzoneIdleProps,
-    DropzoneProps,
-    DropzoneRejectProps,
-} from "..";
+import { DropzoneAcceptProps, DropzoneDragState, DropzoneIdleProps, DropzoneProps, DropzoneRejectProps } from "..";
 import DropzoneAccept from "../components/accept";
 import DropzoneIdle from "../components/idle";
 import DropzoneReject from "../components/reject";
@@ -48,9 +41,7 @@ const resolveDragState = (dataTransfer: DataTransfer | null, tokens: string[]): 
         return "idle";
     }
 
-    const fileItems = Array
-        .from(dataTransfer.items)
-        .filter(({ kind }) => kind === "file");
+    const fileItems = Array.from(dataTransfer.items).filter(({ kind }) => kind === "file");
 
     if (fileItems.length === 0) {
         return "idle";
@@ -100,8 +91,10 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
 
         validationState,
 
-        className, title, data,
-        hint,
+        className,
+        title,
+        data,
+        hint
     } = props;
 
     const [dragState, setDragState] = useState<DropzoneDragState>("idle");
@@ -117,9 +110,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
     const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
     // `role="button"`, a place in the Tab order and the Enter / Space activation through a click on the zone
-    const {
-        role, tabIndex, onKeyDown, "aria-disabled": ariaDisabled,
-    } = getClickableElementProps<HTMLDivElement>({ disabled });
+    const { role, tabIndex, onKeyDown, "aria-disabled": ariaDisabled } = getClickableElementProps<HTMLDivElement>({ disabled });
 
     const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
         const fileList = event.target.files;
@@ -224,14 +215,14 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
         getSizeClassName(size),
         getStyleClassName(style, validationState),
         disabled ? "is-disabled" : "",
-        className,
+        className
     ]);
 
     let idleContent: ReactNode = null;
     let acceptContent: ReactNode = null;
     let rejectContent: ReactNode = null;
 
-    Children.forEach(children, child => {
+    Children.forEach(children, (child) => {
         if (!isValidElement(child)) {
             return;
         }
@@ -247,30 +238,18 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
 
     const defaultContent = (
         <>
-            <Icon
-                size={size}
-                name={DEFAULT_ICON_NAME}
-            />
-            <span className="bbr-dropzone__text">
-                {text ?? DEFAULT_TEXT}
-            </span>
-            {isNotNullish(description)
-                ? (
-                    <span className="bbr-dropzone__description">
-                        {description}
-                    </span>
-                )
-                : null
-            }
+            <Icon size={size} name={DEFAULT_ICON_NAME} />
+            <span className="bbr-dropzone__text">{text ?? DEFAULT_TEXT}</span>
+            {isNotNullish(description) ? <span className="bbr-dropzone__description">{description}</span> : null}
         </>
     );
 
     const content =
         dragState === "accept"
-            ? acceptContent ?? defaultContent
+            ? (acceptContent ?? defaultContent)
             : dragState === "reject"
-                ? rejectContent ?? defaultContent
-                : idleContent ?? defaultContent;
+              ? (rejectContent ?? defaultContent)
+              : (idleContent ?? defaultContent);
 
     return (
         <>
@@ -306,11 +285,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(pro
                     className="bbr-dropzone__input"
                 />
             </div>
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(elementId)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(elementId)} validationState={validationState} />
         </>
     );
 });

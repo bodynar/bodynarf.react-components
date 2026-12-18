@@ -4,7 +4,11 @@ import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import {
-    getElementColorClassName, getInertAttributes, getSizeClassName, INTERACTIVE_CONTENT_SELECTOR, mapDataAttributes,
+    getElementColorClassName,
+    getInertAttributes,
+    getSizeClassName,
+    INTERACTIVE_CONTENT_SELECTOR,
+    mapDataAttributes
 } from "@bbr/utils";
 import { useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
@@ -17,12 +21,16 @@ import AccordionHeader from "../components/header";
 
 /** Accordion panel */
 const Accordion: FC<AccordionProps> = ({
-    children, caption,
-    style, size = ElementSize.Normal,
+    children,
+    caption,
+    style,
+    size = ElementSize.Normal,
     defaultExpanded = false,
     onToggle = emptyFn,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [isExpanded, setIsExpanded] = useState(defaultExpanded);
     const [maxHeight, setMaxHeight] = useState<number | undefined>(defaultExpanded ? undefined : 0);
@@ -30,15 +38,12 @@ const Accordion: FC<AccordionProps> = ({
     const panelId = useStableId();
     const headerId = useStableId();
 
-    const toggleCollapse = useCallback(
-        () => {
-            const nextMaxHeight = isExpanded ? 0 : expandablePanelRef.current!.scrollHeight;
+    const toggleCollapse = useCallback(() => {
+        const nextMaxHeight = isExpanded ? 0 : expandablePanelRef.current!.scrollHeight;
 
-            setMaxHeight(nextMaxHeight);
-            onToggle(nextMaxHeight === 0);
-        },
-        [isExpanded, onToggle]
-    );
+        setMaxHeight(nextMaxHeight);
+        onToggle(nextMaxHeight === 0);
+    }, [isExpanded, onToggle]);
 
     const onHeaderClick = useCallback(
         (event: React.MouseEvent<HTMLDivElement>) => {
@@ -78,19 +83,13 @@ const Accordion: FC<AccordionProps> = ({
 
     useEffect(() => setIsExpanded(maxHeight !== 0), [maxHeight]);
 
-    const elClassName = getClassName([
-        "bbr-accordion",
-        "message",
-        getElementColorClassName(style),
-        getSizeClassName(size),
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-accordion", "message", getElementColorClassName(style), getSizeClassName(size), className]);
 
     const dataAttributes = mapDataAttributes(data);
 
     let headerContent: ReactNode = null;
 
-    Children.forEach(children, child => {
+    Children.forEach(children, (child) => {
         if (isValidElement(child) && child.type === AccordionHeader) {
             headerContent = (child.props as AccordionHeaderProps).children;
         }
@@ -112,13 +111,8 @@ const Accordion: FC<AccordionProps> = ({
                 onKeyDown={onHeaderKeyDown}
                 className="message-header is-unselectable"
             >
-                <span title={title}>
-                    {headerContent ?? caption}
-                </span>
-                <Icon
-                    size={size}
-                    name="arrow-down"
-                />
+                <span title={title}>{headerContent ?? caption}</span>
+                <Icon size={size} name="arrow-down" />
             </div>
 
             <div
@@ -131,9 +125,7 @@ const Accordion: FC<AccordionProps> = ({
                 aria-labelledby={headerId}
                 style={{ maxHeight: `${maxHeight}px` }}
             >
-                <div className="message-body__content">
-                    {children}
-                </div>
+                <div className="message-body__content">{children}</div>
             </div>
         </article>
     );

@@ -1,0 +1,9 @@
+{
+    "name": "react19-types",
+    "private": true,
+    "description": "The types of React 19 for tsconfig.react19.json: kept apart, so that they do not conflict with @types/react 18 of the project",
+    "dependencies": {
+        "@types/react": "^19",
+        "@types/react-dom": "^19"
+    }
+}

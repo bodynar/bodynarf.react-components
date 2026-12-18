@@ -8,16 +8,12 @@ export type SemiCircleMeterOrientation =
     | "down";
 
 /** End of the arc the fill starts from */
-export type SemiCircleMeterFillDirection =
-    | "left-to-right"
-    | "right-to-left";
+export type SemiCircleMeterFillDirection = "left-to-right" | "right-to-left";
 
 /** SemiCircleMeter component props */
-export type SemiCircleMeterProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type SemiCircleMeterProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /**
          * Current value. Inside the `(min, max)` range the arc is drawn for the exact value.
          * The text in the center always shows the value, outside the range too

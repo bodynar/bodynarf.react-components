@@ -15,16 +15,23 @@ import "./style.scss";
 /**
  * Paginator component.
  * Used for visualization of paging configuration
-*/
+ */
 const Paginator: FC<PaginatorProps> = ({
-    count, onPageChange, currentPage = 1,
-    position = ElementPosition.Left, size = ElementSize.Normal,
+    count,
+    onPageChange,
+    currentPage = 1,
+    position = ElementPosition.Left,
+    size = ElementSize.Normal,
     rounded = false,
-    nearPagesCount = 3, resources,
-    nextButtonsConfig, pageButtonsConfig,
+    nearPagesCount = 3,
+    resources,
+    nextButtonsConfig,
+    pageButtonsConfig,
     ariaLabel = "Pagination",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const pageNumbers = useMemo(() => generatePageNumbers(currentPage, count, nearPagesCount), [currentPage, count, nearPagesCount]);
 
@@ -55,7 +62,9 @@ const Paginator: FC<PaginatorProps> = ({
             }
 
             onPageChange(pageNumber);
-        }, [onPageChange, currentPage, count]);
+        },
+        [onPageChange, currentPage, count]
+    );
 
     if (currentPage <= 0) {
         console.error(`[Paginator] currentPage (${currentPage}) must be >= 1`);
@@ -80,7 +89,7 @@ const Paginator: FC<PaginatorProps> = ({
         className,
         getPositionClassName(position),
         rounded ? "is-rounded" : "",
-        getSizeClassName(size),
+        getSizeClassName(size)
     ]);
 
     const dataAttributes = mapDataAttributes(data);

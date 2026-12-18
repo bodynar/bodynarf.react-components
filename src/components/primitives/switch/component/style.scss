@@ -105,9 +105,25 @@ $switch-paddle-transition: all 0.25s ease-out !default;
         left: $paddle-active-offset;
     }
 
-    &.is-rtl:checked + label::after {
-        left: auto;
-        right: $switch-paddle-offset;
+    &.is-thin {
+        + label {
+            &::before {
+                top: $switch-height * 0.25;
+                height: $switch-height * 0.5;
+            }
+        }
+    }
+
+    &.is-rounded {
+        + label {
+            &::before {
+                border-radius: $switch-height * 0.5;
+            }
+
+            &::after {
+                border-radius: 50%;
+            }
+        }
     }
 
     &.is-outlined {
@@ -134,25 +150,9 @@ $switch-paddle-transition: all 0.25s ease-out !default;
         }
     }
 
-    &.is-thin {
-        + label {
-            &::before {
-                top: $switch-height * 0.25;
-                height: $switch-height * 0.5;
-            }
-        }
-    }
-
-    &.is-rounded {
-        + label {
-            &::before {
-                border-radius: $switch-height * 0.5;
-            }
-
-            &::after {
-                border-radius: 50%;
-            }
-        }
+    &.is-rtl:checked + label::after {
+        left: auto;
+        right: $switch-paddle-offset;
     }
 }
 

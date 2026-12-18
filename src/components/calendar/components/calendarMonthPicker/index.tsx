@@ -61,7 +61,7 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
     maxDate,
     locale,
     onMonthSelect,
-    onEscape,
+    onEscape
 }) => {
     const currentYear = displayDate.getFullYear();
     const selectedMonth = selectedDate?.getMonth();
@@ -82,7 +82,7 @@ const CalendarMonthPicker: FC<CalendarMonthPickerProps> = ({
                 selected: isSelectedYear && selectedMonth === index,
                 current: today.getFullYear() === currentYear && today.getMonth() === index,
                 disabled: isDisabled,
-                handleSelect: () => onMonthSelect(index),
+                handleSelect: () => onMonthSelect(index)
             };
         });
     }, [currentYear, minDate, maxDate, locale, isSelectedYear, selectedMonth, today, onMonthSelect]);

@@ -12,22 +12,17 @@ export const mapDataAttributes = (dataAttributes: Optional<DataAttributes>): obj
         return {};
     }
 
-    const mappedAttributes =
-        Object
-            .entries(dataAttributes)
-            .reduce((result, [key, value]) => {
-                if (isNullish(value)) {
-                    return result;
-                }
+    const mappedAttributes = Object.entries(dataAttributes).reduce((result, [key, value]) => {
+        if (isNullish(value)) {
+            return result;
+        }
 
-                const newKey = key.toLocaleLowerCase().startsWith("data-")
-                    ? key.toLocaleLowerCase()
-                    : `data-${key}`;
+        const newKey = key.toLocaleLowerCase().startsWith("data-") ? key.toLocaleLowerCase() : `data-${key}`;
 
-                result[newKey] = value;
-                return result;
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            }, {} as any);
+        result[newKey] = value;
+        return result;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    }, {} as any);
 
     return mappedAttributes;
 };

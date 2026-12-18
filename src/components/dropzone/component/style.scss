@@ -66,6 +66,16 @@
         color: var(--bbr-danger-dark);
     }
 
+    &__text {
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    &__description {
+        font-size: 0.85rem;
+        opacity: 0.85;
+    }
+
     &.is-small {
         padding: 1rem;
 
@@ -100,16 +110,6 @@
         .bbr-dropzone__description {
             font-size: 1.1rem;
         }
-    }
-
-    &__text {
-        font-weight: 600;
-        line-height: 1.2;
-    }
-
-    &__description {
-        font-size: 0.85rem;
-        opacity: 0.85;
     }
 
     &__input {

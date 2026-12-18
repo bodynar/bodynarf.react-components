@@ -3,18 +3,18 @@ import { isNullish } from "@bodynarf/utils";
 const tabbableSelector = [
     "a[href]",
     "area[href]",
-    "input:not([type=\"hidden\"]):not([disabled])",
+    'input:not([type="hidden"]):not([disabled])',
     "select:not([disabled])",
     "textarea:not([disabled])",
     "button:not([disabled])",
     "iframe",
     "audio[controls]",
     "video[controls]",
-    "[contenteditable]:not([contenteditable=\"false\"])",
-    "[tabindex]:not([tabindex=\"-1\"])",
+    '[contenteditable]:not([contenteditable="false"])',
+    '[tabindex]:not([tabindex="-1"])'
 ].join(", ");
 
-const radioSelector = "input[type=\"radio\"]";
+const radioSelector = 'input[type="radio"]';
 
 const isDisplayed = (element: HTMLElement): boolean => {
     for (let current: HTMLElement | null = element; !isNullish(current); current = current.parentElement) {
@@ -27,10 +27,10 @@ const isDisplayed = (element: HTMLElement): boolean => {
 };
 
 const isTabStop = (element: HTMLElement): boolean =>
-    element.tabIndex >= 0
-    && isNullish(element.closest("[inert]"))
-    && getComputedStyle(element).visibility !== "hidden"
-    && isDisplayed(element);
+    element.tabIndex >= 0 &&
+    isNullish(element.closest("[inert]")) &&
+    getComputedStyle(element).visibility !== "hidden" &&
+    isDisplayed(element);
 
 /**
  * A group of radio buttons is one Tab stop: the checked button, or the first one when nothing is checked
@@ -40,11 +40,11 @@ const isRadioTabStop = (element: HTMLElement, root: HTMLElement): boolean => {
         return true;
     }
 
-    const group = Array.from(root.querySelectorAll<HTMLInputElement>(radioSelector)).filter(radio =>
-        radio.name === element.name && radio.form === element.form
+    const group = Array.from(root.querySelectorAll<HTMLInputElement>(radioSelector)).filter(
+        (radio) => radio.name === element.name && radio.form === element.form
     );
 
-    return (group.find(radio => radio.checked) ?? group[0]) === element;
+    return (group.find((radio) => radio.checked) ?? group[0]) === element;
 };
 
 /**
@@ -52,8 +52,8 @@ const isRadioTabStop = (element: HTMLElement, root: HTMLElement): boolean => {
  * Hidden and `inert` ones are skipped, and so are the radio buttons that are not a Tab stop of their group
  */
 export const getTabbableElements = (root: HTMLElement): Array<HTMLElement> =>
-    Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter(element =>
-        isTabStop(element) && isRadioTabStop(element, root)
+    Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter(
+        (element) => isTabStop(element) && isRadioTabStop(element, root)
     );
 
 /** Move the focus to the element; an element without `tabIndex` cannot take it */
@@ -80,15 +80,14 @@ export const getTabNeighbour = (
     root: HTMLElement = document.body,
     { backwards = false, exclude }: TabNeighbourParams = {}
 ): HTMLElement | undefined => {
-    const tabbableElements = getTabbableElements(root).filter(item =>
-        !element.contains(item)
-        && (isNullish(exclude) || (item !== exclude && !exclude.contains(item)))
+    const tabbableElements = getTabbableElements(root).filter(
+        (item) => !element.contains(item) && (isNullish(exclude) || (item !== exclude && !exclude.contains(item)))
     );
 
     const positionOf = (item: HTMLElement): number => element.compareDocumentPosition(item);
 
-    const nextElements = tabbableElements.filter(item => (positionOf(item) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
-    const previousElements = tabbableElements.filter(item => (positionOf(item) & Node.DOCUMENT_POSITION_PRECEDING) !== 0);
+    const nextElements = tabbableElements.filter((item) => (positionOf(item) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+    const previousElements = tabbableElements.filter((item) => (positionOf(item) & Node.DOCUMENT_POSITION_PRECEDING) !== 0);
 
     if (backwards) {
         return previousElements[previousElements.length - 1] ?? tabbableElements[tabbableElements.length - 1];
@@ -120,5 +119,5 @@ export const isTabLeaving = (root: HTMLElement, event: { shiftKey: boolean }): b
     // inside it or after it forwards, before it backwards
     const neighbours = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
 
-    return !tabbableElements.some(element => (activeElement.compareDocumentPosition(element) & neighbours) !== 0);
+    return !tabbableElements.some((element) => (activeElement.compareDocumentPosition(element) & neighbours) !== 0);
 };

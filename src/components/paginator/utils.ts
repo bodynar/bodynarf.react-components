@@ -11,8 +11,15 @@ export const generatePageNumbers = (page: number, count: number, size: number): 
     }
 
     return [
-        ...new Array(size).fill(page).map((_, i) => page - i - 1).filter(x => x > 0 && x < page).reverse(),
+        ...new Array(size)
+            .fill(page)
+            .map((_, i) => page - i - 1)
+            .filter((x) => x > 0 && x < page)
+            .reverse(),
         page,
-        ...new Array(size).fill(page).map((_, i) => page + i + 1).filter(x => x > 0 && x > page && x <= count),
+        ...new Array(size)
+            .fill(page)
+            .map((_, i) => page + i + 1)
+            .filter((x) => x > 0 && x > page && x <= count)
     ];
 };

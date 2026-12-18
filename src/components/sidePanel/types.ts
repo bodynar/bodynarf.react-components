@@ -16,7 +16,7 @@ export enum SidePanelSize {
     Medium = 25,
 
     /** 40vw */
-    Large = 40,
+    Large = 40
 }
 
 /** SidePanel root component props */

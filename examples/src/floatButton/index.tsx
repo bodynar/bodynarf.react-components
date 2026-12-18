@@ -3,7 +3,6 @@ import { FC, useState } from "react";
 import FloatButton from "@bodynarf/react.components/components/floatButton";
 import { ButtonStyle, ElementSize, FloatPosition } from "@bodynarf/react.components";
 
-
 const POSITIONS: FloatPosition[] = ["bottom-right", "bottom-left", "top-right", "top-left"];
 const STYLES: ButtonStyle[] = [ButtonStyle.Primary, ButtonStyle.Info, ButtonStyle.Success, ButtonStyle.Warning, ButtonStyle.Danger];
 const SIZES: ElementSize[] = [ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large];
@@ -22,9 +21,9 @@ const FloatButtonExamples: FC = () => {
                 <h1 className="title is-3">Float Button</h1>
 
                 <p className="block help">
-                    A fixed-position floating action button pinned to a viewport corner. Configure it below — the live button updates instantly.
-                    Since v1.16.2 the package outranks Bulma's <code>.button {"{ position: relative }"}</code> control rule
-                    with a compound selector — the button stays fixed regardless of the consumer's CSS bundle order.
+                    A fixed-position floating action button pinned to a viewport corner. Configure it below — the live button updates
+                    instantly. Since v1.16.2 the package outranks Bulma's <code>.button {"{ position: relative }"}</code> control rule with
+                    a compound selector — the button stays fixed regardless of the consumer's CSS bundle order.
                 </p>
 
                 <div className="box">
@@ -33,7 +32,7 @@ const FloatButtonExamples: FC = () => {
                     <div className="field">
                         <label className="label">Position</label>
                         <div className="buttons">
-                            {POSITIONS.map(p => (
+                            {POSITIONS.map((p) => (
                                 <button
                                     key={p}
                                     type="button"
@@ -49,7 +48,7 @@ const FloatButtonExamples: FC = () => {
                     <div className="field">
                         <label className="label">Style</label>
                         <div className="buttons">
-                            {STYLES.map(s => (
+                            {STYLES.map((s) => (
                                 <button
                                     key={s}
                                     type="button"
@@ -65,7 +64,7 @@ const FloatButtonExamples: FC = () => {
                     <div className="field">
                         <label className="label">Size</label>
                         <div className="buttons">
-                            {SIZES.map(sz => (
+                            {SIZES.map((sz) => (
                                 <button
                                     key={sz}
                                     type="button"
@@ -80,33 +79,31 @@ const FloatButtonExamples: FC = () => {
 
                     <div className="field">
                         <label className="checkbox">
-                            <input
-                                type="checkbox"
-                                checked={withCaption}
-                                onChange={e => setWithCaption(e.target.checked)}
-                            />
-                            {" "}With caption
+                            <input type="checkbox" checked={withCaption} onChange={(e) => setWithCaption(e.target.checked)} /> With caption
                         </label>
                     </div>
 
                     <div className="field">
-                        <label className="label">Accessible name (<code>ariaLabel</code>)</label>
+                        <label className="label">
+                            Accessible name (<code>ariaLabel</code>)
+                        </label>
                         <div className="control" style={{ width: "16rem" }}>
                             <input
                                 className="input is-small"
                                 type="text"
                                 placeholder="Add new item"
                                 value={ariaLabel}
-                                onChange={e => setAriaLabel(e.target.value)}
+                                onChange={(e) => setAriaLabel(e.target.value)}
                             />
                         </div>
                         <p className="help">
-                            Without it the name is the caption, or the <code>tooltip</code> for a button without
-                            a caption.
+                            Without it the name is the caption, or the <code>tooltip</code> for a button without a caption.
                         </p>
                     </div>
 
-                    <p className="help">Clicks on the float button: <strong>{clicks}</strong></p>
+                    <p className="help">
+                        Clicks on the float button: <strong>{clicks}</strong>
+                    </p>
                 </div>
 
                 {/* The floating button itself — pinned to the viewport */}
@@ -118,7 +115,7 @@ const FloatButtonExamples: FC = () => {
                     size={size}
                     tooltip="Add new item"
                     ariaLabel={ariaLabel || undefined}
-                    onClick={() => setClicks(c => c + 1)}
+                    onClick={() => setClicks((c) => c + 1)}
                 />
             </div>
         </section>

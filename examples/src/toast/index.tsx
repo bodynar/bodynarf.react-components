@@ -18,11 +18,9 @@ const ToastExamples: FC = () => {
     const [closeLabel, setCloseLabel] = useState("Close");
     let seq = 0;
 
-    const add = (config: Omit<ToastConfig, "id">) =>
-        setToasts(prev => [...prev, { ...config, id: ++seq }]);
+    const add = (config: Omit<ToastConfig, "id">) => setToasts((prev) => [...prev, { ...config, id: ++seq }]);
 
-    const remove = (id: number) =>
-        setToasts(prev => prev.filter(t => t.id !== id));
+    const remove = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
     return (
         <section className="section">
@@ -34,25 +32,21 @@ const ToastExamples: FC = () => {
                     <p className="subtitle is-5">Inline Toasts</p>
 
                     <div className="buttons mb-4">
-                        <Button style={ButtonStyle.Default}  caption="Default"  onClick={() => add({ color: ElementColor.Default })} />
-                        <Button style={ButtonStyle.Primary}  caption="Primary"  onClick={() => add({ color: ElementColor.Primary })} />
-                        <Button style={ButtonStyle.Info}     caption="Info"     onClick={() => add({ color: ElementColor.Info })} />
-                        <Button style={ButtonStyle.Success}  caption="Success"  onClick={() => add({ color: ElementColor.Success })} />
-                        <Button style={ButtonStyle.Warning}  caption="Warning"  onClick={() => add({ color: ElementColor.Warning })} />
-                        <Button style={ButtonStyle.Danger}   caption="Danger"   onClick={() => add({ color: ElementColor.Danger })} />
+                        <Button style={ButtonStyle.Default} caption="Default" onClick={() => add({ color: ElementColor.Default })} />
+                        <Button style={ButtonStyle.Primary} caption="Primary" onClick={() => add({ color: ElementColor.Primary })} />
+                        <Button style={ButtonStyle.Info} caption="Info" onClick={() => add({ color: ElementColor.Info })} />
+                        <Button style={ButtonStyle.Success} caption="Success" onClick={() => add({ color: ElementColor.Success })} />
+                        <Button style={ButtonStyle.Warning} caption="Warning" onClick={() => add({ color: ElementColor.Warning })} />
+                        <Button style={ButtonStyle.Danger} caption="Danger" onClick={() => add({ color: ElementColor.Danger })} />
                     </div>
 
-                    {toasts.filter(t => !t.fixed).map(t => (
-                        <Toast
-                            key={t.id}
-                            color={t.color}
-                            closable
-                            closeLabel={closeLabel}
-                            onClose={() => remove(t.id)}
-                        >
-                            Toast notification ({t.color ?? "default"})
-                        </Toast>
-                    ))}
+                    {toasts
+                        .filter((t) => !t.fixed)
+                        .map((t) => (
+                            <Toast key={t.id} color={t.color} closable closeLabel={closeLabel} onClose={() => remove(t.id)}>
+                                Toast notification ({t.color ?? "default"})
+                            </Toast>
+                        ))}
                 </div>
 
                 {/* Closable */}
@@ -61,24 +55,24 @@ const ToastExamples: FC = () => {
                     <Toast color={ElementColor.Info} closable closeLabel={closeLabel} onClose={() => {}}>
                         This toast has a close button. Click X to dismiss.
                     </Toast>
-                    <Toast color={ElementColor.Warning}>
-                        This toast has no close button.
-                    </Toast>
+                    <Toast color={ElementColor.Warning}>This toast has no close button.</Toast>
 
                     <div className="field mt-4">
-                        <label className="label">Close button label (<code>closeLabel</code>)</label>
+                        <label className="label">
+                            Close button label (<code>closeLabel</code>)
+                        </label>
                         <div className="control" style={{ width: "16rem" }}>
                             <input
                                 className="input is-small"
                                 type="text"
                                 value={closeLabel}
-                                onChange={e => setCloseLabel(e.target.value)}
+                                onChange={(e) => setCloseLabel(e.target.value)}
                             />
                         </div>
                         <p className="help">
-                            Accessible name of the × buttons on this page, <code>Close</code> by default. Works only
-                            with <code>closable</code>. A toast is a live region (<code>role="status"</code>): a
-                            screen reader announces it when it appears in the page.
+                            Accessible name of the × buttons on this page, <code>Close</code> by default. Works only with{" "}
+                            <code>closable</code>. A toast is a live region (<code>role="status"</code>): a screen reader announces it when
+                            it appears in the page.
                         </p>
                     </div>
                 </div>
@@ -91,18 +85,20 @@ const ToastExamples: FC = () => {
                         caption="Show auto-close toast (3s)"
                         onClick={() => add({ color: ElementColor.Info, closable: true, autoClose: 3000 })}
                     />
-                    {toasts.filter(t => t.autoClose).map(t => (
-                        <Toast
-                            key={t.id}
-                            color={t.color}
-                            closable
-                            closeLabel={closeLabel}
-                            autoClose={t.autoClose}
-                            onClose={() => remove(t.id)}
-                        >
-                            This will auto-close in {t.autoClose! / 1000} seconds.
-                        </Toast>
-                    ))}
+                    {toasts
+                        .filter((t) => t.autoClose)
+                        .map((t) => (
+                            <Toast
+                                key={t.id}
+                                color={t.color}
+                                closable
+                                closeLabel={closeLabel}
+                                autoClose={t.autoClose}
+                                onClose={() => remove(t.id)}
+                            >
+                                This will auto-close in {t.autoClose! / 1000} seconds.
+                            </Toast>
+                        ))}
                 </div>
 
                 {/* Rich content */}
@@ -111,7 +107,9 @@ const ToastExamples: FC = () => {
                     <Toast color={ElementColor.Success}>
                         <strong>Upload complete!</strong>
                         <br />
-                        <span>Your file <code>document.pdf</code> (2.4 MB) has been uploaded successfully.</span>
+                        <span>
+                            Your file <code>document.pdf</code> (2.4 MB) has been uploaded successfully.
+                        </span>
                     </Toast>
                     <Toast color={ElementColor.Danger}>
                         <strong>Error 403</strong>

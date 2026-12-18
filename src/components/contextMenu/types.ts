@@ -21,10 +21,8 @@ export type ContextMenuItem = {
 };
 
 /** ContextMenu component props */
-export type ContextMenuProps =
-    & BaseElementProps
-    & DisableableElement
-    & {
+export type ContextMenuProps = BaseElementProps &
+    DisableableElement & {
         /** Items to show in the menu */
         items: ContextMenuItem[];
 

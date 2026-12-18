@@ -8,7 +8,7 @@ export enum CarouselEffect {
     Fade = "fade",
 
     /** Slide content horizontally */
-    Slide = "slide",
+    Slide = "slide"
 }
 
 /** A single slide in the carousel */

@@ -288,11 +288,6 @@
             font-weight: 600;
         }
 
-        // Hover (non-selected states)
-        .bbr-calendar__day:hover:not(:disabled) & {
-            background-color: var(--bbr-calendar-hover-bg);
-        }
-
         // Single-selection and range endpoints — solid accent circle.
         // Same specificity as the hover circle and after it, so the circle stays on hover
         .bbr-calendar__day.bbr-calendar__day--selected &,
@@ -307,6 +302,11 @@
         // In-range cells: no circle over the band and no hover circle, just the band from the parent button
         .bbr-calendar__day.bbr-calendar__day--in-range & {
             background-color: transparent;
+        }
+
+        // Hover (non-selected states)
+        .bbr-calendar__day:hover:not(:disabled) & {
+            background-color: var(--bbr-calendar-hover-bg);
         }
     }
 
@@ -331,11 +331,6 @@
         color: inherit;
         transition: 0.15s ease-in-out background-color, 0.15s ease-in-out color;
 
-        // The selected item keeps its accent on hover
-        &:hover:not(:disabled):not(.bbr-calendar__picker-item--selected) {
-            background-color: var(--bbr-calendar-hover-bg);
-        }
-
         &--current {
             font-weight: 600;
             color: var(--bbr-calendar-accent);
@@ -359,6 +354,11 @@
         &:focus-visible {
             outline: 2px solid var(--bbr-focus-ring);
             outline-offset: -2px;
+        }
+
+        // The selected item keeps its accent on hover
+        &:hover:not(:disabled):not(.bbr-calendar__picker-item--selected) {
+            background-color: var(--bbr-calendar-hover-bg);
         }
     }
 

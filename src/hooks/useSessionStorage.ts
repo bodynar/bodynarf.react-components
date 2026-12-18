@@ -14,5 +14,4 @@ import { useWebStorage } from "./utils/useWebStorage";
  * @example
  * const [step, setStep] = useSessionStorage("wizard-step", 0);
  */
-export const useSessionStorage = <T>(key: string, initial: T) =>
-    useWebStorage<T>("session", key, initial);
+export const useSessionStorage = <T>(key: string, initial: T) => useWebStorage<T>("session", key, initial);

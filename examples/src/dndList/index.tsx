@@ -3,7 +3,6 @@ import { FC, useState } from "react";
 import DndList from "@bodynarf/react.components/components/dndList";
 import { ElementColor, Tag } from "@bodynarf/react.components";
 
-
 type Task = {
     id: number;
     title: string;
@@ -15,7 +14,7 @@ const initialTasks: Task[] = [
     { id: 2, title: "Fix the login bug", priority: ElementColor.Danger },
     { id: 3, title: "Write API docs", priority: ElementColor.Info },
     { id: 4, title: "Refactor the auth module", priority: ElementColor.Warning },
-    { id: 5, title: "Set up CI pipeline", priority: ElementColor.Success },
+    { id: 5, title: "Set up CI pipeline", priority: ElementColor.Success }
 ];
 
 const DndListExamples: FC = () => {
@@ -28,24 +27,20 @@ const DndListExamples: FC = () => {
                 <h1 className="title is-3">Drag &amp; Drop List</h1>
 
                 <p className="block">
-                    Reorder items with native HTML5 drag-and-drop. <code>onReorder</code> receives the new array
-                    when an item is dropped on another one; dropping outside the list or pressing Esc cancels the drag.
+                    Reorder items with native HTML5 drag-and-drop. <code>onReorder</code> receives the new array when an item is dropped on
+                    another one; dropping outside the list or pressing Esc cancels the drag.
                 </p>
 
                 <p className="block help">
-                    Keyboard: <kbd>Tab</kbd> to an item, <kbd>Space</kbd> lifts it, <kbd>Up</kbd> / <kbd>Down</kbd> move
-                    it, <kbd>Space</kbd> drops it, <kbd>Esc</kbd> cancels the move. <code>onReorder</code> receives
-                    the new array on the drop.
+                    Keyboard: <kbd>Tab</kbd> to an item, <kbd>Space</kbd> lifts it, <kbd>Up</kbd> / <kbd>Down</kbd> move it,{" "}
+                    <kbd>Space</kbd> drops it, <kbd>Esc</kbd> cancels the move. <code>onReorder</code> receives the new array on the drop.
                 </p>
 
                 {/* Whole-item draggable */}
                 <div className="box">
                     <p className="subtitle is-5">Whole item draggable</p>
                     <p className="help mb-2">Grab anywhere on the row to drag it.</p>
-                    <DndList
-                        items={tasks}
-                        onReorder={setTasks}
-                    >
+                    <DndList items={tasks} onReorder={setTasks}>
                         {(task) => (
                             <div className="is-flex is-align-items-center is-justify-content-space-between" style={{ width: "100%" }}>
                                 <span>
@@ -56,20 +51,14 @@ const DndListExamples: FC = () => {
                             </div>
                         )}
                     </DndList>
-                    <p className="help mt-3">
-                        Order: {tasks.map(t => t.id).join(" → ")}
-                    </p>
+                    <p className="help mt-3">Order: {tasks.map((t) => t.id).join(" → ")}</p>
                 </div>
 
                 {/* With drag handle */}
                 <div className="box">
                     <p className="subtitle is-5">With drag handle</p>
                     <p className="help mb-2">Only the handle icon shows the grab cursor; the row itself stays selectable.</p>
-                    <DndList
-                        withHandle
-                        items={handled}
-                        onReorder={setHandled}
-                    >
+                    <DndList withHandle items={handled} onReorder={setHandled}>
                         {(task, index) => (
                             <span>
                                 <strong>{index + 1}.</strong>
@@ -77,9 +66,7 @@ const DndListExamples: FC = () => {
                             </span>
                         )}
                     </DndList>
-                    <p className="help mt-3">
-                        Order: {handled.map(t => t.id).join(" → ")}
-                    </p>
+                    <p className="help mt-3">Order: {handled.map((t) => t.id).join(" → ")}</p>
                 </div>
 
                 {/* Reset */}
@@ -87,7 +74,10 @@ const DndListExamples: FC = () => {
                     <button
                         type="button"
                         className="button is-light"
-                        onClick={() => { setTasks(initialTasks); setHandled(initialTasks); }}
+                        onClick={() => {
+                            setTasks(initialTasks);
+                            setHandled(initialTasks);
+                        }}
                     >
                         Reset order
                     </button>

@@ -40,7 +40,7 @@ export const readStoredValue = <T>(storage: Storage | undefined, key: string, in
     try {
         const record = storage.getItem(key);
 
-        return record === null ? initial : JSON.parse(record) as T;
+        return record === null ? initial : (JSON.parse(record) as T);
     } catch {
         return initial;
     }

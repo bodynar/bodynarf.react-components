@@ -62,21 +62,12 @@ export type UseKeyboardNavigationResult = {
 };
 
 /** Keys that move the focus */
-type NavigationKey =
-    | "next"
-    | "previous"
-    | "crossNext"
-    | "crossPrevious"
-    | "start"
-    | "end";
+type NavigationKey = "next" | "previous" | "crossNext" | "crossPrevious" | "start" | "end";
 
 const defaultIsItemDisabled = (element: HTMLElement): boolean =>
     element.hasAttribute("disabled") || element.getAttribute("aria-disabled") === "true";
 
-const resolveNavigationKey = (
-    key: string,
-    orientation: KeyboardNavigationOrientation
-): NavigationKey | undefined => {
+const resolveNavigationKey = (key: string, orientation: KeyboardNavigationOrientation): NavigationKey | undefined => {
     switch (key) {
         case "ArrowRight":
             return orientation === "horizontal" ? "next" : "crossNext";
@@ -95,21 +86,17 @@ const resolveNavigationKey = (
     }
 };
 
-const getGroups = (
-    container: HTMLElement,
-    itemSelector: string,
-    groupSelector: string | undefined
-): Array<Array<HTMLElement>> => {
+const getGroups = (container: HTMLElement, itemSelector: string, groupSelector: string | undefined): Array<Array<HTMLElement>> => {
     if (isNullish(groupSelector)) {
         return [Array.from(container.querySelectorAll<HTMLElement>(itemSelector))];
     }
 
-    return Array.from(container.querySelectorAll<HTMLElement>(groupSelector))
-        .map(group => Array.from(group.querySelectorAll<HTMLElement>(itemSelector)));
+    return Array.from(container.querySelectorAll<HTMLElement>(groupSelector)).map((group) =>
+        Array.from(group.querySelectorAll<HTMLElement>(itemSelector))
+    );
 };
 
-const wrapIndex = (index: number, length: number): number =>
-    (index + length) % length;
+const wrapIndex = (index: number, length: number): number => (index + length) % length;
 
 /**
  * Index of the next enabled item from `from` in the `step` direction, or `-1` when there is none.
@@ -194,11 +181,7 @@ const resolveNavigationTarget = (
     isItemDisabled: (element: HTMLElement, index: number) => boolean
 ): NavigationTarget | undefined => {
     const items = groups[groupIndex];
-    const crossStep = navigationKey === "crossNext"
-        ? 1
-        : navigationKey === "crossPrevious"
-            ? -1
-            : 0;
+    const crossStep = navigationKey === "crossNext" ? 1 : navigationKey === "crossPrevious" ? -1 : 0;
 
     // The cross axis arrows move to the same place of the neighbouring group
     if (crossStep !== 0) {
@@ -237,14 +220,10 @@ const resolveNavigationTarget = (
  * the first enabled one. `-1` when every item is disabled.
  * Give this item `tabIndex={0}`, the rest — `tabIndex={-1}`
  */
-export const getTabStopIndex = (
-    items: ReadonlyArray<{ disabled?: boolean; selected?: boolean }>
-): number => {
-    const enabledIndexes = items
-        .map((item, index) => item.disabled ? -1 : index)
-        .filter(index => index !== -1);
+export const getTabStopIndex = (items: ReadonlyArray<{ disabled?: boolean; selected?: boolean }>): number => {
+    const enabledIndexes = items.map((item, index) => (item.disabled ? -1 : index)).filter((index) => index !== -1);
 
-    return enabledIndexes.find(index => items[index].selected) ?? enabledIndexes[0] ?? -1;
+    return enabledIndexes.find((index) => items[index].selected) ?? enabledIndexes[0] ?? -1;
 };
 
 /**
@@ -265,58 +244,66 @@ export const useKeyboardNavigation = ({
     orientation = "horizontal",
     loop = false,
     isItemDisabled = defaultIsItemDisabled,
-    onFocusItem,
+    onFocusItem
 }: UseKeyboardNavigationParams): UseKeyboardNavigationResult => {
-    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-        const container = containerRef.current;
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLElement>) => {
+            const container = containerRef.current;
 
-        if (isNullish(container) || !(event.target instanceof Element)) {
-            return;
-        }
+            if (isNullish(container) || !(event.target instanceof Element)) {
+                return;
+            }
 
-        const currentItem = event.target.closest<HTMLElement>(itemSelector);
+            const currentItem = event.target.closest<HTMLElement>(itemSelector);
 
-        if (isNullish(currentItem) || !container.contains(currentItem)) {
-            return;
-        }
+            if (isNullish(currentItem) || !container.contains(currentItem)) {
+                return;
+            }
 
-        const navigationKey = resolveNavigationKey(event.key, orientation);
+            const navigationKey = resolveNavigationKey(event.key, orientation);
 
-        if (isNullish(navigationKey)) {
-            return;
-        }
+            if (isNullish(navigationKey)) {
+                return;
+            }
 
-        // The key is handled by another handler, belongs to a browser shortcut or to the focused
-        // control inside the item: a text field keeps its caret where it is
-        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || handlesKeysByItself(event.target)) {
-            return;
-        }
+            // The key is handled by another handler, belongs to a browser shortcut or to the focused
+            // control inside the item: a text field keeps its caret where it is
+            if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || handlesKeysByItself(event.target)) {
+                return;
+            }
 
-        const groups = getGroups(container, itemSelector, groupSelector);
-        const groupIndex = groups.findIndex(group => group.includes(currentItem));
+            const groups = getGroups(container, itemSelector, groupSelector);
+            const groupIndex = groups.findIndex((group) => group.includes(currentItem));
 
-        if (groupIndex === -1) {
-            return;
-        }
+            if (groupIndex === -1) {
+                return;
+            }
 
-        const target = resolveNavigationTarget(groups, groupIndex, groups[groupIndex].indexOf(currentItem), navigationKey, loop, isItemDisabled);
+            const target = resolveNavigationTarget(
+                groups,
+                groupIndex,
+                groups[groupIndex].indexOf(currentItem),
+                navigationKey,
+                loop,
+                isItemDisabled
+            );
 
-        if (isNullish(target)) {
-            return;
-        }
+            if (isNullish(target)) {
+                return;
+            }
 
-        const nextItem = groups[target.groupIndex][target.itemIndex];
+            const nextItem = groups[target.groupIndex][target.itemIndex];
 
-        const flatIndex = groups
-            .slice(0, target.groupIndex)
-            .reduce((sum, group) => sum + group.length, 0) + target.itemIndex;
+            const flatIndex = groups.slice(0, target.groupIndex).reduce((sum, group) => sum + group.length, 0) + target.itemIndex;
 
-        event.preventDefault();
+            event.preventDefault();
 
-        nextItem.focus();
+            nextItem.focus();
 
-        onFocusItem?.(nextItem, flatIndex);
-    }, [containerRef, itemSelector, groupSelector, orientation, loop, isItemDisabled, onFocusItem]);
+            onFocusItem?.(nextItem, flatIndex);
+        },
+        [containerRef, itemSelector, groupSelector, orientation, loop, isItemDisabled, onFocusItem]
+    );
 
     return { handleKeyDown };
 };

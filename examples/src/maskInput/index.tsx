@@ -2,8 +2,14 @@ import { FC, useState } from "react";
 
 import MaskInput from "@bodynarf/react.components/components/primitives/maskInput";
 import {
-    ElementColor, ElementSize, InputAddon, LabelConfiguration, MaskPattern, MaskTokens,
-    ValidationState, ValidationStatus,
+    ElementColor,
+    ElementSize,
+    InputAddon,
+    LabelConfiguration,
+    MaskPattern,
+    MaskTokens,
+    ValidationState,
+    ValidationStatus
 } from "@bodynarf/react.components";
 
 const PHONE_MASK = "(999) 999-9999";
@@ -23,12 +29,16 @@ const SIZES: ReadonlyArray<{ caption: string; size: ElementSize }> = [
     { caption: "Small", size: ElementSize.Small },
     { caption: "Normal", size: ElementSize.Normal },
     { caption: "Medium", size: ElementSize.Medium },
-    { caption: "Large", size: ElementSize.Large },
+    { caption: "Large", size: ElementSize.Large }
 ];
 
 const COLORS: ReadonlyArray<ElementColor> = [
-    ElementColor.Primary, ElementColor.Link, ElementColor.Info,
-    ElementColor.Success, ElementColor.Warning, ElementColor.Danger,
+    ElementColor.Primary,
+    ElementColor.Link,
+    ElementColor.Info,
+    ElementColor.Success,
+    ElementColor.Warning,
+    ElementColor.Danger
 ];
 
 const HEX_TOKENS: MaskTokens = { H: /[0-9A-Fa-f]/ };
@@ -40,7 +50,7 @@ const TOKEN_DEMOS: ReadonlyArray<{ caption: string; help: string; mask: string; 
     { caption: "*", help: "digit or letter", mask: "***-***", placeholder: "a1b-c2d" },
     { caption: "\\X", help: "escaped character, taken as a literal", mask: "\\A\\*99", placeholder: "A*99" },
     { caption: "?", help: "the rest of the mask is optional", mask: "(999) 999-9999? x99999", placeholder: "(___) ___-____ x_____" },
-    { caption: "tokens", help: "custom token H — hex digit", mask: "\\#HHHHHH", placeholder: "#a1b2c3", tokens: HEX_TOKENS },
+    { caption: "tokens", help: "custom token H — hex digit", mask: "\\#HHHHHH", placeholder: "#a1b2c3", tokens: HEX_TOKENS }
 ];
 
 /** Switches the card mask to the Amex format for the 34xx and 37xx numbers */
@@ -64,7 +74,7 @@ const MaskInputExamples: FC = () => {
     const [events, setEvents] = useState({ blur: 0, keyDown: 0, keyUp: 0 });
 
     const countEvent = (name: "blur" | "keyDown" | "keyUp"): void => {
-        setEvents(current => ({ ...current, [name]: current[name] + 1 }));
+        setEvents((current) => ({ ...current, [name]: current[name] + 1 }));
     };
 
     const isAmex = cardRaw.startsWith("34") || cardRaw.startsWith("37");
@@ -75,44 +85,54 @@ const MaskInputExamples: FC = () => {
                 <h1 className="title is-3">MaskInput</h1>
 
                 <p className="block help">
-                    Text field that keeps the entered characters within a <code>mask</code>.
-                    Tokens: <code>9</code> — digit, <code>a</code> — letter, <code>A</code> — uppercase letter, <code>*</code> — digit or letter.
-                    Any other character is a literal, <code>\</code> escapes the next character, <code>?</code> makes the rest of the mask optional.
+                    Text field that keeps the entered characters within a <code>mask</code>. Tokens: <code>9</code> — digit, <code>a</code>{" "}
+                    — letter, <code>A</code> — uppercase letter, <code>*</code> — digit or letter. Any other character is a literal,{" "}
+                    <code>\</code> escapes the next character, <code>?</code> makes the rest of the mask optional.
                 </p>
 
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>
-                    <p className="help mb-2">Mask: <code>{PHONE_MASK}</code></p>
+                    <p className="help mb-2">
+                        Mask: <code>{PHONE_MASK}</code>
+                    </p>
                     <MaskInput
                         placeholder="(___) ___-____"
                         mask={PHONE_MASK}
                         onValueChange={setBasicValue}
                         onRawValueChange={setBasicRaw}
                     />
-                    <p className="help mt-2"><code>value</code> and <code>onValueChange</code>: <strong>{basicValue || "(empty)"}</strong></p>
-                    <p className="help"><code>onRawValueChange</code>, without the literals: <strong>{basicRaw || "(empty)"}</strong></p>
+                    <p className="help mt-2">
+                        <code>value</code> and <code>onValueChange</code>: <strong>{basicValue || "(empty)"}</strong>
+                    </p>
+                    <p className="help">
+                        <code>onRawValueChange</code>, without the literals: <strong>{basicRaw || "(empty)"}</strong>
+                    </p>
                 </div>
 
                 {/* Default value */}
                 <div className="box">
                     <p className="subtitle is-5">Default value</p>
-                    <p className="help mb-2"><code>defaultValue</code> is masked like typed text: 5551234567 is shown as (555) 123-4567</p>
+                    <p className="help mb-2">
+                        <code>defaultValue</code> is masked like typed text: 5551234567 is shown as (555) 123-4567
+                    </p>
                     <MaskInput mask={PHONE_MASK} defaultValue="5551234567" />
                 </div>
 
                 {/* Controlled value */}
                 <div className="box">
                     <p className="subtitle is-5">Controlled value</p>
-                    <p className="help mb-2">The <code>value</code> prop is driven by the state of the parent</p>
-                    <MaskInput
-                        mask={PHONE_MASK}
-                        value={controlled}
-                        onValueChange={setControlled}
-                    />
+                    <p className="help mb-2">
+                        The <code>value</code> prop is driven by the state of the parent
+                    </p>
+                    <MaskInput mask={PHONE_MASK} value={controlled} onValueChange={setControlled} />
                     <div className="buttons mt-2">
-                        <button className="button is-small" onClick={() => setControlled("(202) 555-0147")}>Set from parent</button>
-                        <button className="button is-small" onClick={() => setControlled("")}>Clear from parent</button>
+                        <button className="button is-small" onClick={() => setControlled("(202) 555-0147")}>
+                            Set from parent
+                        </button>
+                        <button className="button is-small" onClick={() => setControlled("")}>
+                            Clear from parent
+                        </button>
                     </div>
                 </div>
 
@@ -120,9 +140,11 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Mask tokens</p>
                     <div className="columns is-multiline">
-                        {TOKEN_DEMOS.map(demo => (
+                        {TOKEN_DEMOS.map((demo) => (
                             <div key={demo.caption} className="column is-6">
-                                <p className="help mb-1"><strong>{demo.caption}</strong> — {demo.help}</p>
+                                <p className="help mb-1">
+                                    <strong>{demo.caption}</strong> — {demo.help}
+                                </p>
                                 <MaskInput mask={demo.mask} tokens={demo.tokens} placeholder={demo.placeholder} />
                             </div>
                         ))}
@@ -133,8 +155,8 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Mask as an array</p>
                     <p className="help mb-2">
-                        <code>mask</code> may be an array where strings are literals and regular expressions are slots.
-                        This one accepts <code>[0-2][0-9]:[0-5][0-9]</code>
+                        <code>mask</code> may be an array where strings are literals and regular expressions are slots. This one accepts{" "}
+                        <code>[0-2][0-9]:[0-5][0-9]</code>
                     </p>
                     <MaskInput mask={TIME_MASK} placeholder="hh:mm" />
                 </div>
@@ -143,24 +165,28 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Transform</p>
                     <p className="help mb-2">
-                        <code>transform</code> converts each typed character before the mask checks it.
-                        Lowercase letters become uppercase here
+                        <code>transform</code> converts each typed character before the mask checks it. Lowercase letters become uppercase
+                        here
                     </p>
-                    <MaskInput mask="AA-99" transform={char => char.toUpperCase()} placeholder="AA-99" />
+                    <MaskInput mask="AA-99" transform={(char) => char.toUpperCase()} placeholder="AA-99" />
                 </div>
 
                 {/* modify */}
                 <div className="box">
                     <p className="subtitle is-5">Modify</p>
                     <p className="help mb-2">
-                        <code>modify</code> receives the raw value, already filtered by the current mask, and may
-                        return another mask: a character the current mask drops never reaches it.
-                        <kbd>Backspace</kbd> on a literal of the mask removes the entered character before it.
-                        Start typing with 34 or 37 to switch from the 16-digit mask to the Amex one
+                        <code>modify</code> receives the raw value, already filtered by the current mask, and may return another mask: a
+                        character the current mask drops never reaches it.
+                        <kbd>Backspace</kbd> on a literal of the mask removes the entered character before it. Start typing with 34 or 37 to
+                        switch from the 16-digit mask to the Amex one
                     </p>
-                    <p className="help mb-2">Current mask: <strong>{isAmex ? AMEX_MASK : CARD_MASK}</strong></p>
+                    <p className="help mb-2">
+                        Current mask: <strong>{isAmex ? AMEX_MASK : CARD_MASK}</strong>
+                    </p>
                     <MaskInput mask={CARD_MASK} modify={modifyCard} onRawValueChange={setCardRaw} clearable />
-                    <p className="help mt-2">Raw value: <strong>{cardRaw || "(empty)"}</strong></p>
+                    <p className="help mt-2">
+                        Raw value: <strong>{cardRaw || "(empty)"}</strong>
+                    </p>
                 </div>
 
                 {/* Labels */}
@@ -189,7 +215,7 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>
                     <div className="columns is-multiline">
-                        {COLORS.map(color => (
+                        {COLORS.map((color) => (
                             <div key={color} className="column is-4">
                                 <MaskInput mask={PHONE_MASK} style={color} placeholder={color} />
                             </div>
@@ -242,9 +268,9 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Attributes</p>
                     <p className="help mb-2">
-                        <code>id</code>, <code>name</code>, <code>title</code> (hover the field), <code>placeholder</code> and <code>className</code>,
-                        which adds the tinted background here. <code>required</code> and <code>autoComplete</code> go to
-                        the input as is, <code>ref</code> points at it. <code>data</code> sets the <code>data-test-id</code> and
+                        <code>id</code>, <code>name</code>, <code>title</code> (hover the field), <code>placeholder</code> and{" "}
+                        <code>className</code>, which adds the tinted background here. <code>required</code> and <code>autoComplete</code>{" "}
+                        go to the input as is, <code>ref</code> points at it. <code>data</code> sets the <code>data-test-id</code> and
                         <code>data-source</code> attributes of the input
                     </p>
                     <MaskInput
@@ -266,7 +292,9 @@ const MaskInputExamples: FC = () => {
                 {/* Events */}
                 <div className="box">
                     <p className="subtitle is-5">Events</p>
-                    <p className="help mb-2"><code>onBlur</code>, <code>onKeyDown</code> and <code>onKeyUp</code>: type in the field and leave it</p>
+                    <p className="help mb-2">
+                        <code>onBlur</code>, <code>onKeyDown</code> and <code>onKeyUp</code>: type in the field and leave it
+                    </p>
                     <MaskInput
                         mask={PHONE_MASK}
                         placeholder="Type something and blur"
@@ -275,7 +303,8 @@ const MaskInputExamples: FC = () => {
                         onKeyUp={() => countEvent("keyUp")}
                     />
                     <p className="help mt-2">
-                        blur: <strong>{events.blur}</strong>, key down: <strong>{events.keyDown}</strong>, key up: <strong>{events.keyUp}</strong>
+                        blur: <strong>{events.blur}</strong>, key down: <strong>{events.keyDown}</strong>, key up:{" "}
+                        <strong>{events.keyUp}</strong>
                     </p>
                 </div>
 
@@ -304,11 +333,9 @@ const MaskInputExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Clearable</p>
                     <p className="help mb-2">
-                        <code>clearable</code> shows the clear button while the field has a value (not in the readonly
-                        and disabled states).
-                        Hover the second button to see its <code>clearTitle</code>.
-                        The button is a real button: it is reached with <kbd>Tab</kbd>, and a click on it keeps
-                        the focus in the field
+                        <code>clearable</code> shows the clear button while the field has a value (not in the readonly and disabled states).
+                        Hover the second button to see its <code>clearTitle</code>. The button is a real button: it is reached with{" "}
+                        <kbd>Tab</kbd>, and a click on it keeps the focus in the field
                     </p>
                     <div className="columns">
                         <div className="column is-6">

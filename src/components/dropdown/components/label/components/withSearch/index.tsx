@@ -13,10 +13,24 @@ import "./style.scss";
 /** Dropdown trigger with a search field instead of the caption */
 const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>(function DropdownLabelWithSearch(props, ref) {
     const {
-        id, listboxId, name, required, disabled, autoFocus, fieldAriaAttributes,
-        caption, className, deselectable,
-        lastSearch, onSearchChange, isListVisible,
-        selectedItem, onFocus, onBlur, onClick, onKeyDown,
+        id,
+        listboxId,
+        name,
+        required,
+        disabled,
+        autoFocus,
+        fieldAriaAttributes,
+        caption,
+        className,
+        deselectable,
+        lastSearch,
+        onSearchChange,
+        isListVisible,
+        selectedItem,
+        onFocus,
+        onBlur,
+        onClick,
+        onKeyDown
     } = props;
 
     const elClassName = getClassName([
@@ -24,13 +38,10 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
         "dropdown-trigger",
         "bbr-dropdown__label",
         isNullOrEmpty(className) ? "" : `${className}--md`, // "success--md" OR "danger--md", check dropdown/component/style.scss
-        "bbr-dropdown__search",
+        "bbr-dropdown__search"
     ]);
 
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => onSearchChange(event.target.value),
-        [onSearchChange]
-    );
+    const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => onSearchChange(event.target.value), [onSearchChange]);
 
     const containerOnClick = useCallback(
         (event: MouseEvent<HTMLElement>) => {
@@ -48,25 +59,12 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
         [isListVisible, onClick]
     );
 
-    const inputClassName = getClassName([
-        "input",
-        deselectable && isNotNullish(selectedItem) ? "px-2" : "pl-0",
-    ]);
+    const inputClassName = getClassName(["input", deselectable && isNotNullish(selectedItem) ? "px-2" : "pl-0"]);
 
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard works with the field inside, the click serves the mouse only
-        <div
-            className={elClassName}
-            onClick={containerOnClick}
-        >
-            {deselectable && isNotNullish(selectedItem)
-                ? (
-                    <Icon
-                        name="plus-lg"
-                        size={ElementSize.Medium}
-                    />
-                )
-                : null}
+        <div className={elClassName} onClick={containerOnClick}>
+            {deselectable && isNotNullish(selectedItem) ? <Icon name="plus-lg" size={ElementSize.Medium} /> : null}
             <input
                 {...fieldAriaAttributes}
 
@@ -91,10 +89,7 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
                 aria-expanded={isListVisible}
                 value={lastSearch || selectedItem?.displayValue || ""}
             />
-            <Icon
-                name="arrow-down"
-                size={ElementSize.Medium}
-            />
+            <Icon name="arrow-down" size={ElementSize.Medium} />
         </div>
     );
 });

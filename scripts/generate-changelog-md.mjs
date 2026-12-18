@@ -18,7 +18,7 @@ const sections = [
     ["add", "Added"],
     ["update", "Updated"],
     ["remove", "Removed"],
-    ["fix", "Fixed"],
+    ["fix", "Fixed"]
 ];
 const sectionTitles = new Map(sections);
 
@@ -33,24 +33,30 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     check(tag === undefined || (typeof tag === "string" && tag.trim() !== ""), `"${component}": the tag is an empty string`);
     check(sectionTitles.has(type), `"${component}": the type "${type}" is not one of ${[...sectionTitles.keys()].join(", ")}`);
     check(typeof description === "string" && description.trim() !== "", `"${component}": the description is empty`);
-    check(
-        !breaking || typeof breakingDescription === "string",
-        `"${component}": a breaking change without "breakingDescription"`
-    );
+    check(!breaking || typeof breakingDescription === "string", `"${component}": a breaking change without "breakingDescription"`);
     check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" is set while "breaking" is false`);
 
     if (breaking) {
         const lines = breakingDescription.split("\n").map((line) => line.trim());
 
-        check(lines[0] !== "" && !/^(BEFORE|AFTER):/.test(lines[0]), `"${component}": "breakingDescription" does not start with the reason`);
-        check(lines.some((line) => line.startsWith("BEFORE:")), `"${component}": "breakingDescription" has no "BEFORE:" line`);
-        check(lines.some((line) => line.startsWith("AFTER:")), `"${component}": "breakingDescription" has no "AFTER:" line`);
+        check(
+            lines[0] !== "" && !/^(BEFORE|AFTER):/.test(lines[0]),
+            `"${component}": "breakingDescription" does not start with the reason`
+        );
+        check(
+            lines.some((line) => line.startsWith("BEFORE:")),
+            `"${component}": "breakingDescription" has no "BEFORE:" line`
+        );
+        check(
+            lines.some((line) => line.startsWith("AFTER:")),
+            `"${component}": "breakingDescription" has no "AFTER:" line`
+        );
     }
 };
 
 const renderItem = ({ component, tag }, lines) => [
     `- **${component}**${tag ? ` *(${tag})*` : ""} — ${lines[0]}`,
-    ...lines.slice(1).map((line) => (line === "" ? "" : `  ${line}`)),
+    ...lines.slice(1).map((line) => (line === "" ? "" : `  ${line}`))
 ];
 
 const renderVersion = ({ version, date, changes }, index) => {
@@ -64,12 +70,17 @@ const renderVersion = ({ version, date, changes }, index) => {
 
     if (breaking.length > 0) {
         lines.push("### BREAKING CHANGES", "");
-        lines.push(`What an application has to change when it updates to v${version}. Each item points at the section with the description of the change.`, "");
+        lines.push(
+            `What an application has to change when it updates to v${version}. Each item points at the section with the description of the change.`,
+            ""
+        );
 
         for (const change of breaking) {
             const [reason, ...examples] = change.breakingDescription.split("\n").map((line) => line.trim());
 
-            lines.push(`- **${change.component}**${change.tag ? ` *(${change.tag})*` : ""} — ${reason} (see «${sectionTitles.get(change.type)}»)`);
+            lines.push(
+                `- **${change.component}**${change.tag ? ` *(${change.tag})*` : ""} — ${reason} (see «${sectionTitles.get(change.type)}»)`
+            );
             lines.push(...examples.map((line) => `  - ${line}`));
         }
 
@@ -108,22 +119,26 @@ for (let index = 1; index < versions.length; index++) {
     const current = numbers(versions[index].version);
     const order = previous.findIndex((part, position) => part !== current[position]);
 
-    check(order !== -1 && previous[order] > current[order], `v${versions[index].version} must not follow v${versions[index - 1].version}: the versions go from the newest`);
+    check(
+        order !== -1 && previous[order] > current[order],
+        `v${versions[index].version} must not follow v${versions[index - 1].version}: the versions go from the newest`
+    );
 
     const { version: name, date } = versions[index];
     const { version: previousName, date: previousDate } = versions[index - 1];
 
-    check(date === undefined || previousDate === undefined || date <= previousDate, `v${name} (${date}) is dated after v${previousName} (${previousDate})`);
+    check(
+        date === undefined || previousDate === undefined || date <= previousDate,
+        `v${name} (${date}) is dated after v${previousName} (${previousDate})`
+    );
 }
 
 const current = existsSync(target) ? readFileSync(target, "utf8") : "";
 const eol = current.includes("\r\n") ? "\r\n" : "\n";
-const markdown = [
-    "# Change log",
-    "All changes will be published here in reverse chronological order",
-    "",
-    ...versions.flatMap(renderVersion),
-].join(eol) + eol;
+const markdown =
+    ["# Change log", "All changes will be published here in reverse chronological order", "", ...versions.flatMap(renderVersion)].join(
+        eol
+    ) + eol;
 
 if (markdown !== current) {
     writeFileSync(target, markdown);
@@ -131,4 +146,6 @@ if (markdown !== current) {
 
 const breaking = changes.filter((change) => change.breaking).length;
 
-console.log(`${versions.length} versions, ${changes.length} changes (${breaking} breaking): changelog.md ${markdown === current ? "is up to date" : "updated"}`);
+console.log(
+    `${versions.length} versions, ${changes.length} changes (${breaking} breaking): changelog.md ${markdown === current ? "is up to date" : "updated"}`
+);

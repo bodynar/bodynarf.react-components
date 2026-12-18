@@ -7,6 +7,8 @@ import { ColorPickerProps } from "..";
 import ColorPickerField from "../components/field";
 
 /** Color picker component. `ref` points at the `<input type="color">` element */
-const ColorPicker = createFieldRouter<ColorPickerProps, HTMLInputElement>(ColorPickerField, "ColorPicker", { wrapperClassName: "bbr-color-picker" });
+const ColorPicker = createFieldRouter<ColorPickerProps, HTMLInputElement>(ColorPickerField, "ColorPicker", {
+    wrapperClassName: "bbr-color-picker"
+});
 
 export default ColorPicker;

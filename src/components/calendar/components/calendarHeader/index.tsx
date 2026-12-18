@@ -85,15 +85,12 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
     isPrevDisabled,
     isNextDisabled,
     prevLabel = "Previous",
-    nextLabel = "Next",
+    nextLabel = "Next"
 }) => {
     const year = displayDate.getFullYear();
     const month = displayDate.getMonth();
 
-    const monthName = useMemo(
-        () => getMonthNames(locale, "long")[month],
-        [locale, month]
-    );
+    const monthName = useMemo(() => getMonthNames(locale, "long")[month], [locale, month]);
 
     return (
         <div className="bbr-calendar__header">
@@ -107,9 +104,7 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
                 <Icon name="chevron-left" />
             </button>
 
-            {view === "year-picker" && (
-                <CalendarTitleYearRange yearRangeStart={yearRangeStart} />
-            )}
+            {view === "year-picker" && <CalendarTitleYearRange yearRangeStart={yearRangeStart} />}
 
             {view === "month-picker" && (
                 <CalendarTitleYear
@@ -158,12 +153,8 @@ type YearRangeTitleProps = {
 };
 
 /** Title showing a year range, e.g. "2024 – 2035". Used in year-picker view */
-const CalendarTitleYearRange: FC<YearRangeTitleProps> = ({
-    yearRangeStart
-}) => (
-    <span className="bbr-calendar__title">
-        {`${yearRangeStart} \u2013 ${yearRangeStart + 11}`}
-    </span>
+const CalendarTitleYearRange: FC<YearRangeTitleProps> = ({ yearRangeStart }) => (
+    <span className="bbr-calendar__title">{`${yearRangeStart} \u2013 ${yearRangeStart + 11}`}</span>
 );
 
 /** Props for the single-year title (month-picker view) */
@@ -188,9 +179,7 @@ type YearTitleProps = {
  * Title showing a single year, a button that opens the year picker.
  * The caption gives way to the year range while the picker is open, so it is never shown expanded
  */
-const CalendarTitleYear: FC<YearTitleProps> = ({
-    year, pickerId, captionRef, onYearClick, disabled,
-}) => (
+const CalendarTitleYear: FC<YearTitleProps> = ({ year, pickerId, captionRef, onYearClick, disabled }) => (
     <button
         type="button"
         ref={captionRef}
@@ -234,7 +223,14 @@ type MonthYearTitleProps = {
 
 /** Title showing month and year, each part a button that opens its picker. Used in day-grid view */
 const CalendarTitleMonthYear: FC<MonthYearTitleProps> = ({
-    monthName, year, monthPickerId, yearPickerId, monthCaptionRef, onMonthClick, onYearClick, disabled,
+    monthName,
+    year,
+    monthPickerId,
+    yearPickerId,
+    monthCaptionRef,
+    onMonthClick,
+    onYearClick,
+    disabled
 }) => (
     <span className="bbr-calendar__title">
         <button

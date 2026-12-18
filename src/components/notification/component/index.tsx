@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { FC, useContext } from "react";
 
 import { getClassName } from "@bodynarf/utils";
@@ -19,47 +18,37 @@ import NotificationEntry from "../components/entry";
 // eslint-disable-next-line custom/functional-component-definition
 const NotificationContainer: FC<NotificationContainerProps> & {
     Provider: typeof NotificationProvider;
-} = ({
-    position = ElementPosition.Right,
-    maxVisible = 5,
-}) => {
-        const ctx = useContext(NotificationContext);
+} = ({ position = ElementPosition.Right, maxVisible = 5 }) => {
+    const ctx = useContext(NotificationContext);
 
-        if (ctx === null) {
-            return null;
-        }
+    if (ctx === null) {
+        return null;
+    }
 
-        const visibleItems = ctx.items.slice(0, maxVisible);
+    const visibleItems = ctx.items.slice(0, maxVisible);
 
-        const containerClassName = getClassName([
-            "bbr-notification-container",
-            position === ElementPosition.Right
-                ? "bbr-notification-container--right"
-                : "bbr-notification-container--left",
-        ]);
+    const containerClassName = getClassName([
+        "bbr-notification-container",
+        position === ElementPosition.Right ? "bbr-notification-container--right" : "bbr-notification-container--left"
+    ]);
 
-        const handleClose = ctx.remove;
+    const handleClose = ctx.remove;
 
-        // The container is the single live region of the stack: it is mounted before any entry appears,
-        // and nested live regions (a `role="status"` per entry) are announced twice by some screen readers
-        return (
-            <div
-                aria-live="polite"
-                className={containerClassName}
-            >
-                {visibleItems.map(item => (
-                    <NotificationEntry
+    // The container is the single live region of the stack: it is mounted before any entry appears,
+    // and nested live regions (a `role="status"` per entry) are announced twice by some screen readers
+    return (
+        <div aria-live="polite" className={containerClassName}>
+            {visibleItems.map((item) => (
+                <NotificationEntry
+                    key={item.id}
 
-                        key={item.id}
-
-                        item={item}
-                        onClose={handleClose}
-
-                    />
-                ))}
-            </div>
-        );
-    };
+                    item={item}
+                    onClose={handleClose}
+                />
+            ))}
+        </div>
+    );
+};
 
 NotificationContainer.Provider = NotificationProvider;
 

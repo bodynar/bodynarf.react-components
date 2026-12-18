@@ -9,12 +9,7 @@ import { SidePanelTitleProps } from "../..";
 import { useSidePanelContext } from "../../component/context";
 
 /** SidePanel header with optional close button */
-const SidePanelTitle: FC<SidePanelTitleProps> = ({
-    children,
-    showCloseButton = true,
-    closeLabel,
-    className, title, data,
-}) => {
+const SidePanelTitle: FC<SidePanelTitleProps> = ({ children, showCloseButton = true, closeLabel, className, title, data }) => {
     const { closeLabel: panelCloseLabel, onClose, registerTitle, titleId } = useSidePanelContext();
 
     // The panel names itself by the title while the title is rendered
@@ -24,10 +19,7 @@ const SidePanelTitle: FC<SidePanelTitleProps> = ({
         return () => registerTitle(false);
     }, [registerTitle]);
 
-    const elClassName = getClassName([
-        "bbr-side-panel__title",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-side-panel__title", className]);
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -38,10 +30,7 @@ const SidePanelTitle: FC<SidePanelTitleProps> = ({
             title={title}
             className={elClassName}
         >
-            <span
-                id={titleId}
-                className="bbr-side-panel__title-text"
-            >
+            <span id={titleId} className="bbr-side-panel__title-text">
                 {children}
             </span>
             {!!showCloseButton && (

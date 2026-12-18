@@ -14,9 +14,11 @@ export const isFocusableElement = (element: ReactElement): boolean => {
 
     const props = element.props as Record<string, unknown>;
 
-    return focusableTags.includes(element.type)
-        || (element.type === "a" && isNotNullish(props.href))
-        || (isNotNullish(props.tabIndex) && props.tabIndex !== -1);
+    return (
+        focusableTags.includes(element.type) ||
+        (element.type === "a" && isNotNullish(props.href)) ||
+        (isNotNullish(props.tabIndex) && props.tabIndex !== -1)
+    );
 };
 
 /** Puts the focus on the element of the trigger that takes it: the one inside or the trigger itself */

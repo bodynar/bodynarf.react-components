@@ -19,10 +19,7 @@ import { ActionFn, isUndefined } from "@bodynarf/utils";
  * />
  * ```
  */
-export const useDebounceHandler = (
-    handler: () => Promise<void>,
-    debounceTime: number
-): [boolean, ActionFn, unknown] => {
+export const useDebounceHandler = (handler: () => Promise<void>, debounceTime: number): [boolean, ActionFn, unknown] => {
     const [state, setState] = useState<{ ready: boolean; error: unknown }>({ ready: true, error: undefined });
     const isRunningRef = useRef(false);
 
@@ -44,7 +41,7 @@ export const useDebounceHandler = (
             }
 
             if (isUndefined(error)) {
-                await new Promise<void>(resolve => setTimeout(resolve, debounceTime));
+                await new Promise<void>((resolve) => setTimeout(resolve, debounceTime));
             }
 
             isRunningRef.current = false;

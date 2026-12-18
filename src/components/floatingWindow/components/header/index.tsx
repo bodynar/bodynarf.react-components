@@ -12,7 +12,9 @@ import { FloatingWindowContext } from "../../component/context";
 const FloatingWindowHeader: FC<FloatingWindowHeaderProps> = ({
     children,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const registerSlot = useContext(FloatingWindowContext)?.registerSlot;
 
@@ -23,10 +25,7 @@ const FloatingWindowHeader: FC<FloatingWindowHeaderProps> = ({
         return () => registerSlot?.("header", false);
     }, [registerSlot]);
 
-    const elClassName = getClassName([
-        "bbr-floating-window__header",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-floating-window__header", className]);
 
     const dataAttributes = mapDataAttributes(data);
 

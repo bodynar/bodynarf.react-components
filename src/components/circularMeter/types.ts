@@ -13,11 +13,9 @@ export type CircularMeterSection = {
 };
 
 /** Circular progress meter props. */
-export type CircularMeterProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type CircularMeterProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /**
          * Current value. Inside the `(min, max)` range the arc is drawn for the exact value. Outside the range
          * the arc is cut at its edge — empty at or below `min`, full at or above `max` — while the text in the

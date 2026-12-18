@@ -29,9 +29,12 @@ export type UseComponentOutsideClickParams = {
  * A click without a pointer (Enter or Space on a focused element) is caught by the `click` event
  * @param params Selector, flags and the handler
  */
-export const useComponentOutsideClick = (
-    { selector, enabled, listening = false, onOutsideClick }: UseComponentOutsideClickParams
-): void => {
+export const useComponentOutsideClick = ({
+    selector,
+    enabled,
+    listening = false,
+    onOutsideClick
+}: UseComponentOutsideClickParams): void => {
     const paramsRef = useRef({ selector, enabled, onOutsideClick });
 
     useEffect(() => {
@@ -69,20 +72,15 @@ export const useComponentOutsideClick = (
                 return;
             }
 
-            const relatedComponent: Element | null =
-                target.closest(selector);
+            const relatedComponent: Element | null = target.closest(selector);
 
             if (isNull(relatedComponent)) {
                 onOutsideClick();
             }
         };
 
-        outsideClickEvents.forEach(event =>
-            document.addEventListener(event, onDocumentPress, true)
-        );
+        outsideClickEvents.forEach((event) => document.addEventListener(event, onDocumentPress, true));
 
-        return (): void => outsideClickEvents.forEach(event =>
-            document.removeEventListener(event, onDocumentPress, true)
-        );
+        return (): void => outsideClickEvents.forEach((event) => document.removeEventListener(event, onDocumentPress, true));
     }, [listening]);
 };

@@ -13,20 +13,20 @@ const Stack: FC<StackProps> = ({
     children,
 
     reverse = false,
-    align, gap, justify,
+    align,
+    gap,
+    justify,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-stack",
-        reverse ? "bbr-stack--reverse" : "",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-stack", reverse ? "bbr-stack--reverse" : "", className]);
 
     const elStyle = {
         "--bbr-stack-align": align,
         "--bbr-stack-justify": justify,
-        "--bbr-stack-gap": getSizeValue(gap),
+        "--bbr-stack-gap": getSizeValue(gap)
     } as CSSProperties;
 
     return (

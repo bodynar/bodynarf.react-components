@@ -19,18 +19,20 @@ const Card: FC<CardProps> = ({
     defaultExpanded = false,
     onExpandedChange = emptyFn,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const headerId = useStableId();
     const [bodyIds, setBodyIds] = useState<string[]>([]);
     const [isExpandedInner, setIsExpandedInner] = useState(defaultExpanded);
 
     const registerBody = useCallback((id: string) => {
-        setBodyIds(ids => ids.includes(id) ? ids : [...ids, id]);
+        setBodyIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
     }, []);
 
     const unregisterBody = useCallback((id: string) => {
-        setBodyIds(ids => ids.filter(bodyId => bodyId !== id));
+        setBodyIds((ids) => ids.filter((bodyId) => bodyId !== id));
     }, []);
 
     const toggle = useCallback(() => {
@@ -44,33 +46,24 @@ const Card: FC<CardProps> = ({
     }, [expanded, isExpandedInner, onExpandedChange]);
 
     // The API context is stable for the life of the card: the body registers itself in it once
-    const api = useMemo(
-        () => ({ headerId, registerBody, unregisterBody }),
-        [headerId, registerBody, unregisterBody]
-    );
+    const api = useMemo(() => ({ headerId, registerBody, unregisterBody }), [headerId, registerBody, unregisterBody]);
 
     const state = useMemo(
         () => ({ expanded: isNullish(expanded) ? isExpandedInner : expanded, bodyIds, toggle }),
         [expanded, isExpandedInner, bodyIds, toggle]
     );
 
-    const elClassName = getClassName([
-        "bbr-card",
-        "card",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-card", "card", className]);
 
     const dataAttributes = mapDataAttributes(data);
 
-    const content = collapsible
-        ? (
-            <CardCollapseApiContext.Provider value={api}>
-                <CardCollapseStateContext.Provider value={state}>
-                    {children}
-                </CardCollapseStateContext.Provider>
-            </CardCollapseApiContext.Provider>
-        )
-        : children;
+    const content = collapsible ? (
+        <CardCollapseApiContext.Provider value={api}>
+            <CardCollapseStateContext.Provider value={state}>{children}</CardCollapseStateContext.Provider>
+        </CardCollapseApiContext.Provider>
+    ) : (
+        children
+    );
 
     return (
         <div

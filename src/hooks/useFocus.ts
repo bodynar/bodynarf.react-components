@@ -39,10 +39,13 @@ export const useFocus = <T extends HTMLElement = HTMLElement>(): [RefCallback<T>
         };
     }, []);
 
-    useEffect(() => () => {
-        unsubscribeRef.current?.();
-        unsubscribeRef.current = null;
-    }, []);
+    useEffect(
+        () => () => {
+            unsubscribeRef.current?.();
+            unsubscribeRef.current = null;
+        },
+        []
+    );
 
     return [ref, focused];
 };

@@ -4,22 +4,22 @@ import ToggleButtonGroup, { ToggleButtonGroupItem } from "@bodynarf/react.compon
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
 
 const ALIGNMENT_ITEMS: ToggleButtonGroupItem[] = [
-    { value: "left",    caption: "Left",    icon: { name: "text-left" } },
-    { value: "center",  caption: "Center",  icon: { name: "text-center" } },
-    { value: "right",   caption: "Right",   icon: { name: "text-right" } },
-    { value: "justify", caption: "Justify", icon: { name: "justify" }, disabled: true, title: "Justify is disabled" },
+    { value: "left", caption: "Left", icon: { name: "text-left" } },
+    { value: "center", caption: "Center", icon: { name: "text-center" } },
+    { value: "right", caption: "Right", icon: { name: "text-right" } },
+    { value: "justify", caption: "Justify", icon: { name: "justify" }, disabled: true, title: "Justify is disabled" }
 ];
 
 const FORMAT_ITEMS: ToggleButtonGroupItem[] = [
-    { value: "bold",      icon: { name: "type-bold" },      title: "Bold" },
-    { value: "italic",    icon: { name: "type-italic" },    title: "Italic" },
-    { value: "underline", icon: { name: "type-underline" }, title: "Underline" },
+    { value: "bold", icon: { name: "type-bold" }, title: "Bold" },
+    { value: "italic", icon: { name: "type-italic" }, title: "Italic" },
+    { value: "underline", icon: { name: "type-underline" }, title: "Underline" }
 ];
 
 const VIEW_ITEMS: ToggleButtonGroupItem[] = [
     { value: "list", caption: "List", icon: { name: "list-ul" } },
     { value: "grid", caption: "Grid", icon: { name: "grid" } },
-    { value: "table", caption: "Table", icon: { name: "table" } },
+    { value: "table", caption: "Table", icon: { name: "table" } }
 ];
 
 const ToggleButtonGroupExamples: FC = () => {
@@ -37,7 +37,7 @@ const ToggleButtonGroupExamples: FC = () => {
     };
 
     const onDeselectableViewChange = (value: string | string[]): void => {
-        setDeselectableView(Array.isArray(value) ? value[0] ?? "" : value);
+        setDeselectableView(Array.isArray(value) ? (value[0] ?? "") : value);
     };
 
     return (
@@ -60,7 +60,7 @@ const ToggleButtonGroupExamples: FC = () => {
                         items={ALIGNMENT_ITEMS}
                         defaultValue="center"
 
-                        onChange={value => console.log("alignment:", value)}
+                        onChange={(value) => console.log("alignment:", value)}
                     />
                     <p className="help mt-2">
                         Clicking an active button does not deselect it (until <code>deselectable</code> is set);
@@ -80,8 +80,8 @@ const ToggleButtonGroupExamples: FC = () => {
                         deselectable
                     />
                     <p className="help mt-2">
-                        Works only in <code>mode="single"</code>: a repeated click on the active button deselects it
-                        and <code>onChange</code> receives an empty string, like an empty array in the multiple mode.
+                        Works only in <code>mode="single"</code>: a repeated click on the active button deselects it and{" "}
+                        <code>onChange</code> receives an empty string, like an empty array in the multiple mode.
                     </p>
 
                     <div className="mt-4">
@@ -98,8 +98,8 @@ const ToggleButtonGroupExamples: FC = () => {
                         />
                     </div>
                     <p className="help mt-2">
-                        Controlled: an empty <code>value</code> means that nothing is selected.
-                        Selected view: <code>{deselectableView === "" ? "none" : deselectableView}</code>
+                        Controlled: an empty <code>value</code> means that nothing is selected. Selected view:{" "}
+                        <code>{deselectableView === "" ? "none" : deselectableView}</code>
                     </p>
                 </div>
 
@@ -108,9 +108,9 @@ const ToggleButtonGroupExamples: FC = () => {
                     <p className="subtitle is-5">Keyboard navigation</p>
                     <p className="help">
                         The group is a single stop in the Tab order. Focus a group and use the arrow keys,
-                        <code>Home</code> and <code>End</code>: disabled buttons are skipped.
-                        In <code>mode="single"</code> the button the focus has moved to gets selected,
-                        in <code>mode="multiple"</code> only the focus moves — press Space or Enter to toggle.
+                        <code>Home</code> and <code>End</code>: disabled buttons are skipped. In <code>mode="single"</code> the button the
+                        focus has moved to gets selected, in <code>mode="multiple"</code> only the focus moves — press Space or Enter to
+                        toggle.
                     </p>
 
                     <ToggleButtonGroup
@@ -119,7 +119,9 @@ const ToggleButtonGroupExamples: FC = () => {
                         items={ALIGNMENT_ITEMS}
                         defaultValue="left"
                     />
-                    <p className="help mt-2"><code>Left</code> / <code>Right</code> in a horizontal group; <code>Justify</code> is disabled and is skipped.</p>
+                    <p className="help mt-2">
+                        <code>Left</code> / <code>Right</code> in a horizontal group; <code>Justify</code> is disabled and is skipped.
+                    </p>
 
                     <div className="mt-4">
                         <ToggleButtonGroup
@@ -131,7 +133,9 @@ const ToggleButtonGroupExamples: FC = () => {
                             vertical
                         />
                     </div>
-                    <p className="help mt-2"><code>Up</code> / <code>Down</code> in a vertical group.</p>
+                    <p className="help mt-2">
+                        <code>Up</code> / <code>Down</code> in a vertical group.
+                    </p>
                 </div>
 
                 {/* Disabled */}
@@ -140,12 +144,8 @@ const ToggleButtonGroupExamples: FC = () => {
 
                     <div className="field">
                         <label className="checkbox">
-                            <input
-                                type="checkbox"
-                                checked={groupDisabled}
-                                onChange={e => setGroupDisabled(e.target.checked)}
-                            />
-                            {" "}Disabled (<code>disabled</code>)
+                            <input type="checkbox" checked={groupDisabled} onChange={(e) => setGroupDisabled(e.target.checked)} /> Disabled
+                            (<code>disabled</code>)
                         </label>
                     </div>
 
@@ -158,8 +158,8 @@ const ToggleButtonGroupExamples: FC = () => {
                         disabled={groupDisabled}
                     />
                     <p className="help mt-2">
-                        With <code>disabled</code> every button is disabled and the group is left out of the Tab order;
-                        the selection is kept.
+                        With <code>disabled</code> every button is disabled and the group is left out of the Tab order; the selection is
+                        kept.
                     </p>
                 </div>
 
@@ -173,9 +173,11 @@ const ToggleButtonGroupExamples: FC = () => {
                         defaultValue={["italic"]}
 
                         style={ButtonStyle.Link}
-                        onChange={value => console.log("formats:", value)}
+                        onChange={(value) => console.log("formats:", value)}
                     />
-                    <p className="help mt-2">Every button toggles independently; <code>onChange</code> receives an array of strings.</p>
+                    <p className="help mt-2">
+                        Every button toggles independently; <code>onChange</code> receives an array of strings.
+                    </p>
                 </div>
 
                 {/* Vertical */}
@@ -207,7 +209,9 @@ const ToggleButtonGroupExamples: FC = () => {
 
                         style={ButtonStyle.Info}
                     />
-                    <p className="help mt-2">Selected view: <code>{view}</code></p>
+                    <p className="help mt-2">
+                        Selected view: <code>{view}</code>
+                    </p>
 
                     <div className="mt-4">
                         <ToggleButtonGroup
@@ -220,7 +224,9 @@ const ToggleButtonGroupExamples: FC = () => {
                             style={ButtonStyle.Warning}
                         />
                     </div>
-                    <p className="help mt-2">Selected formats: <code>{formats.length > 0 ? formats.join(", ") : "none"}</code></p>
+                    <p className="help mt-2">
+                        Selected formats: <code>{formats.length > 0 ? formats.join(", ") : "none"}</code>
+                    </p>
                 </div>
             </div>
         </section>

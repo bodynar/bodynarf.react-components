@@ -28,54 +28,62 @@ const TagGroup: FC<TagGroupProps> = ({
     onChange,
     tagConfig,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [inputValue, setInputValue] = useState("");
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const addTag = useCallback((raw: string) => {
-        const trimmed = raw.trim().replace(/,$/, "");
+    const addTag = useCallback(
+        (raw: string) => {
+            const trimmed = raw.trim().replace(/,$/, "");
 
-        if (!isNotNullOrEmpty(trimmed)) {
-            return;
-        }
+            if (!isNotNullOrEmpty(trimmed)) {
+                return;
+            }
 
-        if (value.includes(trimmed)) {
-            return;
-        }
+            if (value.includes(trimmed)) {
+                return;
+            }
 
-        if (maxTags !== undefined && value.length >= maxTags) {
-            return;
-        }
+            if (maxTags !== undefined && value.length >= maxTags) {
+                return;
+            }
 
-        onChange([...value, trimmed]);
-        setInputValue("");
-    }, [value, maxTags, onChange]);
+            onChange([...value, trimmed]);
+            setInputValue("");
+        },
+        [value, maxTags, onChange]
+    );
 
-    const removeTag = useCallback((tag: string) => {
-        if (!removable || disabled) { return; }
-        onChange(value.filter(t => t !== tag));
-    }, [value, removable, disabled, onChange]);
+    const removeTag = useCallback(
+        (tag: string) => {
+            if (!removable || disabled) {
+                return;
+            }
+            onChange(value.filter((t) => t !== tag));
+        },
+        [value, removable, disabled, onChange]
+    );
 
-    const handleKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
-        if (confirmKeys.includes(e.key)) {
-            e.preventDefault();
-            addTag(inputValue);
-        } else if (e.key === "Backspace" && inputValue === "" && value.length > 0) {
-            removeTag(value[value.length - 1]);
-        }
-    }, [confirmKeys, inputValue, value, addTag, removeTag]);
+    const handleKeyDown = useCallback(
+        (e: KeyboardEvent<HTMLInputElement>) => {
+            if (confirmKeys.includes(e.key)) {
+                e.preventDefault();
+                addTag(inputValue);
+            } else if (e.key === "Backspace" && inputValue === "" && value.length > 0) {
+                removeTag(value[value.length - 1]);
+            }
+        },
+        [confirmKeys, inputValue, value, addTag, removeTag]
+    );
 
     const canAdd = addable && !disabled && (maxTags === undefined || value.length < maxTags);
 
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-tag-group",
-        "field",
-        disabled ? "bbr-tag-group--disabled" : "",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-tag-group", "field", disabled ? "bbr-tag-group--disabled" : "", className]);
 
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the click only moves the focus to the field inside, which is reached by Tab
@@ -86,7 +94,7 @@ const TagGroup: FC<TagGroupProps> = ({
             className={elClassName}
             onClick={() => inputRef.current?.focus()}
         >
-            {value.map(tag => (
+            {value.map((tag) => (
                 <div
                     key={tag}
 
@@ -113,7 +121,7 @@ const TagGroup: FC<TagGroupProps> = ({
                         onKeyDown={handleKeyDown}
                         className="bbr-tag-group__input"
                         onBlur={() => addTag(inputValue)}
-                        onChange={e => setInputValue(e.target.value)}
+                        onChange={(e) => setInputValue(e.target.value)}
                         placeholder={value.length === 0 ? placeholder : ""}
                     />
                 </div>

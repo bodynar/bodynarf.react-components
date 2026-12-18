@@ -3,7 +3,16 @@ import { ChangeEvent, forwardRef, useCallback, useState } from "react";
 import { emptyFn, getClassName, isNotNullish, Optional } from "@bodynarf/utils";
 
 import { ElementSize, ElementPosition } from "@bbr/types";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, isFileAccepted, mapDataAttributes, tokenizeFileAccept, warnInDevelopment } from "@bbr/utils";
+import {
+    getFieldAriaAttributes,
+    getFieldHintId,
+    getSizeClassName,
+    getStyleClassName,
+    isFileAccepted,
+    mapDataAttributes,
+    tokenizeFileAccept,
+    warnInDevelopment
+} from "@bbr/utils";
 import { useElementRef, useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
@@ -27,17 +36,24 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         placeholder,
         name,
         disabled = false,
-        size = ElementSize.Normal, style,
-        displayFileName = true, boxed = false,
+        size = ElementSize.Normal,
+        style,
+        displayFileName = true,
+        boxed = false,
         alignment = ElementPosition.Left,
         clearSelectionTitle = "Remove file selection",
         accept,
-        id, required, autoFocus, onFocus,
+        id,
+        required,
+        autoFocus,
+        onFocus,
 
         validationState,
 
-        className, title, data,
-        hint,
+        className,
+        title,
+        data,
+        hint
     } = props;
 
     const [selectedFileName, setSelectedFileName] = useState<Optional<string>>(undefined);
@@ -67,17 +83,14 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         [onValueChange, accept]
     );
 
-    const onClearClick = useCallback(
-        (): void => {
-            if (isNotNullish(inputRef.current)) {
-                inputRef.current.value = "";
-            }
+    const onClearClick = useCallback((): void => {
+        if (isNotNullish(inputRef.current)) {
+            inputRef.current.value = "";
+        }
 
-            onValueChange(undefined);
-            setSelectedFileName(undefined);
-        },
-        [onValueChange, inputRef]
-    );
+        onValueChange(undefined);
+        setSelectedFileName(undefined);
+    }, [onValueChange, inputRef]);
 
     if (boxed && alignment === ElementPosition.Right) {
         warnInDevelopment("[FileUpload] Boxed style cannot be used with the Right alignment");
@@ -98,7 +111,7 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         getStyleClassName(style, validationState),
         getSizeClassName(size),
         disabled ? "is-disabled" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -107,8 +120,8 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
     const hasSelectedFile = isNotNullish(selectedFileName);
     const shouldDisplayFileName = displayFileName && hasSelectedFile;
 
-    const clearButton = hasSelectedFile && !disabled
-        ? (
+    const clearButton =
+        hasSelectedFile && !disabled ? (
             <button
                 type="button"
                 onClick={onClearClick}
@@ -116,13 +129,9 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
                 title={clearSelectionTitle}
                 aria-label={clearSelectionTitle}
             >
-                <Icon
-                    name="x-lg"
-                    size={size}
-                />
+                <Icon name="x-lg" size={size} />
             </button>
-        )
-        : null;
+        ) : null;
 
     return (
         <>
@@ -148,33 +157,19 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
                     />
                     <span className="file-cta">
                         <span className="file-icon">
-                            <Icon
-                                size={size}
-                                name="upload"
-                            />
+                            <Icon size={size} name="upload" />
                         </span>
-                        <span className="file-label">
-                            {placeholder}
-                        </span>
+                        <span className="file-label">{placeholder}</span>
                     </span>
-                    {shouldDisplayFileName
-                        ? (
-                            <span
-                                className="file-name"
-                                title={selectedFileName}
-                            >
-                                {selectedFileName}
-                            </span>
-                        )
-                        : null}
+                    {shouldDisplayFileName ? (
+                        <span className="file-name" title={selectedFileName}>
+                            {selectedFileName}
+                        </span>
+                    ) : null}
                 </label>
                 {alignment === ElementPosition.Left ? clearButton : null}
             </div>
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );
 });

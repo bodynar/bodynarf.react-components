@@ -21,10 +21,8 @@ export interface BreadCrumb {
 export type BreadCrumbElementGenerator = (bc: BreadCrumb, isCurrent: boolean) => ReactNode;
 
 /** Breadcrumbs component props type */
-export type BreadcrumbsProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type BreadcrumbsProps = BaseElementProps &
+    SizableElement & {
         /**
          * Breadcrumbs items.
          * Without `items`, with an empty array or with a single item the component renders nothing
@@ -52,6 +50,6 @@ export type BreadcrumbsProps =
          *     {breadCrumb.caption}
          *  </a>
          * }
-        */
+         */
         elementGenerator?: BreadCrumbElementGenerator;
     };

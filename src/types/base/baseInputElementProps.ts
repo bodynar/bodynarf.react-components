@@ -8,14 +8,12 @@ import { SizableElement } from "./sizableElement";
 import { StylableElement } from "./stylableElement";
 
 /** Base properties for input components */
-export type BaseInputElementProps<TValue> =
-    & BaseElementProps
-    & Partial<LabeledElement>
-    & RoundedElement
-    & DisableableElement
-    & SizableElement
-    & StylableElement
-    & {
+export type BaseInputElementProps<TValue> = BaseElementProps &
+    Partial<LabeledElement> &
+    RoundedElement &
+    DisableableElement &
+    SizableElement &
+    StylableElement & {
         /**
          * Unique identifier of the field element: ties the label, the hint and the validation
          * message to it.
@@ -87,6 +85,4 @@ export type BaseNotNullableInputElementProps<TValue> = BaseInputElementProps<TVa
 };
 
 /** Base type for component props type with defined label */
-export type BaseInputWithLabel<TElement extends BaseInputElementProps<unknown>> =
-    & Omit<TElement, "label">
-    & LabeledElement;
+export type BaseInputWithLabel<TElement extends BaseInputElementProps<unknown>> = Omit<TElement, "label"> & LabeledElement;

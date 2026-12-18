@@ -35,27 +35,28 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
     excludeDragHandleSelector,
     onClose,
 
-    className, data,
+    className,
+    data
 }) => {
-    const {
-        ref, position, isDragging,
-        onPointerDown, onPointerMove, onPointerUp, onPointerCancel,
-    } = useDraggableWindow({
+    const { ref, position, isDragging, onPointerDown, onPointerMove, onPointerUp, onPointerCancel } = useDraggableWindow({
         axis,
         enabled,
         initialPosition,
         constrainOffset,
         constrainToViewport,
         dragHandleSelector,
-        excludeDragHandleSelector,
+        excludeDragHandleSelector
     });
 
     // The key reaches the handler only while the window is the top overlay
-    const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            onClose?.();
-        }
-    }, [onClose]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                onClose?.();
+            }
+        },
+        [onClose]
+    );
 
     // Without the handler the window takes no keys: they stay with the overlays below it
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
@@ -63,7 +64,7 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
         returnFocus: true,
         zIndex: index,
         onKeyDown: isNotNullish(onClose) ? handleKeyDown : undefined,
-        handledKeys,
+        handledKeys
     });
 
     const elementRef = useMergeRefs([ref, overlayRef]);
@@ -71,34 +72,31 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
     const [slots, setSlots] = useState<Record<FloatingWindowSlot, boolean>>({ body: false, header: false });
 
     const registerSlot = useCallback((slot: FloatingWindowSlot, isRegistered: boolean) => {
-        setSlots(previous => previous[slot] === isRegistered ? previous : { ...previous, [slot]: isRegistered });
+        setSlots((previous) => (previous[slot] === isRegistered ? previous : { ...previous, [slot]: isRegistered }));
     }, []);
 
-    const contextValue = useMemo(
-        () => ({ closeLabel, onClose, registerSlot }),
-        [closeLabel, onClose, registerSlot],
-    );
+    const contextValue = useMemo(() => ({ closeLabel, onClose, registerSlot }), [closeLabel, onClose, registerSlot]);
 
     const elClassName = getClassName([
         "bbr-floating-window",
         "card",
         enabled && isNullish(dragHandleSelector) ? "is-draggable" : "",
         isDragging ? "is-dragging" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
 
     const elStyle = {
         ...position,
-        "--bbr-floating-window-width": getSizeValue(width, "px"),
+        "--bbr-floating-window-width": getSizeValue(width, "px")
     } as CSSProperties;
 
     let header: ReactNode = undefined;
     let hasBody = false;
     const content: Array<ReactNode> = [];
 
-    Children.forEach(children, child => {
+    Children.forEach(children, (child) => {
         if (isValidElement(child) && child.type === FloatingWindowHeader) {
             header = child;
             return;
@@ -129,31 +127,23 @@ const FloatingWindow: FC<FloatingWindowProps> = ({
                 onPointerMove={onPointerMove}
                 onPointerCancel={onPointerCancel}
             >
-                {hasHeader
-                    ? header
-                    : (
-                        <Card.Header className="bbr-floating-window__header is-unselectable">
-                            <p className="card-header-title">
-                                {title}
-                            </p>
+                {hasHeader ? (
+                    header
+                ) : (
+                    <Card.Header className="bbr-floating-window__header is-unselectable">
+                        <p className="card-header-title">{title}</p>
 
-                            {isNotNullish(onClose)
-                                ? <span className="card-header-icon">
-                                    <FloatingWindowClose />
-                                  </span>
-                                : null}
-                        </Card.Header>
-                    )}
+                        {isNotNullish(onClose) ? (
+                            <span className="card-header-icon">
+                                <FloatingWindowClose />
+                            </span>
+                        ) : null}
+                    </Card.Header>
+                )}
 
-                {hasBody || content.length === 0
-                    ? content
-                    : (
-                        <Card.Body>
-                            {content}
-                        </Card.Body>
-                    )}
+                {hasBody || content.length === 0 ? content : <Card.Body>{content}</Card.Body>}
             </div>
-        </FloatingWindowContext.Provider>,
+        </FloatingWindowContext.Provider>
     );
 };
 

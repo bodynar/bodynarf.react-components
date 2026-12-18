@@ -12,19 +12,13 @@ import { useModalWrapperContext } from "../../component/context";
 export const modalBodyClassName = "modal-card-body bbr-modal__body";
 
 /** ModalWrapper scrollable body section */
-const ModalWrapperBody: FC<ModalWrapperBodyProps> = ({
-    children,
-    className, title, data,
-}) => {
+const ModalWrapperBody: FC<ModalWrapperBodyProps> = ({ children, className, title, data }) => {
     const context = useModalWrapperContext();
 
     // A body nested deeper than the direct children is recognized by this call
     useIsomorphicLayoutEffect(() => context?.registerSlot("body"), [context]);
 
-    const elClassName = getClassName([
-        modalBodyClassName,
-        className,
-    ]);
+    const elClassName = getClassName([modalBodyClassName, className]);
 
     const dataAttributes = mapDataAttributes(data);
 

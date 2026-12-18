@@ -1,16 +1,34 @@
-/* eslint-disable react/prop-types */
 import {
-    Children, CSSProperties, FC, FocusEvent as ReactFocusEvent, MouseEvent as ReactMouseEvent, ReactNode,
-    isValidElement, useCallback, useEffect, useMemo, useRef, useState,
+    Children,
+    CSSProperties,
+    FC,
+    FocusEvent as ReactFocusEvent,
+    MouseEvent as ReactMouseEvent,
+    ReactNode,
+    isValidElement,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
 } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 import {
-    getTabbableElements, isTabLeaving, moveFocusByTabFrom, useAnchoredPosition, useComponentOutsideClick,
-    useDelayedVisibility, useElementRef, useHoverFocus, useIsomorphicLayoutEffect, useMergeRefs, useOverlay,
-    useStableId,
+    getTabbableElements,
+    isTabLeaving,
+    moveFocusByTabFrom,
+    useAnchoredPosition,
+    useComponentOutsideClick,
+    useDelayedVisibility,
+    useElementRef,
+    useHoverFocus,
+    useIsomorphicLayoutEffect,
+    useMergeRefs,
+    useOverlay,
+    useStableId
 } from "@bbr/hooks";
 
 import "../../../styles/tokens.scss";
@@ -50,7 +68,9 @@ const Popover: FC<PopoverProps> & {
     visible: controlledVisible,
     onToggle,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isControlled = isNotNullish(controlledVisible);
     const isHover = trigger === PopoverTriggerType.Hover;
@@ -67,17 +87,23 @@ const Popover: FC<PopoverProps> & {
 
     const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null);
 
-    const { visible: internalVisible, show, hide, scheduleHide, cancel } = useDelayedVisibility(
+    const {
+        visible: internalVisible,
+        show,
+        hide,
+        scheduleHide,
+        cancel
+    } = useDelayedVisibility(
         {
             openDelay: isHover ? openDelay : 0,
-            closeDelay: isHover ? Math.max(closeDelay, minHoverCloseDelay) : 0,
+            closeDelay: isHover ? Math.max(closeDelay, minHoverCloseDelay) : 0
         },
-        onToggle,
+        onToggle
     );
 
     const visible = useMemo(
-        () => isControlled ? controlledVisible! : internalVisible,
-        [isControlled, controlledVisible, internalVisible],
+        () => (isControlled ? controlledVisible! : internalVisible),
+        [isControlled, controlledVisible, internalVisible]
     );
 
     const toggle = useCallback(() => {
@@ -90,23 +116,29 @@ const Popover: FC<PopoverProps> & {
         }
     }, [isControlled, controlledVisible, internalVisible, onToggle, hide, show]);
 
-    const onTriggerClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-        // A click without the mouse — Enter or Space on the trigger — puts the focus into the panel
-        shouldFocusPanelRef.current = event.detail === 0;
+    const onTriggerClick = useCallback(
+        (event: ReactMouseEvent<HTMLDivElement>) => {
+            // A click without the mouse — Enter or Space on the trigger — puts the focus into the panel
+            shouldFocusPanelRef.current = event.detail === 0;
 
-        toggle();
-    }, [toggle]);
+            toggle();
+        },
+        [toggle]
+    );
 
     // The Tab key that would leave the panel closes the popover and moves the focus on from the trigger,
     // as if the panel stood right after it
-    const onKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            hide();
-        } else if (event.key === "Tab" && !isNullish(panelHost) && isTabLeaving(panelHost, event)) {
-            hide();
-            moveFocusByTabFrom(triggerRef.current, event, panelHost);
-        }
-    }, [hide, panelHost, triggerRef]);
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                hide();
+            } else if (event.key === "Tab" && !isNullish(panelHost) && isTabLeaving(panelHost, event)) {
+                hide();
+                moveFocusByTabFrom(triggerRef.current, event, panelHost);
+            }
+        },
+        [hide, panelHost, triggerRef]
+    );
 
     const { isReady, overlayRef, renderPortal } = useOverlay<HTMLDivElement>({ open: visible, onKeyDown });
     const panelRef = useMergeRefs([overlayRef], setPanelHost);
@@ -117,52 +149,57 @@ const Popover: FC<PopoverProps> & {
         anchorRef: triggerRef,
         floatingRef: overlayRef,
         placement: position,
-        offset: panelOffset,
+        offset: panelOffset
     });
 
     useComponentOutsideClick({
         selector: `#${wrapperId}, #${panelId}`,
         enabled: visible,
         onOutsideClick: hide,
-        listening: hideOnOuterClick,
+        listening: hideOnOuterClick
     });
 
     const isInside = useCallback(
         (element: EventTarget | null): boolean =>
-            !!wrapperRef.current?.contains(element as Node | null)
-            || !!overlayRef.current?.contains(element as Node | null),
-        [overlayRef, wrapperRef],
+            !!wrapperRef.current?.contains(element as Node | null) || !!overlayRef.current?.contains(element as Node | null),
+        [overlayRef, wrapperRef]
     );
 
     const isHovered = useCallback(
         (): boolean => !!wrapperRef.current?.matches(":hover") || !!overlayRef.current?.matches(":hover"),
-        [overlayRef, wrapperRef],
+        [overlayRef, wrapperRef]
     );
 
     const { onMouseEnter, onMouseLeave, onFocus, onBlur } = useHoverFocus({
         isInside,
         isHovered,
         onEnter: visible ? cancel : show,
-        onLeave: visible ? scheduleHide : cancel,
+        onLeave: visible ? scheduleHide : cancel
     });
 
-    const onPanelFocus = useCallback((event: ReactFocusEvent<HTMLDivElement>) => {
-        lastFocusedRef.current = event.target as HTMLElement;
+    const onPanelFocus = useCallback(
+        (event: ReactFocusEvent<HTMLDivElement>) => {
+            lastFocusedRef.current = event.target as HTMLElement;
 
-        if (isHover) {
-            onFocus(event);
-        }
-    }, [isHover, onFocus]);
+            if (isHover) {
+                onFocus(event);
+            }
+        },
+        [isHover, onFocus]
+    );
 
-    const onPanelBlur = useCallback((event: ReactFocusEvent<HTMLDivElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            lastFocusedRef.current = null;
-        }
+    const onPanelBlur = useCallback(
+        (event: ReactFocusEvent<HTMLDivElement>) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                lastFocusedRef.current = null;
+            }
 
-        if (isHover) {
-            onBlur(event);
-        }
-    }, [isHover, onBlur]);
+            if (isHover) {
+                onBlur(event);
+            }
+        },
+        [isHover, onBlur]
+    );
 
     // The focus comes back to the trigger when it was inside the panel
     useIsomorphicLayoutEffect(() => {
@@ -222,21 +259,18 @@ const Popover: FC<PopoverProps> & {
             hoverHandlers: isHover ? { onMouseEnter, onMouseLeave, onFocus, onBlur } : {},
             isInPanel: false,
             panelHost,
-            onTriggerClick: isHover ? undefined : onTriggerClick,
+            onTriggerClick: isHover ? undefined : onTriggerClick
         }),
-        [triggerRef, visible, panelId, isHover, onMouseEnter, onMouseLeave, onFocus, onBlur, panelHost, onTriggerClick],
+        [triggerRef, visible, panelId, isHover, onMouseEnter, onMouseLeave, onFocus, onBlur, panelHost, onTriggerClick]
     );
 
-    const panelContextValue = useMemo<PopoverContextValue>(
-        () => ({ ...contextValue, isInPanel: true }),
-        [contextValue],
-    );
+    const panelContextValue = useMemo<PopoverContextValue>(() => ({ ...contextValue, isInPanel: true }), [contextValue]);
 
     // A content slot found among the children is rendered by the popover inside its panel;
     // a wrapped one gets there through the context
     let contentSlot: ReactNode = null;
 
-    const wrapperChildren = Children.map(children, child => {
+    const wrapperChildren = Children.map(children, (child) => {
         if (isValidElement(child) && child.type === PopoverContent) {
             contentSlot = child;
 
@@ -253,12 +287,12 @@ const Popover: FC<PopoverProps> & {
         `bbr-popover--${position}`,
         isHover ? "bbr-popover--hover" : "",
         visible ? "is-active" : "",
-        className,
+        className
     ]);
 
     const wrapperStyle = {
         "--bbr-popover-width": typeof width === "number" ? `${width}px` : width,
-        "--bbr-popover-min-width": width !== undefined ? "0" : undefined,
+        "--bbr-popover-min-width": width !== undefined ? "0" : undefined
     } as CSSProperties;
 
     const maxHeight = placement?.maxHeight;
@@ -267,7 +301,7 @@ const Popover: FC<PopoverProps> & {
         "bbr-popover__panel",
         isNullish(placement) ? "" : `bbr-popover--${placement.placement}`,
         isHover ? "bbr-popover--hover" : "",
-        isNullish(maxHeight) ? "" : "bbr-popover__panel--limited",
+        isNullish(maxHeight) ? "" : "bbr-popover__panel--limited"
     ]);
 
     // Until the position is measured the panel is kept off the screen
@@ -275,7 +309,7 @@ const Popover: FC<PopoverProps> & {
         top: placement?.top ?? offScreenCoordinate,
         left: placement?.left ?? offScreenCoordinate,
         maxHeight: isNullish(maxHeight) ? undefined : `${maxHeight}px`,
-        "--bbr-popover-arrow-offset": isNullish(placement) ? undefined : `${placement.arrowOffset}px`,
+        "--bbr-popover-arrow-offset": isNullish(placement) ? undefined : `${placement.arrowOffset}px`
     } as CSSProperties;
 
     return (
@@ -294,29 +328,27 @@ const Popover: FC<PopoverProps> & {
                 onMouseEnter={isHover ? onMouseEnter : undefined}
                 onMouseLeave={isHover ? onMouseLeave : undefined}
             >
-                <PopoverContext.Provider value={contextValue}>
-                    {wrapperChildren}
-                </PopoverContext.Provider>
+                <PopoverContext.Provider value={contextValue}>{wrapperChildren}</PopoverContext.Provider>
             </div>
             {visible
                 ? renderPortal(
-                    <PopoverContext.Provider value={panelContextValue}>
-                        <div
-                            id={panelId}
-                            ref={panelRef}
-                            style={panelStyle}
-                            className={panelClassName}
+                      <PopoverContext.Provider value={panelContextValue}>
+                          <div
+                              id={panelId}
+                              ref={panelRef}
+                              style={panelStyle}
+                              className={panelClassName}
 
-                            onBlur={onPanelBlur}
-                            onFocus={onPanelFocus}
-                            onMouseEnter={isHover ? onMouseEnter : undefined}
-                            onMouseLeave={isHover ? onMouseLeave : undefined}
-                        >
-                            <div className="bbr-popover__arrow" />
-                            {contentSlot}
-                        </div>
-                    </PopoverContext.Provider>
-                )
+                              onBlur={onPanelBlur}
+                              onFocus={onPanelFocus}
+                              onMouseEnter={isHover ? onMouseEnter : undefined}
+                              onMouseLeave={isHover ? onMouseLeave : undefined}
+                          >
+                              <div className="bbr-popover__arrow" />
+                              {contentSlot}
+                          </div>
+                      </PopoverContext.Provider>
+                  )
                 : null}
         </>
     );

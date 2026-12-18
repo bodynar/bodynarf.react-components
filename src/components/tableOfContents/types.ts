@@ -18,9 +18,7 @@ export type TableOfContentsItem = {
  * Renders a navigation list that highlights the currently visible section
  * (via `IntersectionObserver`) and smoothly scrolls to it on click.
  */
-export type TableOfContentsProps =
-    & BaseElementProps
-    & {
-        /** Ordered list of entries. */
-        items: TableOfContentsItem[];
-    };
+export type TableOfContentsProps = BaseElementProps & {
+    /** Ordered list of entries. */
+    items: TableOfContentsItem[];
+};

@@ -73,143 +73,6 @@ $panel-colors: (
     align-items: flex-start;
     width: 100%;
 
-    // Vertical mode
-    &.is-vertical {
-        flex-direction: column;
-
-        .bbr-stepper-step {
-            flex-direction: row;
-            align-items: flex-start;
-            width: 100%;
-
-            // reset the horizontal-mode side paddings, so every
-            // step is left-aligned the same way
-            padding: 0;
-            padding-bottom: 1.5rem;
-
-            &:last-child {
-                padding-bottom: 0;
-            }
-        }
-
-        .bbr-stepper-content {
-            margin-top: 0;
-            margin-left: 1rem;
-            text-align: left;
-        }
-
-        .bbr-stepper-connector {
-            position: absolute;
-            left: calc($stepper-marker-size / 2 - $stepper-connector-thickness / 2);
-            top: $stepper-marker-size;
-            width: $stepper-connector-thickness;
-            height: calc(100% - $stepper-marker-size + 0.5rem);
-            right: auto;
-
-            // The arrow head hangs below the connector and is drawn by `::before`
-            &.has-arrow {
-                height: calc(100% - $stepper-marker-size);
-            }
-        }
-
-        &.is-small .bbr-stepper-connector {
-            left: calc($stepper-marker-size-small / 2 - $stepper-connector-thickness / 2);
-            top: $stepper-marker-size-small;
-            height: calc(100% - $stepper-marker-size-small + 0.5rem);
-        }
-
-        &.is-medium .bbr-stepper-connector {
-            left: calc($stepper-marker-size-medium / 2 - $stepper-connector-thickness / 2);
-            top: $stepper-marker-size-medium;
-            height: calc(100% - $stepper-marker-size-medium + 0.5rem);
-        }
-
-        &.is-large .bbr-stepper-connector {
-            left: calc($stepper-marker-size-large / 2 - $stepper-connector-thickness / 2);
-            top: $stepper-marker-size-large;
-            height: calc(100% - $stepper-marker-size-large + 0.5rem);
-        }
-    }
-
-    // Step item
-    .bbr-stepper-step {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        flex: 1;
-        padding: 0 0.5rem;
-
-        &:first-child {
-            padding-left: 0;
-        }
-
-        &:last-child {
-            padding-right: 0;
-        }
-
-        // Clickable step
-        &.is-clickable {
-            cursor: pointer;
-
-            &:focus-visible {
-                outline: 2px solid var(--bbr-focus-ring);
-                outline-offset: 2px;
-            }
-
-            .bbr-stepper-marker {
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
-            }
-
-            &:hover .bbr-stepper-marker {
-                transform: scale(1.1);
-                box-shadow: 0 2px 8px color-mix(in srgb, var(--bbr-black) 15%, transparent);
-            }
-        }
-
-        // Completed step
-        &.is-completed {
-            .bbr-stepper-marker {
-                background: $stepper-marker-completed-bg;
-                border: $stepper-marker-completed-border;
-                color: $stepper-marker-completed-color;
-            }
-
-            .bbr-stepper-title {
-                color: $stepper-title-completed-color;
-                font-weight: 500;
-            }
-        }
-
-        // Current step
-        &.is-current {
-            .bbr-stepper-marker {
-                background: $stepper-marker-current-bg;
-                border: $stepper-marker-current-border;
-                color: $stepper-marker-current-color;
-                box-shadow: 0 0 0 4px color-mix(in srgb, $primary 20%, transparent);
-            }
-
-            .bbr-stepper-title {
-                color: $stepper-title-current-color;
-                font-weight: 600;
-            }
-        }
-
-        // Upcoming step
-        &.is-upcoming {
-            .bbr-stepper-marker {
-                background: $stepper-marker-bg;
-                border: $stepper-marker-border;
-                color: $stepper-marker-color;
-            }
-
-            .bbr-stepper-title {
-                color: $stepper-title-upcoming-color;
-            }
-        }
-    }
-
     // Marker (circle with number or icon)
     .bbr-stepper-marker {
         display: flex;
@@ -289,24 +152,6 @@ $panel-colors: (
         }
     }
 
-    // Vertical mode arrow
-    &.is-vertical .bbr-stepper-connector.has-arrow::before {
-        right: auto;
-        top: auto;
-        left: 50%;
-        bottom: -6px;
-        transform: translateX(-50%);
-        border-left: 5px solid transparent;
-        border-right: 5px solid transparent;
-        border-top: 6px solid $stepper-connector-color;
-        border-bottom: none;
-    }
-
-    &.is-vertical .bbr-stepper-connector.has-arrow.is-completed::before {
-        border-top-color: $stepper-connector-completed-color;
-        border-left-color: transparent;
-    }
-
     // Size variations
     &.is-small {
         .bbr-stepper-marker {
@@ -372,6 +217,162 @@ $panel-colors: (
             left: calc(50% + $stepper-marker-size-large / 2 + 0.25rem);
             right: calc(-50% + $stepper-marker-size-large / 2 + 0.25rem);
         }
+    }
+
+    // Step item
+    .bbr-stepper-step {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        padding: 0 0.5rem;
+
+        &:first-child {
+            padding-left: 0;
+        }
+
+        &:last-child {
+            padding-right: 0;
+        }
+
+        // Completed step
+        &.is-completed {
+            .bbr-stepper-marker {
+                background: $stepper-marker-completed-bg;
+                border: $stepper-marker-completed-border;
+                color: $stepper-marker-completed-color;
+            }
+
+            .bbr-stepper-title {
+                color: $stepper-title-completed-color;
+                font-weight: 500;
+            }
+        }
+
+        // Current step
+        &.is-current {
+            .bbr-stepper-marker {
+                background: $stepper-marker-current-bg;
+                border: $stepper-marker-current-border;
+                color: $stepper-marker-current-color;
+                box-shadow: 0 0 0 4px color-mix(in srgb, $primary 20%, transparent);
+            }
+
+            .bbr-stepper-title {
+                color: $stepper-title-current-color;
+                font-weight: 600;
+            }
+        }
+
+        // Upcoming step
+        &.is-upcoming {
+            .bbr-stepper-marker {
+                background: $stepper-marker-bg;
+                border: $stepper-marker-border;
+                color: $stepper-marker-color;
+            }
+
+            .bbr-stepper-title {
+                color: $stepper-title-upcoming-color;
+            }
+        }
+
+        // Clickable step
+        &.is-clickable {
+            cursor: pointer;
+
+            &:focus-visible {
+                outline: 2px solid var(--bbr-focus-ring);
+                outline-offset: 2px;
+            }
+
+        // stylelint-disable-next-line no-descending-specificity -- the hover rule below it (0,5,0) must follow the state rules above (0,4,0); this rule sets only the transition and shares no property with them
+            .bbr-stepper-marker {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            &:hover .bbr-stepper-marker {
+                transform: scale(1.1);
+                box-shadow: 0 2px 8px color-mix(in srgb, var(--bbr-black) 15%, transparent);
+            }
+        }
+    }
+
+    // Vertical mode
+    &.is-vertical {
+        flex-direction: column;
+
+        .bbr-stepper-step {
+            flex-direction: row;
+            align-items: flex-start;
+            width: 100%;
+
+            // reset the horizontal-mode side paddings, so every
+            // step is left-aligned the same way
+            padding: 0;
+            padding-bottom: 1.5rem;
+
+            &:last-child {
+                padding-bottom: 0;
+            }
+        }
+
+        .bbr-stepper-content {
+            margin-top: 0;
+            margin-left: 1rem;
+            text-align: left;
+        }
+
+        .bbr-stepper-connector {
+            position: absolute;
+            left: calc($stepper-marker-size / 2 - $stepper-connector-thickness / 2);
+            top: $stepper-marker-size;
+            width: $stepper-connector-thickness;
+            height: calc(100% - $stepper-marker-size + 0.5rem);
+            right: auto;
+
+            // The arrow head hangs below the connector and is drawn by `::before`
+            &.has-arrow {
+                height: calc(100% - $stepper-marker-size);
+            }
+        }
+
+        &.is-small .bbr-stepper-connector {
+            left: calc($stepper-marker-size-small / 2 - $stepper-connector-thickness / 2);
+            top: $stepper-marker-size-small;
+            height: calc(100% - $stepper-marker-size-small + 0.5rem);
+        }
+
+        &.is-medium .bbr-stepper-connector {
+            left: calc($stepper-marker-size-medium / 2 - $stepper-connector-thickness / 2);
+            top: $stepper-marker-size-medium;
+            height: calc(100% - $stepper-marker-size-medium + 0.5rem);
+        }
+
+        &.is-large .bbr-stepper-connector {
+            left: calc($stepper-marker-size-large / 2 - $stepper-connector-thickness / 2);
+            top: $stepper-marker-size-large;
+            height: calc(100% - $stepper-marker-size-large + 0.5rem);
+        }
+    }
+
+    // Vertical mode arrow
+    &.is-vertical .bbr-stepper-connector.has-arrow::before {
+        right: auto;
+        top: auto;
+        left: 50%;
+        bottom: -6px;
+        transform: translateX(-50%);
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid $stepper-connector-color;
+        border-bottom: none;
+    }
+
+    &.is-vertical .bbr-stepper-connector.has-arrow.is-completed::before {
+        border-top-color: $stepper-connector-completed-color;
+        border-left-color: transparent;
     }
 
     // Color variations
@@ -456,6 +457,7 @@ $panel-colors: (
     &.bbr-stepper--panel {
         align-items: stretch;
 
+    // stylelint-disable-next-line no-descending-specificity -- the vertical mode block must stay above the panel variant: both set the paddings of a step with (0,3,0), and the panel paddings win only by order
         .bbr-stepper-step {
             flex-direction: row;
             align-items: center;
@@ -490,6 +492,7 @@ $panel-colors: (
             }
 
             // marker becomes a plain inline label
+        // stylelint-disable-next-line no-descending-specificity -- must follow the state markers of equal specificity (0,4,0): the transparent background and the absent border win over a completed or current step only by order; the hover rule of a clickable step is more specific and wins in any order
             .bbr-stepper-marker {
                 background: transparent;
                 border: none;

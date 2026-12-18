@@ -37,5 +37,5 @@ export enum ButtonStyle {
     Text = "text",
 
     /** Blue underline text with color: transparent */
-    Ghost = "ghost",
+    Ghost = "ghost"
 }

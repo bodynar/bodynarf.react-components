@@ -22,7 +22,7 @@ export enum TabsStyle {
     /**
      * Styled as rounded buttons
      */
-    radioButtonRounded = "is-toggle is-toggle-rounded",
+    radioButtonRounded = "is-toggle is-toggle-rounded"
 }
 
 /** Tab item */

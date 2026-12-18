@@ -16,9 +16,7 @@ const normalizeValue = (value?: string | string[]): string[] => {
         return [];
     }
 
-    return Array.isArray(value)
-        ? value
-        : [value];
+    return Array.isArray(value) ? value : [value];
 };
 
 /**
@@ -29,7 +27,8 @@ const normalizeValue = (value?: string | string[]): string[] => {
  * enabled button; in the `single` mode the button the focus has moved to gets selected
  */
 const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
-    items, mode,
+    items,
+    mode,
     value: controlledValue,
     defaultValue,
     onChange,
@@ -41,7 +40,9 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
     disabled = false,
     deselectable = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isControlled = isNotNullish(controlledValue);
 
@@ -49,83 +50,89 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
 
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const onItemToggle = useCallback((item: ToggleButtonGroupItem, nextItemActive: boolean) => {
-        const selectedValues = isControlled ? normalizeValue(controlledValue) : internalValue;
+    const onItemToggle = useCallback(
+        (item: ToggleButtonGroupItem, nextItemActive: boolean) => {
+            const selectedValues = isControlled ? normalizeValue(controlledValue) : internalValue;
 
-        if (mode === "single") {
-            // radio behavior: a click on the active button keeps it selected, unless the group is deselectable
-            if (!nextItemActive && !deselectable) {
+            if (mode === "single") {
+                // radio behavior: a click on the active button keeps it selected, unless the group is deselectable
+                if (!nextItemActive && !deselectable) {
+                    return;
+                }
+
+                // moving the focus with the keyboard onto the selected button changes nothing
+                if (nextItemActive && selectedValues.includes(item.value)) {
+                    return;
+                }
+
+                if (!isControlled) {
+                    setInternalValue(nextItemActive ? [item.value] : []);
+                }
+
+                onChange?.(nextItemActive ? item.value : "");
+
                 return;
             }
 
-            // moving the focus with the keyboard onto the selected button changes nothing
-            if (nextItemActive && selectedValues.includes(item.value)) {
-                return;
-            }
+            const isSelected = selectedValues.includes(item.value);
+
+            const nextValues =
+                nextItemActive && !isSelected
+                    ? [...selectedValues, item.value]
+                    : !nextItemActive && isSelected
+                      ? selectedValues.filter((value) => value !== item.value)
+                      : selectedValues;
 
             if (!isControlled) {
-                setInternalValue(nextItemActive ? [item.value] : []);
+                setInternalValue(nextValues);
             }
 
-            onChange?.(nextItemActive ? item.value : "");
+            onChange?.(nextValues);
+        },
+        [mode, isControlled, controlledValue, internalValue, deselectable, onChange]
+    );
 
-            return;
-        }
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            const arrowKeys = vertical ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
 
-        const isSelected = selectedValues.includes(item.value);
+            if (event.key !== "Home" && event.key !== "End" && !arrowKeys.includes(event.key)) {
+                return;
+            }
 
-        const nextValues =
-            nextItemActive && !isSelected
-                ? [...selectedValues, item.value]
-                : !nextItemActive && isSelected
-                    ? selectedValues.filter(value => value !== item.value)
-                    : selectedValues;
+            event.preventDefault();
 
-        if (!isControlled) {
-            setInternalValue(nextValues);
-        }
+            const buttons = Array.from(containerRef.current?.children ?? []);
+            const enabledIndexes = items.map((item, index) => (item.disabled ? -1 : index)).filter((index) => index !== -1);
 
-        onChange?.(nextValues);
-    }, [mode, isControlled, controlledValue, internalValue, deselectable, onChange]);
+            const focusedPosition = enabledIndexes.indexOf(buttons.indexOf(event.target as Element));
+            const lastPosition = enabledIndexes.length - 1;
 
-    const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        const arrowKeys = vertical ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+            const isEdgeKey = event.key === "Home" || event.key === "End";
+            const isForward = event.key === arrowKeys[1] || event.key === "End";
 
-        if (event.key !== "Home" && event.key !== "End" && !arrowKeys.includes(event.key)) {
-            return;
-        }
+            const nextPosition = isEdgeKey
+                ? isForward
+                    ? lastPosition
+                    : 0
+                : Math.min(lastPosition, Math.max(0, focusedPosition + (isForward ? 1 : -1)));
 
-        event.preventDefault();
+            const nextIndex = enabledIndexes[nextPosition];
 
-        const buttons = Array.from(containerRef.current?.children ?? []);
-        const enabledIndexes = items
-            .map((item, index) => item.disabled ? -1 : index)
-            .filter(index => index !== -1);
+            (buttons[nextIndex] as HTMLButtonElement | undefined)?.focus();
 
-        const focusedPosition = enabledIndexes.indexOf(buttons.indexOf(event.target as Element));
-        const lastPosition = enabledIndexes.length - 1;
-
-        const isEdgeKey = event.key === "Home" || event.key === "End";
-        const isForward = event.key === arrowKeys[1] || event.key === "End";
-
-        const nextPosition = isEdgeKey
-            ? (isForward ? lastPosition : 0)
-            : Math.min(lastPosition, Math.max(0, focusedPosition + (isForward ? 1 : -1)));
-
-        const nextIndex = enabledIndexes[nextPosition];
-
-        (buttons[nextIndex] as HTMLButtonElement | undefined)?.focus();
-
-        if (mode === "single") {
-            onItemToggle(items[nextIndex], true);
-        }
-    }, [vertical, items, mode, onItemToggle]);
+            if (mode === "single") {
+                onItemToggle(items[nextIndex], true);
+            }
+        },
+        [vertical, items, mode, onItemToggle]
+    );
 
     const selectedValues = isControlled ? normalizeValue(controlledValue) : internalValue;
 
     // the group is one stop in the Tab order: the selected button gets it, or the first enabled one
-    const tabStopValue = items.find(item => !item.disabled && selectedValues.includes(item.value))?.value
-        ?? items.find(item => !item.disabled)?.value;
+    const tabStopValue =
+        items.find((item) => !item.disabled && selectedValues.includes(item.value))?.value ?? items.find((item) => !item.disabled)?.value;
 
     const elClassName = getClassName([
         "bbr-toggle-button-group",
@@ -133,7 +140,7 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
         "has-addons",
         vertical ? "is-vertical" : "",
         rounded ? "bbr-toggle-button-group--rounded" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -148,7 +155,7 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
 
             onKeyDown={onKeyDown}
         >
-            {items.map(item =>
+            {items.map((item) => (
                 <ToggleButton
                     key={item.value}
 
@@ -158,14 +165,14 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = ({
                     disabled={item.disabled || disabled}
 
                     active={selectedValues.includes(item.value)}
-                    onToggle={nextItemActive => onItemToggle(item, nextItemActive)}
+                    onToggle={(nextItemActive) => onItemToggle(item, nextItemActive)}
 
                     size={size}
                     style={style}
                     outlined={outlined}
                     tabIndex={!disabled && item.value === tabStopValue ? 0 : -1}
                 />
-            )}
+            ))}
         </div>
     );
 };

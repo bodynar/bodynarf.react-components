@@ -7,23 +7,19 @@ import { CENTER, CIRCUMFERENCE, RADIUS, getMeterRatio, getRingSectionArcs } from
 import { CircularMeterProps } from "../..";
 
 /** CircularMeterSections sub-component props */
-type CircularMeterSectionsProps = Required<Pick<
-    CircularMeterProps,
-    "sections" | "min" | "max" | "sectionGap" | "startAngle" | "strokeWidth"
->>;
+type CircularMeterSectionsProps = Required<
+    Pick<CircularMeterProps, "sections" | "min" | "max" | "sectionGap" | "startAngle" | "strokeWidth">
+>;
 
 /** Arcs the read-only ring is divided into */
-const CircularMeterSections: FC<CircularMeterSectionsProps> = ({
-    sections,
-    min,
-    max,
-    sectionGap,
-    startAngle,
-    strokeWidth,
-}) => {
+const CircularMeterSections: FC<CircularMeterSectionsProps> = ({ sections, min, max, sectionGap, startAngle, strokeWidth }) => {
     const arcs = useMemo(
-        () => getRingSectionArcs(sections.map(section => getMeterRatio(section.value, min, max)), sectionGap),
-        [sections, min, max, sectionGap],
+        () =>
+            getRingSectionArcs(
+                sections.map((section) => getMeterRatio(section.value, min, max)),
+                sectionGap
+            ),
+        [sections, min, max, sectionGap]
     );
 
     return (
@@ -35,7 +31,7 @@ const CircularMeterSections: FC<CircularMeterSectionsProps> = ({
                     return null;
                 }
 
-                const dashLength = CIRCUMFERENCE * arc.angle / 360;
+                const dashLength = (CIRCUMFERENCE * arc.angle) / 360;
 
                 return (
                     <circle
@@ -48,17 +44,11 @@ const CircularMeterSections: FC<CircularMeterSectionsProps> = ({
                         fill="none"
                         strokeWidth={strokeWidth}
                         transform={`rotate(${startAngle} ${CENTER} ${CENTER})`}
-                        strokeDashoffset={-CIRCUMFERENCE * arc.startAngle / 360}
+                        strokeDashoffset={(-CIRCUMFERENCE * arc.startAngle) / 360}
                         strokeDasharray={`${dashLength} ${CIRCUMFERENCE - dashLength}`}
                         className={getClassName(["bbr-circular-meter__section", getElementColorClassName(section.color)])}
                     >
-                        {section.title
-                            ? (
-                                <title>
-                                    {section.title}
-                                </title>
-                            )
-                            : null}
+                        {section.title ? <title>{section.title}</title> : null}
                     </circle>
                 );
             })}

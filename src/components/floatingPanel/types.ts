@@ -10,10 +10,8 @@ import { BaseElementProps, EdgeOffsets, FloatPosition, SizableElement } from "@b
 export type FloatingPanelPosition = EdgeOffsets;
 
 /** Card with any content pinned to the viewport */
-export type FloatingPanelProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type FloatingPanelProps = BaseElementProps &
+    SizableElement & {
         /** Panel content */
         children: ReactNode;
 

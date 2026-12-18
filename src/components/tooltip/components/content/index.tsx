@@ -28,32 +28,22 @@ type TooltipContentProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 /** Tooltip popup box */
-const TooltipContent: FC<TooltipContentProps> = ({
-    children,
-    boxRef,
-    visible,
-    position,
-    animation,
-    isLimited,
-    ...attributes
-}) => {
+const TooltipContent: FC<TooltipContentProps> = ({ children, boxRef, visible, position, animation, isLimited, ...attributes }) => {
     const className = getClassName([
         "bbr-tooltip__content",
         `bbr-tooltip__content--${position}`,
         animation !== TooltipAnimation.None ? `bbr-tooltip__content--${animation}` : undefined,
         visible ? "bbr-tooltip__content--visible" : undefined,
-        isLimited ? "bbr-tooltip__content--limited" : undefined,
+        isLimited ? "bbr-tooltip__content--limited" : undefined
     ]);
 
     return (
         <div
-
             {...attributes}
 
             ref={boxRef}
             role="tooltip"
             className={className}
-
         >
             {children}
         </div>

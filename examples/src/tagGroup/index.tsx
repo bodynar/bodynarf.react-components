@@ -5,13 +5,13 @@ import { ElementColor, ElementSize } from "@bodynarf/react.components";
 
 /** All TagGroup component variations */
 const TagGroupExamples: FC = () => {
-    const [basic,      setBasic]      = useState<string[]>(["react", "typescript"]);
-    const [preloaded,  setPreloaded]  = useState<string[]>(["design", "ux", "accessibility"]);
-    const [readOnly,   setReadOnly]   = useState<string[]>(["javascript", "css", "html"]);
-    const [noAdd,      setNoAdd]      = useState<string[]>(["alpha", "beta"]);
-    const [maxTags,    setMaxTags]    = useState<string[]>(["one", "two", "three"]);
+    const [basic, setBasic] = useState<string[]>(["react", "typescript"]);
+    const [preloaded, setPreloaded] = useState<string[]>(["design", "ux", "accessibility"]);
+    const [readOnly, setReadOnly] = useState<string[]>(["javascript", "css", "html"]);
+    const [noAdd, setNoAdd] = useState<string[]>(["alpha", "beta"]);
+    const [maxTags, setMaxTags] = useState<string[]>(["one", "two", "three"]);
     const [colorGroup, setColorGroup] = useState<string[]>(["primary"]);
-    const [sizeGroup,  setSizeGroup]  = useState<string[]>(["medium"]);
+    const [sizeGroup, setSizeGroup] = useState<string[]>(["medium"]);
 
     return (
         <section className="section">
@@ -25,8 +25,7 @@ const TagGroupExamples: FC = () => {
                     <TagGroup value={basic} onChange={setBasic} placeholder="Add a tag…" />
                     <p className="help mt-2">Tags: {basic.join(", ") || "(empty)"}</p>
                     <p className="help">
-                        The × buttons are named by <code>removeLabel</code> of <code>tagConfig</code>,{" "}
-                        <code>Remove</code> by default.
+                        The × buttons are named by <code>removeLabel</code> of <code>tagConfig</code>, <code>Remove</code> by default.
                     </p>
                 </div>
 
@@ -73,22 +72,22 @@ const TagGroupExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Color variants</p>
                     <div className="is-flex" style={{ flexDirection: "column", gap: "0.75rem" }}>
-                        {([
-                            [ElementColor.Default, "Default"],
-                            [ElementColor.Primary, "Primary"],
-                            [ElementColor.Link,    "Link"   ],
-                            [ElementColor.Info,    "Info"   ],
-                            [ElementColor.Success, "Success"],
-                            [ElementColor.Warning, "Warning"],
-                            [ElementColor.Danger,  "Danger" ],
-                        ] as const).map(([c, label]) => (
+                        {(
+                            [
+                                [ElementColor.Default, "Default"],
+                                [ElementColor.Primary, "Primary"],
+                                [ElementColor.Link, "Link"],
+                                [ElementColor.Info, "Info"],
+                                [ElementColor.Success, "Success"],
+                                [ElementColor.Warning, "Warning"],
+                                [ElementColor.Danger, "Danger"]
+                            ] as const
+                        ).map(([c, label]) => (
                             <div key={c} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 64 }}>{label}</span>
-                                <TagGroup
-                                    value={colorGroup}
-                                    onChange={setColorGroup}
-                                    color={c}
-                                />
+                                <span className="has-text-grey is-size-7" style={{ width: 64 }}>
+                                    {label}
+                                </span>
+                                <TagGroup value={colorGroup} onChange={setColorGroup} color={c} />
                             </div>
                         ))}
                     </div>
@@ -98,17 +97,17 @@ const TagGroupExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes (Normal and Medium only — no Small)</p>
                     <div className="is-flex" style={{ flexDirection: "column", gap: "0.75rem" }}>
-                        {([
-                            [ElementSize.Normal, "Normal"],
-                            [ElementSize.Medium, "Medium"],
-                        ] as const).map(([s, label]) => (
+                        {(
+                            [
+                                [ElementSize.Normal, "Normal"],
+                                [ElementSize.Medium, "Medium"]
+                            ] as const
+                        ).map(([s, label]) => (
                             <div key={s} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 64 }}>{label}</span>
-                                <TagGroup
-                                    value={sizeGroup}
-                                    onChange={setSizeGroup}
-                                    size={s}
-                                />
+                                <span className="has-text-grey is-size-7" style={{ width: 64 }}>
+                                    {label}
+                                </span>
+                                <TagGroup value={sizeGroup} onChange={setSizeGroup} size={s} />
                             </div>
                         ))}
                     </div>

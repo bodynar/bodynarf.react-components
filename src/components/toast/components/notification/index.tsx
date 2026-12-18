@@ -27,15 +27,7 @@ type ToastNotificationProps = {
 };
 
 /** Inner notification element: a live region, so that a toast shown from the page is announced */
-const ToastNotification: FC<ToastNotificationProps> = ({
-    children,
-    className,
-    title,
-    dataAttributes,
-    closable,
-    closeLabel,
-    onClose,
-}) => {
+const ToastNotification: FC<ToastNotificationProps> = ({ children, className, title, dataAttributes, closable, closeLabel, onClose }) => {
     return (
         <div
             {...dataAttributes}
@@ -44,14 +36,7 @@ const ToastNotification: FC<ToastNotificationProps> = ({
             role="status"
             className={className}
         >
-            {closable === true && (
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="delete"
-                    aria-label={closeLabel}
-                />
-            )}
+            {closable === true && <button type="button" onClick={onClose} className="delete" aria-label={closeLabel} />}
             {children}
         </div>
     );

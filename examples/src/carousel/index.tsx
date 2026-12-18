@@ -10,24 +10,20 @@ const SLIDE_STYLE: React.CSSProperties = {
     height: 200,
     fontSize: "1.5rem",
     fontWeight: 600,
-    borderRadius: 6,
+    borderRadius: 6
 };
 
 const SLIDES_COLORS = [
     { key: "s1", bg: "#3273dc", label: "Slide 1" },
     { key: "s2", bg: "#23d160", label: "Slide 2" },
     { key: "s3", bg: "#ff3860", label: "Slide 3" },
-    { key: "s4", bg: "#ffdd57", label: "Slide 4" },
+    { key: "s4", bg: "#ffdd57", label: "Slide 4" }
 ];
 
 const makeItems = (keys: typeof SLIDES_COLORS) =>
     keys.map(({ key, bg, label }) => ({
         key,
-        children: (
-            <div style={{ ...SLIDE_STYLE, background: bg, color: "#fff" }}>
-                {label}
-            </div>
-        ),
+        children: <div style={{ ...SLIDE_STYLE, background: bg, color: "#fff" }}>{label}</div>
     }));
 
 /** All Carousel component variations */
@@ -50,8 +46,8 @@ const CarouselExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Slide effect</p>
                     <p className="help mb-4">
-                        <code>effect=&#123;CarouselEffect.Slide&#125;</code>. Click the arrows faster than the slide
-                        moves: the track stays on the slides.
+                        <code>effect=&#123;CarouselEffect.Slide&#125;</code>. Click the arrows faster than the slide moves: the track stays
+                        on the slides.
                     </p>
                     <Carousel items={makeItems(SLIDES_COLORS)} effect={CarouselEffect.Slide} />
                 </div>
@@ -59,33 +55,37 @@ const CarouselExamples: FC = () => {
                 {/* Auto-play */}
                 <div className="box">
                     <p className="subtitle is-5">Auto-play (1.5 s)</p>
-                    <p className="help mb-4"><code>autoPlay interval=&#123;1500&#125;</code></p>
+                    <p className="help mb-4">
+                        <code>autoPlay interval=&#123;1500&#125;</code>
+                    </p>
                     <Carousel items={makeItems(SLIDES_COLORS)} autoPlay interval={1500} />
                 </div>
 
                 {/* No arrows / no dots */}
                 <div className="box">
                     <p className="subtitle is-5">No arrows, no dots</p>
-                    <p className="help mb-4"><code>showArrows=&#123;false&#125; showDots=&#123;false&#125;</code></p>
+                    <p className="help mb-4">
+                        <code>showArrows=&#123;false&#125; showDots=&#123;false&#125;</code>
+                    </p>
                     <Carousel items={makeItems(SLIDES_COLORS)} showArrows={false} showDots={false} autoPlay />
                 </div>
 
                 {/* No loop */}
                 <div className="box">
                     <p className="subtitle is-5">No loop</p>
-                    <p className="help mb-4"><code>loop=&#123;false&#125;</code> — arrows disable at boundaries.</p>
+                    <p className="help mb-4">
+                        <code>loop=&#123;false&#125;</code> — arrows disable at boundaries.
+                    </p>
                     <Carousel items={makeItems(SLIDES_COLORS)} loop={false} />
                 </div>
 
                 {/* Controlled */}
                 <div className="box">
                     <p className="subtitle is-5">Controlled</p>
-                    <p className="help mb-4">Parent owns <code>activeIndex</code>.</p>
-                    <Carousel
-                        items={makeItems(SLIDES_COLORS)}
-                        activeIndex={controlled}
-                        onChange={setControlled}
-                    />
+                    <p className="help mb-4">
+                        Parent owns <code>activeIndex</code>.
+                    </p>
+                    <Carousel items={makeItems(SLIDES_COLORS)} activeIndex={controlled} onChange={setControlled} />
                     <div className="buttons mt-3">
                         {SLIDES_COLORS.map((s, i) => (
                             <button

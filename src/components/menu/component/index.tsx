@@ -17,15 +17,13 @@ const Menu: FC<MenuProps> = ({
     activeItemId,
     onItemClick,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-menu",
-        "menu",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-menu", "menu", className]);
 
     const handleItemClick = useCallback(
         (item: MenuItemConfig, event: MouseEvent<HTMLAnchorElement>) => {
@@ -40,7 +38,7 @@ const Menu: FC<MenuProps> = ({
 
             onItemClick?.(item.id);
         },
-        [onItemClick],
+        [onItemClick]
     );
 
     return (
@@ -57,11 +55,7 @@ const Menu: FC<MenuProps> = ({
 
                     className="bbr-menu__section"
                 >
-                    {isNotNullish(section.label) && (
-                        <p className="menu-label">
-                            {section.label}
-                        </p>
-                    )}
+                    {isNotNullish(section.label) && <p className="menu-label">{section.label}</p>}
 
                     <ul className="menu-list">
                         {section.items.map((item) => (
@@ -95,15 +89,10 @@ type MenuItemProps = {
 };
 
 /** Component representing a single menu item */
-const MenuItem: FC<MenuItemProps> = ({
-    item, activeItemId, handleItemClick
-}) => {
+const MenuItem: FC<MenuItemProps> = ({ item, activeItemId, handleItemClick }) => {
     const isActive = item.id === activeItemId;
 
-    const itemClassName = getClassName([
-        isActive ? "is-active" : "",
-        item.disabled ? "bbr-menu__item--disabled" : "",
-    ]);
+    const itemClassName = getClassName([isActive ? "is-active" : "", item.disabled ? "bbr-menu__item--disabled" : ""]);
 
     return (
         <li key={item.id}>

@@ -35,19 +35,20 @@ export type MenuSectionConfig = {
 };
 
 /** Menu component props */
-export type MenuProps = BaseElementProps & ClickableElement & {
-    /** Sections (groups) of navigation items */
-    sections: MenuSectionConfig[];
+export type MenuProps = BaseElementProps &
+    ClickableElement & {
+        /** Sections (groups) of navigation items */
+        sections: MenuSectionConfig[];
 
-    /**
-     * ID of the currently active item.
-     * The matching item receives the `is-active` class and reports itself with `aria-current="page"`
-     */
-    activeItemId?: string;
+        /**
+         * ID of the currently active item.
+         * The matching item receives the `is-active` class and reports itself with `aria-current="page"`
+         */
+        activeItemId?: string;
 
-    /**
-     * Item click handler.
-     * Receives the `id` of the activated item: by a click or by Enter on the focused link. Disabled items are skipped
-     */
-    onItemClick?: (id: string) => void;
-};
+        /**
+         * Item click handler.
+         * Receives the `id` of the activated item: by a click or by Enter on the focused link. Disabled items are skipped
+         */
+        onItemClick?: (id: string) => void;
+    };

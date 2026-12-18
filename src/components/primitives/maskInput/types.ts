@@ -6,17 +6,15 @@ import {
     MaskPattern,
     MaskTokens,
     MaskTransform,
-    TextFieldElement,
+    TextFieldElement
 } from "@bbr/types";
 
 /** MaskInput component props type */
-export type MaskInputProps =
-    & BaseNotNullableInputElementProps<string>
-    & BlurableElement
-    & KeyboardElement
-    & ElementWithAddons
-    & TextFieldElement
-    & {
+export type MaskInputProps = BaseNotNullableInputElementProps<string> &
+    BlurableElement &
+    KeyboardElement &
+    ElementWithAddons &
+    TextFieldElement & {
         /** Mask of the field: tokens (`9`, `a`, `A`, `*`), literals, `\` and `?`, or an array of literals and RegExp tokens */
         mask: MaskPattern;
 

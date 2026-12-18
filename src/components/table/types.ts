@@ -4,45 +4,41 @@ import { BaseElementProps } from "@bbr/types";
 import { CheckBoxProps } from "@bbr/components/primitives/checkbox";
 
 /** Checkbox visual configuration for table selection column */
-export type TableCheckBoxConfig = Pick<CheckBoxProps,
-    | "size" | "style"
-    | "rounded" | "block"
-    | "withoutBorder"
-    | "hasBackgroundColor" | "fixBackgroundColor"
+export type TableCheckBoxConfig = Pick<
+    CheckBoxProps,
+    "size" | "style" | "rounded" | "block" | "withoutBorder" | "hasBackgroundColor" | "fixBackgroundColor"
 >;
 
 /**
  * Table heading.
  * A column that can be sorted must have a `name`: the current sort is stored by it
  */
-export type TableHeading =
-    & {
-        /** Caption to display */
-        caption: string;
+export type TableHeading = {
+    /** Caption to display */
+    caption: string;
 
-        /** Class names */
-        className?: string;
-    }
-    & (
-        | {
-            /**
-             * Is column sortable.
-             * A sortable column is a `<button>` inside the heading: it is reached by Tab, activated by Enter / Space,
-             * and the cell reports the order with `aria-sort`
-             */
-            sortable: boolean;
+    /** Class names */
+    className?: string;
+} & (
+    | {
+          /**
+           * Is column sortable.
+           * A sortable column is a `<button>` inside the heading: it is reached by Tab, activated by Enter / Space,
+           * and the cell reports the order with `aria-sort`
+           */
+          sortable: boolean;
 
-            /** Name of model column. Required when the column can be sorted */
-            name: string;
-        }
-        | {
-            /** Is column sortable. Only `false` is allowed for a column without `name` */
-            sortable: false;
+          /** Name of model column. Required when the column can be sorted */
+          name: string;
+      }
+    | {
+          /** Is column sortable. Only `false` is allowed for a column without `name` */
+          sortable: false;
 
-            /** Name of model column */
-            name?: string;
-        }
-    );
+          /** Name of model column */
+          name?: string;
+      }
+);
 
 /** Generic sort column model */
 export interface SortColumn {
@@ -79,7 +75,7 @@ export type TableProps = BaseElementProps & {
     /**
      * Header has border.
      * @description Applied only with `hasStickyHeader` sets as `true`. Adds border effect
-    */
+     */
     headerWithBorder?: boolean;
 
     /** Header has no borders */
@@ -88,7 +84,7 @@ export type TableProps = BaseElementProps & {
     /**
      * Should rows be stripped.
      * @description Even rows will have gray background
-    */
+     */
     zebra?: boolean;
 
     /** Current sort column */

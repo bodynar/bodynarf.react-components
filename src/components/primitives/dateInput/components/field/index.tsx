@@ -1,13 +1,10 @@
-import {
-    ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, forwardRef, useCallback,
-    useEffect, useMemo, useRef, useState,
-} from "react";
+import { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish, startOfDay } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { useElementRef, useMergeRefs } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
@@ -29,24 +26,38 @@ export type DateInputFieldProps = Omit<DateInputProps, "label"> & {
  */
 const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(function DateInputField(props, ref) {
     const {
-        defaultValue, onValueChange, validationState,
-        name, value,
-        style, size = ElementSize.Normal,
-        readonly = false, disabled = false,
-        rounded = false, loading = false, autoFocus = false,
+        defaultValue,
+        onValueChange,
+        validationState,
+        name,
+        value,
+        style,
+        size = ElementSize.Normal,
+        readonly = false,
+        disabled = false,
+        rounded = false,
+        loading = false,
+        autoFocus = false,
         onBlur,
         onKeyDown,
         onKeyUp,
         onFocus,
         format = "dd.MM.yyyy",
         locale,
-        minDate, maxDate,
+        minDate,
+        maxDate,
         calendarConfig,
-        id, required,
-        autoComplete, pattern, inputMode,
-        className, title, data,
+        id,
+        required,
+        autoComplete,
+        pattern,
+        inputMode,
+        className,
+        title,
+        data,
         hint,
-        addonLeft, addonRight,
+        addonLeft,
+        addonRight
     } = props;
 
     // Controlled while the `value` prop is passed, even as `undefined`, like a native input
@@ -70,19 +81,25 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
     // The calendar is about to open from the keyboard: the focus moves into it once it is mounted
     const focusCalendarRef = useRef(false);
 
-    const showValue = useCallback((date: Date | undefined) => {
-        acceptedValue.current = date;
-        setText(isNullish(date) ? "" : formatDate(date, desc));
-        setCalendarValue(date);
-    }, [desc]);
+    const showValue = useCallback(
+        (date: Date | undefined) => {
+            acceptedValue.current = date;
+            setText(isNullish(date) ? "" : formatDate(date, desc));
+            setCalendarValue(date);
+        },
+        [desc]
+    );
 
-    const commitValue = useCallback((date: Date | undefined) => {
-        acceptedValue.current = date;
-        setCalendarValue(date);
-        setInnerValue(date);
+    const commitValue = useCallback(
+        (date: Date | undefined) => {
+            acceptedValue.current = date;
+            setCalendarValue(date);
+            setInnerValue(date);
 
-        onValueChange?.(date);
-    }, [onValueChange]);
+            onValueChange?.(date);
+        },
+        [onValueChange]
+    );
 
     // Handed to the element inside the popover; works with a portal as well as with nested markup
     const calendarBodyRef = useMergeRefs<HTMLElement>([], (element) => {
@@ -180,14 +197,12 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
 
             commitValue(parsed);
         },
-        [desc, commitValue, minDate, maxDate],
+        [desc, commitValue, minDate, maxDate]
     );
 
     const onInputBlur = useCallback(
         (event: FocusEvent<HTMLInputElement>) => {
-            const acceptedText = isNullish(acceptedValue.current)
-                ? ""
-                : formatDate(acceptedValue.current, desc);
+            const acceptedText = isNullish(acceptedValue.current) ? "" : formatDate(acceptedValue.current, desc);
 
             if (text !== acceptedText) {
                 setText(acceptedText);
@@ -201,7 +216,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
 
             onBlur?.(event);
         },
-        [desc, text, calendarVisible, onBlur],
+        [desc, text, calendarVisible, onBlur]
     );
 
     const closeCalendar = useCallback(() => {
@@ -216,7 +231,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
             setText(isNullish(date) ? "" : formatDate(date, desc));
             closeCalendar();
         },
-        [commitValue, closeCalendar, desc],
+        [commitValue, closeCalendar, desc]
     );
 
     const onInputKeyDown = useCallback(
@@ -233,7 +248,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
 
             onKeyDown?.(event);
         },
-        [disabled, readonly, onKeyDown],
+        [disabled, readonly, onKeyDown]
     );
 
     const onCalendarKeyDown = useCallback(
@@ -244,7 +259,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                 closeCalendar();
             }
         },
-        [closeCalendar],
+        [closeCalendar]
     );
 
     const onInputClick = useCallback(() => {
@@ -261,7 +276,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
 
             setCalendarVisible(visible);
         },
-        [readonly, disabled],
+        [readonly, disabled]
     );
 
     const elClassName = getClassName([
@@ -270,20 +285,14 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
         getStyleClassName(style, validationState),
         rounded ? "is-rounded" : "",
         "input",
-        "bbr-date-input__input",
+        "bbr-date-input__input"
     ]);
 
     const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
 
-    const inputContainerClassName = getClassName([
-        "control",
-        loading ? "is-loading" : "",
-        hasAddons ? "is-expanded" : "",
-    ]);
+    const inputContainerClassName = getClassName(["control", loading ? "is-loading" : "", hasAddons ? "is-expanded" : ""]);
 
-    const dataAttributes = isNullish(data)
-        ? undefined
-        : mapDataAttributes(data);
+    const dataAttributes = isNullish(data) ? undefined : mapDataAttributes(data);
 
     const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
@@ -334,11 +343,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                     </Popover.Trigger>
                     <Popover.Content className="bbr-date-input__calendar">
                         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps the focus in the field: the panel is not a control of its own */}
-                        <div
-                            ref={calendarBodyRef}
-                            onKeyDown={onCalendarKeyDown}
-                            onMouseDown={onCalendarMouseDown}
-                        >
+                        <div ref={calendarBodyRef} onKeyDown={onCalendarKeyDown} onMouseDown={onCalendarMouseDown}>
                             <Calendar
                                 key={calendarValue ? calendarValue.getTime() : "empty"}
 
@@ -358,11 +363,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                 addonLeft,
                 addonRight
             )}
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </div>
     );
 });

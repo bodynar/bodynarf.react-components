@@ -19,23 +19,16 @@ type HintProps = Pick<BaseInputElementProps<unknown>, "validationState" | "hint"
 };
 
 /** Hint component for internal use (as form input elements hints) */
-const InternalHint: FC<HintProps> = ({
-    id, validationState, hint,
-}) => {
+const InternalHint: FC<HintProps> = ({ id, validationState, hint }) => {
     if (isNullish(validationState) && isNullish(hint)) {
         return null;
     }
 
     if (isNotNullish(validationState) && hasValidationMessages(validationState)) {
-        const validationClassName = validationState.status === ValidationStatus.Valid
-            ? "is-success"
-            : "is-danger";
+        const validationClassName = validationState.status === ValidationStatus.Valid ? "is-success" : "is-danger";
 
         return (
-            <p
-                id={id}
-                className={`help m-help bbr-hint ${validationClassName}`}
-            >
+            <p id={id} className={`help m-help bbr-hint ${validationClassName}`}>
                 {(validationState.messages ?? []).join("\n")}
             </p>
         );
@@ -50,25 +43,15 @@ const InternalHint: FC<HintProps> = ({
         "help",
         "m-help",
         (hint.grey ?? false) ? "has-text-grey" : undefined,
-        (hint.italic ?? false) ? "is-italic" : undefined,
+        (hint.italic ?? false) ? "is-italic" : undefined
     ]);
 
     if (isNotNullish(hint.icon)) {
-        return (
-            <HintWithIcon
-                id={id}
-                icon={hint.icon}
-                className={className}
-                content={hint.content}
-            />
-        );
+        return <HintWithIcon id={id} icon={hint.icon} className={className} content={hint.content} />;
     }
 
     return (
-        <p
-            id={id}
-            className={className}
-        >
+        <p id={id} className={className}>
             {hint.content}
         </p>
     );
@@ -77,12 +60,7 @@ const InternalHint: FC<HintProps> = ({
 export default InternalHint;
 
 /** Props of `HintWithIcon` */
-type HintWithIconProps = Required<
-    Pick<
-        HintConfiguration,
-        | "content" | "icon"
-    >
-> & {
+type HintWithIconProps = Required<Pick<HintConfiguration, "content" | "icon">> & {
     /** Built element class name */
     className: string;
 
@@ -91,45 +69,24 @@ type HintWithIconProps = Required<
 };
 
 /** Hint element with icon */
-const HintWithIcon: FC<HintWithIconProps> = ({
-    className,
-    id,
-    content, icon,
-}) => {
-    const iconClassName: string =
-        getClassName([
-            icon.className,
-            icon.position === ElementPosition.Right
-                ? "bbr-icon--right"
-                : "bbr-icon--left"
-        ]);
+const HintWithIcon: FC<HintWithIconProps> = ({ className, id, content, icon }) => {
+    const iconClassName: string = getClassName([
+        icon.className,
+        icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"
+    ]);
 
     if (icon.position === ElementPosition.Right) {
         return (
-            <p
-                id={id}
-                className={className}
-            >
+            <p id={id} className={className}>
                 {content}
-                <Icon
-                    name={icon.name}
-                    className={iconClassName}
-                    size={icon.size ?? ElementSize.Small}
-                />
+                <Icon name={icon.name} className={iconClassName} size={icon.size ?? ElementSize.Small} />
             </p>
         );
     }
 
     return (
-        <p
-            id={id}
-            className={className}
-        >
-            <Icon
-                name={icon.name}
-                className={iconClassName}
-                size={icon.size ?? ElementSize.Small}
-            />
+        <p id={id} className={className}>
+            <Icon name={icon.name} className={iconClassName} size={icon.size ?? ElementSize.Small} />
             {content}
         </p>
     );

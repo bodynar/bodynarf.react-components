@@ -9,7 +9,7 @@ export type StatWrapper = "box" | "none";
 export enum StatTrendDirection {
     Up = "up",
     Down = "down",
-    Neutral = "neutral",
+    Neutral = "neutral"
 }
 
 /** Trend indicator attached to a stat */
@@ -22,11 +22,9 @@ export type StatTrend = {
 };
 
 /** Stat component props */
-export type StatProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type StatProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /** Primary numeric or text value */
         value: string | number;
 

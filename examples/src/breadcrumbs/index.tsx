@@ -6,13 +6,13 @@ import { BreadCrumb, ElementPosition, ElementSize } from "@bodynarf/react.compon
 const BASIC_ITEMS: Array<BreadCrumb> = [
     { caption: "Home", href: "/" },
     { caption: "Products", href: "/products" },
-    { caption: "Laptop", href: "/products/laptop" },
+    { caption: "Laptop", href: "/products/laptop" }
 ];
 
 const ICON_ITEMS: Array<BreadCrumb> = [
     { caption: "Home", href: "/", icon: { name: "house" } },
     { caption: "Dashboard", href: "/dashboard", icon: { name: "speedometer2" } },
-    { caption: "Settings", href: "/settings", icon: { name: "gear" } },
+    { caption: "Settings", href: "/settings", icon: { name: "gear" } }
 ];
 
 const BreadcrumbsExamples: FC = () => (
@@ -52,34 +52,28 @@ const BreadcrumbsExamples: FC = () => (
             <div className="box">
                 <p className="subtitle is-5">Custom Element Generator</p>
                 <p className="help mb-2">
-                    <code>elementGenerator</code> renders every breadcrumb and receives whether it is the current
-                    page: here the current one is plain text. <code>ariaLabel</code> names the{" "}
-                    <code>&lt;nav&gt;</code> landmark, <code>"Breadcrumbs"</code> by default.
+                    <code>elementGenerator</code> renders every breadcrumb and receives whether it is the current page: here the current one
+                    is plain text. <code>ariaLabel</code> names the <code>&lt;nav&gt;</code> landmark, <code>"Breadcrumbs"</code> by
+                    default.
                 </p>
                 <Breadcrumbs
                     ariaLabel="Catalog"
                     items={BASIC_ITEMS}
-                    elementGenerator={(breadCrumb, isCurrent) => (
-                        isCurrent
-                            ? (
-                                <span aria-current="page">
-                                    {breadCrumb.caption}
-                                </span>
-                            )
-                            : (
-                                <a href={breadCrumb.href}>
-                                    {breadCrumb.caption}
-                                </a>
-                            )
-                    )}
+                    elementGenerator={(breadCrumb, isCurrent) =>
+                        isCurrent ? (
+                            <span aria-current="page">{breadCrumb.caption}</span>
+                        ) : (
+                            <a href={breadCrumb.href}>{breadCrumb.caption}</a>
+                        )
+                    }
                 />
             </div>
 
             <div className="box">
                 <p className="subtitle is-5">Optional Items</p>
                 <p className="help mb-2">
-                    <code>items</code> is optional. Without it, with an empty array or with a single item nothing
-                    is rendered: there is nowhere to navigate back. Two items are enough:
+                    <code>items</code> is optional. Without it, with an empty array or with a single item nothing is rendered: there is
+                    nowhere to navigate back. Two items are enough:
                 </p>
                 <Breadcrumbs items={BASIC_ITEMS.slice(0, 2)} />
             </div>

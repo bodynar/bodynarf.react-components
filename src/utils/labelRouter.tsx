@@ -1,13 +1,21 @@
-import { ComponentType, ForwardRefExoticComponent, ForwardRefRenderFunction, ForwardedRef, PropsWithoutRef, RefAttributes, forwardRef } from "react";
+import {
+    ComponentType,
+    ForwardRefExoticComponent,
+    ForwardRefRenderFunction,
+    ForwardedRef,
+    PropsWithoutRef,
+    RefAttributes,
+    forwardRef
+} from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
 import { LabeledElement } from "@bbr/types";
 
 /** Props of the component the router renders: the rest of the field props, the `ref` and, when set, the label */
-type InnerProps<TProps, TElement extends HTMLElement> = PropsWithoutRef<Omit<TProps, "label">>
-    & Partial<LabeledElement>
-    & RefAttributes<TElement>;
+type InnerProps<TProps, TElement extends HTMLElement> = PropsWithoutRef<Omit<TProps, "label">> &
+    Partial<LabeledElement> &
+    RefAttributes<TElement>;
 
 /**
  * Props for the component the router renders.
@@ -17,8 +25,7 @@ const getInnerProps = <TElement extends HTMLElement, TProps>(
     rest: object,
     ref: ForwardedRef<TElement>,
     label?: LabeledElement["label"]
-): InnerProps<TProps, TElement> =>
-    ({ ...rest, label, ref }) as unknown as InnerProps<TProps, TElement>;
+): InnerProps<TProps, TElement> => ({ ...rest, label, ref }) as unknown as InnerProps<TProps, TElement>;
 
 /**
  * Creates a field component that renders `WithLabel` or `WithoutLabel` depending on whether
@@ -35,17 +42,16 @@ export const createLabelRouter = <TProps extends Partial<LabeledElement>, TEleme
     displayName: string
 ): ForwardRefExoticComponent<PropsWithoutRef<TProps> & RefAttributes<TElement>> => {
     const renderField: ForwardRefRenderFunction<TElement, PropsWithoutRef<TProps>> = ({ label, ...rest }, ref) =>
-        isNullish(label)
-            ? (
-                <WithoutLabel
-                    {...getInnerProps<TElement, TProps>(rest, ref)}
-                />
-            )
-            : (
-                <WithLabel
-                    {...(getInnerProps<TElement, TProps>(rest, ref, label) as unknown as PropsWithoutRef<Omit<TProps, "label"> & LabeledElement> & RefAttributes<TElement>)}
-                />
-            );
+        isNullish(label) ? (
+            <WithoutLabel {...getInnerProps<TElement, TProps>(rest, ref)} />
+        ) : (
+            <WithLabel
+                {...(getInnerProps<TElement, TProps>(rest, ref, label) as unknown as PropsWithoutRef<
+                    Omit<TProps, "label"> & LabeledElement
+                > &
+                    RefAttributes<TElement>)}
+            />
+        );
 
     const Field = forwardRef(renderField);
 

@@ -14,7 +14,5 @@ export const useStableId = (id?: string): string => {
     const generatedId = useId();
 
     // The generated identifier has punctuation that needs escaping in selectors
-    return isNullish(id) || id === ""
-        ? `bbr-${generatedId.replace(/[^a-zA-Z0-9]/g, "")}`
-        : id;
+    return isNullish(id) || id === "" ? `bbr-${generatedId.replace(/[^a-zA-Z0-9]/g, "")}` : id;
 };

@@ -62,22 +62,31 @@ export type MultiselectLabelProps = {
 
 /** Class names of the trigger of every variant */
 const getTriggerClassName = (className: string | undefined, ...extra: Array<string>): string =>
-    getClassName([
-        "button",
-        "dropdown-trigger",
-        "bbr-dropdown__label",
-        isNullOrEmpty(className) ? "" : `${className}--md`,
-        ...extra,
-    ]);
+    getClassName(["button", "dropdown-trigger", "bbr-dropdown__label", isNullOrEmpty(className) ? "" : `${className}--md`, ...extra]);
 
 /** Multiselect trigger: a button with the caption or the selection summary */
-const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function MultiselectLabel({
-    id, listboxId, caption, selectionCaption, selectedItemsCount,
-    deselectable, isListVisible, disabled, fieldAriaAttributes,
-    name, required, autoFocus,
-    onClick, onKeyDown, onFocus, onBlur,
-    className,
-}, ref) {
+const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function MultiselectLabel(
+    {
+        id,
+        listboxId,
+        caption,
+        selectionCaption,
+        selectedItemsCount,
+        deselectable,
+        isListVisible,
+        disabled,
+        fieldAriaAttributes,
+        name,
+        required,
+        autoFocus,
+        onClick,
+        onKeyDown,
+        onFocus,
+        onBlur,
+        className
+    },
+    ref
+) {
     const hasItems = selectedItemsCount > 0;
 
     // A callback ref fits the button here and the arrow button of the label with chips alike
@@ -105,21 +114,11 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
             aria-expanded={isListVisible}
             aria-required={required || undefined}
         >
-            {deselectable && hasItems
-                ? (
-                    <Icon
-                        name="plus-lg"
-                        size={ElementSize.Medium}
-                    />
-                )
-                : null}
+            {deselectable && hasItems ? <Icon name="plus-lg" size={ElementSize.Medium} /> : null}
             <span className={hasItems ? (deselectable ? "px-2" : "pr-2") : "mr-2"}>
                 {hasItems ? selectionCaption.format(selectedItemsCount) : caption}
             </span>
-            <Icon
-                name="arrow-down"
-                size={ElementSize.Medium}
-            />
+            <Icon name="arrow-down" size={ElementSize.Medium} />
         </button>
     );
 });

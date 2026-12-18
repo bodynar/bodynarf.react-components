@@ -8,5 +8,5 @@ export * from "./types";
 export default Object.assign(DataList, {
     Item: DataListItem,
     Label: DataListLabel,
-    Value: DataListValue,
+    Value: DataListValue
 });

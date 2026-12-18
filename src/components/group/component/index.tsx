@@ -15,16 +15,16 @@ const Group: FC<GroupProps> = ({
     grow = false,
     preventGrowOverflow = true,
     reverse = false,
-    align, gap, justify, wrap,
+    align,
+    gap,
+    justify,
+    wrap,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-group",
-        grow ? "bbr-group--grow" : "",
-        reverse ? "bbr-group--reverse" : "",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-group", grow ? "bbr-group--grow" : "", reverse ? "bbr-group--reverse" : "", className]);
 
     // The share of an item is the width of the row divided by the number of items.
     // Children that render nothing are not items
@@ -35,9 +35,10 @@ const Group: FC<GroupProps> = ({
         "--bbr-group-justify": justify,
         "--bbr-group-wrap": wrap,
         "--bbr-group-gap": getSizeValue(gap),
-        "--bbr-group-child-width": childCount > 0
-            ? `calc(100% / ${childCount} - (var(--bbr-group-gap, 1rem) - var(--bbr-group-gap, 1rem) / ${childCount}))`
-            : undefined,
+        "--bbr-group-child-width":
+            childCount > 0
+                ? `calc(100% / ${childCount} - (var(--bbr-group-gap, 1rem) - var(--bbr-group-gap, 1rem) / ${childCount}))`
+                : undefined
     } as CSSProperties;
 
     return (

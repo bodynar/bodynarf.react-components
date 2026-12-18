@@ -55,11 +55,11 @@ export type UseAnchoredPositionParams = {
 };
 
 const isSamePosition = (left: CalculatedPosition | undefined, right: CalculatedPosition): boolean =>
-    !isNullish(left)
-    && left.top === right.top
-    && left.left === right.left
-    && left.placement === right.placement
-    && left.maxHeight === right.maxHeight;
+    !isNullish(left) &&
+    left.top === right.top &&
+    left.left === right.left &&
+    left.placement === right.placement &&
+    left.maxHeight === right.maxHeight;
 
 const getViewport = (): BoxRect => {
     // The client size leaves the scrollbar out, unlike `innerWidth` / `innerHeight`
@@ -90,7 +90,7 @@ export const useAnchoredPosition = ({
     offset = 8,
     padding = 8,
     flip = true,
-    shift = true,
+    shift = true
 }: UseAnchoredPositionParams): CalculatedPosition | undefined => {
     const [position, setPosition] = useState<CalculatedPosition | undefined>();
 
@@ -113,7 +113,7 @@ export const useAnchoredPosition = ({
         // The full size of the element, without the height limit set by the previous calculation
         const floatingSize = {
             width: floating.offsetWidth,
-            height: floating.scrollHeight,
+            height: floating.scrollHeight
         };
 
         const nextPosition = calculatePosition({
@@ -125,10 +125,10 @@ export const useAnchoredPosition = ({
             offset,
             padding,
             flip,
-            shift,
+            shift
         });
 
-        setPosition(previous => isSamePosition(previous, nextPosition) ? previous : nextPosition);
+        setPosition((previous) => (isSamePosition(previous, nextPosition) ? previous : nextPosition));
     }, [align, anchorRef, anchorPoint, floatingRef, placement, offset, padding, flip, shift]);
 
     useIsomorphicLayoutEffect(() => {

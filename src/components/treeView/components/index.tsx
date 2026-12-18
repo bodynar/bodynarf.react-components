@@ -9,7 +9,7 @@ import { getTreeNodeDomId } from "../utils";
 
 // ─── Aggregate checkbox state ─────────────────────────────────────────────────
 
-type CheckState = { checked: boolean; indeterminate: boolean; };
+type CheckState = { checked: boolean; indeterminate: boolean };
 
 /**
  * Computes the visual checkbox state for a node based on the selection state
@@ -51,8 +51,12 @@ function computeCheckState(node: TreeNode, selectedIds: Set<string>): CheckState
         return { checked: selectedIds.has(node.id), indeterminate: false };
     }
 
-    if (selectedCount === total) { return { checked: true, indeterminate: false }; }
-    if (selectedCount === 0) { return { checked: false, indeterminate: false }; }
+    if (selectedCount === total) {
+        return { checked: true, indeterminate: false };
+    }
+    if (selectedCount === 0) {
+        return { checked: false, indeterminate: false };
+    }
 
     return { checked: false, indeterminate: true };
 }
@@ -129,7 +133,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
     checkboxConfig,
     onToggleExpand,
     onSelect,
-    onFocusNode,
+    onFocusNode
 }) => {
     const isExpanded = expandedIds.has(node.id);
     const isSelected = selectedIds.has(node.id);
@@ -140,25 +144,31 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
     const checkState = useCheckboxes ? computeCheckState(node, selectedIds) : undefined;
 
     // Expand/collapse — stop propagation so the row click is not triggered
-    const handleToggle = useCallback((e: MouseEvent) => {
-        if (!hasChildren) {
-            return;
-        }
+    const handleToggle = useCallback(
+        (e: MouseEvent) => {
+            if (!hasChildren) {
+                return;
+            }
 
-        e.stopPropagation();
-        onToggleExpand(node.id, !isExpanded);
-    }, [hasChildren, node.id, isExpanded, onToggleExpand]);
+            e.stopPropagation();
+            onToggleExpand(node.id, !isExpanded);
+        },
+        [hasChildren, node.id, isExpanded, onToggleExpand]
+    );
 
     // Row click — carries Shift state. The click on the checkbox of the row is the checkbox's own
-    const handleRowClick = useCallback((e: MouseEvent<HTMLDivElement>) => {
-        const checkboxWrapper = (e.target as Element).closest(".bbr-tree-view__checkbox-wrapper");
+    const handleRowClick = useCallback(
+        (e: MouseEvent<HTMLDivElement>) => {
+            const checkboxWrapper = (e.target as Element).closest(".bbr-tree-view__checkbox-wrapper");
 
-        if (node.disabled || isNotNullish(checkboxWrapper)) {
-            return;
-        }
+            if (node.disabled || isNotNullish(checkboxWrapper)) {
+                return;
+            }
 
-        onSelect(node.id, e.shiftKey);
-    }, [node.id, node.disabled, onSelect]);
+            onSelect(node.id, e.shiftKey);
+        },
+        [node.id, node.disabled, onSelect]
+    );
 
     // BBR Checkbox change — plain toggle, no range/multi modifier
     const handleCheckboxChange = useCallback(() => {
@@ -173,7 +183,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
         "bbr-tree-view__node",
         isSelected ? "is-active" : "",
         isFocused ? "bbr-tree-view__node--focused" : "",
-        node.disabled ? "bbr-tree-view__node--disabled" : "is-clickable",
+        node.disabled ? "bbr-tree-view__node--disabled" : "is-clickable"
     ]);
 
     return (
@@ -191,33 +201,18 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
             aria-expanded={hasChildren ? isExpanded : undefined}
         >
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a mouse target only: Enter and Space act on the focused tree item around it */}
-            <div
-                className={rowClassName}
-                onClick={handleRowClick}
-                style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
-            >
+            <div className={rowClassName} onClick={handleRowClick} style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}>
                 {/* Expand toggle: a mouse target only, the keyboard uses Left / Right */}
                 <span
                     aria-hidden="true"
                     onClick={hasChildren ? handleToggle : undefined}
-                    className={getClassName([
-                        "bbr-tree-view__toggle",
-                        hasChildren ? "is-clickable" : "bbr-tree-view__toggle--leaf",
-                    ])}
+                    className={getClassName(["bbr-tree-view__toggle", hasChildren ? "is-clickable" : "bbr-tree-view__toggle--leaf"])}
                 >
-                    {hasChildren ? (
-                        <Icon
-                            className="bbr-tree-view__icon"
-                            name={`chevron-${isExpanded ? "down" : "right"}`}
-                        />
-                    ) : null}
+                    {hasChildren ? <Icon className="bbr-tree-view__icon" name={`chevron-${isExpanded ? "down" : "right"}`} /> : null}
                 </span>
 
                 {useCheckboxes ? (
-                    <span
-                        onFocus={() => onFocusNode(node.id)}
-                        className="bbr-tree-view__checkbox-wrapper"
-                    >
+                    <span onFocus={() => onFocusNode(node.id)} className="bbr-tree-view__checkbox-wrapper">
                         <CheckBox
                             disabled={node.disabled}
                             size={checkboxConfig?.size}
@@ -233,25 +228,15 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
                 ) : null}
 
                 {/* Node icon */}
-                {isNotNullish(node.icon) ? (
-                    <Icon
-                        name={node.icon}
-                        className="bbr-tree-view__icon"
-                    />
-                ) : null}
+                {isNotNullish(node.icon) ? <Icon name={node.icon} className="bbr-tree-view__icon" /> : null}
 
                 {/* Label */}
-                <span className="bbr-tree-view__label">
-                    {node.label}
-                </span>
+                <span className="bbr-tree-view__label">{node.label}</span>
             </div>
 
             {/* Children */}
             {hasChildren && isExpanded ? (
-                <ul
-                    role="group"
-                    className="bbr-tree-view__children"
-                >
+                <ul role="group" className="bbr-tree-view__children">
                     {node.children!.map((child, childIndex) => (
                         <TreeNodeItem
                             key={child.id}
@@ -280,4 +265,3 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
 };
 
 export default TreeNodeItem;
-

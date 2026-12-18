@@ -12,11 +12,7 @@ export type MultiselectItem = SelectableItem & {
 };
 
 /** Props type of `Multiselect` */
-export type MultiselectProps = Omit<
-    DropdownProps,
-    | "items" | "onSelect" | "searchable"
-    | "value" | "deselectable" | "defaultValue"
-> & {
+export type MultiselectProps = Omit<DropdownProps, "items" | "onSelect" | "searchable" | "value" | "deselectable" | "defaultValue"> & {
     /** Items which can be selected */
     items: Array<MultiselectItem>;
 
@@ -46,10 +42,7 @@ export type MultiselectProps = Omit<
     /** Customization for checkbox */
     checkboxConfig?: Pick<
         CheckBoxProps,
-        | "block" | "className" | "data"
-        | "fixBackgroundColor" | "hasBackgroundColor"
-        | "style" | "withoutBorder"
-        | "rounded"
+        "block" | "className" | "data" | "fixBackgroundColor" | "hasBackgroundColor" | "style" | "withoutBorder" | "rounded"
     >;
 
     /**
@@ -90,15 +83,13 @@ export type MultiselectProps = Omit<
 };
 
 /** Configuration for result display mode when using chips */
-export type MultiselectResultAsChipDisplayConfig =
-    & Omit<ChipProps, "content" | "size" | "onRemove">
-    & {
-        /** Position of chips label */
-        position: "label" | "belowLabel";
+export type MultiselectResultAsChipDisplayConfig = Omit<ChipProps, "content" | "size" | "onRemove"> & {
+    /** Position of chips label */
+    position: "label" | "belowLabel";
 
-        /** Custom class name for the container of chips */
-        containerClassName?: string;
-    };
+    /** Custom class name for the container of chips */
+    containerClassName?: string;
+};
 
 /**
  * Display mode for selected items in `Multiselect`

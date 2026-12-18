@@ -18,13 +18,11 @@ export type DropzoneDragState = "idle" | "accept" | "reject";
  * The content shown for each drag state can be customized with the
  * `Dropzone.Idle` / `Dropzone.Accept` / `Dropzone.Reject` slot components.
  */
-export type DropzoneProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & DisableableElement
-    & Pick<BaseInputElementProps<Array<File>>, "id" | "validationState" | "hint">
-    & {
+export type DropzoneProps = BaseElementProps &
+    SizableElement &
+    StylableElement &
+    DisableableElement &
+    Pick<BaseInputElementProps<Array<File>>, "id" | "validationState" | "hint"> & {
         /**
          * Optional drag-state slots ({@link DropzoneIdleElement}, {@link DropzoneAcceptElement},
          * {@link DropzoneRejectElement}) that override the default content per state.
@@ -94,7 +92,4 @@ export type DropzoneAcceptElement = ReactElement<DropzoneAcceptProps, typeof Dro
 export type DropzoneRejectElement = ReactElement<DropzoneRejectProps, typeof DropzoneReject>;
 
 /** Any of the `Dropzone` drag-state slot elements. */
-export type DropzoneSlotElement =
-    | DropzoneIdleElement
-    | DropzoneAcceptElement
-    | DropzoneRejectElement;
+export type DropzoneSlotElement = DropzoneIdleElement | DropzoneAcceptElement | DropzoneRejectElement;

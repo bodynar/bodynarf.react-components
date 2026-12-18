@@ -9,9 +9,9 @@ import { ElementColor, ElementPosition, ElementSize, NotificationItem, useNotifi
 const COLORS: { color: ElementColor; label: string; cls: string }[] = [
     { color: ElementColor.Primary, label: "Primary", cls: "is-primary" },
     { color: ElementColor.Success, label: "Success", cls: "is-success" },
-    { color: ElementColor.Info,    label: "Info",    cls: "is-info"    },
+    { color: ElementColor.Info, label: "Info", cls: "is-info" },
     { color: ElementColor.Warning, label: "Warning", cls: "is-warning" },
-    { color: ElementColor.Danger,  label: "Danger",  cls: "is-danger"  },
+    { color: ElementColor.Danger, label: "Danger", cls: "is-danger" }
 ];
 
 let notifIdSeq = 1;
@@ -25,7 +25,7 @@ const NotificationDemo: FC = () => {
             content: `Notification #${notifIdSeq - 1}: ${color} ${closable ? "(closable)" : ""} ${autoClose ? `(auto-close ${autoClose}ms)` : ""}`,
             color,
             closable,
-            autoClose,
+            autoClose
         };
         add(item);
     };
@@ -34,12 +34,7 @@ const NotificationDemo: FC = () => {
         <div>
             <div className="buttons">
                 {COLORS.map(({ color, label, cls }) => (
-                    <button
-                        key={color}
-                        type="button"
-                        className={`button is-small ${cls} is-light`}
-                        onClick={() => push(color, true, 4000)}
-                    >
+                    <button key={color} type="button" className={`button is-small ${cls} is-light`} onClick={() => push(color, true, 4000)}>
                         {label}
                     </button>
                 ))}
@@ -59,7 +54,6 @@ const SkeletonAndNotificationExamples: FC = () => {
     return (
         <section className="section">
             <div className="container">
-
                 {/* ── Skeleton ─────────────────────────────────────────── */}
                 <h1 className="title is-3">Skeleton</h1>
 
@@ -142,11 +136,7 @@ const SkeletonAndNotificationExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Card layout skeleton</p>
                     <p className="help mb-4">Click the button to toggle between skeleton and loaded state.</p>
-                    <button
-                        type="button"
-                        className="button is-small is-light mb-4"
-                        onClick={() => setLoading(l => !l)}
-                    >
+                    <button type="button" className="button is-small is-light mb-4" onClick={() => setLoading((l) => !l)}>
                         {loading ? "Show content" : "Show skeleton"}
                     </button>
 
@@ -195,11 +185,10 @@ const SkeletonAndNotificationExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Notification container</p>
                     <p className="help mb-4">
-                        Colored buttons push a toast. Auto-close is 4 s.
-                        The persistent one (last button) has no auto-close and must be dismissed manually.
-                        The container is a single live region (<code>aria-live="polite"</code>): a new notification
-                        is announced when it appears. The × button of an entry is named by{" "}
-                        <code>dismissLabel</code> of the item, <code>Dismiss</code> by default.
+                        Colored buttons push a toast. Auto-close is 4 s. The persistent one (last button) has no auto-close and must be
+                        dismissed manually. The container is a single live region (<code>aria-live="polite"</code>): a new notification is
+                        announced when it appears. The × button of an entry is named by <code>dismissLabel</code> of the item,{" "}
+                        <code>Dismiss</code> by default.
                     </p>
 
                     {/* Position selector */}

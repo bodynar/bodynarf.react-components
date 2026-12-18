@@ -1,14 +1,20 @@
 import { FocusEventHandler } from "react";
 
-import { BaseElementProps, DisableableElement, ElementColor, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
+import {
+    BaseElementProps,
+    DisableableElement,
+    ElementColor,
+    HintConfiguration,
+    SizableElement,
+    StylableElement,
+    ValidationState
+} from "@bbr/types";
 
 /** OtpInput component props */
-export type OtpInputProps =
-    & BaseElementProps
-    & SizableElement
-    & DisableableElement
-    & StylableElement
-    & {
+export type OtpInputProps = BaseElementProps &
+    SizableElement &
+    DisableableElement &
+    StylableElement & {
         /**
          * Current OTP string value (length <= `length`).
          * When set, the component is controlled: the cells change only when it changes.

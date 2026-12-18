@@ -25,19 +25,23 @@ const Timeline: FC<TimelineProps> = ({
 
     className,
     title,
-    data,
+    data
 }) => {
-    const containerClassName = useMemo(() => getClassName([
-        "bbr-timeline",
-        className,
-        getSizeClassName(size, ElementSize.Normal),
-        getElementColorClassName(style ?? color),
-        leftAligned ? "is-left-aligned" : "is-centered",
-        showConnectors ? "has-connectors" : "",
-        animated ? "is-animated" : "",
-        showTimestampsSeparate && !leftAligned ? "has-separate-timestamps" : "",
-        hollow ? "is-hollow" : "",
-    ]), [className, size, style, color, leftAligned, showConnectors, animated, showTimestampsSeparate, hollow]);
+    const containerClassName = useMemo(
+        () =>
+            getClassName([
+                "bbr-timeline",
+                className,
+                getSizeClassName(size, ElementSize.Normal),
+                getElementColorClassName(style ?? color),
+                leftAligned ? "is-left-aligned" : "is-centered",
+                showConnectors ? "has-connectors" : "",
+                animated ? "is-animated" : "",
+                showTimestampsSeparate && !leftAligned ? "has-separate-timestamps" : "",
+                hollow ? "is-hollow" : ""
+            ]),
+        [className, size, style, color, leftAligned, showConnectors, animated, showTimestampsSeparate, hollow]
+    );
 
     const dataAttributes = mapDataAttributes(data);
 

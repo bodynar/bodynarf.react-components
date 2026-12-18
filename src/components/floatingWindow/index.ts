@@ -8,5 +8,5 @@ export * from "./types";
 export default Object.assign(FloatingWindow, {
     Header: FloatingWindowHeader,
     Body: FloatingWindowBody,
-    Close: FloatingWindowClose,
+    Close: FloatingWindowClose
 });

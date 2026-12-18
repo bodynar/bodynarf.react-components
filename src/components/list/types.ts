@@ -3,15 +3,11 @@ import { CSSProperties, ReactNode } from "react";
 import { BaseElementProps, ElementIcon, SizableElement } from "@bbr/types";
 
 /** Kind of the list: the items are marked with bullets or with numbers */
-export type ListType =
-    | "ordered"
-    | "unordered";
+export type ListType = "ordered" | "unordered";
 
 /** Ordered or unordered list */
-export type ListProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type ListProps = BaseElementProps &
+    SizableElement & {
         /** Items — `List.Item` elements */
         children: ReactNode;
 

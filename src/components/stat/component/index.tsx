@@ -15,13 +15,13 @@ import { StatProps, StatTrendDirection } from "../types";
 const TREND_ICON: Record<StatTrendDirection, string> = {
     [StatTrendDirection.Up]: "arrow-up-short",
     [StatTrendDirection.Down]: "arrow-down-short",
-    [StatTrendDirection.Neutral]: "dash",
+    [StatTrendDirection.Neutral]: "dash"
 };
 
 const TREND_COLOR: Record<StatTrendDirection, string> = {
     [StatTrendDirection.Up]: "has-text-success",
     [StatTrendDirection.Down]: "has-text-danger",
-    [StatTrendDirection.Neutral]: "has-text-grey",
+    [StatTrendDirection.Neutral]: "has-text-grey"
 };
 
 /** KPI / statistics display card */
@@ -39,7 +39,9 @@ const Stat: FC<StatProps> = ({
     valueColor,
     loading = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
@@ -47,18 +49,12 @@ const Stat: FC<StatProps> = ({
         "bbr-stat",
         wrapper === "none" ? "bbr-stat--no-wrapper" : "box",
         size === ElementSize.Normal ? undefined : `bbr-stat--${size}`,
-        className,
+        className
     ]);
 
-    const iconBadgeClassName = getClassName([
-        "bbr-stat__icon",
-        getElementColorClassName(style ?? color),
-    ]);
+    const iconBadgeClassName = getClassName(["bbr-stat__icon", getElementColorClassName(style ?? color)]);
 
-    const valueClassName = getClassName([
-        "bbr-stat__value",
-        isNotNullish(valueColor) ? getElementColorClassName(valueColor) : undefined,
-    ]);
+    const valueClassName = getClassName(["bbr-stat__value", isNotNullish(valueColor) ? getElementColorClassName(valueColor) : undefined]);
 
     return (
         <div
@@ -70,33 +66,17 @@ const Stat: FC<StatProps> = ({
         >
             <div className="bbr-stat__inner">
                 <div className="bbr-stat__body">
-                    {loading
-                        ? (
-                            <Skeleton.Block
-                                width="3.5em"
-                                height="1.1em"
-                                className={valueClassName}
-                            />
-                        )
-                        : (
-                            <p className={valueClassName}>
-                                {isNotNullish(prefix) && (
-                                    <span className="bbr-stat__prefix">
-                                        {prefix}
-                                    </span>
-                                )}
-                                {value}
-                                {isNotNullish(suffix) && (
-                                    <span className="bbr-stat__suffix">
-                                        {suffix}
-                                    </span>
-                                )}
-                            </p>
-                        )}
+                    {loading ? (
+                        <Skeleton.Block width="3.5em" height="1.1em" className={valueClassName} />
+                    ) : (
+                        <p className={valueClassName}>
+                            {isNotNullish(prefix) && <span className="bbr-stat__prefix">{prefix}</span>}
+                            {value}
+                            {isNotNullish(suffix) && <span className="bbr-stat__suffix">{suffix}</span>}
+                        </p>
+                    )}
 
-                    <p className="bbr-stat__label">
-                        {label}
-                    </p>
+                    <p className="bbr-stat__label">{label}</p>
 
                     {!loading && isNotNullish(trend) && (
                         <span className={getClassName(["bbr-stat__trend", TREND_COLOR[trend.direction]])}>
@@ -106,11 +86,7 @@ const Stat: FC<StatProps> = ({
                     )}
                 </div>
 
-                {isNotNullish(icon) && (
-                    <span className={iconBadgeClassName}>
-                        {typeof icon === "string" ? <Icon name={icon} /> : icon}
-                    </span>
-                )}
+                {isNotNullish(icon) && <span className={iconBadgeClassName}>{typeof icon === "string" ? <Icon name={icon} /> : icon}</span>}
             </div>
         </div>
     );

@@ -2,8 +2,22 @@ import { KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo,
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
-import { getFieldAriaAttributes, getFieldHintId, getElementColorClassName, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
-import { getTabStopIndex, useComponentOutsideClick, useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
+import {
+    getFieldAriaAttributes,
+    getFieldHintId,
+    getElementColorClassName,
+    getStyleClassName,
+    mapDataAttributes,
+    shouldOpenUpward
+} from "@bbr/utils";
+import {
+    getTabStopIndex,
+    useComponentOutsideClick,
+    useElementRef,
+    useIsomorphicLayoutEffect,
+    useKeyboardNavigation,
+    useMergeRefs
+} from "@bbr/hooks";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import { DropdownProps, SelectableItem } from "../..";
@@ -25,17 +39,33 @@ type PendingFocus = "selected" | "last";
 /** Dropdown component: a trigger and the list of items */
 const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function DropdownField(props, ref) {
     const {
-        id, name, required, autoFocus, onFocus, onBlur,
-        items, onSelect, defaultValue,
-        hideOnOuterClick = true, listMaxHeight,
-        placeholder = "", noDataText = "No items found", noDataByQuery = "No items found by specified search",
+        id,
+        name,
+        required,
+        autoFocus,
+        onFocus,
+        onBlur,
+        items,
+        onSelect,
+        defaultValue,
+        hideOnOuterClick = true,
+        listMaxHeight,
+        placeholder = "",
+        noDataText = "No items found",
+        noDataByQuery = "No items found by specified search",
 
-        compact = false, disabled = false, deselectable = false, searchable = false,
+        compact = false,
+        disabled = false,
+        deselectable = false,
+        searchable = false,
 
-        validationState, style,
+        validationState,
+        style,
 
-        className, title, data,
-        hint,
+        className,
+        title,
+        data,
+        hint
     } = props;
 
     // The prop is passed, even as `undefined`: the parent keeps the selection
@@ -56,20 +86,15 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
     const filteredItems = useMemo(
-        () =>
-            items.filter(({ displayValue }) =>
-                displayValue.toLocaleLowerCase().includes(searchValue.toLocaleLowerCase())),
+        () => items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(searchValue.toLocaleLowerCase())),
         [items, searchValue]
     );
 
-    const isSelected = useCallback(
-        (item: SelectableItem): boolean => selected?.value === item.value,
-        [selected]
-    );
+    const isSelected = useCallback((item: SelectableItem): boolean => selected?.value === item.value, [selected]);
 
     /** Index of the item that stays in the Tab order while the list is open */
     const tabStopIndex = useMemo(
-        () => getTabStopIndex(filteredItems.map(item => ({ selected: isSelected(item) }))),
+        () => getTabStopIndex(filteredItems.map((item) => ({ selected: isSelected(item) }))),
         [filteredItems, isSelected]
     );
 
@@ -84,22 +109,16 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         [isControlled, onSelect]
     );
 
-    const closeList = useCallback(
-        (): void => {
-            setListVisible(false);
+    const closeList = useCallback((): void => {
+        setListVisible(false);
 
-            // The search field shows the caption of a selected item, so a typed search must not outlive the open list
-            if (isNotNullish(selected)) {
-                setSearchValue("");
-            }
-        },
-        [selected]
-    );
+        // The search field shows the caption of a selected item, so a typed search must not outlive the open list
+        if (isNotNullish(selected)) {
+            setSearchValue("");
+        }
+    }, [selected]);
 
-    const openList = useCallback(
-        (): void => setListVisible(true),
-        []
-    );
+    const openList = useCallback((): void => setListVisible(true), []);
 
     const onSearchChange = useCallback(
         (value: string): void => {
@@ -179,10 +198,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 event.preventDefault();
 
                 closeList();
-            } else if (
-                (event.key === "Delete" || event.key === "Backspace")
-                && deselectable && !searchable && isNotNullish(selected)
-            ) {
+            } else if ((event.key === "Delete" || event.key === "Backspace") && deselectable && !searchable && isNotNullish(selected)) {
                 event.preventDefault();
 
                 selectItem(undefined);
@@ -194,7 +210,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const { handleKeyDown: handleListNavigation } = useKeyboardNavigation({
         containerRef: listRef,
         itemSelector: itemListSelector,
-        orientation: "vertical",
+        orientation: "vertical"
     });
 
     const onListKeyDown = useCallback(
@@ -245,13 +261,12 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
             return;
         }
 
-        const elements = listRef.current === null
-            ? []
-            : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemListSelector));
+        const elements = listRef.current === null ? [] : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemListSelector));
 
-        const target = pendingFocus === "selected"
-            ? (elements.find(element => element.getAttribute("aria-selected") === "true") ?? elements[0])
-            : elements[elements.length - 1];
+        const target =
+            pendingFocus === "selected"
+                ? (elements.find((element) => element.getAttribute("aria-selected") === "true") ?? elements[0])
+                : elements[elements.length - 1];
 
         target?.focus();
         setPendingFocus(null);
@@ -261,7 +276,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         selector: `[data-dropdown-id="${id}"]`,
         enabled: isListVisible,
         onOutsideClick: closeList,
-        listening: hideOnOuterClick,
+        listening: hideOnOuterClick
     });
 
     const listboxId = `${id}-listbox`;
@@ -275,7 +290,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
         isOpenUp ? "is-up" : "",
         getElementColorClassName(style),
-        "dropdown",
+        "dropdown"
     ]);
 
     const labelComponentClassName = getStyleClassName(undefined, validationState);
@@ -296,16 +311,10 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 data-dropdown-id={id}
                 className={classNames}
             >
-                {searchable
-                    ? null
-                    : (
-                        /* The trigger is a button: it submits nothing, the value goes with this field */
-                        <input
-                            type="hidden"
-                            name={name ?? id}
-                            value={selected?.value ?? ""}
-                        />
-                    )}
+                {searchable ? null : (
+                    /* The trigger is a button: it submits nothing, the value goes with this field */
+                    <input type="hidden" name={name ?? id} value={selected?.value ?? ""} />
+                )}
                 <DropdownLabel
                     id={id}
                     onBlur={onBlur}
@@ -328,45 +337,36 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                     className={labelComponentClassName}
                     fieldAriaAttributes={fieldAriaAttributes}
                 />
-                <div
-                    ref={menuRef}
-                    className="dropdown-menu"
-                >
-                    {filteredItems.length > 0
-                        ? (
-                            <ul
-                                ref={listRef}
-                                role="listbox"
-                                id={listboxId}
-                                onKeyDown={onListKeyDown}
-                                className="dropdown-content"
-                                style={{ maxHeight: listMaxHeight }}
-                            >
-                                {filteredItems.map((item, index) =>
-                                    <DropdownItem
-                                        key={item.id}
+                <div ref={menuRef} className="dropdown-menu">
+                    {filteredItems.length > 0 ? (
+                        <ul
+                            ref={listRef}
+                            role="listbox"
+                            id={listboxId}
+                            onKeyDown={onListKeyDown}
+                            className="dropdown-content"
+                            style={{ maxHeight: listMaxHeight }}
+                        >
+                            {filteredItems.map((item, index) => (
+                                <DropdownItem
+                                    key={item.id}
 
-                                        item={item}
-                                        onSelect={onItemClick}
-                                        selected={isSelected(item)}
-                                        tabStop={index === tabStopIndex}
-                                    />
-                                )}
-                            </ul>
-                        )
-                        : (
-                            <span className="dropdown-content dropdown-item is-italic has-text-grey">
-                                {isNullOrEmpty(searchValue) ? noDataText : noDataByQuery}
-                            </span>
-                        )}
+                                    item={item}
+                                    onSelect={onItemClick}
+                                    selected={isSelected(item)}
+                                    tabStop={index === tabStopIndex}
+                                />
+                            ))}
+                        </ul>
+                    ) : (
+                        <span className="dropdown-content dropdown-item is-italic has-text-grey">
+                            {isNullOrEmpty(searchValue) ? noDataText : noDataByQuery}
+                        </span>
+                    )}
                 </div>
             </div>
 
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );
 });

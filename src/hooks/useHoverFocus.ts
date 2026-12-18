@@ -32,27 +32,27 @@ export type HoverFocusHandlers = Required<Pick<HTMLAttributes<HTMLElement>, "onM
  * @param params - Elements that keep the layer open and what to do on entering and leaving them
  * @returns Handlers for the `onMouseEnter`, `onMouseLeave`, `onFocus` and `onBlur` attributes
  */
-export const useHoverFocus = ({
-    isInside,
-    isHovered,
-    onEnter,
-    onLeave,
-    onFocusLeave = onLeave,
-}: HoverFocusParams): HoverFocusHandlers => {
-    const onMouseLeave = useCallback((event: ReactMouseEvent<HTMLElement>) => {
-        const isPointerInside = isInside(event.relatedTarget);
-        const isFocusInside = isInside(document.activeElement);
+export const useHoverFocus = ({ isInside, isHovered, onEnter, onLeave, onFocusLeave = onLeave }: HoverFocusParams): HoverFocusHandlers => {
+    const onMouseLeave = useCallback(
+        (event: ReactMouseEvent<HTMLElement>) => {
+            const isPointerInside = isInside(event.relatedTarget);
+            const isFocusInside = isInside(document.activeElement);
 
-        if (!isPointerInside && !isFocusInside) {
-            onLeave();
-        }
-    }, [isInside, onLeave]);
+            if (!isPointerInside && !isFocusInside) {
+                onLeave();
+            }
+        },
+        [isInside, onLeave]
+    );
 
-    const onBlur = useCallback((event: ReactFocusEvent<HTMLElement>) => {
-        if (!isInside(event.relatedTarget) && !isHovered()) {
-            onFocusLeave();
-        }
-    }, [isHovered, isInside, onFocusLeave]);
+    const onBlur = useCallback(
+        (event: ReactFocusEvent<HTMLElement>) => {
+            if (!isInside(event.relatedTarget) && !isHovered()) {
+                onFocusLeave();
+            }
+        },
+        [isHovered, isInside, onFocusLeave]
+    );
 
     return { onMouseEnter: onEnter, onMouseLeave, onFocus: onEnter, onBlur };
 };

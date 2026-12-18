@@ -3,11 +3,10 @@ import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, Keyb
 /**
  * Number component props type
  */
-export type NumberProps = BaseNullableInputElementProps<number>
-    & BlurableElement
-    & KeyboardElement
-    & TextFieldElement
-    & {
+export type NumberProps = BaseNullableInputElementProps<number> &
+    BlurableElement &
+    KeyboardElement &
+    TextFieldElement & {
         /**
          * Current value of the field. Makes the component controlled: the shown number follows
          * this prop and changes only when it changes; edits are reported via `onValueChange`,
@@ -23,7 +22,7 @@ export type NumberProps = BaseNullableInputElementProps<number>
          * Difference which will be used to change value after step button click.
          * See html input step documentation.
          * @default 1
-        */
+         */
         step?: number;
 
         /**
@@ -32,5 +31,4 @@ export type NumberProps = BaseNullableInputElementProps<number>
          * @default false
          */
         resetToDefaultOnBlur?: boolean;
-    }
-    & ElementWithAddons;
+    } & ElementWithAddons;

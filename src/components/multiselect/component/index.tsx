@@ -8,6 +8,8 @@ import { MultiselectProps } from "../types";
 import MultiselectField from "../components/field";
 
 /** Multiselect component */
-const Multiselect = createFieldRouter<MultiselectProps, HTMLElement>(MultiselectField, "Multiselect", { wrapperClassName: "bbr-field field" });
+const Multiselect = createFieldRouter<MultiselectProps, HTMLElement>(MultiselectField, "Multiselect", {
+    wrapperClassName: "bbr-field field"
+});
 
 export default Multiselect;

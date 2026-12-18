@@ -30,24 +30,30 @@ type OpeningItem = "first" | "last";
  * Tab closes the menu and moves the focus on from the trigger
  */
 const DropdownMenu: FC<DropdownMenuProps> = ({
-    items, trigger,
+    items,
+    trigger,
     position = PopoverPosition.Bottom,
     hideOnOuterClick = true,
     onToggle,
     disabled = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [visible, setVisible] = useState(false);
 
-    const onPopoverToggle = useCallback((next: boolean) => {
-        if (disabled) {
-            return;
-        }
+    const onPopoverToggle = useCallback(
+        (next: boolean) => {
+            if (disabled) {
+                return;
+            }
 
-        setVisible(next);
-        onToggle?.(next);
-    }, [disabled, onToggle]);
+            setVisible(next);
+            onToggle?.(next);
+        },
+        [disabled, onToggle]
+    );
 
     // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
     useEffect(() => {
@@ -75,18 +81,21 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         containerRef: menuRef,
         itemSelector,
         orientation: "vertical",
-        loop: true,
+        loop: true
     });
 
-    const focusItem = useCallback((position: OpeningItem) => {
-        const items = menuRef.current?.querySelectorAll<HTMLElement>(enabledItemSelector);
+    const focusItem = useCallback(
+        (position: OpeningItem) => {
+            const items = menuRef.current?.querySelectorAll<HTMLElement>(enabledItemSelector);
 
-        if (isNullish(items) || items.length === 0) {
-            return;
-        }
+            if (isNullish(items) || items.length === 0) {
+                return;
+            }
 
-        (position === "last" ? items[items.length - 1] : items[0]).focus({ preventScroll: true });
-    }, [menuRef]);
+            (position === "last" ? items[items.length - 1] : items[0]).focus({ preventScroll: true });
+        },
+        [menuRef]
+    );
 
     // The focus goes to the first enabled item when the menu opens
     useEffect(() => {
@@ -96,23 +105,26 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
     }, [visible, focusItem]);
 
     // ArrowDown on the trigger opens the menu and brings the focus to its first item, ArrowUp — to the last one
-    const onTriggerKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
-            return;
-        }
+    const onTriggerKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+                return;
+            }
 
-        event.preventDefault();
+            event.preventDefault();
 
-        const openingItem: OpeningItem = event.key === "ArrowDown" ? "first" : "last";
+            const openingItem: OpeningItem = event.key === "ArrowDown" ? "first" : "last";
 
-        openingItemRef.current = openingItem;
+            openingItemRef.current = openingItem;
 
-        if (visible) {
-            focusItem(openingItem);
-        } else {
-            onPopoverToggle(true);
-        }
-    }, [visible, focusItem, onPopoverToggle]);
+            if (visible) {
+                focusItem(openingItem);
+            } else {
+                onPopoverToggle(true);
+            }
+        },
+        [visible, focusItem, onPopoverToggle]
+    );
 
     const clickableItems = items.filter(isClickable);
     const clickableIndexes = new Map(clickableItems.map((item, index) => [item.key, index]));
@@ -159,7 +171,6 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
     return (
         <Popover
-
             data={data}
             title={title}
             position={position}
@@ -168,12 +179,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
             visible={visible}
             onToggle={onPopoverToggle}
-
         >
-            <Popover.Trigger
-                popupRole="menu"
-                onKeyDown={onTriggerKeyDown}
-            >
+            <Popover.Trigger popupRole="menu" onKeyDown={onTriggerKeyDown}>
                 {trigger}
             </Popover.Trigger>
             <Popover.Content className="bbr-dropdown-menu__container">
@@ -208,22 +215,21 @@ type MenuItemProps = {
 
 /** A single clickable dropdown menu entry */
 const MenuItem: FC<MenuItemProps> = ({ item, isTabStop, onFocus, onClick }) => {
-    const elClassName = getClassName([
-        "bbr-dropdown-menu__item",
-        item.disabled ? "is-disabled" : "",
-    ]);
+    const elClassName = getClassName(["bbr-dropdown-menu__item", item.disabled ? "is-disabled" : ""]);
 
-    const onKeyDown = useCallback((event: KeyboardEvent<HTMLAnchorElement>) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onClick(item);
-        }
-    }, [item, onClick]);
+    const onKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLAnchorElement>) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick(item);
+            }
+        },
+        [item, onClick]
+    );
 
     return (
         <li>
             <a
-
                 role="menuitem"
                 title={item.title}
                 className={elClassName}
@@ -233,19 +239,13 @@ const MenuItem: FC<MenuItemProps> = ({ item, isTabStop, onFocus, onClick }) => {
                 onFocus={item.disabled ? undefined : onFocus}
                 onKeyDown={item.disabled ? undefined : onKeyDown}
                 onClick={item.disabled ? undefined : () => onClick(item)}
-
             >
-                {item.icon
-                    ? (
-                        <span className="icon">
-                            <Icon {...item.icon} />
-                        </span>
-                    )
-                    : null
-                }
-                <span>
-                    {item.label}
-                </span>
+                {item.icon ? (
+                    <span className="icon">
+                        <Icon {...item.icon} />
+                    </span>
+                ) : null}
+                <span>{item.label}</span>
             </a>
         </li>
     );

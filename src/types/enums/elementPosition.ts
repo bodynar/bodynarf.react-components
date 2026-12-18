@@ -7,7 +7,7 @@ export enum ElementPosition {
     Center = "center",
 
     /** Right aligned */
-    Right = "right",
+    Right = "right"
 }
 
 /** Element position on the horizontal axis: left or right, without the center placement */

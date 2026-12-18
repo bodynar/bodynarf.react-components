@@ -1,12 +1,10 @@
 import { BaseElementProps, ButtonStylableElement, ClickableElement, FloatPosition, SizableElement } from "@bbr/types";
 
 /** Floating action button props. */
-export type FloatButtonProps =
-    & BaseElementProps
-    & ClickableElement
-    & SizableElement
-    & ButtonStylableElement
-    & {
+export type FloatButtonProps = BaseElementProps &
+    ClickableElement &
+    SizableElement &
+    ButtonStylableElement & {
         /** Bootstrap icon name (without the `bi-` prefix). */
         icon: string;
 

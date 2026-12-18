@@ -1,27 +1,17 @@
-import {
-    ClickableElement,
-    DisableableElement,
-    ElementIcon,
-    ElementWithIcon,
-    StylableElement,
-} from "@bbr/types";
+import { ClickableElement, DisableableElement, ElementIcon, ElementWithIcon, StylableElement } from "@bbr/types";
 
 /** Static, non-interactive text addon attached to an input. */
-export type InputTextAddon =
-    & StylableElement
-    & {
-        /** Discriminator for a text addon. */
-        type: "text";
+export type InputTextAddon = StylableElement & {
+    /** Discriminator for a text addon. */
+    type: "text";
 
-        /** Text shown inside the addon. */
-        content: string;
-    };
+    /** Text shown inside the addon. */
+    content: string;
+};
 
 /** Static, non-interactive icon addon attached to an input. */
-export type InputIconAddon =
-    & Required<ElementWithIcon>
-    & StylableElement
-    & {
+export type InputIconAddon = Required<ElementWithIcon> &
+    StylableElement & {
         /** Discriminator for an icon addon. */
         type: "icon";
     };
@@ -31,31 +21,30 @@ export type InputIconAddon =
  * `onClick` comes from {@link ClickableElement} and stays required — a button addon must do something,
  * as well as have content: `caption` or `icon` must be set
  */
-export type InputButtonAddon =
-    & DisableableElement
-    & Required<ClickableElement>
-    & StylableElement
-    & (
+export type InputButtonAddon = DisableableElement &
+    Required<ClickableElement> &
+    StylableElement &
+    (
         | {
-            /** Discriminator for a button addon. */
-            type: "button";
+              /** Discriminator for a button addon. */
+              type: "button";
 
-            /** Button caption. */
-            caption: string;
+              /** Button caption. */
+              caption: string;
 
-            /** Icon configuration. */
-            icon?: ElementIcon;
-        }
+              /** Icon configuration. */
+              icon?: ElementIcon;
+          }
         | {
-            /** Discriminator for a button addon. */
-            type: "button";
+              /** Discriminator for a button addon. */
+              type: "button";
 
-            /** Icon configuration. */
-            icon: ElementIcon;
+              /** Icon configuration. */
+              icon: ElementIcon;
 
-            /** Button caption. */
-            caption?: string;
-        }
+              /** Button caption. */
+              caption?: string;
+          }
     );
 
 /**

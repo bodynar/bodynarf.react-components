@@ -1,13 +1,11 @@
 import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Text input component props type */
-export type TextProps =
-    & BaseNotNullableInputElementProps<string>
-    & BlurableElement
-    & KeyboardElement
-    & ElementWithAddons
-    & TextFieldElement
-    & {
+export type TextProps = BaseNotNullableInputElementProps<string> &
+    BlurableElement &
+    KeyboardElement &
+    ElementWithAddons &
+    TextFieldElement & {
         /**
          * Current value of the field. Makes the component controlled: the
          * displayed text is driven by this prop and updates only when it

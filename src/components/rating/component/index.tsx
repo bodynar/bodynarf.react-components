@@ -23,61 +23,74 @@ const Rating: FC<RatingProps> = ({
     allowHalf = false,
     onChange,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     // Without `onChange` the value cannot change: the rating is shown as is and is not focusable
     const isInteractive = !readonly && !isNullish(onChange);
 
     const [hovered, setHovered] = useState<number | undefined>(undefined);
 
-    const handleStarClick = useCallback((starValue: number) => {
-        if (!isInteractive) { return; }
-
-        if (clearable && starValue === value) {
-            onChange!(0);
-        } else {
-            onChange!(starValue);
-        }
-    }, [isInteractive, clearable, value, onChange]);
-
-    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-        if (!isInteractive) {
-            return;
-        }
-
-        const step = allowHalf ? 0.5 : 1;
-
-        let nextValue: number;
-
-        switch (event.key) {
-            case "ArrowUp":
-            case "ArrowRight":
-                nextValue = Math.min(max, value + step);
-                break;
-            case "ArrowDown":
-            case "ArrowLeft":
-                nextValue = Math.max(0, value - step);
-                break;
-            case "Home":
-                nextValue = 0;
-                break;
-            case "End":
-                nextValue = max;
-                break;
-            default:
+    const handleStarClick = useCallback(
+        (starValue: number) => {
+            if (!isInteractive) {
                 return;
-        }
+            }
 
-        event.preventDefault();
+            if (clearable && starValue === value) {
+                onChange!(0);
+            } else {
+                onChange!(starValue);
+            }
+        },
+        [isInteractive, clearable, value, onChange]
+    );
 
-        onChange!(nextValue);
-    }, [isInteractive, onChange, allowHalf, max, value]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            if (!isInteractive) {
+                return;
+            }
 
-    const handleMouseEnter = useCallback((starValue: number) => {
-        if (!readonly) {
-            setHovered(starValue);
-        }
-    }, [readonly]);
+            const step = allowHalf ? 0.5 : 1;
+
+            let nextValue: number;
+
+            switch (event.key) {
+                case "ArrowUp":
+                case "ArrowRight":
+                    nextValue = Math.min(max, value + step);
+                    break;
+                case "ArrowDown":
+                case "ArrowLeft":
+                    nextValue = Math.max(0, value - step);
+                    break;
+                case "Home":
+                    nextValue = 0;
+                    break;
+                case "End":
+                    nextValue = max;
+                    break;
+                default:
+                    return;
+            }
+
+            event.preventDefault();
+
+            onChange!(nextValue);
+        },
+        [isInteractive, onChange, allowHalf, max, value]
+    );
+
+    const handleMouseEnter = useCallback(
+        (starValue: number) => {
+            if (!readonly) {
+                setHovered(starValue);
+            }
+        },
+        [readonly]
+    );
 
     const handleMouseLeave = useCallback(() => {
         setHovered(undefined);
@@ -87,12 +100,7 @@ const Rating: FC<RatingProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const wrapperClassName = getClassName([
-        "bbr-rating",
-        getSizeClassName(size),
-        readonly ? "bbr-rating--readonly" : "",
-        className,
-    ]);
+    const wrapperClassName = getClassName(["bbr-rating", getSizeClassName(size), readonly ? "bbr-rating--readonly" : "", className]);
 
     const stars = Array.from({ length: max }, (_, i) => {
         const starNumber = i + 1;
@@ -128,8 +136,8 @@ const Rating: FC<RatingProps> = ({
                         isFull
                             ? "bi-star-fill bbr-rating__star--full"
                             : isHalf
-                                ? "bi-star-half bbr-rating__star--half"
-                                : "bi-star bbr-rating__star--empty",
+                              ? "bi-star-half bbr-rating__star--half"
+                              : "bi-star bbr-rating__star--empty"
                     ])}
                 />
             </span>

@@ -5,28 +5,24 @@ import {
     ElementWithIcon,
     OutlinedElement,
     RoundedElement,
-    SizableElement,
+    SizableElement
 } from "@bbr/types";
 import { ButtonStyle } from "@bbr/components/button";
 
 /** A single button in a {@link ButtonGroupProps}. */
-export type ButtonGroupItem =
-    & ElementWithIcon
-    & DisableableElement
-    & ClickableElement
-    & Pick<BaseElementProps, "title">
-    & {
+export type ButtonGroupItem = ElementWithIcon &
+    DisableableElement &
+    ClickableElement &
+    Pick<BaseElementProps, "title"> & {
         /** Button caption. */
         caption?: string;
     };
 
 /** Props for a group of attached buttons sharing a single style. */
-export type ButtonGroupProps =
-    & BaseElementProps
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & {
+export type ButtonGroupProps = BaseElementProps &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement & {
         /** Buttons to render. */
         items: ButtonGroupItem[];
 

@@ -1,11 +1,9 @@
 import { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
 
 /** Accordion panel props type */
-export type AccordionProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type AccordionProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /** Content that should be collapsed inside */
         children: React.ReactNode;
 

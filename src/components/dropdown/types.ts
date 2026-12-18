@@ -1,6 +1,16 @@
 import { Optional } from "@bodynarf/utils";
 
-import { BaseElementProps, BaseInputElementProps, BlurableElement, DisableableElement, HintConfiguration, ValidationState, LabelConfiguration, ElementIcon, StylableElement } from "@bbr/types";
+import {
+    BaseElementProps,
+    BaseInputElementProps,
+    BlurableElement,
+    DisableableElement,
+    HintConfiguration,
+    ValidationState,
+    LabelConfiguration,
+    ElementIcon,
+    StylableElement
+} from "@bbr/types";
 
 /** Dropdown item */
 export interface SelectableItem {
@@ -22,9 +32,12 @@ export interface SelectableItem {
 
 /** Dropdown component props type */
 export interface DropdownProps
-    extends BaseElementProps, StylableElement, DisableableElement,
-    Omit<Pick<BaseInputElementProps<SelectableItem>, "id" | "name" | "required" | "autoFocus" | "onFocus">, "required">,
-    Pick<BlurableElement, "onBlur"> {
+    extends
+        BaseElementProps,
+        StylableElement,
+        DisableableElement,
+        Omit<Pick<BaseInputElementProps<SelectableItem>, "id" | "name" | "required" | "autoFocus" | "onFocus">, "required">,
+        Pick<BlurableElement, "onBlur"> {
     /** Items which can be selected */
     items: Array<SelectableItem>;
 

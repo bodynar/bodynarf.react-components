@@ -17,9 +17,7 @@ const INDENT_PER_LEVEL = 16;
  * Sorts visible entries by their vertical position and returns the first.
  */
 const pickTopmostVisible = (entries: IntersectionObserverEntry[]): Element | null => {
-    const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
 
     return visible.length > 0 ? visible[0].target : null;
 };
@@ -29,7 +27,8 @@ const TableOfContents: FC<TableOfContentsProps> = ({
     items,
     title,
 
-    className, data,
+    className,
+    data
 }) => {
     const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
 
@@ -49,7 +48,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
         }
 
         const observer = new IntersectionObserver(
-            entries => {
+            (entries) => {
                 const target = pickTopmostVisible(entries);
 
                 if (isNotNullish(target)) {
@@ -82,7 +81,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
         "bbr-table-of-contents",
         // The classes with the old root `bbr-toc` are kept for the styles of the application; they are removed in the next major version
         "bbr-toc",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -94,23 +93,12 @@ const TableOfContents: FC<TableOfContentsProps> = ({
             aria-label={title}
             className={containerClassName}
         >
-            {isNotNullish(title)
-                ? (
-                    <p className="bbr-table-of-contents__title bbr-toc__title">
-                        {title}
-                    </p>
-                )
-                : null
-            }
+            {isNotNullish(title) ? <p className="bbr-table-of-contents__title bbr-toc__title">{title}</p> : null}
             <ul className="bbr-table-of-contents__list bbr-toc__list">
-                {items.map(item => {
+                {items.map((item) => {
                     const isActive = activeAnchor === item.anchor;
 
-                    const linkClassName = getClassName([
-                        "bbr-table-of-contents__link",
-                        "bbr-toc__link",
-                        isActive ? "is-active" : "",
-                    ]);
+                    const linkClassName = getClassName(["bbr-table-of-contents__link", "bbr-toc__link", isActive ? "is-active" : ""]);
 
                     return (
                         <li

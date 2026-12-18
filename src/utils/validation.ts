@@ -13,17 +13,12 @@ import { getElementColorClassName } from "./styles";
  * @param validationState - Current validation state
  * @returns The color to show, or `undefined` when there is none
  */
-export const getFieldColor = (
-    style?: ElementColor,
-    validationState?: ValidationState
-): ElementColor | undefined => {
+export const getFieldColor = (style?: ElementColor, validationState?: ValidationState): ElementColor | undefined => {
     if (isNullish(validationState) || validationState.status === ValidationStatus.None) {
         return style;
     }
 
-    return validationState.status === ValidationStatus.Invalid
-        ? ElementColor.Danger
-        : ElementColor.Success;
+    return validationState.status === ValidationStatus.Invalid ? ElementColor.Danger : ElementColor.Success;
 };
 
 /**
@@ -34,19 +29,15 @@ export const getFieldColor = (
  * @param validationState - Current validation state
  * @returns Color class name
  */
-export const getStyleClassName = (
-    style?: ElementColor,
-    validationState?: ValidationState
-): string => getElementColorClassName(getFieldColor(style, validationState));
+export const getStyleClassName = (style?: ElementColor, validationState?: ValidationState): string =>
+    getElementColorClassName(getFieldColor(style, validationState));
 
 /** Identifier of the element with the hint and the validation messages of the field */
 export const getFieldHintId = (fieldId: string): string => `${fieldId}-hint`;
 
 /** Whether the validation state carries messages to show to the user */
 export const hasValidationMessages = (validationState?: ValidationState): boolean =>
-    isNotNullish(validationState)
-    && validationState.status !== ValidationStatus.None
-    && (validationState.messages ?? []).length > 0;
+    isNotNullish(validationState) && validationState.status !== ValidationStatus.None && (validationState.messages ?? []).length > 0;
 
 /** Hint and validation state of a field: they decide which messages are shown next to it */
 export type FieldMessages = Pick<BaseInputElementProps<unknown>, "hint" | "validationState">;
@@ -65,9 +56,7 @@ export const getFieldAriaAttributes = (
     fieldId: string,
     { hint, validationState }: FieldMessages
 ): Pick<AriaAttributes, "aria-describedby" | "aria-invalid"> => ({
-    "aria-describedby": !isNullish(hint) || hasValidationMessages(validationState)
-        ? getFieldHintId(fieldId)
-        : undefined,
+    "aria-describedby": !isNullish(hint) || hasValidationMessages(validationState) ? getFieldHintId(fieldId) : undefined,
 
-    "aria-invalid": validationState?.status === ValidationStatus.Invalid || undefined,
+    "aria-invalid": validationState?.status === ValidationStatus.Invalid || undefined
 });

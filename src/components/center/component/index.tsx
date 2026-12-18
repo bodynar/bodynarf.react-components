@@ -12,18 +12,15 @@ const Center: FC<CenterProps> = ({
     axis = "both",
     children,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => (
     <div
         {...mapDataAttributes(data)}
 
         title={title}
-        className={getClassName([
-            "bbr-center",
-            `bbr-center--${axis}`,
-            className,
-        ])}
-
+        className={getClassName(["bbr-center", `bbr-center--${axis}`, className])}
     >
         {children}
     </div>

@@ -57,7 +57,7 @@ const sizeToClassMap: Map<ElementSize, string> = new Map([
     [ElementSize.Small, "is-small"],
     [ElementSize.Normal, "is-normal"],
     [ElementSize.Medium, "is-medium"],
-    [ElementSize.Large, "is-large"],
+    [ElementSize.Large, "is-large"]
 ]);
 
 /**
@@ -88,11 +88,7 @@ const sizeToClassMap: Map<ElementSize, string> = new Map([
  * getSizeClassName(ElementSize.Small, ElementSize.Small);
  */
 export const getSizeClassName = (size?: ElementSize, skipValue?: ElementSize): string => {
-    return isNullish(size)
-        ? ""
-        : size === skipValue
-            ? ""
-            : sizeToClassMap.get(size) ?? "";
+    return isNullish(size) ? "" : size === skipValue ? "" : (sizeToClassMap.get(size) ?? "");
 };
 
 /**

@@ -20,43 +20,32 @@ const Badge: FC<BadgeProps> = ({
     style,
     hidden = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
-    const wrapperClassName = getClassName([
-        "bbr-badge",
-        className,
-    ]);
+    const wrapperClassName = getClassName(["bbr-badge", className]);
 
     const badgeClassName = getClassName([
         "bbr-badge__indicator",
         getElementColorClassName(style ?? color),
         dot ? "bbr-badge__indicator--dot" : "",
-        hidden ? "bbr-badge__indicator--hidden" : "",
+        hidden ? "bbr-badge__indicator--hidden" : ""
     ]);
 
-    const displayValue = isNullish(value)
-        ? undefined
-        : value > max
-            ? `${max}+`
-            : String(value);
+    const displayValue = isNullish(value) ? undefined : value > max ? `${max}+` : String(value);
 
     return (
         <div
-
             {...dataAttributes}
 
             title={title}
             className={wrapperClassName}
-
         >
             {children}
-            {!hidden && (
-                <span className={badgeClassName}>
-                    {!dot && displayValue}
-                </span>
-            )}
+            {!hidden && <span className={badgeClassName}>{!dot && displayValue}</span>}
         </div>
     );
 };

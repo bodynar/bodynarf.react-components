@@ -4,7 +4,14 @@ import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils"
 
 import { ElementSize } from "@bbr/types";
 import { useStableId } from "@bbr/hooks";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, hasValidationMessages, mapDataAttributes } from "@bbr/utils";
+import {
+    getFieldAriaAttributes,
+    getFieldHintId,
+    getSizeClassName,
+    getStyleClassName,
+    hasValidationMessages,
+    mapDataAttributes
+} from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import "../../../../styles/tokens.scss";
@@ -16,179 +23,168 @@ import { RadioGroupProps } from "../types";
  * RadioGroup component for selecting one option from multiple.
  * `ref` points at the `<input>` of the selected option, or at the first enabled one when nothing is selected
  */
-const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(({
-    items,
-    value,
-    defaultValue,
-    onValueChange = emptyFn,
-    name,
-    id,
-    label,
-    ariaLabel,
-    required,
-    size = ElementSize.Normal,
-    style,
-    disabled = false,
-    horizontal = false,
-    block = false,
-    circle = true,
-    withoutBorder = false,
-    hasBackgroundColor = false,
-    hint, validationState,
-    onFocus, onBlur,
+const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
+    (
+        {
+            items,
+            value,
+            defaultValue,
+            onValueChange = emptyFn,
+            name,
+            id,
+            label,
+            ariaLabel,
+            required,
+            size = ElementSize.Normal,
+            style,
+            disabled = false,
+            horizontal = false,
+            block = false,
+            circle = true,
+            withoutBorder = false,
+            hasBackgroundColor = false,
+            hint,
+            validationState,
+            onFocus,
+            onBlur,
 
-    className,
-    data,
-    title,
-}, ref) => {
-    const elementId = useStableId(id);
-    const [internalValue, setInternalValue] = useState(defaultValue);
-
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            const selectedId = event.target.value;
-            const selectedItem = items.find(item => item.id === selectedId);
-
-            if (selectedItem) {
-                setInternalValue(selectedId);
-                onValueChange(selectedItem);
-            }
+            className,
+            data,
+            title
         },
-        [items, onValueChange]
-    );
+        ref
+    ) => {
+        const elementId = useStableId(id);
+        const [internalValue, setInternalValue] = useState(defaultValue);
 
-    // The focus moving between the options stays inside the group, so it is not a blur of the field
-    const onGroupBlur = useCallback(
-        (event: FocusEvent<HTMLDivElement>) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-                onBlur?.(event);
-            }
-        },
-        [onBlur]
-    );
+        const onChange = useCallback(
+            (event: ChangeEvent<HTMLInputElement>) => {
+                const selectedId = event.target.value;
+                const selectedItem = items.find((item) => item.id === selectedId);
 
-    const groupName = name ?? elementId;
-    const labelId = `${elementId}-label`;
+                if (selectedItem) {
+                    setInternalValue(selectedId);
+                    onValueChange(selectedItem);
+                }
+            },
+            [items, onValueChange]
+        );
 
-    const selectedId = isNotNullish(value) ? value : internalValue;
+        // The focus moving between the options stays inside the group, so it is not a blur of the field
+        const onGroupBlur = useCallback(
+            (event: FocusEvent<HTMLDivElement>) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    onBlur?.(event);
+                }
+            },
+            [onBlur]
+        );
 
-    const refItemId = items.find(item => item.id === selectedId)?.id
-        ?? items.find(item => !item.disabled)?.id;
+        const groupName = name ?? elementId;
+        const labelId = `${elementId}-label`;
 
-    const hasMessages = !isNullish(hint) || hasValidationMessages(validationState);
+        const selectedId = isNotNullish(value) ? value : internalValue;
 
-    const containerClassName = getClassName([
-        "bbr-radio-group",
-        className,
-        horizontal ? "is-horizontal" : "",
-    ]);
+        const refItemId = items.find((item) => item.id === selectedId)?.id ?? items.find((item) => !item.disabled)?.id;
 
-    const radioClassName = getClassName([
-        "bbr-radio",
-        getSizeClassName(size, ElementSize.Normal),
-        getStyleClassName(style, validationState),
-        circle ? "is-circle" : "",
-        block ? "is-block" : "",
-        withoutBorder ? "has-no-border" : "",
-        hasBackgroundColor ? "has-background-color" : "",
-    ]);
+        const hasMessages = !isNullish(hint) || hasValidationMessages(validationState);
 
-    const dataAttributes = mapDataAttributes(data);
-    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+        const containerClassName = getClassName(["bbr-radio-group", className, horizontal ? "is-horizontal" : ""]);
 
-    const group = (
-        <div
-            {...dataAttributes}
-            {...fieldAriaAttributes}
+        const radioClassName = getClassName([
+            "bbr-radio",
+            getSizeClassName(size, ElementSize.Normal),
+            getStyleClassName(style, validationState),
+            circle ? "is-circle" : "",
+            block ? "is-block" : "",
+            withoutBorder ? "has-no-border" : "",
+            hasBackgroundColor ? "has-background-color" : ""
+        ]);
 
-            title={title}
-            id={elementId}
-            role="radiogroup"
-            className={containerClassName}
+        const dataAttributes = mapDataAttributes(data);
+        const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
-            aria-label={ariaLabel}
-            aria-required={required || undefined}
-            aria-labelledby={label ? labelId : undefined}
+        const group = (
+            <div
+                {...dataAttributes}
+                {...fieldAriaAttributes}
 
-            onFocus={onFocus}
-            onBlur={onGroupBlur}
-        >
-            {items.map((item) => {
-                const itemId = `${elementId}-${item.id}`;
-                const isDisabled = disabled || item.disabled;
-                const isChecked = selectedId === item.id;
+                title={title}
+                id={elementId}
+                role="radiogroup"
+                className={containerClassName}
 
-                const itemDataAttributes = isNullish(item.title)
-                    ? undefined
-                    : { title: item.title };
+                aria-label={ariaLabel}
+                aria-required={required || undefined}
+                aria-labelledby={label ? labelId : undefined}
 
-                return (
-                    <div
-                        key={item.id}
+                onFocus={onFocus}
+                onBlur={onGroupBlur}
+            >
+                {items.map((item) => {
+                    const itemId = `${elementId}-${item.id}`;
+                    const isDisabled = disabled || item.disabled;
+                    const isChecked = selectedId === item.id;
 
-                        className="bbr-radio-item"
-                    >
-                        <input
-                            id={itemId}
-                            type="radio"
-                            value={item.id}
-                            name={groupName}
-                            checked={isChecked}
-                            onChange={onChange}
-                            required={required}
-                            disabled={isDisabled}
+                    const itemDataAttributes = isNullish(item.title) ? undefined : { title: item.title };
 
-                            className={radioClassName}
-                            ref={item.id === refItemId ? ref : undefined}
-                        />
-                        <label
-                            {...itemDataAttributes}
+                    return (
+                        <div
+                            key={item.id}
 
-                            htmlFor={itemId}
+                            className="bbr-radio-item"
                         >
-                            {item.displayValue}
-                        </label>
-                    </div>
-                );
-            })}
-        </div>
-    );
+                            <input
+                                id={itemId}
+                                type="radio"
+                                value={item.id}
+                                name={groupName}
+                                checked={isChecked}
+                                onChange={onChange}
+                                required={required}
+                                disabled={isDisabled}
 
-    const content = (
-        <>
-            {group}
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(elementId)}
-                validationState={validationState}
-            />
-        </>
-    );
+                                className={radioClassName}
+                                ref={item.id === refItemId ? ref : undefined}
+                            />
+                            <label
+                                {...itemDataAttributes}
 
-    // Without a label and without messages the group is the root, as it is in the simplest usage
-    if (isNullish(label) && !hasMessages) {
-        return content;
-    }
+                                htmlFor={itemId}
+                            >
+                                {item.displayValue}
+                            </label>
+                        </div>
+                    );
+                })}
+            </div>
+        );
 
-    // The label names a group of inputs, so it is not bound to any of them with `htmlFor`
-    return (
-        <div
-            className="bbr-field bbr-input field"
-        >
-            {isNullish(label)
-                ? null
-                : (
-                    <div
-                        id={labelId}
-                        className="label"
-                    >
+        const content = (
+            <>
+                {group}
+                <InternalHint hint={hint} id={getFieldHintId(elementId)} validationState={validationState} />
+            </>
+        );
+
+        // Without a label and without messages the group is the root, as it is in the simplest usage
+        if (isNullish(label) && !hasMessages) {
+            return content;
+        }
+
+        // The label names a group of inputs, so it is not bound to any of them with `htmlFor`
+        return (
+            <div className="bbr-field bbr-input field">
+                {isNullish(label) ? null : (
+                    <div id={labelId} className="label">
                         {label}
                     </div>
                 )}
-            {content}
-        </div>
-    );
-});
+                {content}
+            </div>
+        );
+    }
+);
 
 RadioGroup.displayName = "RadioGroup";
 

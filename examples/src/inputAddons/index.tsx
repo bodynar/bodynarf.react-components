@@ -13,20 +13,22 @@ const FRUITS = [
     { id: "1", label: "Apple" },
     { id: "2", label: "Banana" },
     { id: "3", label: "Cherry" },
-    { id: "4", label: "Durian" },
+    { id: "4", label: "Durian" }
 ];
 
 /** Text addon shortcut */
-const TEXT = (content: string, color: ElementColor = ElementColor.Info): InputAddon =>
-    ({ type: "text", content, style: color });
+const TEXT = (content: string, color: ElementColor = ElementColor.Info): InputAddon => ({ type: "text", content, style: color });
 
 /** Icon addon shortcut */
-const ICON = (name: string, color: ElementColor = ElementColor.Primary): InputAddon =>
-    ({ type: "icon", icon: { name }, style: color });
+const ICON = (name: string, color: ElementColor = ElementColor.Primary): InputAddon => ({ type: "icon", icon: { name }, style: color });
 
 /** Button addon shortcut */
-const BTN = (caption: string, onClick: () => void, style: ElementColor = ElementColor.Primary): InputAddon =>
-    ({ type: "button", caption, style, onClick });
+const BTN = (caption: string, onClick: () => void, style: ElementColor = ElementColor.Primary): InputAddon => ({
+    type: "button",
+    caption,
+    style,
+    onClick
+});
 
 const InputAddonsExamples: FC = () => (
     <section className="section">
@@ -34,8 +36,8 @@ const InputAddonsExamples: FC = () => (
             <h1 className="title is-3">Input Addons</h1>
 
             <p className="block help">
-                Attach text, icon, or button addons to the input primitives
-                via <code>addonLeft</code> / <code>addonRight</code> (the <code>ElementWithAddons</code> capability).
+                Attach text, icon, or button addons to the input primitives via <code>addonLeft</code> / <code>addonRight</code> (the{" "}
+                <code>ElementWithAddons</code> capability).
             </p>
 
             {/* 1. Left addon on every component */}
@@ -77,19 +79,32 @@ const InputAddonsExamples: FC = () => (
                         <NumberInput placeholder="0.00" onValueChange={() => {}} addonRight={TEXT("USD", ElementColor.Warning)} />
                     </div>
                     <div className="column is-6">
-                        <Password placeholder="Password" onValueChange={() => {}} addonRight={BTN("Generate", () => {}, ElementColor.Link)} />
+                        <Password
+                            placeholder="Password"
+                            onValueChange={() => {}}
+                            addonRight={BTN("Generate", () => {}, ElementColor.Link)}
+                        />
                     </div>
                     <div className="column is-6">
                         <Multiline placeholder="Output path..." rows={2} onValueChange={() => {}} addonRight={TEXT(".txt")} />
                     </div>
                     <div className="column is-6">
-                        <TimePicker label={{ caption: "Time", horizontal: false }} onValueChange={() => {}} addonRight={TEXT("UTC", ElementColor.Default)} />
+                        <TimePicker
+                            label={{ caption: "Time", horizontal: false }}
+                            onValueChange={() => {}}
+                            addonRight={TEXT("UTC", ElementColor.Default)}
+                        />
                     </div>
                     <div className="column is-6">
                         <DateInput onValueChange={() => {}} addonRight={ICON("calendar-week", ElementColor.Info)} />
                     </div>
                     <div className="column is-12">
-                        <AutoComplete placeholder="Search fruit..." items={FRUITS} onValueChange={() => {}} addonRight={BTN("Clear", () => {}, ElementColor.Danger)} />
+                        <AutoComplete
+                            placeholder="Search fruit..."
+                            items={FRUITS}
+                            onValueChange={() => {}}
+                            addonRight={BTN("Clear", () => {}, ElementColor.Danger)}
+                        />
                     </div>
                 </div>
             </div>

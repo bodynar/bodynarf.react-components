@@ -4,9 +4,9 @@ import { warnInDevelopment } from "@bbr/utils";
 import { DateFormatDescriptor, DateFormatPart } from "../types";
 
 const FORMAT_TOKENS: Record<string, DateFormatPart["type"]> = {
-    "dd": "day",
-    "MM": "month",
-    "yyyy": "year",
+    dd: "day",
+    MM: "month",
+    yyyy: "year"
 };
 
 /** The format used when the `format` prop is built of other tokens */
@@ -25,7 +25,7 @@ export const parseFormat = (format: string): DateFormatDescriptor => {
     const separator = separatorMatch ? separatorMatch[0] : ".";
     const tokens = format.split(separator);
 
-    if (tokens.some(token => isNullish(FORMAT_TOKENS[token]))) {
+    if (tokens.some((token) => isNullish(FORMAT_TOKENS[token]))) {
         warnInDevelopment(
             `[DateInput] Unsupported date format "${format}": only the dd, MM and yyyy tokens are recognized. "${defaultDateFormat}" is used`
         );
@@ -55,11 +55,14 @@ export const parseFormat = (format: string): DateFormatDescriptor => {
  */
 export const getPlaceholder = (desc: DateFormatDescriptor): string => {
     return desc.parts
-        .map(p => {
+        .map((p) => {
             switch (p.type) {
-                case "day": return "dd";
-                case "month": return "MM";
-                case "year": return "yyyy";
+                case "day":
+                    return "dd";
+                case "month":
+                    return "MM";
+                case "year":
+                    return "yyyy";
             }
         })
         .join(desc.separator);
@@ -69,8 +72,7 @@ export const getPlaceholder = (desc: DateFormatDescriptor): string => {
  * Get total length of the formatted string.
  */
 export const getFormatLength = (desc: DateFormatDescriptor): number => {
-    return desc.parts.reduce((sum, p) => sum + p.length, 0)
-        + (desc.parts.length - 1); // separators
+    return desc.parts.reduce((sum, p) => sum + p.length, 0) + (desc.parts.length - 1); // separators
 };
 
 /**
@@ -78,11 +80,14 @@ export const getFormatLength = (desc: DateFormatDescriptor): number => {
  */
 export const formatDate = (date: Date, desc: DateFormatDescriptor): string => {
     return desc.parts
-        .map(p => {
+        .map((p) => {
             switch (p.type) {
-                case "day": return String(date.getDate()).padStart(p.length, "0");
-                case "month": return String(date.getMonth() + 1).padStart(p.length, "0");
-                case "year": return String(date.getFullYear()).padStart(p.length, "0");
+                case "day":
+                    return String(date.getDate()).padStart(p.length, "0");
+                case "month":
+                    return String(date.getMonth() + 1).padStart(p.length, "0");
+                case "year":
+                    return String(date.getFullYear()).padStart(p.length, "0");
             }
         })
         .join(desc.separator);
@@ -111,9 +116,15 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
         const num = parseInt(raw, 10);
 
         switch (part.type) {
-            case "day": day = num; break;
-            case "month": month = num; break;
-            case "year": year = num; break;
+            case "day":
+                day = num;
+                break;
+            case "month":
+                month = num;
+                break;
+            case "year":
+                year = num;
+                break;
         }
     }
 
@@ -124,11 +135,7 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
     const date = new Date(year, month - 1, day);
 
     // Verify the date didn't roll over (e.g. Feb 30 → Mar 2)
-    if (
-        date.getFullYear() !== year
-        || date.getMonth() !== month - 1
-        || date.getDate() !== day
-    ) {
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
         return undefined;
     }
 
@@ -139,34 +146,31 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
  * Highest digit a day or a month can start with (`3` and `1`); other positions have no cap
  */
 const getFirstDigitCap = (position: number, desc: DateFormatDescriptor): number | undefined => {
-    const part = desc.parts.find(p => position === p.start);
+    const part = desc.parts.find((p) => position === p.start);
 
     if (isNullish(part)) {
         return undefined;
     }
 
     switch (part.type) {
-        case "day": return 3;
-        case "month": return 1;
-        default: return undefined;
+        case "day":
+            return 3;
+        case "month":
+            return 1;
+        default:
+            return undefined;
     }
 };
 
 /** Whether the position is the second digit of a day or a month started with a non-zero digit */
-const isSingleDigitDayOrMonthEnd = (
-    position: number,
-    text: string,
-    desc: DateFormatDescriptor
-): boolean =>
-    text[position - 1] !== "0" && desc.parts.some(part =>
-        (part.type === "day" || part.type === "month") && position === part.start + 1
-    );
+const isSingleDigitDayOrMonthEnd = (position: number, text: string, desc: DateFormatDescriptor): boolean =>
+    text[position - 1] !== "0" && desc.parts.some((part) => (part.type === "day" || part.type === "month") && position === part.start + 1);
 
 /**
  * Whether the text has a character other than a digit and the format separator
  */
 export const hasForeignCharacters = (raw: string, desc: DateFormatDescriptor): boolean =>
-    Array.from(raw).some(char => char !== desc.separator && !/^\d$/.test(char));
+    Array.from(raw).some((char) => char !== desc.separator && !/^\d$/.test(char));
 
 /**
  * Apply the format mask to the raw input text: insert separators and add the leading zero.
@@ -180,7 +184,7 @@ export const hasForeignCharacters = (raw: string, desc: DateFormatDescriptor): b
  */
 export const applyMask = (raw: string, desc: DateFormatDescriptor): string => {
     const maxLen = getFormatLength(desc);
-    const separatorPositions = desc.parts.slice(0, -1).map(part => part.end);
+    const separatorPositions = desc.parts.slice(0, -1).map((part) => part.end);
 
     let validated = "";
     let srcIdx = 0;
@@ -247,12 +251,7 @@ const isValidDate = (day: number, month: number, year: number): boolean => {
  * @param currentText The current text value
  * @param desc The format descriptor
  */
-export const validateCharAtPosition = (
-    char: string,
-    position: number,
-    currentText: string,
-    desc: DateFormatDescriptor,
-): string => {
+export const validateCharAtPosition = (char: string, position: number, currentText: string, desc: DateFormatDescriptor): string => {
     // Check if position falls on a separator
     for (let i = 0; i < desc.parts.length - 1; i++) {
         if (position === desc.parts[i].end) {
@@ -268,7 +267,7 @@ export const validateCharAtPosition = (
     const digit = parseInt(char, 10);
 
     // Find which part this position belongs to
-    const part = desc.parts.find(p => position >= p.start && position < p.end);
+    const part = desc.parts.find((p) => position >= p.start && position < p.end);
 
     if (!part) {
         return "";

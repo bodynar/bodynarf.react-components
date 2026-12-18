@@ -7,5 +7,5 @@ export enum ValidationStatus {
     Valid = "valid",
 
     /** Value has failed a validator check */
-    Invalid = "invalid",
+    Invalid = "invalid"
 }

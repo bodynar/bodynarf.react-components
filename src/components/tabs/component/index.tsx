@@ -20,13 +20,17 @@ import TabItemComponent from "../components/item";
  * The active tab is the single Tab stop; ← / →, Home and End move to another tab and activate it
  */
 const Tabs: FC<TabsProps> = ({
-    items, onActiveItemChange,
+    items,
+    onActiveItemChange,
     defaultActive,
     size,
     position = ElementPosition.Left,
-    style = TabsStyle.default, fullWidth = false,
+    style = TabsStyle.default,
+    fullWidth = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [activeItem, setActiveItem] = useState<TabItem | undefined>(defaultActive ?? items[0]);
 
@@ -70,7 +74,9 @@ const Tabs: FC<TabsProps> = ({
             const isForward = event.key === "ArrowRight" || event.key === "End";
 
             const nextIndex = isEdgeKey
-                ? (isForward ? lastIndex : 0)
+                ? isForward
+                    ? lastIndex
+                    : 0
                 : Math.min(lastIndex, Math.max(0, focusedIndex + (isForward ? 1 : -1)));
 
             // the tab that received the focus becomes active
@@ -100,7 +106,7 @@ const Tabs: FC<TabsProps> = ({
         getPositionClassName(position),
         getSizeClassName(size, ElementSize.Normal),
         style,
-        fullWidth ? "is-fullwidth" : "",
+        fullWidth ? "is-fullwidth" : ""
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -115,14 +121,14 @@ const Tabs: FC<TabsProps> = ({
             onKeyDown={onTabsKeyDown}
         >
             <ul role="tablist">
-                {items.map(item =>
+                {items.map((item) => (
                     <TabItemComponent
                         key={item.id}
 
                         item={item}
                         activeItem={activeItem?.id}
                     />
-                )}
+                ))}
             </ul>
         </nav>
     );

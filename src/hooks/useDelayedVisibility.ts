@@ -19,7 +19,7 @@ type UseDelayedVisibilityParams = {
  */
 export const useDelayedVisibility = (
     { openDelay = 0, closeDelay = 0 }: UseDelayedVisibilityParams = {},
-    onChange?: (visible: boolean) => void,
+    onChange?: (visible: boolean) => void
 ) => {
     const [visible, setVisible] = useState(false);
 

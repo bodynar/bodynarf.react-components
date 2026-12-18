@@ -8,25 +8,18 @@ import { ButtonProps } from "@bbr/components/button";
  * Extends {@link FloatPosition} with the centered `bottom` / `top` options,
  * as an action panel typically sits in the middle of a screen edge.
  */
-export type ActionBarPosition =
-    | FloatPosition
-    | "bottom" /** bottom edge, centered */
-    | "top" /** top edge, centered */
-    ;
+export type ActionBarPosition = FloatPosition | "bottom" /** bottom edge, centered */ | "top"; /** top edge, centered */
 
 /**
  * Single action rendered inside the {@link ActionBarProps} as a `Button`.
  * At least one of `caption` / `icon` must be provided.
  */
-export type ActionBarAction =
-    & Pick<ButtonProps, "caption" | "icon" | "disabled" | "title" | "onClick">
-    & Partial<Pick<ButtonProps, "style">>;
+export type ActionBarAction = Pick<ButtonProps, "caption" | "icon" | "disabled" | "title" | "onClick"> &
+    Partial<Pick<ButtonProps, "style">>;
 
 /** Floating action bar props. */
-export type ActionBarProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type ActionBarProps = BaseElementProps &
+    SizableElement & {
         /**
          * Is the panel visible.
          * A hidden panel is not unmounted, so the exit transition is played; it is `inert`

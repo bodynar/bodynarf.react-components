@@ -57,7 +57,7 @@ const CalendarYearPicker: FC<CalendarYearPickerProps> = ({
     minDate,
     maxDate,
     onYearSelect,
-    onEscape,
+    onEscape
 }) => {
     const options = useMemo<Array<CalendarPickerOption>>(() => {
         return Array.from({ length: YEARS_PER_PAGE }, (_, i) => {
@@ -74,7 +74,7 @@ const CalendarYearPicker: FC<CalendarYearPickerProps> = ({
                 selected: year === selectedYear,
                 current: year === currentYear,
                 disabled: isDisabled,
-                handleSelect: () => onYearSelect(year),
+                handleSelect: () => onYearSelect(year)
             };
         });
     }, [yearRangeStart, minDate, maxDate, selectedYear, currentYear, onYearSelect]);

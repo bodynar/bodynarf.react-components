@@ -29,7 +29,7 @@ export type ControllableState<TValue> = [
     shownValue: TValue | undefined,
 
     /** Setter to call on a user edit: reports the change and keeps it in the uncontrolled mode */
-    setter: (nextValue: TValue) => void,
+    setter: (nextValue: TValue) => void
 ];
 
 /**
@@ -44,7 +44,7 @@ export type ControllableState<TValue> = [
 export const useControllableState = <TValue>({
     value,
     defaultValue,
-    onValueChange,
+    onValueChange
 }: UseControllableStateParams<TValue>): ControllableState<TValue> => {
     const [innerValue, setInnerValue] = useState<TValue | undefined>(defaultValue);
     const onValueChangeRef = useRef(onValueChange);
@@ -57,13 +57,16 @@ export const useControllableState = <TValue>({
         onValueChangeRef.current = onValueChange;
     }, [onValueChange]);
 
-    const setValue = useCallback((nextValue: TValue) => {
-        onValueChangeRef.current?.(nextValue);
+    const setValue = useCallback(
+        (nextValue: TValue) => {
+            onValueChangeRef.current?.(nextValue);
 
-        if (!isControlled) {
-            setInnerValue(nextValue);
-        }
-    }, [isControlled]);
+            if (!isControlled) {
+                setInnerValue(nextValue);
+            }
+        },
+        [isControlled]
+    );
 
     return [isControlled ? value : innerValue, setValue];
 };

@@ -25,14 +25,16 @@ const ActionBar: FC<ActionBarProps> = ({
     closable = true,
     closeLabel = "Close",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName([
         "bbr-action-bar",
         `bbr-action-bar--${position}`,
         getSizeClassName(size, ElementSize.Normal),
         open ? "" : "bbr-action-bar--hidden",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -48,17 +50,9 @@ const ActionBar: FC<ActionBarProps> = ({
             title={title}
             className={elClassName}
         >
-            {hasContent
-                ? <div className="bbr-action-bar__content">
-                    {content}
-                  </div>
-                : null
-            }
+            {hasContent ? <div className="bbr-action-bar__content">{content}</div> : null}
 
-            {hasSeparator
-                ? <span className="bbr-action-bar__separator" />
-                : null
-            }
+            {hasSeparator ? <span className="bbr-action-bar__separator" /> : null}
 
             {actions.map(({ caption, icon, style, disabled, title, onClick }, index) => (
                 <Button
@@ -74,17 +68,16 @@ const ActionBar: FC<ActionBarProps> = ({
                 />
             ))}
 
-            {closable
-                ? <Button
+            {closable ? (
+                <Button
                     size={size}
                     onClick={onClose}
                     title={closeLabel}
                     icon={{ name: "x-lg" }}
                     style={ButtonStyle.Default}
                     className="bbr-action-bar__close"
-                  />
-                : null
-            }
+                />
+            ) : null}
         </div>
     );
 };

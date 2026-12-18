@@ -13,10 +13,8 @@ export type AutoCompleteItem = {
 };
 
 /** AutoComplete component props */
-export type AutoCompleteProps =
-    & BaseInputElementProps<string>
-    & TextFieldElement
-    & {
+export type AutoCompleteProps = BaseInputElementProps<string> &
+    TextFieldElement & {
         /**
          * Text of the field kept by the parent. When it is set, the field is controlled: the shown text
          * follows it and changes only when it does; edits are reported through `onValueChange`.

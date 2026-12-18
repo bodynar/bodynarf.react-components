@@ -111,10 +111,6 @@ $colors: (
         transform: translateY(-50%);
     }
 
-    &:hover:not(:disabled) + label::before {
-        border-color: $primary;
-    }
-
     // The input is invisible, so the focus ring is drawn around its label
     &:focus-visible + label {
         outline: 2px solid var(--bbr-focus-ring);
@@ -150,14 +146,6 @@ $colors: (
         background: $white-bis;
         border-radius: var(--bbr-radius);
         width: 100%;
-
-        &:hover {
-            background: $white-ter;
-        }
-    }
-
-    &.is-block:checked + label {
-        background: color-mix(in srgb, $primary 10%, transparent);
     }
 
     &.is-block + label.is-empty {
@@ -173,13 +161,17 @@ $colors: (
         background: $grey-lighter;
     }
 
-    &.has-no-border:checked + label::before {
-        background: color-mix(in srgb, $primary 20%, transparent);
-    }
-
     // Background color
     &.has-background-color + label::before {
         background: $white-ter;
+    }
+
+    &:hover:not(:disabled) + label::before {
+        border-color: $primary;
+    }
+
+    &.has-no-border:checked + label::before {
+        background: color-mix(in srgb, $primary 20%, transparent);
     }
 
     &.has-background-color:checked + label::before {
@@ -199,10 +191,6 @@ $colors: (
             font-size: $size-small;
             padding-left: 1.5rem;
         }
-
-        &.is-block + label {
-            padding-left: 2rem;
-        }
     }
 
     &.is-medium {
@@ -211,10 +199,6 @@ $colors: (
         + label {
             font-size: $size-medium;
             padding-left: 2rem;
-        }
-
-        &.is-block + label {
-            padding-left: 2.5rem;
         }
     }
 
@@ -225,10 +209,26 @@ $colors: (
             font-size: $size-large;
             padding-left: 2.25rem;
         }
+    }
 
-        &.is-block + label {
-            padding-left: 2.75rem;
-        }
+    &.is-small.is-block + label {
+        padding-left: 2rem;
+    }
+
+    &.is-medium.is-block + label {
+        padding-left: 2.5rem;
+    }
+
+    &.is-large.is-block + label {
+        padding-left: 2.75rem;
+    }
+
+    &.is-block + label:hover {
+        background: $white-ter;
+    }
+
+    &.is-block:checked + label {
+        background: color-mix(in srgb, $primary 10%, transparent);
     }
 
     // Color variations

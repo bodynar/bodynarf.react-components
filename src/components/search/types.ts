@@ -1,15 +1,21 @@
-import { BaseElementProps, BaseInputElementProps, BlurableElement, DisableableElement, RoundedElement, SizableElement, TextFieldElement } from "@bbr/types";
+import {
+    BaseElementProps,
+    BaseInputElementProps,
+    BlurableElement,
+    DisableableElement,
+    RoundedElement,
+    SizableElement,
+    TextFieldElement
+} from "@bbr/types";
 
 /** Search component props type */
-export type SearchProps =
-    & BaseElementProps
-    & SizableElement
-    & RoundedElement
-    & DisableableElement
-    & Pick<BaseInputElementProps<string>, "id" | "name" | "required" | "onFocus">
-    & BlurableElement
-    & TextFieldElement
-    & {
+export type SearchProps = BaseElementProps &
+    SizableElement &
+    RoundedElement &
+    DisableableElement &
+    Pick<BaseInputElementProps<string>, "id" | "name" | "required" | "onFocus"> &
+    BlurableElement &
+    TextFieldElement & {
         /**
          * When the search runs: `byTyping` — on every edit, `byButton` — by the button
          * next to the field or by Enter in it

@@ -4,10 +4,8 @@ import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
 import { ButtonProps } from "@bbr/components/button";
 
 /** EmptyState component props */
-export type EmptyStateProps =
-    & BaseElementProps
-    & StylableElement
-    & {
+export type EmptyStateProps = BaseElementProps &
+    StylableElement & {
         /**
          * Main heading text.
          * @example "No results found"

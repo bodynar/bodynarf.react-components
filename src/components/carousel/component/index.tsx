@@ -42,7 +42,9 @@ const Carousel: FC<CarouselProps> = ({
     nextSlideLabel = "Next slide",
     goToSlideLabel = "Go to slide {0}",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isControlled = controlledIndex !== undefined;
     const count = items.length;
@@ -61,53 +63,57 @@ const Carousel: FC<CarouselProps> = ({
     const trackRef = useRef<HTMLDivElement>(null);
     const prevControlledRef = useRef(controlledIndex);
 
-    const goTo = useCallback((index: number) => {
-        const next = loop
-            ? ((index % count) + count) % count
-            : Math.max(0, Math.min(index, count - 1));
+    const goTo = useCallback(
+        (index: number) => {
+            const next = loop ? ((index % count) + count) % count : Math.max(0, Math.min(index, count - 1));
 
-        if (isSlideLoop) {
-            setSkipTransition(false);
-            setTrackIndex(next + 1);
-        }
+            if (isSlideLoop) {
+                setSkipTransition(false);
+                setTrackIndex(next + 1);
+            }
 
-        if (!isControlled) {
-            setInternalIndex(next);
-        }
+            if (!isControlled) {
+                setInternalIndex(next);
+            }
 
-        onChange?.(next);
-    }, [loop, count, isControlled, isSlideLoop, onChange]);
+            onChange?.(next);
+        },
+        [loop, count, isControlled, isSlideLoop, onChange]
+    );
 
     /** Moves the track one slide aside. A track that has reached the clone continues from the real slide that shows the same */
-    const moveTrack = useCallback((direction: number) => {
-        const isOnClone = direction > 0 ? trackIndex >= count + 1 : trackIndex <= 0;
+    const moveTrack = useCallback(
+        (direction: number) => {
+            const isOnClone = direction > 0 ? trackIndex >= count + 1 : trackIndex <= 0;
 
-        if (isOnClone) {
-            const target = direction > 0 ? 2 : count - 1;
-            // jsdom reports no shift: there the track is taken as being on the clone
-            const shift = getTrackShift(trackRef.current) ?? trackIndex;
-            // the shift is read from the computed style with a rounding error, so the track counts as having reached the clone a bit earlier
-            const isAtClone = direction > 0 ? shift >= count - 0.01 : shift <= 1.01;
+            if (isOnClone) {
+                const target = direction > 0 ? 2 : count - 1;
+                // jsdom reports no shift: there the track is taken as being on the clone
+                const shift = getTrackShift(trackRef.current) ?? trackIndex;
+                // the shift is read from the computed style with a rounding error, so the track counts as having reached the clone a bit earlier
+                const isAtClone = direction > 0 ? shift >= count - 0.01 : shift <= 1.01;
 
-            if (!isAtClone) {
-                // still crossing the slides after a series of clicks: its view has no counterpart, so it goes straight on
-                setSkipTransition(false);
-                setTrackIndex(target);
+                if (!isAtClone) {
+                    // still crossing the slides after a series of clicks: its view has no counterpart, so it goes straight on
+                    setSkipTransition(false);
+                    setTrackIndex(target);
+
+                    return;
+                }
+
+                setSkipTransition(true);
+                // kept inside the list: a negative offset would make the transform invalid
+                setTrackIndex(Math.min(Math.max(shift - direction * count, 0), count + 1));
+                setPendingTrackIndex(target);
 
                 return;
             }
 
-            setSkipTransition(true);
-            // kept inside the list: a negative offset would make the transform invalid
-            setTrackIndex(Math.min(Math.max(shift - direction * count, 0), count + 1));
-            setPendingTrackIndex(target);
-
-            return;
-        }
-
-        setSkipTransition(false);
-        setTrackIndex(trackIndex + direction);
-    }, [trackIndex, count]);
+            setSkipTransition(false);
+            setTrackIndex(trackIndex + direction);
+        },
+        [trackIndex, count]
+    );
 
     // A layout effect: the browser takes each position in the same task as the click, so a following click never sees the track between two
     useIsomorphicLayoutEffect(() => {
@@ -140,7 +146,7 @@ const Carousel: FC<CarouselProps> = ({
     const prev = useCallback(() => {
         if (isSlideLoop) {
             const curIdx = isControlled ? controlledIndex! : internalIndex;
-            const next = ((curIdx - 1 + count) % count);
+            const next = (curIdx - 1 + count) % count;
 
             moveTrack(-1);
 
@@ -176,7 +182,7 @@ const Carousel: FC<CarouselProps> = ({
             return;
         }
 
-        setTrackIndex(t => {
+        setTrackIndex((t) => {
             if (t === 0) {
                 setSkipTransition(true);
 
@@ -222,11 +228,7 @@ const Carousel: FC<CarouselProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-carousel",
-        `bbr-carousel--${effect}`,
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-carousel", `bbr-carousel--${effect}`, className]);
 
     let trackStyle: Record<string, string> | undefined;
 
@@ -248,10 +250,10 @@ const Carousel: FC<CarouselProps> = ({
     // Extended slide list for slide+loop: [cloneLast, ...items, cloneFirst]
     const slideItems = isSlideLoop
         ? [
-            { key: `${items[count - 1].key}--clone-end`, children: items[count - 1].children },
-            ...items,
-            { key: `${items[0].key}--clone-start`, children: items[0].children },
-        ]
+              { key: `${items[count - 1].key}--clone-end`, children: items[count - 1].children },
+              ...items,
+              { key: `${items[0].key}--clone-start`, children: items[0].children }
+          ]
         : items;
     // position of the slide on the screen in that list: in slide+loop it is the track position, clones included
     const visibleSlideIndex = isSlideLoop ? trackIndex : currentIndex;
@@ -280,7 +282,7 @@ const Carousel: FC<CarouselProps> = ({
                         aria-hidden={isSlideLoop ? false : i !== currentIndex}
                         className={getClassName([
                             "bbr-carousel__slide",
-                            !isSlideLoop && i === currentIndex ? "bbr-carousel__slide--active" : "",
+                            !isSlideLoop && i === currentIndex ? "bbr-carousel__slide--active" : ""
                         ])}
                     >
                         {item.children}
@@ -323,10 +325,7 @@ const Carousel: FC<CarouselProps> = ({
                             onClick={() => goTo(i)}
                             aria-current={i === currentIndex ? "true" : undefined}
                             aria-label={goToSlideLabel.replace("{0}", String(i + 1))}
-                            className={getClassName([
-                                "bbr-carousel__dot",
-                                i === currentIndex ? "bbr-carousel__dot--active" : "",
-                            ])}
+                            className={getClassName(["bbr-carousel__dot", i === currentIndex ? "bbr-carousel__dot--active" : ""])}
                         />
                     ))}
                 </div>

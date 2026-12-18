@@ -3,7 +3,7 @@ import { FocusEvent, forwardRef, useCallback } from "react";
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementSize, ValidationStatus } from "@bbr/types";
-import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes} from "@bbr/utils";
+import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
@@ -21,30 +21,63 @@ export type AutoCompleteFieldProps = Omit<AutoCompleteProps, "label"> & {
 /** Text input with a dropdown suggestions list */
 const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(function AutoCompleteField(props, ref) {
     const {
-        id, name, required, autoFocus, onFocus,
-        placeholder, noResultsText = "No results", clearTitle = "Clear",
-        disabled = false, readonly = false, rounded = false,
-        size = ElementSize.Normal, style, hint, validationState,
-        autoComplete, pattern, inputMode,
-        className, title, data,
-        addonLeft, addonRight,
+        id,
+        name,
+        required,
+        autoFocus,
+        onFocus,
+        placeholder,
+        noResultsText = "No results",
+        clearTitle = "Clear",
+        disabled = false,
+        readonly = false,
+        rounded = false,
+        size = ElementSize.Normal,
+        style,
+        hint,
+        validationState,
+        autoComplete,
+        pattern,
+        inputMode,
+        className,
+        title,
+        data,
+        addonLeft,
+        addonRight,
         ...hookProps
     } = props;
 
     const {
-        inputId, listboxId, inputValue, isOpen, isSearching, isInvalid, activeIndex,
-        suggestions, showClearButton, containerRef,
-        handleInputChange, handleCompositionStart, handleCompositionEnd,
-        handleKeyDown, handleBlur, handleClear, openDropdown, selectItem,
+        inputId,
+        listboxId,
+        inputValue,
+        isOpen,
+        isSearching,
+        isInvalid,
+        activeIndex,
+        suggestions,
+        showClearButton,
+        containerRef,
+        handleInputChange,
+        handleCompositionStart,
+        handleCompositionEnd,
+        handleKeyDown,
+        handleBlur,
+        handleClear,
+        openDropdown,
+        selectItem
     } = useAutoComplete(hookProps);
 
-    const handleFocus = useCallback((event: FocusEvent<HTMLInputElement>) => {
-        onFocus?.(event);
+    const handleFocus = useCallback(
+        (event: FocusEvent<HTMLInputElement>) => {
+            onFocus?.(event);
 
-        if (!readonly) {
-            openDropdown();
-        }
-    }, [onFocus, readonly, openDropdown]);
+            if (!readonly) {
+                openDropdown();
+            }
+        },
+        [onFocus, readonly, openDropdown]
+    );
 
     const isFieldInvalid = isInvalid || validationState?.status === ValidationStatus.Invalid;
 
@@ -53,7 +86,7 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
         getSizeClassName(size, ElementSize.Normal),
         getStyleClassName(style, validationState),
         rounded ? "is-rounded" : "",
-        isInvalid ? "bbr-autocomplete__input--invalid" : "",
+        isInvalid ? "bbr-autocomplete__input--invalid" : ""
     ]);
 
     const hasClear = showClearButton && !disabled && !readonly;
@@ -62,13 +95,10 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
         "control",
         isSearching || !!hookProps.loading ? "is-loading" : "",
         hasClear ? "has-icons-right" : "",
-        isNotNullish(addonLeft) || isNotNullish(addonRight) ? "is-expanded" : "",
+        isNotNullish(addonLeft) || isNotNullish(addonRight) ? "is-expanded" : ""
     ]);
 
-    const containerClassName = getClassName([
-        "bbr-autocomplete",
-        className,
-    ]);
+    const containerClassName = getClassName(["bbr-autocomplete", className]);
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -112,20 +142,18 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
                 aria-controls={isOpen ? listboxId : undefined}
                 aria-activedescendant={isOpen && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined}
             />
-            {hasClear
-                ? (
-                    <button
-                        type="button"
-                        title={clearTitle}
-                        onClick={handleClear}
-                        aria-label={clearTitle}
-                        onPointerDown={e => e.preventDefault()}
-                        className="icon is-right bbr-autocomplete__clear"
-                    >
-                        <Icon name="x-lg" />
-                    </button>
-                )
-                : null}
+            {hasClear ? (
+                <button
+                    type="button"
+                    title={clearTitle}
+                    onClick={handleClear}
+                    aria-label={clearTitle}
+                    onPointerDown={(e) => e.preventDefault()}
+                    className="icon is-right bbr-autocomplete__clear"
+                >
+                    <Icon name="x-lg" />
+                </button>
+            ) : null}
         </div>
     );
 
@@ -138,28 +166,18 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
                 ref={containerRef}
                 className={containerClassName}
             >
-                {renderControlWithAddons(
-                    inputControl,
-                    addonLeft,
-                    addonRight
-                )}
-                {isOpen
-                    ? (
-                        <AutoCompleteDropdown
-                            listboxId={listboxId}
-                            selectItem={selectItem}
-                            activeIndex={activeIndex}
-                            suggestions={suggestions}
-                            noResultsText={noResultsText}
-                        />
-                    )
-                    : null}
+                {renderControlWithAddons(inputControl, addonLeft, addonRight)}
+                {isOpen ? (
+                    <AutoCompleteDropdown
+                        listboxId={listboxId}
+                        selectItem={selectItem}
+                        activeIndex={activeIndex}
+                        suggestions={suggestions}
+                        noResultsText={noResultsText}
+                    />
+                ) : null}
             </div>
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );
 });

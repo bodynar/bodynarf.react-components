@@ -24,17 +24,11 @@ const ComplexTableRowAction: FC<ComplexTableRowActionProps> = ({ itemId, action 
 
             onClick(itemId);
         },
-        [onClick, itemId],
+        [onClick, itemId]
     );
 
     return (
-        <button
-            type="button"
-            title={title}
-            onClick={handleClick}
-            aria-label={ariaLabel ?? title}
-            className="bbr-complex-table__row-action"
-        >
+        <button type="button" title={title} onClick={handleClick} aria-label={ariaLabel ?? title} className="bbr-complex-table__row-action">
             <Icon {...iconProps} />
         </button>
     );

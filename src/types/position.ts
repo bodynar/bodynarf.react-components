@@ -1,9 +1,5 @@
 /** Side of the anchor where a floating element is placed */
-export type SidePosition =
-    | "top"
-    | "bottom"
-    | "left"
-    | "right";
+export type SidePosition = "top" | "bottom" | "left" | "right";
 
 /** Distance in pixels from the edges of the window; an unset edge does not limit the position */
 export type EdgeOffsets = {

@@ -931,6 +931,30 @@
                     "type": "update",
                     "description": "a requirement that was not written down is in the readme now: the styles of Bulma are imported before the styles of the components. Both style the same elements (`.button`, `.box`) and the rule that comes later wins, so with Bulma last a `FloatButton` loses its round shape and a `SegmentedControl` its layout. In the examples Bulma is imported first, as before.",
                     "breaking": false
+                },
+                {
+                    "component": "ESLint",
+                    "type": "update",
+                    "description": "`import/no-duplicates` of `eslint-plugin-import` replaces the own rule `no-duplicate-imports`; the check is the same. The own rule `component-pascal-case` now looks at the name of a component where it is used in JSX, so a component made with `forwardRef`, `memo` or a nested function is reported too, and a function that returns JSX and is called as a function is not. Every own rule has tests: `node --test \"eslint-rules/tests/*.test.js\"`. `hooks-grouped` checks the components made with `forwardRef` or `memo` and the own hooks too, `optional-props-last` sees a function in a union and in a local type alias (`onClose: ActionFn | undefined`), and `jsx-props-per-line` requires `key` and the spread to go first when several props share a line. `no-snake-case` and `props-camel-case` have no exception for the types of API models any more: a field in the snake case is reported in them as well, and a property is reported once. Three settings that had no effect are removed from the configuration.",
+                    "breaking": false
+                },
+                {
+                    "component": "Prettier",
+                    "type": "add",
+                    "description": "the JavaScript, TypeScript and JSON files are formatted by Prettier: 140 columns, four spaces, no trailing commas (`.prettierrc.json`). `npm run format` formats the repository and `npm run format:check` only lists the files that differ. ESLint checks nothing that Prettier answers for: `eslint-config-prettier` turns those rules off, and the five rules that only formatted JSX are removed from the block of the demo. The styles are checked by stylelint only and markdown is not formatted (`.prettierignore`).",
+                    "breaking": false
+                },
+                {
+                    "component": "React 19",
+                    "type": "update",
+                    "description": "the sources are checked with the types of React 19: `npx tsc -p tsconfig.react19.json`. `@types/react` 19 and `@types/react-dom` 19 come with the local package `react19-types` of the development dependencies: `@types/react-dom` 19 requires `@types/react` 19, and the project itself is checked with the types of React 18.",
+                    "breaking": false
+                },
+                {
+                    "component": "stylelint",
+                    "type": "update",
+                    "description": "`no-descending-specificity` and `no-duplicate-selectors` are on, and a hex value or a color name is rejected outside of `tokens.scss` and `animations.scss`: a component style uses a `--bbr-*` token for a color. In the component styles a block with a modifier now comes after the block it modifies; the compiled styles are the same.",
+                    "breaking": false
                 }
             ]
         },

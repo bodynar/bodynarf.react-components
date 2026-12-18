@@ -7,22 +7,22 @@ import { ElementColor, ElementSize, SegmentedOption } from "@bodynarf/react.comp
 // ─── SegmentedControl options ─────────────────────────────────────────────────
 
 const VIEW_OPTIONS: SegmentedOption[] = [
-    { value: "grid",   label: "Grid",   icon: "grid"   },
-    { value: "list",   label: "List",   icon: "list"   },
-    { value: "table",  label: "Table",  icon: "table"  },
+    { value: "grid", label: "Grid", icon: "grid" },
+    { value: "list", label: "List", icon: "list" },
+    { value: "table", label: "Table", icon: "table" }
 ];
 
 const FREQ_OPTIONS: SegmentedOption[] = [
-    { value: "daily",   label: "Daily"   },
-    { value: "weekly",  label: "Weekly"  },
+    { value: "daily", label: "Daily" },
+    { value: "weekly", label: "Weekly" },
     { value: "monthly", label: "Monthly" },
-    { value: "yearly",  label: "Yearly"  },
+    { value: "yearly", label: "Yearly" }
 ];
 
 const PRIORITY_OPTIONS: SegmentedOption[] = [
-    { value: "low",      label: "Low"    },
-    { value: "medium",   label: "Medium" },
-    { value: "high",     label: "High",   disabled: true },
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High", disabled: true }
 ];
 
 /** Rating + SegmentedControl examples */
@@ -31,23 +31,22 @@ const RatingAndSegmentedControlExamples: FC = () => {
     const [rating2, setRating2] = useState<number | undefined>(3);
     const [rating3, setRating3] = useState<number | undefined>(2.5);
     const [ratingMax, setRatingMax] = useState<number | undefined>(7);
-    const [view,     setView]     = useState("grid");
-    const [freq,     setFreq]     = useState("weekly");
+    const [view, setView] = useState("grid");
+    const [freq, setFreq] = useState("weekly");
     const [priority, setPriority] = useState("medium");
     const [segColor, setSegColor] = useState<ElementColor>(ElementColor.Primary);
 
     return (
         <section className="section">
             <div className="container">
-
                 {/* ── Rating ───────────────────────────────────────────── */}
                 <h1 className="title is-3">Rating</h1>
 
                 <p className="block help">
-                    The stars are a mouse target only. From the keyboard the focused rating changes by the arrow
-                    keys: <kbd>Right</kbd> / <kbd>Up</kbd> raise the value, <kbd>Left</kbd> / <kbd>Down</kbd> lower
-                    it, <kbd>Home</kbd> resets it to zero, <kbd>End</kbd> sets the maximum — by a half with{" "}
-                    <code>allowHalf</code>. A <code>readonly</code> rating leaves the Tab order.
+                    The stars are a mouse target only. From the keyboard the focused rating changes by the arrow keys: <kbd>Right</kbd> /{" "}
+                    <kbd>Up</kbd> raise the value, <kbd>Left</kbd> / <kbd>Down</kbd> lower it, <kbd>Home</kbd> resets it to zero,{" "}
+                    <kbd>End</kbd> sets the maximum — by a half with <code>allowHalf</code>. A <code>readonly</code> rating leaves the Tab
+                    order.
                 </p>
 
                 {/* Basic */}
@@ -89,9 +88,11 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
                     <div className="is-flex" style={{ flexDirection: "column", gap: "0.75rem" }}>
-                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
+                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((s) => (
                             <div key={s} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>{s}</span>
+                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>
+                                    {s}
+                                </span>
                                 <Rating size={s} value={3} readonly />
                             </div>
                         ))}
@@ -102,24 +103,27 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 <h1 className="title is-3 mt-6">SegmentedControl</h1>
 
                 <p className="block help">
-                    The control is a radio group with a single Tab stop: an arrow key moves the focus to the next
-                    enabled segment, the disabled ones are skipped, and selects it at once. A segment with an
-                    empty <code>label</code> is named by its <code>value</code>; the group itself is named
-                    with <code>ariaLabel</code>.
+                    The control is a radio group with a single Tab stop: an arrow key moves the focus to the next enabled segment, the
+                    disabled ones are skipped, and selects it at once. A segment with an empty <code>label</code> is named by its{" "}
+                    <code>value</code>; the group itself is named with <code>ariaLabel</code>.
                 </p>
 
                 {/* With icons */}
                 <div className="box">
                     <p className="subtitle is-5">View switcher (with icons)</p>
                     <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} ariaLabel="View" />
-                    <p className="help mt-2">Active view: <strong>{view}</strong></p>
+                    <p className="help mt-2">
+                        Active view: <strong>{view}</strong>
+                    </p>
                 </div>
 
                 {/* Text only */}
                 <div className="box">
                     <p className="subtitle is-5">Text-only options</p>
                     <SegmentedControl options={FREQ_OPTIONS} value={freq} onChange={setFreq} ariaLabel="Frequency" />
-                    <p className="help mt-2">Frequency: <strong>{freq}</strong></p>
+                    <p className="help mt-2">
+                        Frequency: <strong>{freq}</strong>
+                    </p>
                 </div>
 
                 {/* Disabled option */}
@@ -145,14 +149,16 @@ const RatingAndSegmentedControlExamples: FC = () => {
                     <p className="subtitle is-5">Color variants</p>
                     <p className="help mb-3">Click to try each color, then select a segment.</p>
                     <div className="buttons mb-3">
-                        {([
-                            ElementColor.Primary,
-                            ElementColor.Link,
-                            ElementColor.Info,
-                            ElementColor.Success,
-                            ElementColor.Warning,
-                            ElementColor.Danger,
-                        ] as const).map(c => (
+                        {(
+                            [
+                                ElementColor.Primary,
+                                ElementColor.Link,
+                                ElementColor.Info,
+                                ElementColor.Success,
+                                ElementColor.Warning,
+                                ElementColor.Danger
+                            ] as const
+                        ).map((c) => (
                             <button
                                 key={c}
                                 type="button"
@@ -170,9 +176,11 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
                     <div className="is-flex" style={{ flexDirection: "column", gap: "0.75rem" }}>
-                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
+                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((s) => (
                             <div key={s} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>{s}</span>
+                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>
+                                    {s}
+                                </span>
                                 <SegmentedControl options={VIEW_OPTIONS} value="grid" onChange={() => {}} size={s} ariaLabel="View" />
                             </div>
                         ))}

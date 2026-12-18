@@ -8,21 +8,19 @@ import {
     OutlinedElement,
     RequireContent,
     RoundedElement,
-    SizableElement,
+    SizableElement
 } from "@bbr/types";
 
 // The enum lives in @bbr/types since v1.16; re-exported to keep the old import path working
 export { ButtonStyle };
 
-export type ButtonProps =
-    & BaseElementProps
-    & ClickableElement
-    & ElementWithIcon
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & DisableableElement
-    & {
+export type ButtonProps = BaseElementProps &
+    ClickableElement &
+    ElementWithIcon &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement &
+    DisableableElement & {
         /** Style */
         style: ButtonStyle;
 
@@ -50,9 +48,7 @@ export type ButtonProps =
     };
 
 /** Content that must be set when the button props are written inline in JSX */
-export type ButtonContent =
-    | { caption: string }
-    | { icon: ElementIcon };
+export type ButtonContent = { caption: string } | { icon: ElementIcon };
 
 /**
  * Requires {@link ButtonContent} for the props written inline in JSX.

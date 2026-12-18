@@ -28,11 +28,9 @@ export interface StepItem {
 export type StepStatus = "completed" | "current" | "upcoming";
 
 /** Stepper component props */
-export type StepperProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type StepperProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /** Array of steps to display */
         steps: Array<StepItem>;
 

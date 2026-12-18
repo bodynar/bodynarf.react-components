@@ -18,16 +18,13 @@ type AnyRef<T> = Ref<T> | null | undefined;
  * const mergedRef = useMergeRefs([ref, inputRef]);
  * <input ref={mergedRef} />
  */
-export const useMergeRefs = <T>(
-    refs: ReadonlyArray<AnyRef<T>>,
-    onSet?: (element: T | null) => void
-): RefCallback<T> => {
+export const useMergeRefs = <T>(refs: ReadonlyArray<AnyRef<T>>, onSet?: (element: T | null) => void): RefCallback<T> => {
     const paramsRef = useRef({ refs, onSet });
 
     paramsRef.current = { refs, onSet };
 
     return useCallback((element: T | null) => {
-        paramsRef.current.refs.forEach(reference => {
+        paramsRef.current.refs.forEach((reference) => {
             if (typeof reference === "function") {
                 reference(element);
             } else if (!isNullish(reference)) {

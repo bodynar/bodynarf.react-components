@@ -2,9 +2,7 @@ import { isNullish, isNotNullish } from "@bodynarf/utils";
 
 import { MaskPattern, MaskTokens, MaskTransform } from "@bbr/types";
 
-type MaskElement =
-    | { kind: "literal"; optional: boolean; value: string }
-    | { kind: "slot"; optional: boolean; pattern: RegExp };
+type MaskElement = { kind: "literal"; optional: boolean; value: string } | { kind: "slot"; optional: boolean; pattern: RegExp };
 
 /** Result of applying a mask to a text */
 export type MaskResult = {
@@ -23,23 +21,23 @@ export type MaskResult = {
 
 const BUILT_IN_TOKENS: MaskTokens = {
     "9": /[0-9]/,
-    "a": /[A-Za-z]/,
-    "A": /[A-Z]/,
-    "*": /[0-9A-Za-z]/,
+    a: /[A-Za-z]/,
+    A: /[A-Z]/,
+    "*": /[0-9A-Za-z]/
 };
 
 // The `g` and `y` flags make `RegExp.test` alternate between matches
 const createSlot = (pattern: RegExp, optional: boolean): MaskElement => ({
     kind: "slot",
     optional,
-    pattern: new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, "")),
+    pattern: new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ""))
 });
 
 const createLiteral = (value: string, optional: boolean): MaskElement => ({ kind: "literal", optional, value });
 
 const parseMask = (mask: MaskPattern, tokens?: MaskTokens): Array<MaskElement> => {
     if (typeof mask !== "string") {
-        return mask.map(item => typeof item === "string" ? createLiteral(item, false) : createSlot(item, false));
+        return mask.map((item) => (typeof item === "string" ? createLiteral(item, false) : createSlot(item, false)));
     }
 
     const elements: Array<MaskElement> = [];
@@ -66,12 +64,7 @@ const parseMask = (mask: MaskPattern, tokens?: MaskTokens): Array<MaskElement> =
  * Filters the characters of `input` through the slots of the mask and adds the literals.
  * Characters that fit no slot are dropped, so an already formatted text can be passed again.
  */
-export const applyMask = (
-    mask: MaskPattern,
-    input: string,
-    tokens?: MaskTokens,
-    transform?: MaskTransform,
-): MaskResult => {
+export const applyMask = (mask: MaskPattern, input: string, tokens?: MaskTokens, transform?: MaskTransform): MaskResult => {
     const elements = parseMask(mask, tokens);
     const chars: Array<string> = [];
     const sourceIndexes: Array<number> = [];
@@ -141,7 +134,7 @@ export const getMaskCaret = (
     /** Caret position in the source text of the result */
     caret: number,
     /** Direction of a deletion; omitted for any other edit */
-    deletion?: "backward" | "forward",
+    deletion?: "backward" | "forward"
 ): number => {
     let kept = 0;
 

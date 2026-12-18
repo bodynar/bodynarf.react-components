@@ -1,11 +1,9 @@
 import { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
 
 /** Progress component props */
-export type ProgressProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type ProgressProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /**
          * Current progress value. The range is set by `min` and `max` (0–100 by default); a value outside
          * it is treated as the nearest end. The text under the bar shows the share of the range, in percent.

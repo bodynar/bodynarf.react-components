@@ -1,11 +1,17 @@
 .bbr-dropdown {
     min-width: 7.5rem;
 
-    &:not(.bbr-dropdown--compact) {
-        display: block;
+    &--compact {
+        width: fit-content;
+
+        & .dropdown-menu {
+            min-width: 11.75rem;
+        }
     }
 
     &:not(.bbr-dropdown--compact) {
+        display: block;
+
         & .dropdown-menu {
             min-width: 100%;
         }
@@ -139,14 +145,6 @@
     &--height-default {
         .dropdown-menu .dropdown-content {
             max-height: 13.5rem;
-        }
-    }
-
-    &--compact {
-        width: fit-content;
-
-        & .dropdown-menu {
-            min-width: 11.75rem;
         }
     }
 

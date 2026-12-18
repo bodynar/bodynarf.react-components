@@ -19,7 +19,8 @@ import { ToggleButtonContentRequirement, ToggleButtonProps } from "..";
  */
 const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
     const {
-        caption, icon,
+        caption,
+        icon,
         active: controlledActive,
         defaultActive = false,
         onToggle,
@@ -33,7 +34,9 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
         disabled = false,
         tabIndex,
 
-        className, title, data,
+        className,
+        title,
+        data
     } = props;
 
     const isControlled = isNotNullish(controlledActive);
@@ -78,7 +81,7 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
         isLoading ? "is-loading" : "",
         isStatic ? "is-static" : "",
         !disabled && (isLoading || isStatic) ? "bbr-toggle-button--locked" : "",
-        iconOnly ? "bbr-toggle-button--icon-only" : "",
+        iconOnly ? "bbr-toggle-button--icon-only" : ""
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -88,12 +91,7 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
     if (isNotNullish(icon)) {
         const iconClassName = iconOnly
             ? icon.className
-            : getClassName([
-                icon.className,
-                icon.position === ElementPosition.Right
-                    ? "bbr-icon--right"
-                    : "bbr-icon--left"
-            ]);
+            : getClassName([icon.className, icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"]);
 
         const iconElement = (
             <Icon
@@ -103,15 +101,18 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
             />
         );
 
-        content = icon.position === ElementPosition.Right
-            ? <>
-                {caption}
-                {iconElement}
-              </>
-            : <>
-                {iconElement}
-                {caption}
-              </>;
+        content =
+            icon.position === ElementPosition.Right ? (
+                <>
+                    {caption}
+                    {iconElement}
+                </>
+            ) : (
+                <>
+                    {iconElement}
+                    {caption}
+                </>
+            );
     }
 
     return (
@@ -141,9 +142,6 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
  * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
  * A props object without both renders nothing and warns in development
  */
-const ToggleButton = <TProps extends ToggleButtonProps>(
-    props: TProps & ToggleButtonContentRequirement<TProps>
-) =>
-    ToggleButtonView(props);
+const ToggleButton = <TProps extends ToggleButtonProps>(props: TProps & ToggleButtonContentRequirement<TProps>) => ToggleButtonView(props);
 
 export default ToggleButton;

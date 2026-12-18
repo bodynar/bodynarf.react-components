@@ -104,7 +104,40 @@ npm run build    # checks the package: ESLint, stylelint and a Sass compile of e
 npm run dev      # the build, then the `examples` application
 npm run dryrun   # updates `COMPONENTS.md` and `changelog.md`, runs the build and packs `dist/` into an archive
 npm run release  # the same, then a confirmation and `npm publish`
+npm run format        # Prettier formats the JavaScript, TypeScript and JSON files of the repository
+npm run format:check  # the same without writing: lists the files that are not formatted
 ```
 
 `examples` is a Vite application that shows every component. It imports the library from `dist`,
 so `npm run dev` at the root of the repository builds the library first.
+
+### Formatting
+
+The code is formatted by Prettier (`.prettierrc.json`: 140 columns, four spaces, no trailing commas). Configure the
+editor to format a file on save; ESLint checks nothing that Prettier answers for (`eslint-config-prettier` turns
+those rules off). The styles are checked by stylelint only and markdown is not formatted: both are listed in
+`.prettierignore`.
+
+The styles may not contain a color of their own: stylelint rejects a hex value and a color name outside of
+`src/styles/tokens.scss` and `src/animations.scss`. Use a `--bbr-*` token.
+
+### Types of React 19
+
+The library is checked with the types of React 18 and of React 19:
+
+```bash
+npx tsc -p tsconfig.react19.json
+```
+
+`react19-types` is a local package (`react19-types/package.json`, a development dependency) that only depends on
+`@types/react@19` and `@types/react-dom@19`. npm keeps them nested in its own folder: the project itself uses the
+types of React 18, and `@types/react-dom@19` requires `@types/react@19`, so both cannot lie in one `node_modules`
+level. The configuration maps `react` and `react-dom` to the nested types for this one check and emits nothing.
+
+### Own ESLint rules
+
+The rules of `eslint-rules/` are checked with tests:
+
+```bash
+node --test "eslint-rules/tests/*.test.js"
+```

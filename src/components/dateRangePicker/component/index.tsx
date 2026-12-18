@@ -26,9 +26,12 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     locale = "en-US",
     labelConfig,
     asPopover = true,
-    name, onBlur,
+    name,
+    onBlur,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [draft, setDraft] = useState<Optional<Date>>();
     const [hoverDate, setHoverDate] = useState<Optional<Date>>();
@@ -51,34 +54,40 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         hadStart.current = hasStart;
     }, [selectedStart]);
 
-    const handleDayClick = useCallback((clicked: Optional<Date>) => {
-        if (!clicked) {
-            setDraft(undefined);
-            setHoverDate(undefined);
-            onChange?.({ start: undefined, end: undefined });
+    const handleDayClick = useCallback(
+        (clicked: Optional<Date>) => {
+            if (!clicked) {
+                setDraft(undefined);
+                setHoverDate(undefined);
+                onChange?.({ start: undefined, end: undefined });
 
-            return;
-        }
+                return;
+            }
 
-        if (!isNotNullish(draft)) {
-            // First click — anchor the start
-            setDraft(clicked);
-            onChange?.({ start: clicked, end: undefined });
-        } else {
-            // Second click — finalise the range (min/max order)
-            const start = draft <= clicked ? draft : clicked;
-            const end = draft <= clicked ? clicked : draft;
-            setDraft(undefined);
-            setHoverDate(undefined);
-            onChange?.({ start, end });
-        }
-    }, [draft, onChange]);
+            if (!isNotNullish(draft)) {
+                // First click — anchor the start
+                setDraft(clicked);
+                onChange?.({ start: clicked, end: undefined });
+            } else {
+                // Second click — finalise the range (min/max order)
+                const start = draft <= clicked ? draft : clicked;
+                const end = draft <= clicked ? clicked : draft;
+                setDraft(undefined);
+                setHoverDate(undefined);
+                onChange?.({ start, end });
+            }
+        },
+        [draft, onChange]
+    );
 
-    const handleDayHover = useCallback((d: Date | undefined) => {
-        if (isNotNullish(draft)) {
-            setHoverDate(d);
-        }
-    }, [draft]);
+    const handleDayHover = useCallback(
+        (d: Date | undefined) => {
+            if (isNotNullish(draft)) {
+                setHoverDate(d);
+            }
+        },
+        [draft]
+    );
 
     const handleClear = useCallback(() => {
         setDraft(undefined);
@@ -95,29 +104,22 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-date-range-picker",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-date-range-picker", className]);
 
-    const labelClassName = getClassName([
-        "bbr-date-range-picker__label",
-        getSizeClassName(size),
-    ]);
+    const labelClassName = getClassName(["bbr-date-range-picker__label", getSizeClassName(size)]);
 
     const caption = formatLabel(selectedStart, selectedEnd, draft, locale, labelConfig);
 
     // The clear button stays outside the popover trigger: its click does not open the calendar
-    const clearButton = !disabled && (isNotNullish(selectedStart) || isNotNullish(draft))
-        ? (
+    const clearButton =
+        !disabled && (isNotNullish(selectedStart) || isNotNullish(draft)) ? (
             <button
                 type="button"
                 onClick={handleClear}
                 className="delete is-small"
                 aria-label={labelConfig?.clearAriaLabel ?? "Clear range"}
             />
-        )
-        : null;
+        ) : null;
 
     const calendar = (
         <Calendar
@@ -138,22 +140,12 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
         />
     );
 
-    const nameInputs = isNotNullish(name)
-        ? (
-            <>
-                <input
-                    type="hidden"
-                    name={`${name}-start`}
-                    value={isNotNullish(selectedStart) ? toISODateString(selectedStart) : ""}
-                />
-                <input
-                    type="hidden"
-                    name={`${name}-end`}
-                    value={isNotNullish(selectedEnd) ? toISODateString(selectedEnd) : ""}
-                />
-            </>
-        )
-        : null;
+    const nameInputs = isNotNullish(name) ? (
+        <>
+            <input type="hidden" name={`${name}-start`} value={isNotNullish(selectedStart) ? toISODateString(selectedStart) : ""} />
+            <input type="hidden" name={`${name}-end`} value={isNotNullish(selectedEnd) ? toISODateString(selectedEnd) : ""} />
+        </>
+    ) : null;
 
     return (
         <div
@@ -163,43 +155,31 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             onBlur={onBlur}
             className={elClassName}
         >
-            {asPopover
-                ? (
-                    <>
-                        {nameInputs}
-                        <div className={labelClassName}>
-                            <Popover>
-                                <Popover.Trigger popupRole="dialog">
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        className="bbr-date-range-picker__trigger"
-                                    >
-                                        <span className="bbr-date-range-picker__label-text">
-                                            {caption}
-                                        </span>
-                                    </button>
-                                </Popover.Trigger>
-                                <Popover.Content>
-                                    {calendar}
-                                </Popover.Content>
-                            </Popover>
-                            {clearButton}
-                        </div>
-                    </>
-                )
-                : (
-                    <>
-                        {nameInputs}
-                        <div className={labelClassName}>
-                            <span className="bbr-date-range-picker__label-text">
-                                {caption}
-                            </span>
-                            {clearButton}
-                        </div>
-                        {calendar}
-                    </>
-                )}
+            {asPopover ? (
+                <>
+                    {nameInputs}
+                    <div className={labelClassName}>
+                        <Popover>
+                            <Popover.Trigger popupRole="dialog">
+                                <button type="button" disabled={disabled} className="bbr-date-range-picker__trigger">
+                                    <span className="bbr-date-range-picker__label-text">{caption}</span>
+                                </button>
+                            </Popover.Trigger>
+                            <Popover.Content>{calendar}</Popover.Content>
+                        </Popover>
+                        {clearButton}
+                    </div>
+                </>
+            ) : (
+                <>
+                    {nameInputs}
+                    <div className={labelClassName}>
+                        <span className="bbr-date-range-picker__label-text">{caption}</span>
+                        {clearButton}
+                    </div>
+                    {calendar}
+                </>
+            )}
         </div>
     );
 };
@@ -209,7 +189,7 @@ function formatLabel(
     end: Optional<Date>,
     draft: Optional<Date>,
     locale: string,
-    cfg: DateRangePickerProps["labelConfig"],
+    cfg: DateRangePickerProps["labelConfig"]
 ): string {
     const placeholder = cfg?.placeholder ?? "Select range";
     const separator = cfg?.separator ?? " → ";

@@ -5,13 +5,13 @@ import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle, ElementPosition, SidePanelSize } from "@bodynarf/react.components";
 
 const SidePanelExamples: FC = () => {
-    const [rightOpen,    setRightOpen]    = useState(false);
-    const [leftOpen,     setLeftOpen]     = useState(false);
-    const [smallOpen,    setSmallOpen]    = useState(false);
-    const [mediumOpen,   setMediumOpen]   = useState(false);
-    const [largeOpen,    setLargeOpen]    = useState(false);
-    const [noOverlay,    setNoOverlay]    = useState(false);
-    const [customWidth,  setCustomWidth]  = useState(false);
+    const [rightOpen, setRightOpen] = useState(false);
+    const [leftOpen, setLeftOpen] = useState(false);
+    const [smallOpen, setSmallOpen] = useState(false);
+    const [mediumOpen, setMediumOpen] = useState(false);
+    const [largeOpen, setLargeOpen] = useState(false);
+    const [noOverlay, setNoOverlay] = useState(false);
+    const [customWidth, setCustomWidth] = useState(false);
     const [untitledOpen, setUntitledOpen] = useState(false);
 
     return (
@@ -20,10 +20,10 @@ const SidePanelExamples: FC = () => {
                 <h1 className="title is-3">SidePanel</h1>
 
                 <p className="block help">
-                    The panel is rendered at the end of <code>body</code>. While it is open the page behind
-                    it does not scroll and <kbd>Tab</kbd> stays inside the panel; after it closes the focus
-                    returns to the element that had it. A closed panel leaves the Tab order. <kbd>Escape</kbd>{" "}
-                    closes the top layer only — a menu or a dialog opened from the panel takes the key first.
+                    The panel is rendered at the end of <code>body</code>. While it is open the page behind it does not scroll and{" "}
+                    <kbd>Tab</kbd> stays inside the panel; after it closes the focus returns to the element that had it. A closed panel
+                    leaves the Tab order. <kbd>Escape</kbd> closes the top layer only — a menu or a dialog opened from the panel takes the
+                    key first.
                 </p>
 
                 {/* Positions */}
@@ -32,7 +32,7 @@ const SidePanelExamples: FC = () => {
                     <p className="help mb-4">The panel slides in from the left edge by default.</p>
                     <div className="buttons">
                         <Button style={ButtonStyle.Primary} caption="Open Left (default)" onClick={() => setLeftOpen(true)} />
-                        <Button style={ButtonStyle.Info}    caption="Open Right"          onClick={() => setRightOpen(true)} />
+                        <Button style={ButtonStyle.Info} caption="Open Right" onClick={() => setRightOpen(true)} />
                     </div>
                 </div>
 
@@ -40,9 +40,9 @@ const SidePanelExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
                     <div className="buttons">
-                        <Button style={ButtonStyle.Default} caption="Small (10%)"  onClick={() => setSmallOpen(true)} />
+                        <Button style={ButtonStyle.Default} caption="Small (10%)" onClick={() => setSmallOpen(true)} />
                         <Button style={ButtonStyle.Default} caption="Medium (25%)" onClick={() => setMediumOpen(true)} />
-                        <Button style={ButtonStyle.Default} caption="Large (40%)"  onClick={() => setLargeOpen(true)} />
+                        <Button style={ButtonStyle.Default} caption="Large (40%)" onClick={() => setLargeOpen(true)} />
                     </div>
                 </div>
 
@@ -56,10 +56,10 @@ const SidePanelExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Close on Overlay Click</p>
                     <p className="help mb-4">
-                        While the overlay closes the panel it is exposed as a button for assistive
-                        technologies, named by <code>closeLabel</code> — the default label of the × button of{" "}
-                        <code>SidePanel.Title</code> as well. <kbd>Tab</kbd> stays inside the panel and does not
-                        reach the overlay: the keyboard way to close it is <kbd>Escape</kbd> or the × button.
+                        While the overlay closes the panel it is exposed as a button for assistive technologies, named by{" "}
+                        <code>closeLabel</code> — the default label of the × button of <code>SidePanel.Title</code> as well. <kbd>Tab</kbd>{" "}
+                        stays inside the panel and does not reach the overlay: the keyboard way to close it is <kbd>Escape</kbd> or the ×
+                        button.
                     </p>
                     <Button style={ButtonStyle.Danger} caption="Open (overlay click does NOT close)" onClick={() => setNoOverlay(true)} />
                 </div>
@@ -68,9 +68,8 @@ const SidePanelExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Without SidePanel.Title</p>
                     <p className="help mb-4">
-                        The panel takes its accessible name from <code>ariaLabel</code> — or from the HTML{" "}
-                        <code>title</code> attribute when it is not set. There is no built-in close button: add
-                        one to the content.
+                        The panel takes its accessible name from <code>ariaLabel</code> — or from the HTML <code>title</code> attribute when
+                        it is not set. There is no built-in close button: add one to the content.
                     </p>
                     <Button style={ButtonStyle.Success} caption="Open untitled panel" onClick={() => setUntitledOpen(true)} />
                 </div>
@@ -79,9 +78,13 @@ const SidePanelExamples: FC = () => {
                 <SidePanel isOpen={rightOpen} onClose={() => setRightOpen(false)} position={ElementPosition.Right}>
                     <SidePanel.Title showCloseButton>Right Panel</SidePanel.Title>
                     <SidePanel.Body>
-                        <p>This is a right-aligned side panel: <code>{"position={ElementPosition.Right}"}</code>.</p>
+                        <p>
+                            This is a right-aligned side panel: <code>{"position={ElementPosition.Right}"}</code>.
+                        </p>
                         <br />
-                        <p>Use <code>SidePanel.Title</code> and <code>SidePanel.Body</code> for structured content.</p>
+                        <p>
+                            Use <code>SidePanel.Title</code> and <code>SidePanel.Body</code> for structured content.
+                        </p>
                     </SidePanel.Body>
                 </SidePanel>
 
@@ -116,7 +119,9 @@ const SidePanelExamples: FC = () => {
                 <SidePanel isOpen={customWidth} customWidth="500px" onClose={() => setCustomWidth(false)}>
                     <SidePanel.Title showCloseButton>Custom 500px</SidePanel.Title>
                     <SidePanel.Body>
-                        <p>This panel uses <code>customWidth=500</code> (px).</p>
+                        <p>
+                            This panel uses <code>customWidth=500</code> (px).
+                        </p>
                     </SidePanel.Body>
                 </SidePanel>
 
@@ -132,8 +137,7 @@ const SidePanelExamples: FC = () => {
                 <SidePanel isOpen={untitledOpen} ariaLabel="Filters" onClose={() => setUntitledOpen(false)}>
                     <SidePanel.Body>
                         <p>
-                            This panel has no <code>SidePanel.Title</code>: its name comes from{" "}
-                            <code>ariaLabel</code>.
+                            This panel has no <code>SidePanel.Title</code>: its name comes from <code>ariaLabel</code>.
                         </p>
                         <br />
                         <Button style={ButtonStyle.Success} caption="Close" onClick={() => setUntitledOpen(false)} />

@@ -17,8 +17,7 @@ const CollapsibleCards: FC = () => {
                     </Card.Header>
                     <Card.Body>
                         <p>
-                            The card keeps the state itself and starts collapsed. <code>defaultExpanded</code>{" "}
-                            starts it open.
+                            The card keeps the state itself and starts collapsed. <code>defaultExpanded</code> starts it open.
                         </p>
                     </Card.Body>
                 </Card>
@@ -30,8 +29,8 @@ const CollapsibleCards: FC = () => {
                     </Card.Header>
                     <Card.Body>
                         <p>
-                            The parent stores <code>expanded</code> and updates it in{" "}
-                            <code>onExpandedChange</code> — here the button in the footer does it too.
+                            The parent stores <code>expanded</code> and updates it in <code>onExpandedChange</code> — here the button in the
+                            footer does it too.
                         </p>
                     </Card.Body>
                     <Card.Footer>
@@ -105,9 +104,15 @@ const CardExamples: FC = () => (
                             </Card.Header>
                             <Card.Body>
                                 <div className="content">
-                                    <p><strong>Role:</strong> Frontend Developer</p>
-                                    <p><strong>Email:</strong> jane@example.com</p>
-                                    <p><strong>Location:</strong> Moscow, Russia</p>
+                                    <p>
+                                        <strong>Role:</strong> Frontend Developer
+                                    </p>
+                                    <p>
+                                        <strong>Email:</strong> jane@example.com
+                                    </p>
+                                    <p>
+                                        <strong>Location:</strong> Moscow, Russia
+                                    </p>
                                 </div>
                             </Card.Body>
                             <Card.Footer>
@@ -127,10 +132,30 @@ const CardExamples: FC = () => (
                             <Card.Body>
                                 <table className="table is-narrow is-fullwidth">
                                     <tbody>
-                                        <tr><td>Views</td><td><strong>12,450</strong></td></tr>
-                                        <tr><td>Clicks</td><td><strong>3,210</strong></td></tr>
-                                        <tr><td>Conversions</td><td><strong>142</strong></td></tr>
-                                        <tr><td>Revenue</td><td><strong>$4,820</strong></td></tr>
+                                        <tr>
+                                            <td>Views</td>
+                                            <td>
+                                                <strong>12,450</strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Clicks</td>
+                                            <td>
+                                                <strong>3,210</strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Conversions</td>
+                                            <td>
+                                                <strong>142</strong>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Revenue</td>
+                                            <td>
+                                                <strong>$4,820</strong>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </Card.Body>
@@ -145,8 +170,12 @@ const CardExamples: FC = () => (
                             </Card.Header>
                             <Card.Body>
                                 <div className="content">
-                                    <p>You have <strong>3</strong> unread messages.</p>
-                                    <p>Last login: <em>21 Apr 2026, 10:42</em></p>
+                                    <p>
+                                        You have <strong>3</strong> unread messages.
+                                    </p>
+                                    <p>
+                                        Last login: <em>21 Apr 2026, 10:42</em>
+                                    </p>
                                 </div>
                             </Card.Body>
                             <Card.Footer>
@@ -162,9 +191,9 @@ const CardExamples: FC = () => (
             <div className="box">
                 <p className="subtitle is-5">Collapsible</p>
                 <p className="help mb-4">
-                    With <code>collapsible</code> the header toggles the body: a click on it, or Enter or Space
-                    after Tab to it. A control inside the header keeps its click to itself. While collapsed the
-                    body is hidden and inert, so Tab skips it; <code>Card.Footer</code> stays in place.
+                    With <code>collapsible</code> the header toggles the body: a click on it, or Enter or Space after Tab to it. A control
+                    inside the header keeps its click to itself. While collapsed the body is hidden and inert, so Tab skips it;{" "}
+                    <code>Card.Footer</code> stays in place.
                 </p>
                 <CollapsibleCards />
             </div>
@@ -185,8 +214,8 @@ const CardExamples: FC = () => (
                             </Card.Header>
                             <Card.Body>
                                 <p>
-                                    The card header has an <code>onClick</code> handler via <code>Card.Header</code> —
-                                    it is reachable with Tab and reacts to Enter and Space.
+                                    The card header has an <code>onClick</code> handler via <code>Card.Header</code> — it is reachable with
+                                    Tab and reacts to Enter and Space.
                                 </p>
                             </Card.Body>
                         </Card>

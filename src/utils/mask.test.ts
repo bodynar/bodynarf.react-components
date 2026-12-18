@@ -12,7 +12,7 @@ describe("applyMask", () => {
             value: formattedPhone,
             rawValue: phoneDigits,
             charIndexes: [4, 5, 6, 9, 10, 11, 13, 14, 16, 17],
-            sourceIndexes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            sourceIndexes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         });
     });
 
@@ -36,7 +36,7 @@ describe("applyMask", () => {
             value: "+7 (91",
             rawValue: "91",
             charIndexes: [4, 5],
-            sourceIndexes: [0, 1],
+            sourceIndexes: [0, 1]
         });
         expect(applyMask(phone, "").value).toBe("");
     });
@@ -46,13 +46,13 @@ describe("applyMask", () => {
             value: "a-1",
             rawValue: "a1",
             charIndexes: [0, 2],
-            sourceIndexes: [0, 1],
+            sourceIndexes: [0, 1]
         });
     });
 
     it("uses the custom tokens and the transform", () => {
         expect(applyMask("x9", "b2", { x: /[a-z]/ }).value).toBe("b2");
-        expect(applyMask("AAA", "abc", undefined, char => char.toUpperCase()).value).toBe("ABC");
+        expect(applyMask("AAA", "abc", undefined, (char) => char.toUpperCase()).value).toBe("ABC");
     });
 });
 
@@ -75,7 +75,7 @@ describe("getMaskCaret", () => {
     it.each([
         ["a selection in front of a literal was deleted", "+7 (912) -67-89", "+7 (912) ".length, "+7 (912) ".length],
         ["a literal was typed", "+7 (912)) 345-67-89", "+7 (912))".length, "+7 (912) ".length],
-        ["a character that fits no slot was typed", "+7 (912x) 345-67-89", "+7 (912x".length, "+7 (912) ".length],
+        ["a character that fits no slot was typed", "+7 (912x) 345-67-89", "+7 (912x".length, "+7 (912) ".length]
     ])("keeps the caret in front of the next character when %s", (caseName, source, caret, expected) => {
         expect(getMaskCaret(applyMask(phone, source), caret), caseName).toBe(expected);
     });

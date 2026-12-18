@@ -9,10 +9,7 @@ import { CardBodyProps } from "../..";
 import { CardCollapseApiContext, CardCollapseStateContext } from "../../component/context";
 
 /** Card body section. The root carries `bbr-card__body` as a styling hook for the application: the library sets no rule for it */
-const CardBody: FC<CardBodyProps> = ({
-    children,
-    className, title, data,
-}) => {
+const CardBody: FC<CardBodyProps> = ({ children, className, title, data }) => {
     const api = useContext(CardCollapseApiContext);
     const state = useContext(CardCollapseStateContext);
     const id = useStableId();
@@ -30,11 +27,7 @@ const CardBody: FC<CardBodyProps> = ({
 
     const isCollapsed = isNotNullish(api) && state?.expanded !== true;
 
-    const elClassName = getClassName([
-        "bbr-card__body",
-        "card-content",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-card__body", "card-content", className]);
 
     const dataAttributes = mapDataAttributes(data);
 

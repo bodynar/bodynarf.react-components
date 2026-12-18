@@ -23,24 +23,15 @@ type DropdownItemProps = {
 };
 
 /** Single item in dropdown component: an option of the listbox */
-const DropdownItem: FC<DropdownItemProps> = ({
-    item, selected, tabStop, onSelect
-}) => {
+const DropdownItem: FC<DropdownItemProps> = ({ item, selected, tabStop, onSelect }) => {
     const icon = item.icon;
 
-    const className = getClassName([
-        "bbr-dropdown-item",
-        "dropdown-item",
-        selected ? "is-active" : "",
-        "is-flex is-align-items-center",
-    ]);
+    const className = getClassName(["bbr-dropdown-item", "dropdown-item", selected ? "is-active" : "", "is-flex is-align-items-center"]);
 
     const iconClassName = getClassName([
         icon?.className,
-        icon?.position === ElementPosition.Right
-            ? "bbr-icon--right"
-            : "bbr-icon--left",
-        "bbr-dropdown-item__icon",
+        icon?.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left",
+        "bbr-dropdown-item__icon"
     ]);
 
     let content;
@@ -51,21 +42,13 @@ const DropdownItem: FC<DropdownItemProps> = ({
         content = (
             <>
                 {item.displayValue}
-                <Icon
-                    name={icon.name}
-                    size={icon.size}
-                    className={iconClassName}
-                />
+                <Icon name={icon.name} size={icon.size} className={iconClassName} />
             </>
         );
     } else {
         content = (
             <>
-                <Icon
-                    name={icon.name}
-                    size={icon.size}
-                    className={iconClassName}
-                />
+                <Icon name={icon.name} size={icon.size} className={iconClassName} />
                 {item.displayValue}
             </>
         );

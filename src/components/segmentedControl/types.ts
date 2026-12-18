@@ -16,11 +16,9 @@ export type SegmentedOption<T extends string = string> = {
 };
 
 /** SegmentedControl component props */
-export type SegmentedControlProps<T extends string = string> =
-    & BaseElementProps
-    & DisableableElement
-    & StylableElement
-    & {
+export type SegmentedControlProps<T extends string = string> = BaseElementProps &
+    DisableableElement &
+    StylableElement & {
         /** Available options */
         options: SegmentedOption<T>[];
 

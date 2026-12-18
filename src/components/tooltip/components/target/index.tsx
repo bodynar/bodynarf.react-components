@@ -19,15 +19,13 @@ const TooltipTarget: FC<TooltipTargetProps> = ({ children }) => {
     }
 
     const attributes: TargetAttributes = {
-        "aria-describedby": context.visible ? context.contentId : undefined,
+        "aria-describedby": context.visible ? context.contentId : undefined
     };
 
     // A host element carries the attribute itself; a component gets it on the wrapper of the tooltip
     const hostChild = isValidElement(children) && typeof children.type === "string" ? children : undefined;
 
-    return hostChild
-        ? cloneElement(hostChild as ReactElement<TargetAttributes>, attributes)
-        : children as ReactElement;
+    return hostChild ? cloneElement(hostChild as ReactElement<TargetAttributes>, attributes) : (children as ReactElement);
 };
 
 export default TooltipTarget;

@@ -7,7 +7,7 @@ import {
     ElementWithIcon,
     OutlinedElement,
     RoundedElement,
-    SizableElement,
+    SizableElement
 } from "@bbr/types";
 
 import { ButtonStyle } from "@bbr/components/button";
@@ -34,14 +34,12 @@ export interface SplitButtonAction {
 }
 
 /** SplitButton component props type */
-export type SplitButtonProps =
-    & BaseElementProps
-    & ElementWithIcon
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & DisableableElement
-    & {
+export type SplitButtonProps = BaseElementProps &
+    ElementWithIcon &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement &
+    DisableableElement & {
         /** Style */
         style: ButtonStyle;
 

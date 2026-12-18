@@ -1,10 +1,8 @@
 import { BaseElementProps, SizableElement } from "@bbr/types";
 
 /** Rating component props */
-export type RatingProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type RatingProps = BaseElementProps &
+    SizableElement & {
         /**
          * Current rating value (0 – `max`).
          * Half-steps (e.g. 3.5) are supported only with `allowHalf`

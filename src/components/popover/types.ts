@@ -12,7 +12,7 @@ export enum PopoverPosition {
     Top = "top",
     Bottom = "bottom",
     Left = "left",
-    Right = "right",
+    Right = "right"
 }
 
 /** What opens the popover */
@@ -21,7 +21,7 @@ export enum PopoverTriggerType {
     Click = "click",
 
     /** The cursor over the trigger or the panel keeps the popover open */
-    Hover = "hover",
+    Hover = "hover"
 }
 
 /** Roles of the panel the trigger opens, as `aria-haspopup` tells assistive technologies */

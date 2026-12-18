@@ -2,6 +2,16 @@
     display: inline-flex;
     flex-wrap: nowrap;
 
+    &__btn {
+        // Smooth colour transition when selected state changes
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
     &--full {
         display: flex;
 
@@ -13,15 +23,5 @@
     &--disabled {
         opacity: 0.55;
         pointer-events: none;
-    }
-
-    &__btn {
-        // Smooth colour transition when selected state changes
-        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
-
-        &:focus-visible {
-            outline: 2px solid var(--bbr-focus-ring);
-            outline-offset: 2px;
-        }
     }
 }

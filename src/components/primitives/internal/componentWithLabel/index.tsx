@@ -21,40 +21,22 @@ export type ComponentWithLabelProps = {
 };
 
 /** Form input component with describing label */
-const ComponentWithLabel: FC<ComponentWithLabelProps> = ({
-    label, id, size,
-    children,
-}) => {
+const ComponentWithLabel: FC<ComponentWithLabelProps> = ({ label, id, size, children }) => {
     const elSizeClassName = getSizeClassName(size ?? ElementSize.Normal);
 
     // The label above the field has the normal size on its own; the one beside it (horizontal)
     // needs the class to line up with the field
-    const labelClassName = getClassName([
-        "label",
-        !label.horizontal ? getSizeClassName(size, ElementSize.Normal) : "",
-        label.className,
-    ]);
+    const labelClassName = getClassName(["label", !label.horizontal ? getSizeClassName(size, ElementSize.Normal) : "", label.className]);
 
-    const dataAttributes = isNullish(label.data)
-        ? undefined
-        : mapDataAttributes(label.data);
+    const dataAttributes = isNullish(label.data) ? undefined : mapDataAttributes(label.data);
 
     if (label.horizontal) {
-        const labelContainerClassName = getClassName([
-            "field-label",
-            elSizeClassName,
-            label.horizontalContainerClassName
-        ]);
+        const labelContainerClassName = getClassName(["field-label", elSizeClassName, label.horizontalContainerClassName]);
 
-        const fieldContainerClassName = getClassName([
-            "field-body",
-            label.horizontalFieldContainerClassName
-        ]);
+        const fieldContainerClassName = getClassName(["field-body", label.horizontalFieldContainerClassName]);
 
         return (
-            <div
-                className="bbr-field bbr-input field is-horizontal"
-            >
+            <div className="bbr-field bbr-input field is-horizontal">
                 <div className={labelContainerClassName}>
                     <label
                         {...dataAttributes}
@@ -67,18 +49,14 @@ const ComponentWithLabel: FC<ComponentWithLabelProps> = ({
                     </label>
                 </div>
                 <div className={fieldContainerClassName}>
-                    <div className="field">
-                        {children}
-                    </div>
+                    <div className="field">{children}</div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div
-            className="bbr-field bbr-input field"
-        >
+        <div className="bbr-field bbr-input field">
             <label
                 {...dataAttributes}
 

@@ -8,30 +8,33 @@ import { CalendarProps } from "../..";
 import { ElementSize } from "@bbr/types";
 
 /** Props for the CalendarFooter subcomponent */
-export type CalendarFooterProps =
-    & Pick<CalendarProps, "todayButtonConfig" | "clearButtonConfig" | "size">
-    & {
-        /** Whether the whole calendar is disabled */
-        disabled?: boolean;
+export type CalendarFooterProps = Pick<CalendarProps, "todayButtonConfig" | "clearButtonConfig" | "size"> & {
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
 
-        /** Whether a date is currently selected; gates visibility of the Clear button */
-        hasValue: boolean;
+    /** Whether a date is currently selected; gates visibility of the Clear button */
+    hasValue: boolean;
 
-        /** Whether the currently selected date is today; disables the Today button when true */
-        isTodaySelected: boolean;
+    /** Whether the currently selected date is today; disables the Today button when true */
+    isTodaySelected: boolean;
 
-        /** Called when the user clicks the Today button */
-        onTodayClick: () => void;
+    /** Called when the user clicks the Today button */
+    onTodayClick: () => void;
 
-        /** Called when the user clicks the Clear button */
-        onClearClick: () => void;
-    };
+    /** Called when the user clicks the Clear button */
+    onClearClick: () => void;
+};
 
 /** Calendar footer containing optional Today and Clear action buttons */
 const CalendarFooter: FC<CalendarFooterProps> = ({
-    todayButtonConfig, onTodayClick,
-    clearButtonConfig, onClearClick,
-    hasValue, isTodaySelected, size, disabled,
+    todayButtonConfig,
+    onTodayClick,
+    clearButtonConfig,
+    onClearClick,
+    hasValue,
+    isTodaySelected,
+    size,
+    disabled
 }) => {
     const showClear = isNotNullish(clearButtonConfig) && hasValue;
 
@@ -45,34 +48,28 @@ const CalendarFooter: FC<CalendarFooterProps> = ({
 
     return (
         <div className="bbr-calendar__footer">
-            {showToday
-                ? (
-                    <Button
-                        {...todayButtonConfig}
+            {showToday ? (
+                <Button
+                    {...todayButtonConfig}
 
-                        size={buttonSize}
-                        onClick={onTodayClick}
-                        style={ButtonStyle.White}
-                        disabled={disabled || isTodaySelected}
-                    />
-                )
-                : null
-            }
+                    size={buttonSize}
+                    onClick={onTodayClick}
+                    style={ButtonStyle.White}
+                    disabled={disabled || isTodaySelected}
+                />
+            ) : null}
 
-            {showClear
-                ? (
-                    <Button
-                        {...clearButtonConfig}
+            {showClear ? (
+                <Button
+                    {...clearButtonConfig}
 
-                        light
-                        size={buttonSize}
-                        disabled={disabled}
-                        onClick={onClearClick}
-                        style={ButtonStyle.Danger}
-                    />
-                )
-                : null
-            }
+                    light
+                    size={buttonSize}
+                    disabled={disabled}
+                    onClick={onClearClick}
+                    style={ButtonStyle.Danger}
+                />
+            ) : null}
         </div>
     );
 };
@@ -83,5 +80,5 @@ const calendarSizeToButtonSizeMap: Map<ElementSize, ElementSize> = new Map([
     [ElementSize.Small, ElementSize.Small],
     [ElementSize.Normal, ElementSize.Small],
     [ElementSize.Medium, ElementSize.Normal],
-    [ElementSize.Large, ElementSize.Medium],
+    [ElementSize.Large, ElementSize.Medium]
 ]);

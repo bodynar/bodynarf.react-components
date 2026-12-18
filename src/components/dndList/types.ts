@@ -16,22 +16,20 @@ export type DndListItem = {
  *
  * @typeParam T Concrete item type — must extend {@link DndListItem}.
  */
-export type DndListProps<T extends DndListItem> =
-    & BaseElementProps
-    & {
-        /** Ordered list of items to render and reorder. */
-        items: T[];
+export type DndListProps<T extends DndListItem> = BaseElementProps & {
+    /** Ordered list of items to render and reorder. */
+    items: T[];
 
-        /** When `true`, a drag handle icon is shown and the item body keeps the default cursor. */
-        withHandle?: boolean;
+    /** When `true`, a drag handle icon is shown and the item body keeps the default cursor. */
+    withHandle?: boolean;
 
-        /** Render prop: receives the item and its index in the current order, returns the content of the item. */
-        children: (item: T, index: number) => ReactNode;
+    /** Render prop: receives the item and its index in the current order, returns the content of the item. */
+    children: (item: T, index: number) => ReactNode;
 
-        /**
-         * Reorder handler.
-         * Receives the items in their new order: after an item is dropped or moved with the keyboard
-         * (Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move)
-         */
-        onReorder: (items: T[]) => void;
-    };
+    /**
+     * Reorder handler.
+     * Receives the items in their new order: after an item is dropped or moved with the keyboard
+     * (Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move)
+     */
+    onReorder: (items: T[]) => void;
+};

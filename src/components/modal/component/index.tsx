@@ -43,7 +43,7 @@ const getDirectSlot = (node: ReactNode): ModalWrapperSlot | undefined => {
 const findDirectSlots = (children: ReactNode): Array<ModalWrapperSlot> => {
     const slots: Array<ModalWrapperSlot> = [];
 
-    Children.forEach(children, child => {
+    Children.forEach(children, (child) => {
         const slot = getDirectSlot(child);
 
         if (isNotNullish(slot)) {
@@ -63,8 +63,7 @@ const findDirectSlots = (children: ReactNode): Array<ModalWrapperSlot> => {
 const withContentInBody = (children: ReactNode, hasNestedSlot: boolean): ReactNode => {
     // Flattened into a keyed array: the list is rebuilt around the body
     const nodes = Children.toArray(children);
-    const isFree = (node: ReactNode): boolean =>
-        isNullish(getDirectSlot(node)) && (typeof node !== "string" || node.trim() !== "");
+    const isFree = (node: ReactNode): boolean => isNullish(getDirectSlot(node)) && (typeof node !== "string" || node.trim() !== "");
 
     const freeNodes = nodes.filter(isFree);
 
@@ -72,16 +71,19 @@ const withContentInBody = (children: ReactNode, hasNestedSlot: boolean): ReactNo
         return nodes;
     }
 
-    const bodyIndex = nodes.findIndex(node => getDirectSlot(node) === "body");
+    const bodyIndex = nodes.findIndex((node) => getDirectSlot(node) === "body");
 
     if (bodyIndex >= 0) {
         const body = nodes[bodyIndex] as ReactElement<ModalWrapperBodyProps>;
 
-        return nodes.map(node => {
+        return nodes.map((node) => {
             if (node === body) {
                 return cloneElement(
-                    body, {},
-                    ...nodes.slice(0, bodyIndex).filter(isFree), body.props.children, ...nodes.slice(bodyIndex + 1).filter(isFree),
+                    body,
+                    {},
+                    ...nodes.slice(0, bodyIndex).filter(isFree),
+                    body.props.children,
+                    ...nodes.slice(bodyIndex + 1).filter(isFree)
                 );
             }
 
@@ -114,12 +116,11 @@ const withContentInBody = (children: ReactNode, hasNestedSlot: boolean): ReactNo
  * for its value, a button for its own click
  */
 const handlesEnterByItself = (target: EventTarget | null): boolean =>
-    handlesKeysByItself(target)
-    || (target instanceof HTMLElement && (
-        target instanceof HTMLButtonElement
-        || target.getAttribute("role")?.split(/\s+/).includes("button")
-        || (target instanceof HTMLInputElement && buttonInputTypes.includes(target.type))
-    ));
+    handlesKeysByItself(target) ||
+    (target instanceof HTMLElement &&
+        (target instanceof HTMLButtonElement ||
+            target.getAttribute("role")?.split(/\s+/).includes("button") ||
+            (target instanceof HTMLInputElement && buttonInputTypes.includes(target.type))));
 
 /** Modal window wrapper component */
 const ModalWrapper: FC<ModalWrapperProps> = ({
@@ -138,30 +139,34 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
     restoreLabel = "Restore",
     ariaLabel,
 
-    className, data,
+    className,
+    data
 }) => {
     const [isMaximized, setIsMaximized] = useState(false);
     const [registeredSlots, setRegisteredSlots] = useState<Array<ModalWrapperSlot>>([]);
     const headerId = useStableId();
 
     const toggleMaximize = useCallback(() => {
-        setIsMaximized(prev => !prev);
+        setIsMaximized((prev) => !prev);
     }, []);
 
     // The keys reach the handler only while the modal is the top layer
-    const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape" && closeOnEscape) {
-            onCloseClick();
-        } else if (event.key === "Enter" && isNotNullish(onEnterPress) && !handlesEnterByItself(event.target)) {
-            onEnterPress();
-        }
-    }, [closeOnEscape, onCloseClick, onEnterPress]);
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape" && closeOnEscape) {
+                onCloseClick();
+            } else if (event.key === "Enter" && isNotNullish(onEnterPress) && !handlesEnterByItself(event.target)) {
+                onEnterPress();
+            }
+        },
+        [closeOnEscape, onCloseClick, onEnterPress]
+    );
 
     const registerSlot = useCallback((slot: ModalWrapperSlot) => {
-        setRegisteredSlots(prev => prev.includes(slot) ? prev : [...prev, slot]);
+        setRegisteredSlots((prev) => (prev.includes(slot) ? prev : [...prev, slot]));
 
         // A slot taken out of the modal must not keep naming it or holding its layout
-        return () => setRegisteredSlots(prev => prev.filter(item => item !== slot));
+        return () => setRegisteredSlots((prev) => prev.filter((item) => item !== slot));
     }, []);
 
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
@@ -169,12 +174,12 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
         lockScroll: true,
         trapFocus: true,
         initialFocus: "container",
-        onKeyDown: handleKeyDown,
+        onKeyDown: handleKeyDown
     });
 
     const contextValue = useMemo<ModalWrapperContextValue>(() => {
-        const headerControls = showCloseButton || showMaximizeButton
-            ? (
+        const headerControls =
+            showCloseButton || showMaximizeButton ? (
                 <span className="bbr-modal__header-controls">
                     {!!showMaximizeButton && (
                         <button
@@ -188,21 +193,23 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
                         </button>
                     )}
                     {!!showCloseButton && (
-                        <button
-                            type="button"
-                            onClick={onCloseClick}
-                            aria-label={closeLabel}
-                            className="delete bbr-modal__close"
-                        />
+                        <button type="button" onClick={onCloseClick} aria-label={closeLabel} className="delete bbr-modal__close" />
                     )}
                 </span>
-            )
-            : null;
+            ) : null;
 
         return { headerControls, headerId, registerSlot };
     }, [
-        closeLabel, headerId, isMaximized, maximizeLabel, onCloseClick,
-        registerSlot, restoreLabel, showCloseButton, showMaximizeButton, toggleMaximize,
+        closeLabel,
+        headerId,
+        isMaximized,
+        maximizeLabel,
+        onCloseClick,
+        registerSlot,
+        restoreLabel,
+        showCloseButton,
+        showMaximizeButton,
+        toggleMaximize
     ]);
 
     // A slot among the direct children is seen at once; a wrapped one reports itself through the context
@@ -213,7 +220,10 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
     const isCompound = hasSlot("header") || hasSlot("body") || hasSlot("footer");
 
     // A slot wrapped in a component is not among the direct children
-    const content = withContentInBody(children, registeredSlots.some(slot => !directSlots.includes(slot)));
+    const content = withContentInBody(
+        children,
+        registeredSlots.some((slot) => !directSlots.includes(slot))
+    );
 
     const hasLegacyTitle = isNotNullOrEmpty(title);
     const hasLegacyHeader = !isCompound && (hasLegacyTitle || showCloseButton || showMaximizeButton);
@@ -226,7 +236,7 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
         "is-active",
         getSizeClassName(size),
         isMaximized ? "bbr-modal--maximized" : undefined,
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -263,39 +273,34 @@ const ModalWrapper: FC<ModalWrapperProps> = ({
 
                     className="modal-card"
                 >
-                    {isCompound
-                        ? content
-                        : (
-                            <>
-                                {!!hasLegacyHeader && (
-                                    <header className="modal-card-head">
-                                        {!!hasLegacyTitle && (
-                                            <p
-                                id={headerId}
-                                className="modal-card-title"
-                                            >
-                                                {title}
-                                            </p>
-                                        )}
-                                        {contextValue.headerControls}
-                                    </header>
-                                )}
-                                <section className="modal-card-body">
-                                    {children}
-                                </section>
-                                {!!hasLegacyActions && (
-                                    <footer className="modal-card-foot">
-                                        {actions.map((buttonProps) => (
-                                            <Button
-                                                key={buttonProps.caption ?? buttonProps.icon?.className}
+                    {isCompound ? (
+                        content
+                    ) : (
+                        <>
+                            {!!hasLegacyHeader && (
+                                <header className="modal-card-head">
+                                    {!!hasLegacyTitle && (
+                                        <p id={headerId} className="modal-card-title">
+                                            {title}
+                                        </p>
+                                    )}
+                                    {contextValue.headerControls}
+                                </header>
+                            )}
+                            <section className="modal-card-body">{children}</section>
+                            {!!hasLegacyActions && (
+                                <footer className="modal-card-foot">
+                                    {actions.map((buttonProps) => (
+                                        <Button
+                                            key={buttonProps.caption ?? buttonProps.icon?.className}
 
-                                                {...buttonProps}
-                                            />
-                                        ))}
-                                    </footer>
-                                )}
-                            </>
-                        )}
+                                            {...buttonProps}
+                                        />
+                                    ))}
+                                </footer>
+                            )}
+                        </>
+                    )}
                 </div>
             </div>
         </ModalWrapperContext.Provider>

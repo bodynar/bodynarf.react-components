@@ -3,9 +3,7 @@ import { ReactNode } from "react";
 import { BaseElementProps, LayoutElement, SizableElement } from "@bbr/types";
 
 /** Direction of the toolbar main axis */
-export type ToolbarOrientation =
-    | "horizontal"
-    | "vertical";
+export type ToolbarOrientation = "horizontal" | "vertical";
 
 /** Look of the toolbar */
 export type ToolbarVariant =
@@ -15,10 +13,8 @@ export type ToolbarVariant =
     | "boxed";
 
 /** Toolbar component props */
-export type ToolbarProps =
-    & BaseElementProps
-    & SizableElement
-    & {
+export type ToolbarProps = BaseElementProps &
+    SizableElement & {
         /**
          * Toolbar content: controls, `Toolbar.Divider` and any other elements.
          * The gap separates the items: the margins Bulma keeps under them (`.buttons`, `.field`) are reset.

@@ -9,13 +9,11 @@ export type { FirstDayOfWeek };
 export type CalendarView = "days" | "month-picker" | "year-picker";
 
 /** Calendar panel component props */
-export type CalendarProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & Pick<DisableableElement, "disabled">
-    & Pick<BlurableElement, "onBlur">
-    & {
+export type CalendarProps = BaseElementProps &
+    SizableElement &
+    StylableElement &
+    Pick<DisableableElement, "disabled"> &
+    Pick<BlurableElement, "onBlur"> & {
         /**
          * Disables the whole calendar: its days, the month and year pickers, the navigation and the footer buttons
          * cannot be used, the shown month and the selection are kept
@@ -114,7 +112,4 @@ export type CalendarProps =
     };
 
 /** Configuration for footer buttons in the calendar panel */
-export type CalendarFooterButtonConfig = Omit<
-    ButtonProps,
-    | "onClick" | "static" | "size" | "disabled" | "style"
->;
+export type CalendarFooterButtonConfig = Omit<ButtonProps, "onClick" | "static" | "size" | "disabled" | "style">;

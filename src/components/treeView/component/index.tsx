@@ -24,7 +24,7 @@ function buildFlatVisible(
     nodes: TreeNode[],
     expandedIds: Set<string>,
     parentId: string | undefined = undefined,
-    acc: FlatEntry[] = [],
+    acc: FlatEntry[] = []
 ): FlatEntry[] {
     for (const node of nodes) {
         const hasChildren = (node.children?.length ?? 0) > 0;
@@ -83,7 +83,7 @@ function isNodeSelected(nodes: TreeNode[], selectedIds: Set<string>, useCheckbox
         const descendants = getAllDescendantIds(nodes, id);
 
         if (descendants.length > 0) {
-            return descendants.every(descendantId => selectedIds.has(descendantId));
+            return descendants.every((descendantId) => selectedIds.has(descendantId));
         }
     }
 
@@ -113,7 +113,9 @@ const TreeView: FC<TreeViewProps> = ({
     onToggleExpand,
     onSelect,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const isControlledExpand = controlledExpanded !== undefined;
     const isControlledSelect = controlledSelected !== undefined;
@@ -128,216 +130,218 @@ const TreeView: FC<TreeViewProps> = ({
     const idPrefix = useId();
 
     const expandedIds = useMemo(
-        () => isControlledExpand ? controlledExpanded! : internalExpanded,
-        [isControlledExpand, controlledExpanded, internalExpanded],
+        () => (isControlledExpand ? controlledExpanded! : internalExpanded),
+        [isControlledExpand, controlledExpanded, internalExpanded]
     );
     const selectedIds = useMemo(
-        () => isControlledSelect ? controlledSelected! : internalSelected,
-        [isControlledSelect, controlledSelected, internalSelected],
+        () => (isControlledSelect ? controlledSelected! : internalSelected),
+        [isControlledSelect, controlledSelected, internalSelected]
     );
 
-    const flatVisible = useMemo(
-        () => buildFlatVisible(nodes, expandedIds),
-        [nodes, expandedIds],
-    );
+    const flatVisible = useMemo(() => buildFlatVisible(nodes, expandedIds), [nodes, expandedIds]);
 
     // ── Expand/collapse ────────────────────────────────────────────────────────
 
-    const handleToggleExpand = useCallback((id: string, expanded: boolean) => {
-        if (!isControlledExpand) {
-            setInternalExpanded(prev => {
-                const next = new Set(prev);
-                if (expanded) {
-                    next.add(id);
-                } else {
-                    next.delete(id);
-                }
-
-                return next;
-            });
-        }
-
-        onToggleExpand?.(id, expanded);
-    }, [isControlledExpand, onToggleExpand]);
-
-    // ── Selection with Shift modifier ─────────────────────────────────────────
-
-    const handleSelectWithModifiers = useCallback((
-        id: string,
-        shiftKey: boolean,
-    ) => {
-        setFocusedId(id);
-
-        if (!multiSelect) {
-            // Single-select: toggle clicked node, clear others
-            const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
-
-            if (!isControlledSelect) {
-                setInternalSelected(isNowSelected ? new Set([id]) : emptySet);
-            }
-
-            onSelect?.(id, isNowSelected);
-            setLastSelectedId(id);
-
-            return;
-        }
-
-        // ── multiSelect ──────────────────────────────────────────────────────
-
-        if (shiftKey && lastSelectedId) {
-            const fromIdx = flatVisible.findIndex(n => n.id === lastSelectedId);
-            const toIdx = flatVisible.findIndex(n => n.id === id);
-
-            if (fromIdx >= 0 && toIdx >= 0) {
-                const lo = Math.min(fromIdx, toIdx);
-                const hi = Math.max(fromIdx, toIdx);
-                const rangeEntries = flatVisible.slice(lo, hi + 1).filter(n => !n.disabled);
-
-                // Include each range node + all its descendants (for parent propagation)
-                const allIds = [
-                    ...new Set(
-                        rangeEntries.flatMap(entry => [
-                            entry.id,
-                            ...getAllDescendantIds(nodes, entry.id),
-                        ]),
-                    ),
-                ];
-
-                const clickedIsSelected = isNodeSelected(nodes, selectedIds, useCheckboxes, id);
-
-                if (!isControlledSelect) {
-                    setInternalSelected(prev => {
-                        const next = new Set(prev);
-
-                        if (clickedIsSelected) {
-                            // Clicked is already selected → toggle every node in the range
-                            allIds.forEach(rid => isNodeSelected(nodes, selectedIds, useCheckboxes, rid) ? next.delete(rid) : next.add(rid));
-                        } else {
-                            // Clicked is not selected → select all in range
-                            allIds.forEach(rid => next.add(rid));
-                        }
-
-                        return next;
-                    });
-                }
-
-                if (clickedIsSelected) {
-                    allIds.forEach(rid => onSelect?.(rid, !isNodeSelected(nodes, selectedIds, useCheckboxes, rid)));
-                } else {
-                    allIds.forEach(rid => onSelect?.(rid, true));
-                }
-            }
-            // Anchor (lastSelectedId) stays unchanged on Shift-click
-        } else {
-            // Plain click: toggle clicked + all its descendants
-            const descendants = getAllDescendantIds(nodes, id);
-            const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
-            const affectedIds = [id, ...descendants];
-
-            if (!isControlledSelect) {
-                setInternalSelected(prev => {
+    const handleToggleExpand = useCallback(
+        (id: string, expanded: boolean) => {
+            if (!isControlledExpand) {
+                setInternalExpanded((prev) => {
                     const next = new Set(prev);
-                    affectedIds.forEach(rid => isNowSelected ? next.add(rid) : next.delete(rid));
+                    if (expanded) {
+                        next.add(id);
+                    } else {
+                        next.delete(id);
+                    }
 
                     return next;
                 });
             }
 
-            affectedIds.forEach(rid => onSelect?.(rid, isNowSelected));
-            setLastSelectedId(id);
-        }
-    }, [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelect]);
+            onToggleExpand?.(id, expanded);
+        },
+        [isControlledExpand, onToggleExpand]
+    );
+
+    // ── Selection with Shift modifier ─────────────────────────────────────────
+
+    const handleSelectWithModifiers = useCallback(
+        (id: string, shiftKey: boolean) => {
+            setFocusedId(id);
+
+            if (!multiSelect) {
+                // Single-select: toggle clicked node, clear others
+                const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+
+                if (!isControlledSelect) {
+                    setInternalSelected(isNowSelected ? new Set([id]) : emptySet);
+                }
+
+                onSelect?.(id, isNowSelected);
+                setLastSelectedId(id);
+
+                return;
+            }
+
+            // ── multiSelect ──────────────────────────────────────────────────────
+
+            if (shiftKey && lastSelectedId) {
+                const fromIdx = flatVisible.findIndex((n) => n.id === lastSelectedId);
+                const toIdx = flatVisible.findIndex((n) => n.id === id);
+
+                if (fromIdx >= 0 && toIdx >= 0) {
+                    const lo = Math.min(fromIdx, toIdx);
+                    const hi = Math.max(fromIdx, toIdx);
+                    const rangeEntries = flatVisible.slice(lo, hi + 1).filter((n) => !n.disabled);
+
+                    // Include each range node + all its descendants (for parent propagation)
+                    const allIds = [...new Set(rangeEntries.flatMap((entry) => [entry.id, ...getAllDescendantIds(nodes, entry.id)]))];
+
+                    const clickedIsSelected = isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+
+                    if (!isControlledSelect) {
+                        setInternalSelected((prev) => {
+                            const next = new Set(prev);
+
+                            if (clickedIsSelected) {
+                                // Clicked is already selected → toggle every node in the range
+                                allIds.forEach((rid) =>
+                                    isNodeSelected(nodes, selectedIds, useCheckboxes, rid) ? next.delete(rid) : next.add(rid)
+                                );
+                            } else {
+                                // Clicked is not selected → select all in range
+                                allIds.forEach((rid) => next.add(rid));
+                            }
+
+                            return next;
+                        });
+                    }
+
+                    if (clickedIsSelected) {
+                        allIds.forEach((rid) => onSelect?.(rid, !isNodeSelected(nodes, selectedIds, useCheckboxes, rid)));
+                    } else {
+                        allIds.forEach((rid) => onSelect?.(rid, true));
+                    }
+                }
+                // Anchor (lastSelectedId) stays unchanged on Shift-click
+            } else {
+                // Plain click: toggle clicked + all its descendants
+                const descendants = getAllDescendantIds(nodes, id);
+                const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+                const affectedIds = [id, ...descendants];
+
+                if (!isControlledSelect) {
+                    setInternalSelected((prev) => {
+                        const next = new Set(prev);
+                        affectedIds.forEach((rid) => (isNowSelected ? next.add(rid) : next.delete(rid)));
+
+                        return next;
+                    });
+                }
+
+                affectedIds.forEach((rid) => onSelect?.(rid, isNowSelected));
+                setLastSelectedId(id);
+            }
+        },
+        [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelect]
+    );
 
     // ── Keyboard navigation: roving tabindex ──────────────────────────────────
 
     const { handleKeyDown: handleArrowKeys } = useKeyboardNavigation({
         containerRef,
         itemSelector: TREE_ITEM_SELECTOR,
-        orientation: "vertical",
+        orientation: "vertical"
     });
 
     // Moves the focus to a visible row by its index in the flat list: the rows are rendered in its order
-    const focusVisibleIndex = useCallback((index: number) => {
-        containerRef.current
-            ?.querySelectorAll<HTMLElement>(TREE_ITEM_SELECTOR)[index]
-            ?.focus();
-    }, [containerRef]);
+    const focusVisibleIndex = useCallback(
+        (index: number) => {
+            containerRef.current?.querySelectorAll<HTMLElement>(TREE_ITEM_SELECTOR)[index]?.focus();
+        },
+        [containerRef]
+    );
 
-    const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
-        handleArrowKeys(e);
+    const handleKeyDown = useCallback(
+        (e: KeyboardEvent<HTMLDivElement>) => {
+            handleArrowKeys(e);
 
-        if (e.defaultPrevented || !(e.target instanceof HTMLElement)) {
-            return;
-        }
-
-        // The key belongs to a nested control, a checkbox: the control acts on its own
-        if (e.target.closest(TREE_ITEM_SELECTOR) !== e.target) {
-            return;
-        }
-
-        const idx = focusedId === undefined ? -1 : flatVisible.findIndex(n => n.id === focusedId);
-
-        if (idx < 0) {
-            return;
-        }
-
-        const current = flatVisible[idx];
-
-        switch (e.key) {
-            case "ArrowRight": {
-                e.preventDefault();
-
-                if (current.hasChildren && !expandedIds.has(current.id)) {
-                    handleToggleExpand(current.id, true);
-                } else if (current.hasChildren && idx + 1 < flatVisible.length) {
-                    // The first child follows the expanded row
-                    focusVisibleIndex(idx + 1);
-                }
-
-                break;
+            if (e.defaultPrevented || !(e.target instanceof HTMLElement)) {
+                return;
             }
-            case "ArrowLeft": {
-                e.preventDefault();
 
-                if (current.hasChildren && expandedIds.has(current.id)) {
-                    handleToggleExpand(current.id, false);
-                } else if (current.parentId) {
-                    focusVisibleIndex(flatVisible.findIndex(n => n.id === current.parentId));
-                }
-
-                break;
+            // The key belongs to a nested control, a checkbox: the control acts on its own
+            if (e.target.closest(TREE_ITEM_SELECTOR) !== e.target) {
+                return;
             }
-            case " ":
-            case "Enter": {
-                e.preventDefault();
 
-                if (!current.disabled) {
-                    handleSelectWithModifiers(current.id, false);
-                }
+            const idx = focusedId === undefined ? -1 : flatVisible.findIndex((n) => n.id === focusedId);
 
-                break;
+            if (idx < 0) {
+                return;
             }
-            default:
-                break;
-        }
-    }, [handleArrowKeys, focusedId, flatVisible, expandedIds, handleToggleExpand, handleSelectWithModifiers, focusVisibleIndex]);
+
+            const current = flatVisible[idx];
+
+            switch (e.key) {
+                case "ArrowRight": {
+                    e.preventDefault();
+
+                    if (current.hasChildren && !expandedIds.has(current.id)) {
+                        handleToggleExpand(current.id, true);
+                    } else if (current.hasChildren && idx + 1 < flatVisible.length) {
+                        // The first child follows the expanded row
+                        focusVisibleIndex(idx + 1);
+                    }
+
+                    break;
+                }
+                case "ArrowLeft": {
+                    e.preventDefault();
+
+                    if (current.hasChildren && expandedIds.has(current.id)) {
+                        handleToggleExpand(current.id, false);
+                    } else if (current.parentId) {
+                        focusVisibleIndex(flatVisible.findIndex((n) => n.id === current.parentId));
+                    }
+
+                    break;
+                }
+                case " ":
+                case "Enter": {
+                    e.preventDefault();
+
+                    if (!current.disabled) {
+                        handleSelectWithModifiers(current.id, false);
+                    }
+
+                    break;
+                }
+                default:
+                    break;
+            }
+        },
+        [handleArrowKeys, focusedId, flatVisible, expandedIds, handleToggleExpand, handleSelectWithModifiers, focusVisibleIndex]
+    );
 
     // Only clear the focused node when focus truly leaves the tree (not to a child element)
-    const handleBlur = useCallback((e: FocusEvent<HTMLDivElement>) => {
-        if (!containerRef.current?.contains(e.relatedTarget as Node)) {
-            setFocusedId(undefined);
-        }
-    }, [containerRef]);
+    const handleBlur = useCallback(
+        (e: FocusEvent<HTMLDivElement>) => {
+            if (!containerRef.current?.contains(e.relatedTarget as Node)) {
+                setFocusedId(undefined);
+            }
+        },
+        [containerRef]
+    );
 
     // The row that stays in the Tab order: the focused one, else the first enabled selected or the first enabled
     const tabStopId = useMemo(() => {
-        const focused = focusedId === undefined ? undefined : flatVisible.find(n => n.id === focusedId);
+        const focused = focusedId === undefined ? undefined : flatVisible.find((n) => n.id === focusedId);
 
         if (focused !== undefined && !focused.disabled) {
             return focused.id;
         }
 
-        const defaultIndex = getTabStopIndex(flatVisible.map(n => ({ disabled: n.disabled, selected: selectedIds.has(n.id) })));
+        const defaultIndex = getTabStopIndex(flatVisible.map((n) => ({ disabled: n.disabled, selected: selectedIds.has(n.id) })));
 
         return defaultIndex === -1 ? undefined : flatVisible[defaultIndex].id;
     }, [focusedId, flatVisible, selectedIds]);
@@ -346,11 +350,7 @@ const TreeView: FC<TreeViewProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-tree-view",
-        className,
-        getElementColorClassName(selectionColor),
-    ]);
+    const elClassName = getClassName(["bbr-tree-view", className, getElementColorClassName(selectionColor)]);
 
     return (
         <div
@@ -364,10 +364,7 @@ const TreeView: FC<TreeViewProps> = ({
             onKeyDown={handleKeyDown}
             aria-multiselectable={multiSelect || undefined}
         >
-            <ul
-                role="none"
-                className="bbr-tree-view__root"
-            >
+            <ul role="none" className="bbr-tree-view__root">
                 {nodes.map((node, index) => (
                     <TreeNodeItem
                         key={node.id}
@@ -395,4 +392,3 @@ const TreeView: FC<TreeViewProps> = ({
 };
 
 export default TreeView;
-

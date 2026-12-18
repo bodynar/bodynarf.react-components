@@ -34,7 +34,7 @@ type ChipsLabelProps = MultiselectLabelProps & {
 /** Label component with chips rendered based on position config */
 const ChipsLabel = forwardRef<HTMLElement, ChipsLabelProps>(function ChipsLabel(props, ref) {
     const {
-        chipConfig: { position, containerClassName, ...chipProps },
+        chipConfig: { position, containerClassName, ...chipProps }
     } = props;
 
     if (position === "label") {
@@ -76,11 +76,26 @@ type ChipsInLabelProps = Omit<ChipsLabelProps, "chipConfig" | "selectionCaption"
  */
 const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsInLabel(props, ref) {
     const {
-        id, listboxId, caption, selectedItems, chipProps,
-        isListVisible, disabled, fieldAriaAttributes,
-        className, name, required, autoFocus,
-        onClick, onKeyDown, onFocus, onBlur, onRemove,
-        deselectable, onClear, clearLabel,
+        id,
+        listboxId,
+        caption,
+        selectedItems,
+        chipProps,
+        isListVisible,
+        disabled,
+        fieldAriaAttributes,
+        className,
+        name,
+        required,
+        autoFocus,
+        onClick,
+        onKeyDown,
+        onFocus,
+        onBlur,
+        onRemove,
+        deselectable,
+        onClear,
+        clearLabel
     } = props;
 
     // The chips are not the element the ref belongs to: only the arrow button is
@@ -94,7 +109,7 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
         "bbr-dropdown__label",
         "bbr-multiselect__chips-label",
         className,
-        hasItems ? "" : "bbr-dropdown__label--default",
+        hasItems ? "" : "bbr-dropdown__label--default"
     ]);
 
     const onToggleClick = useCallback(
@@ -119,47 +134,34 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
 
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard opens the list on the button inside, the click on the rest serves the mouse only
-        <div
-            onClick={onClick}
-            className={elClassName}
-        >
-            {deselectable && hasItems
-                ? (
-                    <button
-                        type="button"
-                        title={clearLabel}
-                        disabled={disabled}
-                        onClick={onClearClick}
-                        aria-label={clearLabel}
-                        className="bbr-multiselect__chips-toggle"
-                    >
-                        <Icon
-                            name="plus-lg"
-                            size={ElementSize.Medium}
-                        />
-                    </button>
-                )
-                : null}
-            {hasItems
-                ? (
-                    <span className="bbr-multiselect__chips-container">
-                        {selectedItems.map(item => (
-                            <ChipItem
-                                key={item.id}
+        <div onClick={onClick} className={elClassName}>
+            {deselectable && hasItems ? (
+                <button
+                    type="button"
+                    title={clearLabel}
+                    disabled={disabled}
+                    onClick={onClearClick}
+                    aria-label={clearLabel}
+                    className="bbr-multiselect__chips-toggle"
+                >
+                    <Icon name="plus-lg" size={ElementSize.Medium} />
+                </button>
+            ) : null}
+            {hasItems ? (
+                <span className="bbr-multiselect__chips-container">
+                    {selectedItems.map((item) => (
+                        <ChipItem
+                            key={item.id}
 
-                                item={item}
-                                onRemove={onRemove}
-                                chipProps={chipProps}
-                            />
-                        ))}
-                    </span>
-                )
-                : (
-                    <span className="mr-2">
-                        {caption}
-                    </span>
-                )
-            }
+                            item={item}
+                            onRemove={onRemove}
+                            chipProps={chipProps}
+                        />
+                    ))}
+                </span>
+            ) : (
+                <span className="mr-2">{caption}</span>
+            )}
             <button
                 {...fieldAriaAttributes}
 
@@ -180,10 +182,7 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
                 aria-required={required || undefined}
                 className="bbr-multiselect__chips-toggle"
             >
-                <Icon
-                    name="arrow-down"
-                    size={ElementSize.Medium}
-                />
+                <Icon name="arrow-down" size={ElementSize.Medium} />
             </button>
         </div>
     );
@@ -200,15 +199,9 @@ type ChipsBelowLabelProps = Omit<ChipsLabelProps, "chipConfig"> & {
 
 /** Chips rendered below the standard label */
 const ChipsBelowLabel = forwardRef<HTMLElement, ChipsBelowLabelProps>(function ChipsBelowLabel(props, ref) {
-    const {
-        selectedItems, onRemove, containerClassName, chipProps,
-        ...labelProps
-    } = props;
+    const { selectedItems, onRemove, containerClassName, chipProps, ...labelProps } = props;
 
-    const rowClassName = getClassName([
-        "bbr-multiselect__chips-row",
-        containerClassName,
-    ]);
+    const rowClassName = getClassName(["bbr-multiselect__chips-row", containerClassName]);
 
     return (
         <>
@@ -219,7 +212,7 @@ const ChipsBelowLabel = forwardRef<HTMLElement, ChipsBelowLabelProps>(function C
             />
             {selectedItems.length > 0 && (
                 <div className={rowClassName}>
-                    {selectedItems.map(item => (
+                    {selectedItems.map((item) => (
                         <ChipItem
                             key={item.id}
 
@@ -249,13 +242,8 @@ type ChipItemProps = {
     onRemove: (item: MultiselectItem) => void;
 };
 
-const ChipItem: FC<ChipItemProps> = ({
-    item, chipProps, onRemove,
-}) => {
-    const handleRemove = useCallback(
-        () => onRemove(item),
-        [item, onRemove]
-    );
+const ChipItem: FC<ChipItemProps> = ({ item, chipProps, onRemove }) => {
+    const handleRemove = useCallback(() => onRemove(item), [item, onRemove]);
 
     return (
         <Chip

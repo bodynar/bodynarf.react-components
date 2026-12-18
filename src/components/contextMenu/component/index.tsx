@@ -12,7 +12,7 @@ import {
     useEffect,
     useMemo,
     useRef,
-    useState,
+    useState
 } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
@@ -25,7 +25,7 @@ import {
     useElementRef,
     useKeyboardNavigation,
     useMergeRefs,
-    useOverlay,
+    useOverlay
 } from "@bbr/hooks";
 import { getClickableElementProps, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
@@ -39,9 +39,7 @@ import { ContextMenuProps } from "..";
 type AnchorPoint = { x: number; y: number };
 
 /** Elements that take the focus by themselves */
-const focusableTags: ReadonlyArray<string> = [
-    "a", "button", "input", "select", "textarea", "area", "audio", "video", "iframe", "summary",
-];
+const focusableTags: ReadonlyArray<string> = ["a", "button", "input", "select", "textarea", "area", "audio", "video", "iframe", "summary"];
 
 const menuSelector = ".bbr-context-menu__dropdown";
 const itemSelector = ".bbr-context-menu__item";
@@ -52,10 +50,10 @@ const itemSelector = ".bbr-context-menu__item";
  */
 const withFocusableTrigger = (child: ReactNode): ReactNode => {
     if (
-        !isValidElement<HTMLAttributes<HTMLElement>>(child)
-        || typeof child.type !== "string"
-        || focusableTags.includes(child.type)
-        || !isNullish(child.props.tabIndex)
+        !isValidElement<HTMLAttributes<HTMLElement>>(child) ||
+        typeof child.type !== "string" ||
+        focusableTags.includes(child.type) ||
+        !isNullish(child.props.tabIndex)
     ) {
         return child;
     }
@@ -68,7 +66,7 @@ const withFocusableTrigger = (child: ReactNode): ReactNode => {
 
     return cloneElement(child, {
         ...focusProps,
-        className: getClassName([className, "bbr-context-menu__trigger"]),
+        className: getClassName([className, "bbr-context-menu__trigger"])
     });
 };
 
@@ -79,7 +77,9 @@ const ContextMenu: FC<ContextMenuProps> = ({
     disabled = false,
     ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const wrapperRef = useElementRef<HTMLDivElement>();
     const menuRef = useElementRef<HTMLDivElement>();
@@ -88,7 +88,7 @@ const ContextMenu: FC<ContextMenuProps> = ({
     const triggerElementRef = useRef<HTMLElement | null>(null);
 
     // The items that take the focus. The index of a tab stop is taken among them: dividers do not take it
-    const menuItems = useMemo(() => items.filter(item => item.label), [items]);
+    const menuItems = useMemo(() => items.filter((item) => item.label), [items]);
 
     // Index of every item among the menu items; a divider has none
     const itemIndexes = useMemo(() => {
@@ -106,21 +106,30 @@ const ContextMenu: FC<ContextMenuProps> = ({
         setAnchorPoint(undefined);
     }, []);
 
-    const openMenu = useCallback((point: AnchorPoint) => {
-        setTabStopIndex(getTabStopIndex(menuItems));
-        setAnchorPoint(point);
-    }, [menuItems]);
+    const openMenu = useCallback(
+        (point: AnchorPoint) => {
+            setTabStopIndex(getTabStopIndex(menuItems));
+            setAnchorPoint(point);
+        },
+        [menuItems]
+    );
 
-    const openMenuOn = useCallback((element: EventTarget | null, point: AnchorPoint) => {
-        triggerElementRef.current = element instanceof HTMLElement ? element : null;
+    const openMenuOn = useCallback(
+        (element: EventTarget | null, point: AnchorPoint) => {
+            triggerElementRef.current = element instanceof HTMLElement ? element : null;
 
-        openMenu(point);
-    }, [openMenu]);
+            openMenu(point);
+        },
+        [openMenu]
+    );
 
-    const handleItemClick = useCallback((handler?: () => void) => {
-        close();
-        handler?.();
-    }, [close]);
+    const handleItemClick = useCallback(
+        (handler?: () => void) => {
+            close();
+            handler?.();
+        },
+        [close]
+    );
 
     // Brings the focus to the item that stays in the Tab order; false when the focus is already in the menu
     const focusTabStop = useCallback((): boolean => {
@@ -141,18 +150,21 @@ const ContextMenu: FC<ContextMenuProps> = ({
     }, []);
 
     // Keys of the top layer: wherever the focus is, Escape closes the menu and the arrows bring the focus into it
-    const handleOverlayKeyDown = useCallback((event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-            close();
-        } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && focusTabStop()) {
-            event.preventDefault();
-        }
-    }, [close, focusTabStop]);
+    const handleOverlayKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                close();
+            } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && focusTabStop()) {
+                event.preventDefault();
+            }
+        },
+        [close, focusTabStop]
+    );
 
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
         open: !isNullish(anchorPoint),
         returnFocus: true,
-        onKeyDown: handleOverlayKeyDown,
+        onKeyDown: handleOverlayKeyDown
     });
 
     const position = useAnchoredPosition({
@@ -162,7 +174,7 @@ const ContextMenu: FC<ContextMenuProps> = ({
         placement: "bottom",
         align: "start",
         anchorPoint,
-        offset: 0,
+        offset: 0
     });
 
     const { handleKeyDown } = useKeyboardNavigation({
@@ -170,20 +182,23 @@ const ContextMenu: FC<ContextMenuProps> = ({
         itemSelector,
         orientation: "vertical",
         loop: true,
-        onFocusItem: handleFocusItem,
+        onFocusItem: handleFocusItem
     });
 
     const mergedRef = useMergeRefs([overlayRef, menuRef]);
 
-    const handleMenuKeyDown = useCallback((event: ReactKeyboardEvent<HTMLElement>) => {
-        handleKeyDown(event);
+    const handleMenuKeyDown = useCallback(
+        (event: ReactKeyboardEvent<HTMLElement>) => {
+            handleKeyDown(event);
 
-        // The menu takes no place in the Tab order: the key closes it and moves the focus on from the trigger
-        if (event.key === "Tab") {
-            close();
-            moveFocusByTabFrom(triggerElementRef.current, event, menuRef.current);
-        }
-    }, [handleKeyDown, close, menuRef]);
+            // The menu takes no place in the Tab order: the key closes it and moves the focus on from the trigger
+            if (event.key === "Tab") {
+                close();
+                moveFocusByTabFrom(triggerElementRef.current, event, menuRef.current);
+            }
+        },
+        [handleKeyDown, close, menuRef]
+    );
 
     // The focus goes to the tab stop item once the menu is placed
     useEffect(() => {
@@ -215,40 +230,41 @@ const ContextMenu: FC<ContextMenuProps> = ({
         selector: menuSelector,
         enabled: !isNullish(anchorPoint),
         onOutsideClick: close,
-        listening: !isNullish(anchorPoint),
+        listening: !isNullish(anchorPoint)
     });
 
-    const handleContextMenu = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-        if (disabled) {
-            return;
-        }
+    const handleContextMenu = useCallback(
+        (event: ReactMouseEvent<HTMLDivElement>) => {
+            if (disabled) {
+                return;
+            }
 
-        event.preventDefault();
+            event.preventDefault();
 
-        openMenuOn(event.target, { x: event.clientX, y: event.clientY });
-    }, [disabled, openMenuOn]);
+            openMenuOn(event.target, { x: event.clientX, y: event.clientY });
+        },
+        [disabled, openMenuOn]
+    );
 
     // Shift+F10 or the context menu key opens the menu under the focused element
-    const handleWrapperKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
-        if (disabled || (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))) {
-            return;
-        }
+    const handleWrapperKeyDown = useCallback(
+        (event: ReactKeyboardEvent<HTMLDivElement>) => {
+            if (disabled || (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))) {
+                return;
+            }
 
-        event.preventDefault();
+            event.preventDefault();
 
-        const targetRect = event.target instanceof HTMLElement
-            ? event.target.getBoundingClientRect()
-            : undefined;
+            const targetRect = event.target instanceof HTMLElement ? event.target.getBoundingClientRect() : undefined;
 
-        openMenuOn(event.target, { x: targetRect?.left ?? 0, y: targetRect?.bottom ?? 0 });
-    }, [disabled, openMenuOn]);
+            openMenuOn(event.target, { x: targetRect?.left ?? 0, y: targetRect?.bottom ?? 0 });
+        },
+        [disabled, openMenuOn]
+    );
 
     const dataAttributes = mapDataAttributes(data);
 
-    const wrapperClassName = getClassName([
-        "bbr-context-menu",
-        className,
-    ]);
+    const wrapperClassName = getClassName(["bbr-context-menu", className]);
 
     const isPositioned = !isNullish(position);
 
@@ -257,7 +273,7 @@ const ContextMenu: FC<ContextMenuProps> = ({
         top: position?.top ?? anchorPoint?.y ?? 0,
         left: position?.left ?? anchorPoint?.x ?? 0,
         maxHeight: position?.maxHeight ?? undefined,
-        visibility: isPositioned ? "visible" : "hidden",
+        visibility: isPositioned ? "visible" : "hidden"
     };
 
     return (
@@ -273,59 +289,53 @@ const ContextMenu: FC<ContextMenuProps> = ({
         >
             {disabled ? children : Children.map(children, withFocusableTrigger)}
 
-            {isNotNullish(anchorPoint) ? renderPortal(
-                <div
-                    ref={mergedRef}
+            {isNotNullish(anchorPoint)
+                ? renderPortal(
+                      <div
+                          ref={mergedRef}
 
-                    role="menu"
-                    onKeyDown={handleMenuKeyDown}
+                          role="menu"
+                          onKeyDown={handleMenuKeyDown}
 
-                    aria-label={ariaLabel}
+                          aria-label={ariaLabel}
 
-                    style={menuStyle}
-                    className="bbr-context-menu__dropdown dropdown-content"
-                >
-                    {items.map(item => {
-                        if (!item.label) {
-                            return (
-                                <hr
-                                    key={item.key}
+                          style={menuStyle}
+                          className="bbr-context-menu__dropdown dropdown-content"
+                      >
+                          {items.map((item) => {
+                              if (!item.label) {
+                                  return (
+                                      <hr
+                                          key={item.key}
 
-                                    className="dropdown-divider"
-                                />
-                            );
-                        }
+                                          className="dropdown-divider"
+                                      />
+                                  );
+                              }
 
-                        const { onKeyDown } = getClickableElementProps<HTMLAnchorElement>({ disabled: item.disabled });
+                              const { onKeyDown } = getClickableElementProps<HTMLAnchorElement>({ disabled: item.disabled });
 
-                        return (
-                            <a
-                                key={item.key}
+                              return (
+                                  <a
+                                      key={item.key}
 
-                                onKeyDown={onKeyDown}
-                                aria-disabled={item.disabled || undefined}
+                                      onKeyDown={onKeyDown}
+                                      aria-disabled={item.disabled || undefined}
 
-                                role="menuitem"
-                                tabIndex={itemIndexes.get(item) === tabStopIndex ? 0 : -1}
-                                onClick={item.disabled ? undefined : () => handleItemClick(item.onClick)}
+                                      role="menuitem"
+                                      tabIndex={itemIndexes.get(item) === tabStopIndex ? 0 : -1}
+                                      onClick={item.disabled ? undefined : () => handleItemClick(item.onClick)}
 
-                                className={getClassName([
-                                    "bbr-context-menu__item",
-                                    item.disabled ? "is-disabled" : "",
-                                ])}
-                            >
-                                {item.icon ? (
-                                    <Icon
-                                        name={item.icon}
-                                        className="bbr-context-menu__icon"
-                                    />
-                                ) : null}
-                                {item.label}
-                            </a>
-                        );
-                    })}
-                </div>,
-            ) : null}
+                                      className={getClassName(["bbr-context-menu__item", item.disabled ? "is-disabled" : ""])}
+                                  >
+                                      {item.icon ? <Icon name={item.icon} className="bbr-context-menu__icon" /> : null}
+                                      {item.label}
+                                  </a>
+                              );
+                          })}
+                      </div>
+                  )
+                : null}
         </div>
     );
 };

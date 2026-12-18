@@ -5,28 +5,14 @@ import Group from "@bodynarf/react.components/components/group";
 import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle } from "@bodynarf/react.components";
 
-
 /** Captions of the items of the result stack */
-const ITEM_CAPTIONS: Array<string> = [
-    "One",
-    "Second item",
-    "Third item",
-    "Fourth item",
-];
+const ITEM_CAPTIONS: Array<string> = ["One", "Second item", "Third item", "Fourth item"];
 
 /** Colors of the items of the result stack */
-const ITEM_COLORS: Array<string> = [
-    "is-primary",
-    "is-info",
-    "is-success",
-    "is-warning",
-];
+const ITEM_COLORS: Array<string> = ["is-primary", "is-info", "is-success", "is-warning"];
 
 /** Which of the buttons of the `gap` control has set its value */
-type GapKind =
-    | "default"
-    | "number"
-    | "custom";
+type GapKind = "default" | "number" | "custom";
 
 type GapValue = {
     kind: GapKind;
@@ -43,7 +29,7 @@ const ALIGNS: Array<{ label: string; value: StackProps["align"] }> = [
     { label: "default", value: undefined },
     { label: "flex-start", value: "flex-start" },
     { label: "center", value: "center" },
-    { label: "flex-end", value: "flex-end" },
+    { label: "flex-end", value: "flex-end" }
 ];
 
 const JUSTIFIES: Array<{ label: string; value: StackProps["justify"] }> = [
@@ -51,20 +37,26 @@ const JUSTIFIES: Array<{ label: string; value: StackProps["justify"] }> = [
     { label: "center", value: "center" },
     { label: "flex-end", value: "flex-end" },
     { label: "space-between", value: "space-between" },
-    { label: "space-around", value: "space-around" },
+    { label: "space-around", value: "space-around" }
 ];
 
 /** Three one-line tags: the items of the stacks in the variants */
-const tags = ["One", "Two", "Three"].map(caption => <span key={caption} className="tag">{caption}</span>);
+const tags = ["One", "Two", "Three"].map((caption) => (
+    <span key={caption} className="tag">
+        {caption}
+    </span>
+));
 
 /** Numbered tags: their order shows where the stack starts */
-const orderedTags = ["First", "Second", "Third"].map(caption => <span key={caption} className="tag">{caption}</span>);
+const orderedTags = ["First", "Second", "Third"].map((caption) => (
+    <span key={caption} className="tag">
+        {caption}
+    </span>
+));
 
 /** A dashed frame that shows the bounds of the stack; with a height it is taller than the stack */
 const Frame: FC<{ children: ReactNode; height?: string }> = ({ children, height }) => (
-    <div style={{ border: "1px dashed #dbdbdb", padding: "4px", height }}>
-        {children}
-    </div>
+    <div style={{ border: "1px dashed #dbdbdb", padding: "4px", height }}>{children}</div>
 );
 
 type ChoiceProps<T> = {
@@ -83,7 +75,7 @@ const Choice = <T,>({ label, options, value, children, onChange }: ChoiceProps<T
         <label className="label">{label}</label>
 
         <div className="buttons">
-            {options.map(option => (
+            {options.map((option) => (
                 <button
                     key={option.label}
                     type="button"
@@ -119,10 +111,9 @@ const StackExamples: FC = () => {
                         <h1 className="title is-3">Stack</h1>
 
                         <p className="block help">
-                            A flexbox container that lays out its children out in a column with a gap
-                            between them. An item is as wide as the stack and the stack starts from
-                            its top by default. Everything on this page configures the stack in the
-                            box below.
+                            A flexbox container that lays out its children out in a column with a gap between them. An item is as wide as
+                            the stack and the stack starts from its top by default. Everything on this page configures the stack in the box
+                            below.
                         </p>
 
                         <div className="box">
@@ -130,7 +121,10 @@ const StackExamples: FC = () => {
 
                             <Choice
                                 label="Items"
-                                options={[{ label: "3", value: 3 }, { label: "4", value: 4 }]}
+                                options={[
+                                    { label: "3", value: 3 },
+                                    { label: "4", value: 4 }
+                                ]}
                                 value={itemCount}
                                 onChange={setItemCount}
                             >
@@ -138,45 +132,48 @@ const StackExamples: FC = () => {
                             </Choice>
 
                             <Choice
-                                label={<>Alignment (<code>align</code>)</>}
+                                label={
+                                    <>
+                                        Alignment (<code>align</code>)
+                                    </>
+                                }
                                 options={ALIGNS}
                                 value={align}
                                 onChange={setAlign}
                             >
-                                Where an item stands across the width of the stack. The default is{" "}
-                                <code>stretch</code>: an item is as wide as the stack.
+                                Where an item stands across the width of the stack. The default is <code>stretch</code>: an item is as wide
+                                as the stack.
                             </Choice>
 
                             <Choice
-                                label={<>Distribution (<code>justify</code>)</>}
+                                label={
+                                    <>
+                                        Distribution (<code>justify</code>)
+                                    </>
+                                }
                                 options={JUSTIFIES}
                                 value={justify}
                                 onChange={setJustify}
                             >
-                                Where the free height of the stack goes. The default is{" "}
-                                <code>flex-start</code>. The frame of the result is taller than the
-                                stack on purpose: a stack that is as tall as its content has no free
-                                height to distribute.
+                                Where the free height of the stack goes. The default is <code>flex-start</code>. The frame of the result is
+                                taller than the stack on purpose: a stack that is as tall as its content has no free height to distribute.
                             </Choice>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={reverse}
-                                        onChange={e => setReverse(e.target.checked)}
-                                    />
-                                    {" "}Reverse (<code>reverse</code>)
+                                    <input type="checkbox" checked={reverse} onChange={(e) => setReverse(e.target.checked)} /> Reverse (
+                                    <code>reverse</code>)
                                 </label>
                             </div>
                             <p className="help">
-                                The stack starts from the bottom edge: the first item is the lowest
-                                one. <code>justify</code> counts from that edge too — with its default
-                                the items stand at the bottom.
+                                The stack starts from the bottom edge: the first item is the lowest one. <code>justify</code> counts from
+                                that edge too — with its default the items stand at the bottom.
                             </p>
 
                             <div className="field">
-                                <label className="label">Gap (<code>gap</code>)</label>
+                                <label className="label">
+                                    Gap (<code>gap</code>)
+                                </label>
 
                                 <div className="buttons">
                                     <button
@@ -204,79 +201,71 @@ const StackExamples: FC = () => {
                                     </button>
                                 </div>
 
-                                {gap.kind === "default"
-                                    ? (
-                                        <p className="help">The default is <code>1rem</code>.</p>
-                                    )
-                                    : null}
+                                {gap.kind === "default" ? (
+                                    <p className="help">
+                                        The default is <code>1rem</code>.
+                                    </p>
+                                ) : null}
 
-                                {gap.kind === "number"
-                                    ? (
-                                        <div className="is-flex is-align-items-center">
-                                            <div className="control" style={{ width: "4rem" }}>
-                                                <input
-                                                    className="input is-small"
-                                                    type="number"
-                                                    min={0}
-                                                    value={gap.value}
-                                                    onChange={e => setGap({ kind: "number", value: e.target.value === "" ? 0 : Number(e.target.value) })}
-                                                />
-                                            </div>
-
-                                            <span className="help ml-2">a number is the gap in rem</span>
+                                {gap.kind === "number" ? (
+                                    <div className="is-flex is-align-items-center">
+                                        <div className="control" style={{ width: "4rem" }}>
+                                            <input
+                                                className="input is-small"
+                                                type="number"
+                                                min={0}
+                                                value={gap.value}
+                                                onChange={(e) =>
+                                                    setGap({ kind: "number", value: e.target.value === "" ? 0 : Number(e.target.value) })
+                                                }
+                                            />
                                         </div>
-                                    )
-                                    : null}
 
-                                {gap.kind === "custom"
-                                    ? (
-                                        <div className="is-flex is-align-items-center">
-                                            <div className="control" style={{ width: "6rem" }}>
-                                                <input
-                                                    className="input is-small"
-                                                    type="text"
-                                                    value={gap.value}
-                                                    onChange={e => setGap({ kind: "custom", value: e.target.value })}
-                                                />
-                                            </div>
+                                        <span className="help ml-2">a number is the gap in rem</span>
+                                    </div>
+                                ) : null}
 
-                                            <span className="help ml-2">a string is a CSS value</span>
+                                {gap.kind === "custom" ? (
+                                    <div className="is-flex is-align-items-center">
+                                        <div className="control" style={{ width: "6rem" }}>
+                                            <input
+                                                className="input is-small"
+                                                type="text"
+                                                value={gap.value}
+                                                onChange={(e) => setGap({ kind: "custom", value: e.target.value })}
+                                            />
                                         </div>
-                                    )
-                                    : null}
+
+                                        <span className="help ml-2">a string is a CSS value</span>
+                                    </div>
+                                ) : null}
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={tinted}
-                                        onChange={e => setTinted(e.target.checked)}
-                                    />
-                                    {" "}Extra class (<code>className</code>): <code>has-background-light</code>
+                                    <input type="checkbox" checked={tinted} onChange={(e) => setTinted(e.target.checked)} /> Extra class (
+                                    <code>className</code>): <code>has-background-light</code>
                                 </label>
                             </div>
 
                             <div className="field">
-                                <label className="label">Title (<code>title</code>)</label>
+                                <label className="label">
+                                    Title (<code>title</code>)
+                                </label>
                                 <div className="control" style={{ width: "16rem" }}>
                                     <input
                                         className="input is-small"
                                         type="text"
                                         value={title}
-                                        onChange={e => setTitle(e.target.value)}
+                                        onChange={(e) => setTitle(e.target.value)}
                                     />
                                 </div>
                             </div>
 
                             <div className="field">
                                 <label className="checkbox">
-                                    <input
-                                        type="checkbox"
-                                        checked={tagged}
-                                        onChange={e => setTagged(e.target.checked)}
-                                    />
-                                    {" "}Data attribute (<code>data</code>): <code>data-demo="stack"</code>
+                                    <input type="checkbox" checked={tagged} onChange={(e) => setTagged(e.target.checked)} /> Data attribute
+                                    (<code>data</code>): <code>data-demo="stack"</code>
                                 </label>
                             </div>
                         </div>
@@ -295,10 +284,7 @@ const StackExamples: FC = () => {
                                     data={tagged ? { "data-demo": "stack" } : undefined}
                                 >
                                     {ITEM_CAPTIONS.slice(0, itemCount).map((caption, index) => (
-                                        <span
-                                            key={caption}
-                                            className={`tag ${ITEM_COLORS[index]}`}
-                                        >
+                                        <span key={caption} className={`tag ${ITEM_COLORS[index]}`}>
                                             {caption}
                                         </span>
                                     ))}
@@ -306,11 +292,9 @@ const StackExamples: FC = () => {
                             </Frame>
 
                             <p className="help">
-                                The dashed frame is taller than the stack on purpose: it sets the
-                                free height that <code>justify</code> works with. By itself the stack
-                                is a block, as wide as its container and as tall as its content.
-                                Hover the stack to see the <code>title</code>, the <code>data</code>{" "}
-                                attribute is visible in the developer tools.
+                                The dashed frame is taller than the stack on purpose: it sets the free height that <code>justify</code>{" "}
+                                works with. By itself the stack is a block, as wide as its container and as tall as its content. Hover the
+                                stack to see the <code>title</code>, the <code>data</code> attribute is visible in the developer tools.
                             </p>
                         </div>
                     </div>
@@ -321,68 +305,68 @@ const StackExamples: FC = () => {
 
                     <div className="columns">
                         <div className="column">
-                            <p className="help mb-1"><code>align</code>: where an item stands across the width</p>
+                            <p className="help mb-1">
+                                <code>align</code>: where an item stands across the width
+                            </p>
 
-                            {ALIGNS.map(option => (
+                            {ALIGNS.map((option) => (
                                 <div key={option.label} className="mb-2">
-                                    <p className="help mb-1"><code>{option.label}</code></p>
+                                    <p className="help mb-1">
+                                        <code>{option.label}</code>
+                                    </p>
 
                                     <Frame>
-                                        <Stack align={option.value}>
-                                            {tags}
-                                        </Stack>
+                                        <Stack align={option.value}>{tags}</Stack>
                                     </Frame>
                                 </div>
                             ))}
 
                             <p className="help">
-                                An item with its own width is not stretched: the first tag is{" "}
-                                <code>6rem</code> wide and stands at the left edge.
+                                An item with its own width is not stretched: the first tag is <code>6rem</code> wide and stands at the left
+                                edge.
                             </p>
 
                             <Frame>
                                 <Stack>
-                                    <span className="tag is-link" style={{ width: "6rem" }}>6rem wide</span>
+                                    <span className="tag is-link" style={{ width: "6rem" }}>
+                                        6rem wide
+                                    </span>
                                     {tags.slice(1)}
                                 </Stack>
                             </Frame>
 
-                            <p className="help mb-1 mt-4"><code>gap</code>: default, <code>{"{2}"}</code>, <code>"0.25rem"</code></p>
-
-                            <Frame>
-                                <Stack>
-                                    {tags}
-                                </Stack>
-                            </Frame>
-
-                            <Frame>
-                                <Stack gap={2}>
-                                    {tags}
-                                </Stack>
-                            </Frame>
-
-                            <Frame>
-                                <Stack gap="0.25rem">
-                                    {tags}
-                                </Stack>
-                            </Frame>
-
-                            <p className="help">
-                                A number is the gap in rem, a string is a CSS value used as is.
+                            <p className="help mb-1 mt-4">
+                                <code>gap</code>: default, <code>{"{2}"}</code>, <code>"0.25rem"</code>
                             </p>
+
+                            <Frame>
+                                <Stack>{tags}</Stack>
+                            </Frame>
+
+                            <Frame>
+                                <Stack gap={2}>{tags}</Stack>
+                            </Frame>
+
+                            <Frame>
+                                <Stack gap="0.25rem">{tags}</Stack>
+                            </Frame>
+
+                            <p className="help">A number is the gap in rem, a string is a CSS value used as is.</p>
                         </div>
 
                         <div className="column">
-                            <p className="help mb-1"><code>justify</code>: where the free height goes</p>
+                            <p className="help mb-1">
+                                <code>justify</code>: where the free height goes
+                            </p>
 
-                            {JUSTIFIES.map(option => (
+                            {JUSTIFIES.map((option) => (
                                 <div key={option.label} className="mb-2">
-                                    <p className="help mb-1"><code>{option.label}</code></p>
+                                    <p className="help mb-1">
+                                        <code>{option.label}</code>
+                                    </p>
 
                                     <Frame height="8rem">
-                                        <Stack justify={option.value}>
-                                            {tags}
-                                        </Stack>
+                                        <Stack justify={option.value}>{tags}</Stack>
                                     </Frame>
                                 </div>
                             ))}
@@ -390,8 +374,7 @@ const StackExamples: FC = () => {
 
                         <div className="column">
                             <p className="help mb-1 mt-4">
-                                <code>className="is-align-items-center"</code>: a Bulma helper wins
-                                over the prop
+                                <code>className="is-align-items-center"</code>: a Bulma helper wins over the prop
                             </p>
 
                             <Frame>
@@ -405,9 +388,7 @@ const StackExamples: FC = () => {
                             </p>
 
                             <Frame height="8rem">
-                                <Stack justify="space-between">
-                                    {orderedTags}
-                                </Stack>
+                                <Stack justify="space-between">{orderedTags}</Stack>
                             </Frame>
 
                             <Frame height="8rem">
@@ -417,9 +398,8 @@ const StackExamples: FC = () => {
                             </Frame>
 
                             <p className="help">
-                                The first item is the lowest one and <code>justify</code> counts from
-                                the bottom: <code>space-between</code> puts the free height in the
-                                middle either way.
+                                The first item is the lowest one and <code>justify</code> counts from the bottom: <code>space-between</code>{" "}
+                                puts the free height in the middle either way.
                             </p>
                         </div>
                     </div>
@@ -435,26 +415,16 @@ const StackExamples: FC = () => {
                                     <input className="input" placeholder="Email" />
 
                                     <Group>
-                                        <Button
-                                            caption="Cancel"
-                                            style={ButtonStyle.Default}
-                                            onClick={() => {}}
-                                        />
+                                        <Button caption="Cancel" style={ButtonStyle.Default} onClick={() => {}} />
 
-                                        <Button
-                                            caption="Save"
-                                            style={ButtonStyle.Primary}
-                                            onClick={() => {}}
-                                        />
+                                        <Button caption="Save" style={ButtonStyle.Primary} onClick={() => {}} />
                                     </Group>
                                 </Stack>
                             </Frame>
                         </div>
 
                         <div className="column">
-                            <p className="help mb-1">
-                                The height from a flex parent: the buttons at the bottom of a panel
-                            </p>
+                            <p className="help mb-1">The height from a flex parent: the buttons at the bottom of a panel</p>
 
                             <div
                                 className="is-flex is-flex-direction-column"
@@ -464,25 +434,16 @@ const StackExamples: FC = () => {
                                     <p>Panel content</p>
 
                                     <Group>
-                                        <Button
-                                            caption="Cancel"
-                                            style={ButtonStyle.Default}
-                                            onClick={() => {}}
-                                        />
+                                        <Button caption="Cancel" style={ButtonStyle.Default} onClick={() => {}} />
 
-                                        <Button
-                                            caption="Save"
-                                            style={ButtonStyle.Primary}
-                                            onClick={() => {}}
-                                        />
+                                        <Button caption="Save" style={ButtonStyle.Primary} onClick={() => {}} />
                                     </Group>
                                 </Stack>
                             </div>
 
                             <p className="help">
-                                The stack is a flex item of the frame and <code>is-flex-grow-1</code>{" "}
-                                makes it fill the height of the frame — <code>justify</code> has
-                                free height to push the buttons down.
+                                The stack is a flex item of the frame and <code>is-flex-grow-1</code> makes it fill the height of the frame
+                                — <code>justify</code> has free height to push the buttons down.
                             </p>
                         </div>
                     </div>

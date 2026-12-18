@@ -1,4 +1,3 @@
-/* eslint-disable custom/component-pascal-case */ // Render utilities, not React components
 import { ReactNode } from "react";
 
 import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
@@ -14,13 +13,20 @@ import Icon from "@bbr/components/icon";
  */
 const colorToButtonStyle = (color?: ElementColor): ButtonStyle => {
     switch (color) {
-        case ElementColor.Primary: return ButtonStyle.Primary;
-        case ElementColor.Link: return ButtonStyle.Link;
-        case ElementColor.Info: return ButtonStyle.Info;
-        case ElementColor.Success: return ButtonStyle.Success;
-        case ElementColor.Warning: return ButtonStyle.Warning;
-        case ElementColor.Danger: return ButtonStyle.Danger;
-        default: return ButtonStyle.Default;
+        case ElementColor.Primary:
+            return ButtonStyle.Primary;
+        case ElementColor.Link:
+            return ButtonStyle.Link;
+        case ElementColor.Info:
+            return ButtonStyle.Info;
+        case ElementColor.Success:
+            return ButtonStyle.Success;
+        case ElementColor.Warning:
+            return ButtonStyle.Warning;
+        case ElementColor.Danger:
+            return ButtonStyle.Danger;
+        default:
+            return ButtonStyle.Default;
     }
 };
 
@@ -53,11 +59,7 @@ export const renderAddon = (addon: InputAddon): ReactNode => {
             return button;
         }
 
-        return (
-            <p className="control">
-                {button}
-            </p>
-        );
+        return <p className="control">{button}</p>;
     }
 
     if (addon.type === "icon") {
@@ -77,9 +79,7 @@ export const renderAddon = (addon: InputAddon): ReactNode => {
 
     return (
         <p className="control">
-            <a className={getClassName(["button", "is-static", getElementColorClassName(addon.style)])}>
-                {addon.content}
-            </a>
+            <a className={getClassName(["button", "is-static", getElementColorClassName(addon.style)])}>{addon.content}</a>
         </p>
     );
 };
@@ -94,11 +94,7 @@ export const renderAddon = (addon: InputAddon): ReactNode => {
  * @param addonLeft Optional addon rendered before the control.
  * @param addonRight Optional addon rendered after the control.
  */
-export const renderControlWithAddons = (
-    control: ReactNode,
-    addonLeft?: InputAddon,
-    addonRight?: InputAddon
-): ReactNode => {
+export const renderControlWithAddons = (control: ReactNode, addonLeft?: InputAddon, addonRight?: InputAddon): ReactNode => {
     if (isNullish(addonLeft) && isNullish(addonRight)) {
         return control;
     }

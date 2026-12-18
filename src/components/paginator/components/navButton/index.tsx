@@ -11,17 +11,12 @@ const PaginatorInternalNavButtonSizeToMarginClassNameMap: Map<ElementSize, strin
     [ElementSize.Small, "mr-1"],
     [ElementSize.Normal, "mr-2"],
     [ElementSize.Medium, "mr-3"],
-    [ElementSize.Large, "mr-4"],
+    [ElementSize.Large, "mr-4"]
 ]);
 
 /** Props for {@link PaginatorInternalNavButton} */
-export type PaginatorInternalNavButtonProps =
-    & Pick<
-        PaginatorProps,
-        "pageButtonsConfig" | "resources" | "rounded"
-    >
-    & Required<Pick<PaginatorProps, "size">>
-    & {
+export type PaginatorInternalNavButtonProps = Pick<PaginatorProps, "pageButtonsConfig" | "resources" | "rounded"> &
+    Required<Pick<PaginatorProps, "size">> & {
         /** Target page number for the button */
         page: number;
 
@@ -40,23 +35,25 @@ export type PaginatorInternalNavButtonProps =
 
 /** Internal reusable component for paginator navigation button */
 export const PaginatorInternalNavButton: FC<PaginatorInternalNavButtonProps> = ({
-    page, className, onClick, isCurrentPage = false,
-    pageButtonsConfig, size, resources, rounded, isBeforeEllipsis = false,
+    page,
+    className,
+    onClick,
+    isCurrentPage = false,
+    pageButtonsConfig,
+    size,
+    resources,
+    rounded,
+    isBeforeEllipsis = false
 }) => {
     if (isNotNullish(pageButtonsConfig)) {
         const buttonClassName = getClassName([
-            isCurrentPage
-                ? pageButtonsConfig.active.className
-                : pageButtonsConfig.default.className,
-            isBeforeEllipsis ? undefined : PaginatorInternalNavButtonSizeToMarginClassNameMap.get(size),
+            isCurrentPage ? pageButtonsConfig.active.className : pageButtonsConfig.default.className,
+            isBeforeEllipsis ? undefined : PaginatorInternalNavButtonSizeToMarginClassNameMap.get(size)
         ]);
 
         return (
             <Button
-                {...(isCurrentPage
-                    ? pageButtonsConfig.active
-                    : pageButtonsConfig.default
-                )}
+                {...(isCurrentPage ? pageButtonsConfig.active : pageButtonsConfig.default)}
 
                 size={size}
                 data={{ page }}

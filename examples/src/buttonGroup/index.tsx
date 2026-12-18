@@ -3,15 +3,14 @@ import { FC } from "react";
 import ButtonGroup from "@bodynarf/react.components/components/buttonGroup";
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
 
-
 const ButtonGroupExamples: FC = () => (
     <section className="section">
         <div className="container">
             <h1 className="title is-3">Button Group</h1>
 
             <p className="block help">
-                A set of attached buttons sharing one style, size, and variant. Use <code>vertical</code> to stack them.
-                The group has <code>role="group"</code>; <code>ariaLabel</code> names it — what its buttons do together.
+                A set of attached buttons sharing one style, size, and variant. Use <code>vertical</code> to stack them. The group has{" "}
+                <code>role="group"</code>; <code>ariaLabel</code> names it — what its buttons do together.
             </p>
 
             {/* Horizontal */}
@@ -22,7 +21,7 @@ const ButtonGroupExamples: FC = () => (
                     items={[
                         { caption: "Save", icon: { name: "save" }, onClick: () => console.log("save") },
                         { caption: "Edit", icon: { name: "pencil" }, onClick: () => console.log("edit") },
-                        { caption: "Delete", icon: { name: "trash" }, disabled: true },
+                        { caption: "Delete", icon: { name: "trash" }, disabled: true }
                     ]}
                 />
             </div>
@@ -37,7 +36,7 @@ const ButtonGroupExamples: FC = () => (
                         items={[
                             { caption: "Profile", icon: { name: "person" } },
                             { caption: "Settings", icon: { name: "gear" } },
-                            { caption: "Logout", icon: { name: "box-arrow-right" } },
+                            { caption: "Logout", icon: { name: "box-arrow-right" } }
                         ]}
                     />
                 </div>
@@ -51,11 +50,7 @@ const ButtonGroupExamples: FC = () => (
                         outlined
                         style={ButtonStyle.Info}
                         ariaLabel="Text alignment"
-                        items={[
-                            { caption: "Left" },
-                            { caption: "Center" },
-                            { caption: "Right" },
-                        ]}
+                        items={[{ caption: "Left" }, { caption: "Center" }, { caption: "Right" }]}
                     />
                 </div>
                 <div className="field">
@@ -63,11 +58,7 @@ const ButtonGroupExamples: FC = () => (
                         rounded
                         light
                         style={ButtonStyle.Success}
-                        items={[
-                            { caption: "Yes" },
-                            { caption: "No" },
-                            { caption: "Maybe" },
-                        ]}
+                        items={[{ caption: "Yes" }, { caption: "No" }, { caption: "Maybe" }]}
                     />
                 </div>
             </div>
@@ -75,26 +66,13 @@ const ButtonGroupExamples: FC = () => (
             {/* Sizes & colors */}
             <div className="box">
                 <p className="subtitle is-5">Sizes &amp; colors</p>
-                {([ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large] as ElementSize[]).map(sz => (
+                {([ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large] as ElementSize[]).map((sz) => (
                     <div key={sz} className="field">
-                        <ButtonGroup
-                            size={sz}
-                            style={ButtonStyle.Warning}
-                            items={[
-                                { caption: `${sz} A` },
-                                { caption: `${sz} B` },
-                            ]}
-                        />
+                        <ButtonGroup size={sz} style={ButtonStyle.Warning} items={[{ caption: `${sz} A` }, { caption: `${sz} B` }]} />
                     </div>
                 ))}
                 <div className="field">
-                    <ButtonGroup
-                        style={ButtonStyle.Danger}
-                        items={[
-                            { caption: "Cancel" },
-                            { caption: "Confirm" },
-                        ]}
-                    />
+                    <ButtonGroup style={ButtonStyle.Danger} items={[{ caption: "Cancel" }, { caption: "Confirm" }]} />
                 </div>
             </div>
         </div>

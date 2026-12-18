@@ -14,8 +14,8 @@ export const tokenizeFileAccept = (accept?: string): string[] => {
 
     return accept
         .split(",")
-        .map(token => token.trim().toLowerCase())
-        .filter(token => token.length > 0);
+        .map((token) => token.trim().toLowerCase())
+        .filter((token) => token.length > 0);
 };
 
 /**
@@ -35,7 +35,7 @@ export const isFileAccepted = (mimeType: string, fileName: string, tokens: strin
     const type = mimeType.toLowerCase();
     const name = fileName.toLowerCase();
 
-    const matched = tokens.some(token => {
+    const matched = tokens.some((token) => {
         if (token === "*/*" || token === "*") {
             return true;
         }
@@ -57,5 +57,5 @@ export const isFileAccepted = (mimeType: string, fileName: string, tokens: strin
 
     // A file with an allowed extension can have a type of its own (`.pdf` is `application/pdf`):
     // only the drop or the pick, where the name is known, rejects it
-    return name === "" && tokens.some(token => token.startsWith("."));
+    return name === "" && tokens.some((token) => token.startsWith("."));
 };

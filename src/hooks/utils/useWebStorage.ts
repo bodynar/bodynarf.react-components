@@ -14,20 +14,25 @@ import { getWebStorage, readStoredValue, storeValue, WebStorageKind } from "./st
  * @param initial - Initial / fallback value
  */
 export const useWebStorage = <T>(kind: WebStorageKind, key: string, initial: T) => {
-    const [value, setValue] = useState<T>(() =>
-        readStoredValue(getWebStorage(kind), key, initial)
+    const [value, setValue] = useState<T>(() => readStoredValue(getWebStorage(kind), key, initial));
+
+    const setStoredValue = useCallback(
+        (newValue: T) => {
+            setValue(newValue);
+            storeValue(getWebStorage(kind), key, newValue);
+        },
+        [kind, key]
     );
 
-    const setStoredValue = useCallback((newValue: T) => {
-        setValue(newValue);
-        storeValue(getWebStorage(kind), key, newValue);
-    }, [kind, key]);
-
-    useEventListener("storage", (event) => {
-        if (event.key === key && event.storageArea === getWebStorage(kind)) {
-            setValue(readStoredValue(getWebStorage(kind), key, initial));
-        }
-    }, "window");
+    useEventListener(
+        "storage",
+        (event) => {
+            if (event.key === key && event.storageArea === getWebStorage(kind)) {
+                setValue(readStoredValue(getWebStorage(kind), key, initial));
+            }
+        },
+        "window"
+    );
 
     return [value, setStoredValue] as const;
 };

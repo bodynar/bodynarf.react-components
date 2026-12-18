@@ -5,10 +5,10 @@ import { ElementColor } from "@bodynarf/react.components";
 
 /** All Alert component variations */
 const AlertExamples: FC = () => {
-    const [infoVisible,    setInfoVisible]    = useState(true);
+    const [infoVisible, setInfoVisible] = useState(true);
     const [successVisible, setSuccessVisible] = useState(true);
     const [warningVisible, setWarningVisible] = useState(true);
-    const [dangerVisible,  setDangerVisible]  = useState(true);
+    const [dangerVisible, setDangerVisible] = useState(true);
     const [persistentVisible, setPersistentVisible] = useState(true);
 
     return (
@@ -19,7 +19,9 @@ const AlertExamples: FC = () => {
                 {/* ── Colors (no header) ────────────────────────────── */}
                 <div className="box">
                     <p className="subtitle is-5">Colors — body only</p>
-                    <p className="help mb-4">All <code>ElementColor</code> variants without a header.</p>
+                    <p className="help mb-4">
+                        All <code>ElementColor</code> variants without a header.
+                    </p>
 
                     <Alert color={ElementColor.Default}>
                         <strong>Default</strong> — transparent / neutral alert.
@@ -48,8 +50,8 @@ const AlertExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">With header</p>
                     <p className="help mb-4">
-                        The <code>header</code> prop renders a <code>.message-header</code> block.
-                        Without <code>onClose</code> the header has no × button.
+                        The <code>header</code> prop renders a <code>.message-header</code> block. Without <code>onClose</code> the header
+                        has no × button.
                     </p>
                     <Alert color={ElementColor.Info} header="Information">
                         Your session will expire in 10 minutes. Please save your work.
@@ -69,10 +71,9 @@ const AlertExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Header and the close button</p>
                     <p className="help mb-4">
-                        The × button is rendered only when <code>onClose</code> is set. Its accessible name
-                        comes from <code>closeLabel</code> (<code>Close</code> by default).{" "}
-                        <code>{"closable={false}"}</code> hides the button while the handler stays with
-                        the parent.
+                        The × button is rendered only when <code>onClose</code> is set. Its accessible name comes from{" "}
+                        <code>closeLabel</code> (<code>Close</code> by default). <code>{"closable={false}"}</code> hides the button while
+                        the handler stays with the parent.
                     </p>
                     {persistentVisible && (
                         <Alert
@@ -159,7 +160,9 @@ const AlertExamples: FC = () => {
                         <ul>
                             <li>✅ Run all unit tests</li>
                             <li>✅ Merge feature branch</li>
-                            <li>⬜ Tag release <code>v2.4.0</code></li>
+                            <li>
+                                ⬜ Tag release <code>v2.4.0</code>
+                            </li>
                             <li>⬜ Notify stakeholders</li>
                         </ul>
                     </Alert>

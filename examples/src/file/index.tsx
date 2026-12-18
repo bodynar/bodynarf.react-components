@@ -1,7 +1,14 @@
 import { FC, FormEvent, useRef, useState } from "react";
 
 import FileUpload from "@bodynarf/react.components/components/file";
-import { ElementColor, ElementPosition, ElementSize, LabelConfiguration, ValidationState, ValidationStatus } from "@bodynarf/react.components";
+import {
+    ElementColor,
+    ElementPosition,
+    ElementSize,
+    LabelConfiguration,
+    ValidationState,
+    ValidationStatus
+} from "@bodynarf/react.components";
 
 const LABEL: LabelConfiguration = { caption: "Avatar:", horizontal: false };
 
@@ -29,55 +36,39 @@ const FileExamples: FC = () => {
                 {/* Basic */}
                 <div className="box">
                     <p className="subtitle is-5">Basic</p>
-                    <FileUpload
-                        placeholder="Choose file..."
-                        onValueChange={setFile1}
-                    />
-                    {file1 && <p className="help mt-2">Selected: <strong>{file1.name}</strong> ({(file1.size / 1024).toFixed(1)} KB)</p>}
+                    <FileUpload placeholder="Choose file..." onValueChange={setFile1} />
+                    {file1 && (
+                        <p className="help mt-2">
+                            Selected: <strong>{file1.name}</strong> ({(file1.size / 1024).toFixed(1)} KB)
+                        </p>
+                    )}
                 </div>
 
                 {/* Display file name */}
                 <div className="box">
                     <p className="subtitle is-5">Display File Name</p>
-                    <FileUpload
-                        placeholder="Choose file..."
-                        displayFileName
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Choose file..." displayFileName onValueChange={() => {}} />
                 </div>
 
                 {/* With name */}
                 <div className="box">
                     <p className="subtitle is-5">With name attribute</p>
-                    <FileUpload
-                        placeholder="Select document..."
-                        name="my-file"
-                        displayFileName
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Select document..." name="my-file" displayFileName onValueChange={() => {}} />
                 </div>
 
                 {/* Accept filter */}
                 <div className="box">
                     <p className="subtitle is-5">Accept Filter</p>
                     <p className="help mb-2">
-                        Images only (<code>accept="image/*"</code>). The list narrows the dialog of the browser, and a
-                        file of another type picked in spite of it is not taken: <code>onValueChange</code> receives
+                        Images only (<code>accept="image/*"</code>). The list narrows the dialog of the browser, and a file of another type
+                        picked in spite of it is not taken: <code>onValueChange</code> receives
                         <code>undefined</code>, a warning is logged in development.
                     </p>
-                    <FileUpload
-                        placeholder="Choose image..."
-                        accept="image/*"
-                        displayFileName
-                        onValueChange={() => {}}
-                    />
-                    <p className="help mt-3 mb-2">PDF only (<code>accept=".pdf"</code>)</p>
-                    <FileUpload
-                        placeholder="Choose PDF..."
-                        accept=".pdf"
-                        displayFileName
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Choose image..." accept="image/*" displayFileName onValueChange={() => {}} />
+                    <p className="help mt-3 mb-2">
+                        PDF only (<code>accept=".pdf"</code>)
+                    </p>
+                    <FileUpload placeholder="Choose PDF..." accept=".pdf" displayFileName onValueChange={() => {}} />
                 </div>
 
                 {/* Alignment */}
@@ -86,45 +77,33 @@ const FileExamples: FC = () => {
                     <p className="help mb-2">Left (default)</p>
                     <FileUpload placeholder="Left aligned" onValueChange={() => {}} />
                     <p className="help mt-3 mb-2">Right</p>
-                    <FileUpload
-                        placeholder="Right aligned"
-                        alignment={ElementPosition.Right}
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Right aligned" alignment={ElementPosition.Right} onValueChange={() => {}} />
                 </div>
 
                 {/* Boxed */}
                 <div className="box">
                     <p className="subtitle is-5">Boxed Style</p>
-                    <FileUpload
-                        placeholder="Drop file here or click to browse"
-                        boxed
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Drop file here or click to browse" boxed onValueChange={() => {}} />
                 </div>
 
                 {/* Colors */}
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>
                     <div className="columns is-multiline">
-                        {[
-                            ElementColor.Primary,
-                            ElementColor.Info,
-                            ElementColor.Success,
-                            ElementColor.Warning,
-                            ElementColor.Danger,
-                        ].map(c => (
-                            <div key={c} className="column is-4">
-                                <FileUpload placeholder={c} style={c} onValueChange={() => {}} />
-                            </div>
-                        ))}
+                        {[ElementColor.Primary, ElementColor.Info, ElementColor.Success, ElementColor.Warning, ElementColor.Danger].map(
+                            (c) => (
+                                <div key={c} className="column is-4">
+                                    <FileUpload placeholder={c} style={c} onValueChange={() => {}} />
+                                </div>
+                            )
+                        )}
                     </div>
                 </div>
 
                 {/* Sizes */}
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
-                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
+                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((s) => (
                         <div key={s} className="mb-3">
                             <p className="help mb-1">{s}</p>
                             <FileUpload placeholder={`Size: ${s}`} size={s} onValueChange={() => {}} />
@@ -144,16 +123,11 @@ const FileExamples: FC = () => {
                     <p className="help mb-2">
                         Select a file, then lock the component: the file name stays and the clear button disappears.
                     </p>
-                    <FileUpload
-                        placeholder="Choose file..."
-                        displayFileName
-                        disabled={locked}
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Choose file..." displayFileName disabled={locked} onValueChange={() => {}} />
                     <button
                         type="button"
                         className={`button ml-2 ${locked ? "is-warning" : "is-light"}`}
-                        onClick={() => setLocked(state => !state)}
+                        onClick={() => setLocked((state) => !state)}
                     >
                         {locked ? "Unlock" : "Lock"}
                     </button>
@@ -164,8 +138,8 @@ const FileExamples: FC = () => {
                     <p className="subtitle is-5">With Clear Button</p>
                     <p className="help mb-2">
                         The clear (×) button appears when a file is selected and the component is not disabled.
-                        <code>clearSelectionTitle</code> is its tooltip and accessible name; by default it is
-                        &quot;Remove file selection&quot;.
+                        <code>clearSelectionTitle</code> is its tooltip and accessible name; by default it is &quot;Remove file
+                        selection&quot;.
                     </p>
                     <FileUpload
                         placeholder="Choose file..."
@@ -182,11 +156,7 @@ const FileExamples: FC = () => {
                         The name of the selected file is shown by default. <code>{"displayFileName={false}"}</code>
                         hides it; the clear (×) button is shown regardless.
                     </p>
-                    <FileUpload
-                        placeholder="Choose file..."
-                        displayFileName={false}
-                        onValueChange={() => {}}
-                    />
+                    <FileUpload placeholder="Choose file..." displayFileName={false} onValueChange={() => {}} />
                 </div>
 
                 {/* Field attributes, hint and validation */}
@@ -195,9 +165,9 @@ const FileExamples: FC = () => {
                     <p className="help mb-4">
                         <code>id</code> ties the label, the hint and the validation message to the file input,
                         <code>name</code> defaults to it and <code>ref</code> points at the input itself.
-                        <code>placeholder</code> is the caption of the upload button. <code>required</code> blocks
-                        the submit while no file is picked, <code>accept</code> only narrows the dialog. The hint is
-                        read through <code>aria-describedby</code>; validation messages replace it, and the
+                        <code>placeholder</code> is the caption of the upload button. <code>required</code> blocks the submit while no file
+                        is picked, <code>accept</code> only narrows the dialog. The hint is read through <code>aria-describedby</code>;
+                        validation messages replace it, and the
                         <code>Invalid</code> status adds <code>aria-invalid</code>.
                     </p>
                     <form onSubmit={onFileSubmit}>
@@ -212,7 +182,9 @@ const FileExamples: FC = () => {
                             hint={{ content: "PNG or JPG up to 5 MB" }}
                         />
                         <div className="buttons mt-2">
-                            <button type="submit" className="button is-small is-primary">Submit</button>
+                            <button type="submit" className="button is-small is-primary">
+                                Submit
+                            </button>
                             <button type="button" className="button is-small" onClick={() => fileRef.current?.focus()}>
                                 Focus the field
                             </button>
@@ -222,10 +194,7 @@ const FileExamples: FC = () => {
                         Submitted <code>avatar</code>: <strong>{submittedFile}</strong>
                     </p>
                     <div className="mt-4">
-                        <FileUpload
-                            placeholder="Choose file..."
-                            validationState={INVALID}
-                        />
+                        <FileUpload placeholder="Choose file..." validationState={INVALID} />
                     </div>
                 </div>
             </div>

@@ -4,7 +4,15 @@ import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/
 
 import { ElementSize } from "@bbr/types";
 import { getFieldAriaAttributes, getFieldHintId, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
-import { ElementRef, getTabStopIndex, useComponentOutsideClick, useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
+import {
+    ElementRef,
+    getTabStopIndex,
+    useComponentOutsideClick,
+    useElementRef,
+    useIsomorphicLayoutEffect,
+    useKeyboardNavigation,
+    useMergeRefs
+} from "@bbr/hooks";
 import Search from "@bbr/components/search";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
@@ -28,22 +36,38 @@ type PendingFocus = "selected" | "last";
 /** Multiselect component: a trigger and the list of items with checkboxes */
 const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function MultiselectField(props, ref) {
     const {
-        id, name, required, autoFocus, onFocus, onBlur,
-        items, onChange, onClear, clearLabel = "Clear selection",
-        value, defaultValue,
-        hideOnOuterClick = true, listMaxHeight,
+        id,
+        name,
+        required,
+        autoFocus,
+        onFocus,
+        onBlur,
+        items,
+        onChange,
+        onClear,
+        clearLabel = "Clear selection",
+        value,
+        defaultValue,
+        hideOnOuterClick = true,
+        listMaxHeight,
         placeholder = "",
-        noDataText = "No items found", selectionCaption = "{0} items selected", noDataByQuery = "No items found by specified search",
-        compact = false, disabled = false, searchable = false,
+        noDataText = "No items found",
+        selectionCaption = "{0} items selected",
+        noDataByQuery = "No items found by specified search",
+        compact = false,
+        disabled = false,
+        searchable = false,
 
         validationState,
 
-        className, title, data,
+        className,
+        title,
+        data,
         hint,
 
         checkboxConfig,
         searchPlaceholder = "Search...",
-        resultDisplayConfig = "default",
+        resultDisplayConfig = "default"
     } = props;
 
     const [isListVisible, setListVisible] = useState<boolean>(false);
@@ -60,17 +84,13 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
     const isControlled = isNotNullish(value);
-    const effectiveSelection = isControlled
-        ? value
-        : selectedItems;
+    const effectiveSelection = isControlled ? value : selectedItems;
 
     const setItemSelected = useCallback(
         (itemId: string, selected: boolean): void => {
             if (!isControlled) {
-                setSelectedItems(current =>
-                    selected
-                        ? current.includes(itemId) ? current : [...current, itemId]
-                        : current.filter(x => x !== itemId)
+                setSelectedItems((current) =>
+                    selected ? (current.includes(itemId) ? current : [...current, itemId]) : current.filter((x) => x !== itemId)
                 );
             }
         },
@@ -80,7 +100,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const { handleKeyDown: handleListNavigation } = useKeyboardNavigation({
         containerRef: listRef,
         itemSelector: itemSelector,
-        orientation: "vertical",
+        orientation: "vertical"
     });
 
     const onItemClick = useCallback(
@@ -110,26 +130,17 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         [onChange, setItemSelected]
     );
 
-    const closeList = useCallback(
-        (): void => setListVisible(false),
-        []
-    );
+    const closeList = useCallback((): void => setListVisible(false), []);
 
-    const openList = useCallback(
-        (): void => setListVisible(true),
-        []
-    );
+    const openList = useCallback((): void => setListVisible(true), []);
 
-    const clearSelection = useCallback(
-        (): void => {
-            if (!isControlled) {
-                setSelectedItems([]);
-            }
+    const clearSelection = useCallback((): void => {
+        if (!isControlled) {
+            setSelectedItems([]);
+        }
 
-            onClear?.();
-        },
-        [isControlled, onClear]
-    );
+        onClear?.();
+    }, [isControlled, onClear]);
 
     const onLabelClick = useCallback(
         (event: MouseEvent<HTMLElement>): void => {
@@ -146,7 +157,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
             if (target.classList.contains("bi-plus-lg")) {
                 clearSelection();
             } else {
-                setListVisible(state => !state);
+                setListVisible((state) => !state);
             }
         },
         [clearSelection, disabled]
@@ -170,10 +181,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 event.preventDefault();
 
                 closeList();
-            } else if (
-                (event.key === "Delete" || event.key === "Backspace")
-                && isNotNullish(onClear) && effectiveSelection.length > 0
-            ) {
+            } else if ((event.key === "Delete" || event.key === "Backspace") && isNotNullish(onClear) && effectiveSelection.length > 0) {
                 event.preventDefault();
 
                 clearSelection();
@@ -231,13 +239,12 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
             return;
         }
 
-        const elements = listRef.current === null
-            ? []
-            : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemSelector));
+        const elements = listRef.current === null ? [] : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemSelector));
 
-        const target = pendingFocus === "last"
-            ? elements[elements.length - 1]
-            : (elements.find(element => element.getAttribute("aria-selected") === "true") ?? elements[0]);
+        const target =
+            pendingFocus === "last"
+                ? elements[elements.length - 1]
+                : (elements.find((element) => element.getAttribute("aria-selected") === "true") ?? elements[0]);
 
         target?.focus();
         setPendingFocus(null);
@@ -247,7 +254,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         selector: `[data-dropdown-id="${id}"]`,
         enabled: isListVisible,
         onOutsideClick: closeList,
-        listening: hideOnOuterClick,
+        listening: hideOnOuterClick
     });
 
     const listboxId = `${id}-listbox`;
@@ -261,7 +268,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         isListVisible ? "is-active" : "",
         isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
         isOpenUp ? "is-up" : "",
-        "dropdown",
+        "dropdown"
     ]);
 
     const labelComponentClassName = getStyleClassName(undefined, validationState);
@@ -274,13 +281,9 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const deselectable = isNotNullish(onClear);
 
     const isChipsMode = resultDisplayConfig !== "default";
-    const chipConfig = isChipsMode ? resultDisplayConfig as MultiselectResultAsChipDisplayConfig : undefined;
+    const chipConfig = isChipsMode ? (resultDisplayConfig as MultiselectResultAsChipDisplayConfig) : undefined;
 
-    const selectedItemModels = isChipsMode
-        ? effectiveSelection
-            .map(id => items.find(item => item.id === id))
-            .filter(isNotNullish)
-        : [];
+    const selectedItemModels = isChipsMode ? effectiveSelection.map((id) => items.find((item) => item.id === id)).filter(isNotNullish) : [];
 
     return (
         <>
@@ -294,58 +297,56 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 data-dropdown-id={id}
                 className={classNames}
             >
-                {isChipsMode && !isNullish(chipConfig)
-                    ? (
-                        <ChipsLabel
-                            id={id}
-                            onBlur={onBlur}
-                            name={name ?? id}
-                            onFocus={onFocus}
-                            disabled={disabled}
-                            required={required}
-                            caption={placeholder}
-                            listboxId={listboxId}
-                            autoFocus={autoFocus}
-                            ref={mergedTriggerRef}
-                            onClick={onLabelClick}
-                            onRemove={onTagRemove}
-                            clearLabel={clearLabel}
-                            chipConfig={chipConfig}
-                            onClear={clearSelection}
-                            deselectable={deselectable}
-                            onKeyDown={onTriggerKeyDown}
-                            isListVisible={isListVisible}
-                            selectedItems={selectedItemModels}
-                            className={labelComponentClassName}
-                            selectionCaption={selectionCaption}
-                            selectedItemsCount={selectedItemsCount}
-                            fieldAriaAttributes={fieldAriaAttributes}
-                        />
-                    )
-                    : (
-                        <MultiselectLabel
-                            id={id}
-                            onBlur={onBlur}
-                            name={name ?? id}
-                            onFocus={onFocus}
-                            disabled={disabled}
-                            required={required}
-                            caption={placeholder}
-                            listboxId={listboxId}
-                            autoFocus={autoFocus}
-                            ref={mergedTriggerRef}
-                            onClick={onLabelClick}
-                            deselectable={deselectable}
-                            onKeyDown={onTriggerKeyDown}
-                            isListVisible={isListVisible}
-                            className={labelComponentClassName}
-                            selectionCaption={selectionCaption}
-                            selectedItemsCount={selectedItemsCount}
-                            fieldAriaAttributes={fieldAriaAttributes}
-                        />
-                    )}
+                {isChipsMode && !isNullish(chipConfig) ? (
+                    <ChipsLabel
+                        id={id}
+                        onBlur={onBlur}
+                        name={name ?? id}
+                        onFocus={onFocus}
+                        disabled={disabled}
+                        required={required}
+                        caption={placeholder}
+                        listboxId={listboxId}
+                        autoFocus={autoFocus}
+                        ref={mergedTriggerRef}
+                        onClick={onLabelClick}
+                        onRemove={onTagRemove}
+                        clearLabel={clearLabel}
+                        chipConfig={chipConfig}
+                        onClear={clearSelection}
+                        deselectable={deselectable}
+                        onKeyDown={onTriggerKeyDown}
+                        isListVisible={isListVisible}
+                        selectedItems={selectedItemModels}
+                        className={labelComponentClassName}
+                        selectionCaption={selectionCaption}
+                        selectedItemsCount={selectedItemsCount}
+                        fieldAriaAttributes={fieldAriaAttributes}
+                    />
+                ) : (
+                    <MultiselectLabel
+                        id={id}
+                        onBlur={onBlur}
+                        name={name ?? id}
+                        onFocus={onFocus}
+                        disabled={disabled}
+                        required={required}
+                        caption={placeholder}
+                        listboxId={listboxId}
+                        autoFocus={autoFocus}
+                        ref={mergedTriggerRef}
+                        onClick={onLabelClick}
+                        deselectable={deselectable}
+                        onKeyDown={onTriggerKeyDown}
+                        isListVisible={isListVisible}
+                        className={labelComponentClassName}
+                        selectionCaption={selectionCaption}
+                        selectedItemsCount={selectedItemsCount}
+                        fieldAriaAttributes={fieldAriaAttributes}
+                    />
+                )}
                 {/* The trigger is a button: the selection goes with the form by these fields */}
-                {effectiveSelection.map(itemId =>
+                {effectiveSelection.map((itemId) => (
                     <input
                         key={itemId}
 
@@ -353,40 +354,31 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                         value={itemId}
                         name={name ?? id}
                     />
-                )}
-                <div
-                    ref={menuRef}
-                    className="dropdown-menu"
-                >
+                ))}
+                <div ref={menuRef} className="dropdown-menu">
                     {/* Mounted while the list is open: the search is reset by every close */}
-                    {isListVisible
-                        ? (
-                            <DropdownContent
-                                id={id}
-                                items={items}
-                                listRef={listRef}
-                                listboxId={listboxId}
-                                searchable={searchable}
-                                noDataText={noDataText}
-                                onKeyDown={onListKeyDown}
-                                onItemClick={onItemClick}
-                                noDataByQuery={noDataByQuery}
-                                listMaxHeight={listMaxHeight}
-                                checkboxConfig={checkboxConfig}
-                                selectedItems={effectiveSelection}
-                                searchPlaceholder={searchPlaceholder}
-                                onItemSelectChange={onItemSelectChange}
-                            />
-                        )
-                        : null}
+                    {isListVisible ? (
+                        <DropdownContent
+                            id={id}
+                            items={items}
+                            listRef={listRef}
+                            listboxId={listboxId}
+                            searchable={searchable}
+                            noDataText={noDataText}
+                            onKeyDown={onListKeyDown}
+                            onItemClick={onItemClick}
+                            noDataByQuery={noDataByQuery}
+                            listMaxHeight={listMaxHeight}
+                            checkboxConfig={checkboxConfig}
+                            selectedItems={effectiveSelection}
+                            searchPlaceholder={searchPlaceholder}
+                            onItemSelectChange={onItemSelectChange}
+                        />
+                    ) : null}
                 </div>
             </div>
 
-            <InternalHint
-                hint={hint}
-                id={getFieldHintId(id)}
-                validationState={validationState}
-            />
+            <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );
 });
@@ -396,9 +388,7 @@ export default MultiselectField;
 /** Props of the items list with the search field */
 type DropdownContentProps = Pick<
     MultiselectProps,
-    | "items" | "noDataText" | "listMaxHeight"
-    | "noDataByQuery" | "checkboxConfig" | "searchable"
-    | "searchPlaceholder"
+    "items" | "noDataText" | "listMaxHeight" | "noDataByQuery" | "checkboxConfig" | "searchable" | "searchPlaceholder"
 > & {
     /** Identifier of the component root */
     id: string;
@@ -431,76 +421,61 @@ type DropdownContentProps = Pick<
 
 /** Items of the multiselect, with the search field above them */
 const DropdownContent: FC<DropdownContentProps> = ({
-    noDataText, id, listMaxHeight, noDataByQuery,
-    items, selectedItems,
-    listboxId, listRef, onKeyDown,
-    onItemClick, onItemSelectChange, searchable = false,
-    checkboxConfig, searchPlaceholder = "Search...",
+    noDataText,
+    id,
+    listMaxHeight,
+    noDataByQuery,
+    items,
+    selectedItems,
+    listboxId,
+    listRef,
+    onKeyDown,
+    onItemClick,
+    onItemSelectChange,
+    searchable = false,
+    checkboxConfig,
+    searchPlaceholder = "Search..."
 }) => {
     const [search, setSearch] = useState("");
 
     const filteredItems = useMemo(
-        () => isNullOrEmpty(search)
-            ? items
-            : items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(search.toLocaleLowerCase())),
+        () =>
+            isNullOrEmpty(search)
+                ? items
+                : items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(search.toLocaleLowerCase())),
         [items, search]
     );
 
     /** Index of the item that stays in the Tab order */
     const tabStopIndex = useMemo(
-        () => getTabStopIndex(filteredItems.map(item => ({ selected: selectedItems.includes(item.id) }))),
+        () => getTabStopIndex(filteredItems.map((item) => ({ selected: selectedItems.includes(item.id) }))),
         [filteredItems, selectedItems]
     );
 
-    const searchElement = searchable
-        ? (
-            <div className="mx-2 my-1">
-                <Search
-                    onSearch={setSearch}
-                    searchType="byTyping"
-                    size={ElementSize.Small}
-                    caption={searchPlaceholder}
-                />
-            </div>
-        )
-        : null;
+    const searchElement = searchable ? (
+        <div className="mx-2 my-1">
+            <Search onSearch={setSearch} searchType="byTyping" size={ElementSize.Small} caption={searchPlaceholder} />
+        </div>
+    ) : null;
 
     if (items.length === 0) {
-        return (
-            <span className="dropdown-content dropdown-item is-italic has-text-grey">
-                {noDataText}
-            </span>
-        );
+        return <span className="dropdown-content dropdown-item is-italic has-text-grey">{noDataText}</span>;
     }
 
     if (filteredItems.length === 0) {
         return (
-            <div
-                className="dropdown-content"
-                style={{ maxHeight: listMaxHeight }}
-            >
+            <div className="dropdown-content" style={{ maxHeight: listMaxHeight }}>
                 {searchElement}
-                <span className="dropdown-item is-italic has-text-grey">
-                    {noDataByQuery}
-                </span>
+                <span className="dropdown-item is-italic has-text-grey">{noDataByQuery}</span>
             </div>
         );
     }
 
     return (
-        <div
-            className="dropdown-content"
-            style={{ maxHeight: listMaxHeight }}
-        >
+        <div className="dropdown-content" style={{ maxHeight: listMaxHeight }}>
             {searchElement}
-            <ul
-                ref={listRef}
-                role="listbox"
-                id={listboxId}
-                onKeyDown={onKeyDown}
-                aria-multiselectable="true"
-            >
-                {filteredItems.map((item, index) =>
+            <ul ref={listRef} role="listbox" id={listboxId} onKeyDown={onKeyDown} aria-multiselectable="true">
+                {filteredItems.map((item, index) => (
                     <MultiselectItem
                         key={item.id}
 
@@ -512,7 +487,7 @@ const DropdownContent: FC<DropdownContentProps> = ({
                         tabStop={index === tabStopIndex}
                         selected={selectedItems.includes(item.id)}
                     />
-                )}
+                ))}
             </ul>
         </div>
     );

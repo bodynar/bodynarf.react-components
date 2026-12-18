@@ -14,14 +14,20 @@ import { AvatarProps, AvatarShape } from "..";
 
 /** Avatar component */
 const Avatar: FC<AvatarProps> = ({
-    src, alt, initials, icon,
+    src,
+    alt,
+    initials,
+    icon,
     size = ElementSize.Normal,
     shape = AvatarShape.Circle,
     status,
     color,
 
-    className, title, data,
-    onClick, ariaLabel,
+    className,
+    title,
+    data,
+    onClick,
+    ariaLabel
 }) => {
     const [imageError, setImageError] = useState(false);
 
@@ -35,7 +41,7 @@ const Avatar: FC<AvatarProps> = ({
         className,
         getSizeClassName(size, ElementSize.Normal),
         `bbr-avatar--${shape}`,
-        isNullish(onClick) ? undefined : "is-clickable",
+        isNullish(onClick) ? undefined : "is-clickable"
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -48,34 +54,16 @@ const Avatar: FC<AvatarProps> = ({
         <>
             <div
                 className="bbr-avatar__inner"
-                style={(!showImage && isNotNullish(color)) ? { backgroundColor: color, color: "var(--bbr-white)" } : undefined}
+                style={!showImage && isNotNullish(color) ? { backgroundColor: color, color: "var(--bbr-white)" } : undefined}
             >
-                {showImage ? (
-                    <img
-                        src={src}
-                        alt={alt}
-                        className="bbr-avatar__image"
-                        onError={() => setImageError(true)}
-                    />
-                ) : null}
+                {showImage ? <img src={src} alt={alt} className="bbr-avatar__image" onError={() => setImageError(true)} /> : null}
 
-                {showInitials ? (
-                    <span className="bbr-avatar__initials">
-                        {initials}
-                    </span>
-                ) : null}
+                {showInitials ? <span className="bbr-avatar__initials">{initials}</span> : null}
 
-                {showIcon ? (
-                    <Icon
-                        name={icon}
-                        className="bbr-avatar__icon"
-                    />
-                ) : null}
+                {showIcon ? <Icon name={icon} className="bbr-avatar__icon" /> : null}
             </div>
 
-            {isNotNullish(status) ? (
-                <span className={getClassName(["bbr-avatar__status", `bbr-avatar__status--${status}`])} />
-            ) : null}
+            {isNotNullish(status) ? <span className={getClassName(["bbr-avatar__status", `bbr-avatar__status--${status}`])} /> : null}
         </>
     );
 

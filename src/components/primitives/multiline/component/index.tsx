@@ -7,6 +7,8 @@ import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Multiline textual input component. `ref` points at the `<textarea>` element */
-const Multiline = createFieldRouter<MultilineProps, HTMLTextAreaElement>(MultilineField, "Multiline", { wrapperClassName: "bbr-field bbr-input field" });
+const Multiline = createFieldRouter<MultilineProps, HTMLTextAreaElement>(MultilineField, "Multiline", {
+    wrapperClassName: "bbr-field bbr-input field"
+});
 
 export default Multiline;

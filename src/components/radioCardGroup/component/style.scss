@@ -6,6 +6,71 @@ $grey: var(--bbr-grey);
 $grey-light: var(--bbr-grey-light);
 $grey-lighter: var(--bbr-grey-lighter);
 $white: var(--bbr-white);
+.bbr-radio-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+
+    background-color: $white;
+    border: 1px solid $grey-lighter;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+
+    // Hidden radio input keeps keyboard navigation and screen readers working
+    &:focus-within {
+        box-shadow: 0 0 0 1px var(--bbr-radio-card-accent, $primary);
+    }
+
+    &:hover:not(.is-disabled) {
+        border-color: $grey-light;
+    }
+
+    &__label {
+        font-weight: 600;
+        color: $text-strong;
+    }
+
+    &.is-selected {
+        border-color: var(--bbr-radio-card-accent, $primary);
+        background-color: var(--bbr-radio-card-accent-light, $primary-light);
+
+        .bbr-radio-card__label {
+            color: var(--bbr-radio-card-accent, $primary);
+        }
+    }
+
+    &.is-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    &__input {
+        position: absolute;
+        width: 0;
+        height: 0;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &__icon {
+        display: inline-flex;
+        font-size: 1.5em;
+        color: var(--bbr-radio-card-accent, $primary);
+    }
+
+    &__description {
+        font-size: 0.85em;
+        line-height: 1.4;
+        color: $grey;
+    }
+}
 
 .bbr-radio-card-group {
     display: grid;
@@ -72,71 +137,5 @@ $white: var(--bbr-white);
     &--danger {
         --bbr-radio-card-accent: var(--bbr-danger);
         --bbr-radio-card-accent-light: var(--bbr-danger-light);
-    }
-}
-
-.bbr-radio-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-
-    padding: 0.875rem 1rem;
-    font-size: 1rem;
-
-    background-color: $white;
-    border: 1px solid $grey-lighter;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-
-    &:hover:not(.is-disabled) {
-        border-color: $grey-light;
-    }
-
-    // Hidden radio input keeps keyboard navigation and screen readers working
-    &:focus-within {
-        box-shadow: 0 0 0 1px var(--bbr-radio-card-accent, $primary);
-    }
-
-    &.is-selected {
-        border-color: var(--bbr-radio-card-accent, $primary);
-        background-color: var(--bbr-radio-card-accent-light, $primary-light);
-
-        .bbr-radio-card__label {
-            color: var(--bbr-radio-card-accent, $primary);
-        }
-    }
-
-    &.is-disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    &__input {
-        position: absolute;
-        width: 0;
-        height: 0;
-        margin: 0;
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    &__icon {
-        display: inline-flex;
-        font-size: 1.5em;
-        color: var(--bbr-radio-card-accent, $primary);
-    }
-
-    &__label {
-        font-weight: 600;
-        color: $text-strong;
-    }
-
-    &__description {
-        font-size: 0.85em;
-        line-height: 1.4;
-        color: $grey;
     }
 }

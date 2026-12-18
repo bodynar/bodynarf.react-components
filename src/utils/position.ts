@@ -90,7 +90,7 @@ const oppositeSide: Record<SidePosition, SidePosition> = {
     top: "bottom",
     bottom: "top",
     left: "right",
-    right: "left",
+    right: "left"
 };
 
 /**
@@ -110,7 +110,7 @@ export const calculatePosition = ({
     offset = 8,
     padding = 8,
     flip = true,
-    shift = true,
+    shift = true
 }: CalculatePositionParams): CalculatedPosition => {
     const isVertical = placement === "top" || placement === "bottom";
 
@@ -121,9 +121,7 @@ export const calculatePosition = ({
     const floatingMainSize = isVertical ? floating.height : floating.width;
 
     const getSpace = (side: SidePosition): number =>
-        side === "bottom" || side === "right"
-            ? viewportEnd - anchorEnd - offset - padding
-            : anchorStart - offset - viewportStart - padding;
+        side === "bottom" || side === "right" ? viewportEnd - anchorEnd - offset - padding : anchorStart - offset - viewportStart - padding;
 
     const preferredSpace = getSpace(placement);
     const oppositeSpace = getSpace(oppositeSide[placement]);
@@ -134,27 +132,21 @@ export const calculatePosition = ({
 
     const isAfterAnchor = side === "bottom" || side === "right";
 
-    const mainStart = isAfterAnchor
-        ? anchorEnd + offset
-        : anchorStart - offset - floatingMainSize;
+    const mainStart = isAfterAnchor ? anchorEnd + offset : anchorStart - offset - floatingMainSize;
 
     const anchorCrossStart = isVertical ? anchor.left : anchor.top;
     const anchorCrossSize = isVertical ? anchor.width : anchor.height;
     const floatingCrossSize = isVertical ? floating.width : floating.height;
     const anchorCrossCenter = anchorCrossStart + anchorCrossSize / 2;
 
-    let crossStart = align === "center"
-        ? anchorCrossCenter - floatingCrossSize / 2
-        : anchorCrossStart;
+    let crossStart = align === "center" ? anchorCrossCenter - floatingCrossSize / 2 : anchorCrossStart;
 
     const minCross = viewportStart + padding;
     const maxCross = viewportEnd - padding - floatingCrossSize;
 
     // A wider element than the viewport is placed against its near edge
     if (shift) {
-        crossStart = maxCross < minCross
-            ? minCross
-            : Math.min(Math.max(crossStart, minCross), maxCross);
+        crossStart = maxCross < minCross ? minCross : Math.min(Math.max(crossStart, minCross), maxCross);
     }
 
     const heightLimit = isVertical ? space : viewport.height - padding * 2;
@@ -169,6 +161,6 @@ export const calculatePosition = ({
         left,
         placement: side,
         maxHeight,
-        arrowOffset: Math.round(anchorCrossCenter - crossStart),
+        arrowOffset: Math.round(anchorCrossCenter - crossStart)
     };
 };

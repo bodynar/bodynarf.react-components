@@ -3,10 +3,8 @@ import { ReactNode } from "react";
 import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
 
 /** Badge component props */
-export type BadgeProps =
-    & BaseElementProps
-    & StylableElement
-    & {
+export type BadgeProps = BaseElementProps &
+    StylableElement & {
         /** The element(s) over which the badge is rendered */
         children: ReactNode;
 

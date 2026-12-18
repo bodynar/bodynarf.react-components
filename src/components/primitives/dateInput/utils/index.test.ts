@@ -7,8 +7,8 @@ const defaultFormatDescriptor = {
     parts: [
         { type: "day", length: 2, start: 0, end: 2 },
         { type: "month", length: 2, start: 3, end: 5 },
-        { type: "year", length: 4, start: 6, end: 10 },
-    ],
+        { type: "year", length: 4, start: 6, end: 10 }
+    ]
 };
 
 describe("parseFormat", () => {
@@ -23,16 +23,12 @@ describe("parseFormat", () => {
             parts: [
                 { type: "month", length: 2, start: 0, end: 2 },
                 { type: "day", length: 2, start: 3, end: 5 },
-                { type: "year", length: 4, start: 6, end: 10 },
-            ],
+                { type: "year", length: 4, start: 6, end: 10 }
+            ]
         });
     });
 
-    it.each([
-        ["DD.MM.YYYY"],
-        ["dd-MM-yy"],
-        ["DD/MM/YYYY"],
-    ])('gives the descriptor of dd.MM.yyyy for the format "%s"', (format: string) => {
+    it.each([["DD.MM.YYYY"], ["dd-MM-yy"], ["DD/MM/YYYY"]])('gives the descriptor of dd.MM.yyyy for the format "%s"', (format: string) => {
         expect(parseFormat(format)).toEqual(defaultFormatDescriptor);
     });
 

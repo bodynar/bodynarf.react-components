@@ -16,7 +16,9 @@ const AvatarExamples: FC = () => {
                 {/* Image */}
                 <div className="box">
                     <p className="subtitle is-5">Image source</p>
-                    <p className="help mb-4">Valid <code>src</code> renders the image. Uses alt text for accessibility.</p>
+                    <p className="help mb-4">
+                        Valid <code>src</code> renders the image. Uses alt text for accessibility.
+                    </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                         <Avatar src="https://i.pravatar.cc/80?img=1" alt="Alice" />
                         <Avatar src="https://i.pravatar.cc/80?img=2" alt="Bob" />
@@ -27,7 +29,9 @@ const AvatarExamples: FC = () => {
                 {/* Initials */}
                 <div className="box">
                     <p className="subtitle is-5">Initials (no image)</p>
-                    <p className="help mb-4">Shown when <code>src</code> is omitted or fails to load.</p>
+                    <p className="help mb-4">
+                        Shown when <code>src</code> is omitted or fails to load.
+                    </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                         <Avatar initials="AJ" color="#4a90e2" />
                         <Avatar initials="BS" color="#7c4dff" />
@@ -39,7 +43,9 @@ const AvatarExamples: FC = () => {
                 {/* Icon fallback */}
                 <div className="box">
                     <p className="subtitle is-5">Icon fallback</p>
-                    <p className="help mb-4">Used when no <code>src</code> or <code>initials</code> are provided.</p>
+                    <p className="help mb-4">
+                        Used when no <code>src</code> or <code>initials</code> are provided.
+                    </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                         <Avatar icon="person-fill" color="#607d8b" />
                         <Avatar icon="robot" color="#8e24aa" />
@@ -51,8 +57,7 @@ const AvatarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Image loaded again after a failure</p>
                     <p className="help mb-4">
-                        After a failed load the fallback stays until <code>src</code> changes: a new address is
-                        loaded again.
+                        After a failed load the fallback stays until <code>src</code> changes: a new address is loaded again.
                     </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
                         <Avatar
@@ -113,7 +118,7 @@ const AvatarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
                     <div className="is-flex is-align-items-end" style={{ gap: "1.5rem", flexWrap: "wrap" }}>
-                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(s => (
+                        {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((s) => (
                             <div key={s} className="has-text-centered">
                                 <Avatar src="https://i.pravatar.cc/80?img=10" size={s} />
                                 <p className="help mt-1">{s}</p>
@@ -126,16 +131,12 @@ const AvatarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Clickable</p>
                     <p className="help mb-4">
-                        Providing <code>onClick</code> renders the avatar as a real <code>&lt;button&gt;</code>: Tab
-                        to it, then Enter or Space. Its accessible name is <code>ariaLabel</code>; without it —
-                        the <code>alt</code> of the image or the <code>initials</code>.
+                        Providing <code>onClick</code> renders the avatar as a real <code>&lt;button&gt;</code>: Tab to it, then Enter or
+                        Space. Its accessible name is <code>ariaLabel</code>; without it — the <code>alt</code> of the image or the{" "}
+                        <code>initials</code>.
                     </p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
-                        <Avatar
-                            src="https://i.pravatar.cc/80?img=11"
-                            alt="Click me"
-                            onClick={() => alert("Avatar clicked!")}
-                        />
+                        <Avatar src="https://i.pravatar.cc/80?img=11" alt="Click me" onClick={() => alert("Avatar clicked!")} />
                         <Avatar
                             icon="person-fill"
                             color="#607d8b"
@@ -152,9 +153,21 @@ const AvatarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Combined — status + initials + shape</p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
-                        <Avatar initials="AJ" color="#1565c0" size={ElementSize.Large} status={AvatarStatus.Online} shape={AvatarShape.RoundedSquare} />
+                        <Avatar
+                            initials="AJ"
+                            color="#1565c0"
+                            size={ElementSize.Large}
+                            status={AvatarStatus.Online}
+                            shape={AvatarShape.RoundedSquare}
+                        />
                         <Avatar initials="BS" color="#b71c1c" size={ElementSize.Medium} status={AvatarStatus.Away} />
-                        <Avatar icon="building" color="#2e7d32" size={ElementSize.Normal} status={AvatarStatus.Offline} shape={AvatarShape.Square} />
+                        <Avatar
+                            icon="building"
+                            color="#2e7d32"
+                            size={ElementSize.Normal}
+                            status={AvatarStatus.Offline}
+                            shape={AvatarShape.Square}
+                        />
                     </div>
                 </div>
 
@@ -162,10 +175,9 @@ const AvatarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Avatar group</p>
                     <p className="help mb-4">
-                        Avatars beyond <code>maxVisible</code> collapse into a <code>+N</code> avatar —
-                        click it to open the popover with the hidden members. The popover is rendered at the
-                        end of <code>&lt;body&gt;</code>, flips up when there is no room below and closes on
-                        Escape or a click outside.
+                        Avatars beyond <code>maxVisible</code> collapse into a <code>+N</code> avatar — click it to open the popover with
+                        the hidden members. The popover is rendered at the end of <code>&lt;body&gt;</code>, flips up when there is no room
+                        below and closes on Escape or a click outside.
                     </p>
                     <div className="is-flex is-flex-direction-column" style={{ gap: "1.5rem" }}>
                         <AvatarGroup
@@ -176,7 +188,7 @@ const AvatarExamples: FC = () => {
                                 { src: "https://i.pravatar.cc/80?img=15", alt: "Dan" },
                                 { initials: "EW", color: "#7c4dff", alt: "Ethan" },
                                 { initials: "FL", color: "#00897b", alt: "Fiona" },
-                                { initials: "GM", color: "#e65100", alt: "Grace" },
+                                { initials: "GM", color: "#e65100", alt: "Grace" }
                             ]}
                             maxVisible={4}
                         />
@@ -187,7 +199,7 @@ const AvatarExamples: FC = () => {
                                 { initials: "JW", color: "#2e7d32", alt: "Jack" },
                                 { initials: "KX", color: "#e65100", alt: "Karen" },
                                 { src: "https://i.pravatar.cc/80?img=20", alt: "Leo", shape: AvatarShape.Circle },
-                                { initials: "MZ", color: "#6a1b9a", alt: "Mia" },
+                                { initials: "MZ", color: "#6a1b9a", alt: "Mia" }
                             ]}
                             maxVisible={3}
                             size={ElementSize.Medium}

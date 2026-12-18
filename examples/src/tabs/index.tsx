@@ -4,27 +4,27 @@ import Tabs from "@bodynarf/react.components/components/tabs";
 import { ElementPosition, ElementSize, TabItem, TabsStyle } from "@bodynarf/react.components";
 
 const TABS: Array<TabItem> = [
-    { id: "overview",  caption: "Overview"  },
-    { id: "details",   caption: "Details"   },
-    { id: "history",   caption: "History"   },
-    { id: "settings",  caption: "Settings"  },
+    { id: "overview", caption: "Overview" },
+    { id: "details", caption: "Details" },
+    { id: "history", caption: "History" },
+    { id: "settings", caption: "Settings" }
 ];
 
 const ICON_TABS: Array<TabItem> = [
-    { id: "home",     caption: "Home",     icon: { name: "house" }       },
-    { id: "profile",  caption: "Profile",  icon: { name: "person" }      },
-    { id: "messages", caption: "Messages", icon: { name: "envelope" }    },
-    { id: "settings", caption: "Settings", icon: { name: "gear" }        },
+    { id: "home", caption: "Home", icon: { name: "house" } },
+    { id: "profile", caption: "Profile", icon: { name: "person" } },
+    { id: "messages", caption: "Messages", icon: { name: "envelope" } },
+    { id: "settings", caption: "Settings", icon: { name: "gear" } }
 ];
 
 const CONTENT: Record<string, string> = {
-    overview:  "This is the Overview tab content.",
-    details:   "Detailed information goes here.",
-    history:   "Historical data and logs.",
-    settings:  "Configure your preferences here.",
-    home:      "Welcome home!",
-    profile:   "Your profile information.",
-    messages:  "You have 3 unread messages.",
+    overview: "This is the Overview tab content.",
+    details: "Detailed information goes here.",
+    history: "Historical data and logs.",
+    settings: "Configure your preferences here.",
+    home: "Welcome home!",
+    profile: "Your profile information.",
+    messages: "You have 3 unread messages."
 };
 
 const TabsExamples: FC = () => {
@@ -39,8 +39,8 @@ const TabsExamples: FC = () => {
                 <h1 className="title is-3">Tabs</h1>
 
                 <p className="block help">
-                    Tab reaches the active tab only. With a tab focused, ← and → move to the neighbouring
-                    tab and activate it, Home and End go to the first and the last tab; the edges do not wrap.
+                    Tab reaches the active tab only. With a tab focused, ← and → move to the neighbouring tab and activate it, Home and End
+                    go to the first and the last tab; the edges do not wrap.
                 </p>
 
                 {/* Basic */}
@@ -77,7 +77,7 @@ const TabsExamples: FC = () => {
                 {/* Sizes */}
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
-                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(size => (
+                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((size) => (
                         <div key={size} className="mb-3">
                             <p className="help mb-1">{size}</p>
                             <Tabs items={TABS} defaultActive={TABS[0]} size={size} onActiveItemChange={() => {}} />
@@ -89,11 +89,11 @@ const TabsExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Positions</p>
                     <p className="help mb-2">Left (default)</p>
-                    <Tabs items={TABS} defaultActive={active3} position={ElementPosition.Left}   onActiveItemChange={setActive3} />
+                    <Tabs items={TABS} defaultActive={active3} position={ElementPosition.Left} onActiveItemChange={setActive3} />
                     <p className="help mt-3 mb-2">Center</p>
                     <Tabs items={TABS} defaultActive={active3} position={ElementPosition.Center} onActiveItemChange={setActive3} />
                     <p className="help mt-3 mb-2">Right</p>
-                    <Tabs items={TABS} defaultActive={active3} position={ElementPosition.Right}  onActiveItemChange={setActive3} />
+                    <Tabs items={TABS} defaultActive={active3} position={ElementPosition.Right} onActiveItemChange={setActive3} />
                 </div>
 
                 {/* Full width */}

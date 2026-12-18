@@ -39,7 +39,7 @@ export const buildDayCells = (
     selectedDate?: Date,
     minDate?: Date,
     maxDate?: Date,
-    firstDayOfWeek: FirstDayOfWeek = 1,
+    firstDayOfWeek: FirstDayOfWeek = 1
 ): DayCell[] => {
     const year = displayDate.getFullYear();
     const month = displayDate.getMonth();
@@ -53,16 +53,14 @@ export const buildDayCells = (
     const minNorm = minDate ? startOfDay(minDate) : undefined;
     const maxNorm = maxDate ? startOfDay(maxDate) : undefined;
 
-    const isDisabled = (d: Date): boolean =>
-        (minNorm !== undefined && d < minNorm)
-        || (maxNorm !== undefined && d > maxNorm);
+    const isDisabled = (d: Date): boolean => (minNorm !== undefined && d < minNorm) || (maxNorm !== undefined && d > maxNorm);
 
     const makeCell = (d: Date, isCurrentMonth: boolean): DayCell => ({
         date: d,
         isCurrentMonth,
         isToday: isSameDay(d, today),
         isSelected: selectedDate ? isSameDay(d, selectedDate) : false,
-        isDisabled: isDisabled(d),
+        isDisabled: isDisabled(d)
     });
 
     const cells: DayCell[] = [];

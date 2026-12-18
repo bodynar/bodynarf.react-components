@@ -28,7 +28,9 @@ const SplitButton: FC<SplitButtonProps> = ({
     actions,
     hideOnOuterClick = true,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const onPrimaryClick = useCallback(() => {
         if (disabled || isLoading) {
@@ -45,14 +47,17 @@ const SplitButton: FC<SplitButtonProps> = ({
         warnInDevelopment("[SplitButton] The toggle has no accessible name: set toggleLabel or title");
     }
 
-    const menuItems: DropdownMenuItem[] = actions.map((action: SplitButtonAction) => ({
-        key: action.id,
-        label: action.caption,
-        icon: action.icon,
-        title: action.title,
-        disabled: action.disabled,
-        onClick: action.onClick,
-    }) as DropdownMenuItem);
+    const menuItems: DropdownMenuItem[] = actions.map(
+        (action: SplitButtonAction) =>
+            ({
+                key: action.id,
+                label: action.caption,
+                icon: action.icon,
+                title: action.title,
+                disabled: action.disabled,
+                onClick: action.onClick
+            }) as DropdownMenuItem
+    );
 
     const sizeClass = getSizeClassName(size);
 
@@ -64,7 +69,7 @@ const SplitButton: FC<SplitButtonProps> = ({
         sizeClass,
         outlined ? "is-outlined" : "",
         rounded ? "is-rounded-left" : "",
-        isLoading ? "is-loading" : "",
+        isLoading ? "is-loading" : ""
     ]);
 
     const toggleClassName = getClassName([
@@ -75,21 +80,14 @@ const SplitButton: FC<SplitButtonProps> = ({
         light ? "is-light" : "",
         sizeClass,
         outlined ? "is-outlined" : "",
-        rounded ? "is-rounded-right" : "",
+        rounded ? "is-rounded-right" : ""
     ]);
 
-    const containerClassName = getClassName([
-        "bbr-split-button",
-        className,
-    ]);
+    const containerClassName = getClassName(["bbr-split-button", className]);
 
     const dataAttributes = mapDataAttributes(data);
 
-    const iconSize = size === ElementSize.Large
-        ? ElementSize.Medium
-        : size === ElementSize.Medium
-            ? ElementSize.Normal
-            : ElementSize.Small;
+    const iconSize = size === ElementSize.Large ? ElementSize.Medium : size === ElementSize.Medium ? ElementSize.Normal : ElementSize.Small;
 
     return (
         <div
@@ -99,49 +97,27 @@ const SplitButton: FC<SplitButtonProps> = ({
             className={containerClassName}
         >
             <div className="bbr-split-button__buttons">
-                <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={onPrimaryClick}
-                    className={buttonClassName}
-                >
+                <button type="button" disabled={disabled} onClick={onPrimaryClick} className={buttonClassName}>
                     {isNotNullish(icon) && icon.position !== ElementPosition.Right && (
-                        <Icon
-                            name={icon.name}
-                            size={icon.size}
-                            className={getClassName([icon.className, "bbr-icon--left"])}
-                        />
+                        <Icon name={icon.name} size={icon.size} className={getClassName([icon.className, "bbr-icon--left"])} />
                     )}
 
                     {caption}
 
                     {isNotNullish(icon) && icon.position === ElementPosition.Right && (
-                        <Icon
-                            name={icon.name}
-                            size={icon.size}
-                            className={getClassName([icon.className, "bbr-icon--right"])}
-                        />
+                        <Icon name={icon.name} size={icon.size} className={getClassName([icon.className, "bbr-icon--right"])} />
                     )}
                 </button>
 
                 <DropdownMenu
-
                     items={menuItems}
                     disabled={disabled || isLoading}
 
                     hideOnOuterClick={hideOnOuterClick}
 
                     trigger={
-                        <button
-                            type="button"
-                            disabled={disabled}
-                            aria-label={toggleName}
-                            className={toggleClassName}
-                        >
-                            <Icon
-                                size={iconSize}
-                                name="chevron-down"
-                            />
+                        <button type="button" disabled={disabled} aria-label={toggleName} className={toggleClassName}>
+                            <Icon size={iconSize} name="chevron-down" />
                         </button>
                     }
                 />

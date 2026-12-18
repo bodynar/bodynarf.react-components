@@ -10,10 +10,7 @@ const emptyDependencies: DependencyList = [];
  * @param cleanFn Cleanup function
  * @param dependencies Hook dependencies
  */
-export const useUnmount = (
-    cleanFn: ActionFn,
-    dependencies: DependencyList = emptyDependencies
-) => {
+export const useUnmount = (cleanFn: ActionFn, dependencies: DependencyList = emptyDependencies) => {
     const isMountedRef = useRef(false);
     const cleanFnRef = useRef(cleanFn);
 
@@ -39,6 +36,6 @@ export const useUnmount = (
                 }
             });
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, dependencies);
 };

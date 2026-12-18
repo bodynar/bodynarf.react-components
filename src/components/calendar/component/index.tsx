@@ -29,7 +29,8 @@ const Calendar: FC<CalendarProps> = ({
     firstDayOfWeek = 1,
     allowSameDaySelect = false,
     onChange,
-    name, onBlur,
+    name,
+    onBlur,
     style,
     size = ElementSize.Normal,
     minDate,
@@ -47,7 +48,9 @@ const Calendar: FC<CalendarProps> = ({
     monthPickerLabel = "Select month",
     yearPickerLabel = "Select year",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const [displayDate, setDisplayDate] = useState<Date>(() => {
         const base = value ?? getToday();
@@ -55,10 +58,8 @@ const Calendar: FC<CalendarProps> = ({
     });
 
     const [view, setView] = useState<CalendarView>(() => {
-        if (initialView === "year")
-            return "year-picker";
-        if (initialView === "month")
-            return "month-picker";
+        if (initialView === "year") return "year-picker";
+        if (initialView === "month") return "month-picker";
 
         return "days";
     });
@@ -118,11 +119,11 @@ const Calendar: FC<CalendarProps> = ({
         }
 
         if (view === "month-picker") {
-            return (displayDate.getFullYear() - 1) < min.getFullYear();
+            return displayDate.getFullYear() - 1 < min.getFullYear();
         }
 
         // year-picker: prev range ends at yearRangeStart - 1
-        return (yearRangeStart - 1) < min.getFullYear();
+        return yearRangeStart - 1 < min.getFullYear();
     }, [view, displayDate, yearRangeStart, minDate]);
 
     const isNextDisabled = useMemo(() => {
@@ -139,11 +140,11 @@ const Calendar: FC<CalendarProps> = ({
         }
 
         if (view === "month-picker") {
-            return (displayDate.getFullYear() + 1) > max.getFullYear();
+            return displayDate.getFullYear() + 1 > max.getFullYear();
         }
 
         // year-picker: next range starts at yearRangeStart + YEARS_PER_PAGE
-        return (yearRangeStart + YEARS_PER_PAGE) > max.getFullYear();
+        return yearRangeStart + YEARS_PER_PAGE > max.getFullYear();
     }, [view, displayDate, yearRangeStart, maxDate]);
 
     const todayInRange = useMemo(() => {
@@ -155,21 +156,21 @@ const Calendar: FC<CalendarProps> = ({
 
     const handlePrev = useCallback(() => {
         if (view === "days") {
-            setDisplayDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1));
+            setDisplayDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
         } else if (view === "month-picker") {
-            setDisplayDate(d => new Date(d.getFullYear() - 1, d.getMonth(), 1));
+            setDisplayDate((d) => new Date(d.getFullYear() - 1, d.getMonth(), 1));
         } else {
-            setYearRangeStart(y => y - YEARS_PER_PAGE);
+            setYearRangeStart((y) => y - YEARS_PER_PAGE);
         }
     }, [view]);
 
     const handleNext = useCallback(() => {
         if (view === "days") {
-            setDisplayDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1));
+            setDisplayDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
         } else if (view === "month-picker") {
-            setDisplayDate(d => new Date(d.getFullYear() + 1, d.getMonth(), 1));
+            setDisplayDate((d) => new Date(d.getFullYear() + 1, d.getMonth(), 1));
         } else {
-            setYearRangeStart(y => y + YEARS_PER_PAGE);
+            setYearRangeStart((y) => y + YEARS_PER_PAGE);
         }
     }, [view]);
 
@@ -189,13 +190,13 @@ const Calendar: FC<CalendarProps> = ({
     }, [displayDate]);
 
     const handleMonthSelect = useCallback((month: number) => {
-        setDisplayDate(d => new Date(d.getFullYear(), month, 1));
+        setDisplayDate((d) => new Date(d.getFullYear(), month, 1));
         setView("days");
         setPendingFocus("caption");
     }, []);
 
     const handleYearSelect = useCallback((year: number) => {
-        setDisplayDate(d => new Date(year, d.getMonth(), 1));
+        setDisplayDate((d) => new Date(year, d.getMonth(), 1));
         setView("month-picker");
         setPendingFocus("picker");
     }, []);
@@ -206,13 +207,16 @@ const Calendar: FC<CalendarProps> = ({
         setPendingFocus("caption");
     }, [view]);
 
-    const handleDayClick = useCallback((date: Date) => {
-        if (!allowSameDaySelect && isNotNullish(value) && isSameDay(date, value)) {
-            return;
-        }
+    const handleDayClick = useCallback(
+        (date: Date) => {
+            if (!allowSameDaySelect && isNotNullish(value) && isSameDay(date, value)) {
+                return;
+            }
 
-        onChange?.(date);
-    }, [allowSameDaySelect, onChange, value]);
+            onChange?.(date);
+        },
+        [allowSameDaySelect, onChange, value]
+    );
 
     const handleTodayClick = useCallback(() => {
         onChange?.(today);
@@ -254,7 +258,7 @@ const Calendar: FC<CalendarProps> = ({
         if ((min !== null && value < min) || (max !== null && value > max)) {
             console.error(
                 `[Calendar] Pre-selected value ${value.toISOString()} is outside the allowed range ` +
-                `[${min?.toISOString() ?? "\u2212\u221e"}, ${max?.toISOString() ?? "+\u221e"}]. It will be cleared.`
+                    `[${min?.toISOString() ?? "\u2212\u221e"}, ${max?.toISOString() ?? "+\u221e"}]. It will be cleared.`
             );
 
             onChange?.(undefined);
@@ -272,7 +276,7 @@ const Calendar: FC<CalendarProps> = ({
         className,
         getSizeClassName(size, ElementSize.Normal),
         getElementColorClassName(style),
-        disabled ? "bbr-calendar--disabled" : "",
+        disabled ? "bbr-calendar--disabled" : ""
     ]);
 
     const dataAttributes = isNullish(data) ? undefined : mapDataAttributes(data);
@@ -285,15 +289,7 @@ const Calendar: FC<CalendarProps> = ({
             onBlur={onBlur}
             className={calendarClassName}
         >
-            {isNotNullish(name)
-                ? (
-                    <input
-                        name={name}
-                        type="hidden"
-                        value={isNullish(value) ? "" : toISODateString(value)}
-                    />
-                )
-                : null}
+            {isNotNullish(name) ? <input name={name} type="hidden" value={isNullish(value) ? "" : toISODateString(value)} /> : null}
 
             <CalendarHeader
                 view={view}

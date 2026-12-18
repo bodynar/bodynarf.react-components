@@ -90,7 +90,7 @@ const findTabLayer = (event: KeyboardEvent): OverlayLayer | undefined => {
     const layerAroundFocus = findLayerAround(document.activeElement instanceof Element ? document.activeElement : null);
 
     if (isNullish(layerAroundFocus)) {
-        return layers.findLast(layer => layer.trapFocus);
+        return layers.findLast((layer) => layer.trapFocus);
     }
 
     if (layerAroundFocus.trapFocus) {
@@ -99,9 +99,7 @@ const findTabLayer = (event: KeyboardEvent): OverlayLayer | undefined => {
 
     const root = layerAroundFocus.rootRef.current;
 
-    return !isNullish(root) && isTabLeaving(root, event)
-        ? findTrappingLayerBelow(layerAroundFocus)
-        : undefined;
+    return !isNullish(root) && isTabLeaving(root, event) ? findTrappingLayerBelow(layerAroundFocus) : undefined;
 };
 
 const moveFocusByTab = (layer: OverlayLayer, event: KeyboardEvent): void => {
@@ -152,7 +150,7 @@ const onDocumentKeyDown = (event: KeyboardEvent): void => {
     }
 
     // The key goes to the topmost layer that takes it: a tooltip over a dialog closes by Escape and passes the rest
-    const layer = layers.findLast(item => isNullish(item.handlesKey) || item.handlesKey(event));
+    const layer = layers.findLast((item) => isNullish(item.handlesKey) || item.handlesKey(event));
     const handleKeyDown = layer?.getKeyDown();
 
     if (event.key === "Tab") {
@@ -184,11 +182,7 @@ export type TabKeyEvent = {
  * with Shift. Inside a layer that traps the focus the move stays within it
  * @param exclude - Element to skip with everything inside it: the closing layer itself
  */
-export const moveFocusByTabFrom = (
-    trigger: HTMLElement | null | undefined,
-    event: TabKeyEvent,
-    exclude?: HTMLElement | null,
-): void => {
+export const moveFocusByTabFrom = (trigger: HTMLElement | null | undefined, event: TabKeyEvent, exclude?: HTMLElement | null): void => {
     event.preventDefault();
 
     if (isNullish(trigger) || !trigger.isConnected) {
@@ -256,9 +250,7 @@ export const registerLayer = (layer: OverlayLayer): (() => void) => {
 
     // The layer stands above the ones drawn lower and the ones opened before it at the same level:
     // the keys go to the layer the user sees on top
-    const index = isNullish(zIndex)
-        ? layers.length
-        : layers.findIndex(item => (item.zIndex ?? Number.MAX_SAFE_INTEGER) > zIndex);
+    const index = isNullish(zIndex) ? layers.length : layers.findIndex((item) => (item.zIndex ?? Number.MAX_SAFE_INTEGER) > zIndex);
 
     layers.splice(index === -1 ? layers.length : index, 0, layer);
 
@@ -282,11 +274,13 @@ export const getNextLayerZIndex = (): number => baseZIndex + ++layerSequence;
 
 let scrollLocks = 0;
 
-let savedScrollStyles: {
-    rootOverflow: string;
-    bodyOverflow: string;
-    scrollbarGutter: string;
-} | undefined;
+let savedScrollStyles:
+    | {
+          rootOverflow: string;
+          bodyOverflow: string;
+          scrollbarGutter: string;
+      }
+    | undefined;
 
 /**
  * Locks the page scroll. Several overlays can lock it at once: the scroll is restored
@@ -306,7 +300,7 @@ export const lockPageScroll = (): void => {
     savedScrollStyles = {
         rootOverflow: documentElement.style.overflow,
         bodyOverflow: body.style.overflow,
-        scrollbarGutter: documentElement.style.scrollbarGutter,
+        scrollbarGutter: documentElement.style.scrollbarGutter
     };
 
     documentElement.style.overflow = "hidden";

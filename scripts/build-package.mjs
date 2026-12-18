@@ -56,10 +56,10 @@ const folders = listFiles(dist)
 const exportsField = {
     ".": {
         types: "./index.d.ts",
-        default: "./index.js",
+        default: "./index.js"
     },
     "./": "./index.js",
-    "./package.json": "./package.json",
+    "./package.json": "./package.json"
 };
 
 for (const folder of folders) {

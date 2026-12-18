@@ -9,7 +9,7 @@ export enum AvatarShape {
     Square = "square",
 
     /** Square with small rounded corners (4px) */
-    RoundedSquare = "rounded-square",
+    RoundedSquare = "rounded-square"
 }
 
 /** Avatar status variant */
@@ -21,18 +21,16 @@ export enum AvatarStatus {
     Offline = "offline",
 
     /** User is away */
-    Away = "away",
+    Away = "away"
 }
 
 /**
  * Avatar component props.
  * An avatar with `onClick` is rendered as a `<button>`, without it — as a `<div>`
  */
-export type AvatarProps =
-    & BaseElementProps
-    & ClickableElement
-    & SizableElement
-    & {
+export type AvatarProps = BaseElementProps &
+    ClickableElement &
+    SizableElement & {
         /**
          * Image source URL. After a failed load the fallback is shown until `src` changes:
          * a new address is loaded again

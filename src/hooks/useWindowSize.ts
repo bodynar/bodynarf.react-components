@@ -45,5 +45,4 @@ const subscribe = (onStoreChange: () => void): (() => void) => {
  * @example
  * const { width } = useWindowSize();
  */
-export const useWindowSize = (): WindowSize =>
-    useSyncExternalStore(subscribe, getSize, () => serverSize);
+export const useWindowSize = (): WindowSize => useSyncExternalStore(subscribe, getSize, () => serverSize);

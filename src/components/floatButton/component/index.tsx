@@ -26,7 +26,9 @@ const FloatButton: FC<FloatButtonProps> = ({
     ariaLabel,
     onClick,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName([
         "bbr-float-button",
@@ -35,7 +37,7 @@ const FloatButton: FC<FloatButtonProps> = ({
         getSizeClassName(size),
         `bbr-float-button--${position}`,
         caption ? "has-caption" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -50,16 +52,8 @@ const FloatButton: FC<FloatButtonProps> = ({
             className={elClassName}
             title={tooltip ?? title}
         >
-            <Icon
-                size={size}
-                name={icon}
-            />
-            {caption
-                ? <span className="bbr-float-button__caption">
-{caption}
-                  </span>
-                : null
-            }
+            <Icon size={size} name={icon} />
+            {caption ? <span className="bbr-float-button__caption">{caption}</span> : null}
         </button>
     );
 };

@@ -7,6 +7,8 @@ import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 /** Text input with a dropdown suggestions list */
-const AutoComplete = createFieldRouter<AutoCompleteProps, HTMLInputElement>(AutoCompleteField, "AutoComplete", { wrapperClassName: "bbr-field field" });
+const AutoComplete = createFieldRouter<AutoCompleteProps, HTMLInputElement>(AutoCompleteField, "AutoComplete", {
+    wrapperClassName: "bbr-field field"
+});
 
 export default AutoComplete;

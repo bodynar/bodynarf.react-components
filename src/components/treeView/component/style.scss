@@ -48,20 +48,6 @@
         padding: 0;
     }
 
-    &__item {
-        user-select: none;
-
-        // The ring is drawn on the row inside: the item also holds the list of its children
-        &:focus {
-            outline: none;
-        }
-
-        &:focus-visible > .bbr-tree-view__node {
-            outline: 2px solid var(--bbr-tree-focus-ring);
-            outline-offset: -2px;
-        }
-    }
-
     &__node {
         display: flex;
         align-items: center;
@@ -90,6 +76,20 @@
         &--disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+    }
+
+    &__item {
+        user-select: none;
+
+        // The ring is drawn on the row inside: the item also holds the list of its children
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible > .bbr-tree-view__node {
+            outline: 2px solid var(--bbr-tree-focus-ring);
+            outline-offset: -2px;
         }
     }
 

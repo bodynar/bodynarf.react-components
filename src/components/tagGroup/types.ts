@@ -2,11 +2,9 @@ import { BaseElementProps, DisableableElement, ElementColor, ElementSize, Stylab
 import { TagProps } from "@bbr/components/tag";
 
 /** TagGroup component props */
-export type TagGroupProps =
-    & BaseElementProps
-    & DisableableElement
-    & StylableElement
-    & {
+export type TagGroupProps = BaseElementProps &
+    DisableableElement &
+    StylableElement & {
         /** Controlled list of tag values */
         value: string[];
 
@@ -59,11 +57,7 @@ export type TagGroupProps =
          * Its `className` is overwritten by the group; `content`, `size`, `style` and `onRemove`
          * come from the group itself
          */
-        tagConfig?: Omit<
-            TagProps,
-            | "content" | "onRemove"
-            | "size" | "style"
-        >;
+        tagConfig?: Omit<TagProps, "content" | "onRemove" | "size" | "style">;
 
         /**
          * Called with the new list of tags after the user adds one (a confirm key or a blur of the input)
