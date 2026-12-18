@@ -1,4 +1,4 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 

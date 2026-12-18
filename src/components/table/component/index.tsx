@@ -5,7 +5,7 @@ import { getClassName, isNotNullish } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 import CheckBox from "@bbr/components/primitives/checkbox";
 
-import { TableProps } from "../types";
+import type { TableProps } from "../types";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 

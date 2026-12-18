@@ -1,6 +1,6 @@
-import { RefCallback, useCallback, useEffect, useRef, useState } from "react";
+import { type RefCallback, useCallback, useEffect, useRef, useState } from "react";
 
-import { ActionFn, isNullish } from "@bodynarf/utils";
+import { type ActionFn, isNullish } from "@bodynarf/utils";
 
 /**
  * Tracks the focus state of a DOM element.

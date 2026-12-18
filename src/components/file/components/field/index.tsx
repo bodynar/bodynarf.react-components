@@ -1,6 +1,6 @@
-import { ChangeEvent, forwardRef, useCallback, useState } from "react";
+import { type ChangeEvent, forwardRef, useCallback, useState } from "react";
 
-import { emptyFn, getClassName, isNotNullish, Optional } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish, type Optional } from "@bodynarf/utils";
 
 import { ElementSize, ElementPosition } from "@bbr/types";
 import {
@@ -17,7 +17,7 @@ import { useElementRef, useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
-import { FileUploadProps } from "../../types";
+import type { FileUploadProps } from "../../types";
 
 /** Props of the file upload field: everything of {@link FileUploadProps} but the label, which the wrapper renders */
 export type FileUploadFieldProps = Omit<FileUploadProps, "label"> & {

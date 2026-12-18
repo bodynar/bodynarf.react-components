@@ -1,4 +1,4 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TimelineProps } from "../types";
+import type { TimelineProps } from "../types";
 import TimelineItemComponent from "../components/item";
 
 /** Timeline component for displaying chronological events */

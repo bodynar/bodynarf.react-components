@@ -1,4 +1,13 @@
-import { FC, HTMLAttributes, KeyboardEvent, ReactElement, cloneElement, isValidElement, useContext, useState } from "react";
+import {
+    type FC,
+    type HTMLAttributes,
+    type KeyboardEvent,
+    type ReactElement,
+    cloneElement,
+    isValidElement,
+    useContext,
+    useState
+} from "react";
 import { createPortal } from "react-dom";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
@@ -6,8 +15,8 @@ import { getClassName, isNullish } from "@bodynarf/utils";
 import { getClickableElementProps, mapDataAttributes } from "@bbr/utils";
 import { getTabbableElements, useIsomorphicLayoutEffect } from "@bbr/hooks";
 
-import { PopoverContentProps, PopoverTriggerProps, PopoverTriggerRender } from "../types";
-import { PopoverContext, PopoverTriggerAttributes } from "../component/context";
+import type { PopoverContentProps, PopoverTriggerProps, PopoverTriggerRender } from "../types";
+import { PopoverContext, type PopoverTriggerAttributes } from "../component/context";
 import { isFocusableElement } from "../component/focus";
 
 /** Popover.Trigger slot — the element that opens the popover */

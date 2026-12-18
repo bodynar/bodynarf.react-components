@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, DisableableElement } from "@bbr/types";
+import type { BaseElementProps, DisableableElement } from "@bbr/types";
 
 /** A single context menu item */
 export type ContextMenuItem = {

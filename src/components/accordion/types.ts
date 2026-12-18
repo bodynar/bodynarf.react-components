@@ -1,4 +1,4 @@
-import { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
 
 /** Accordion panel props type */
 export type AccordionProps = BaseElementProps &

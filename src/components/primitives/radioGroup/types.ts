@@ -1,6 +1,6 @@
-import { FocusEventHandler } from "react";
+import type { FocusEventHandler } from "react";
 
-import { BaseElementProps, DisableableElement, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
+import type { BaseElementProps, DisableableElement, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
 
 /** Single radio item */
 export interface RadioItem {

@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementSize } from "@bbr/types";
+import type { BaseElementProps, ElementSize } from "@bbr/types";
 
 /**
  * Size of the space along one axis.

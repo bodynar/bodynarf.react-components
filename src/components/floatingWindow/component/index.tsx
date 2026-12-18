@@ -1,4 +1,4 @@
-import { CSSProperties, Children, FC, isValidElement, ReactNode, useCallback, useMemo, useState } from "react";
+import { type CSSProperties, Children, type FC, isValidElement, type ReactNode, useCallback, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -9,8 +9,8 @@ import Card from "@bbr/components/card";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatingWindowContext, FloatingWindowSlot } from "./context";
-import { FloatingWindowProps } from "../types";
+import { FloatingWindowContext, type FloatingWindowSlot } from "./context";
+import type { FloatingWindowProps } from "../types";
 import FloatingWindowBody from "../components/body";
 import FloatingWindowClose from "../components/close";
 import FloatingWindowHeader from "../components/header";

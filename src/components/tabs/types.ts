@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementIcon, ElementPosition, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ElementIcon, ElementPosition, SizableElement } from "@bbr/types";
 
 /** Tabs component style */
 export enum TabsStyle {

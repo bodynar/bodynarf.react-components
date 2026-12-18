@@ -1,11 +1,11 @@
-import { FC, useContext } from "react";
+import { type FC, useContext } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { useIsomorphicLayoutEffect, useStableId } from "@bbr/hooks";
 import { getInertAttributes, mapDataAttributes } from "@bbr/utils";
 
-import { CardBodyProps } from "../../types";
+import type { CardBodyProps } from "../../types";
 import { CardCollapseApiContext, CardCollapseStateContext } from "../../component/context";
 
 /** Card body section. The root carries `bbr-card__body` as a styling hook for the application: the library sets no rule for it */

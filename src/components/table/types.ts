@@ -1,7 +1,7 @@
-import { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
-import { CheckBoxProps } from "@bbr/components/primitives/checkbox";
+import type { BaseElementProps } from "@bbr/types";
+import type { CheckBoxProps } from "@bbr/components/primitives/checkbox";
 
 /** Checkbox visual configuration for table selection column */
 export type TableCheckBoxConfig = Pick<

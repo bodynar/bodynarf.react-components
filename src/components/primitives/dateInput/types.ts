@@ -1,4 +1,4 @@
-import {
+import type {
     BaseInputElementProps,
     BaseNullableInputElementProps,
     BlurableElement,
@@ -6,7 +6,7 @@ import {
     KeyboardElement,
     TextFieldElement
 } from "@bbr/types";
-import { CalendarProps } from "../../calendar";
+import type { CalendarProps } from "../../calendar";
 
 /** DateInput component props */
 export type DateInputProps = Omit<BaseNullableInputElementProps<Date>, "placeholder"> &

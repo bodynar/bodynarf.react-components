@@ -1,4 +1,4 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { generateGuid, getClassName } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Popover, { PopoverPosition } from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AvatarGroupProps } from "../types";
+import type { AvatarGroupProps } from "../types";
 
 /** Group of overlapping avatars with a `+N` overflow indicator */
 const AvatarGroup: FC<AvatarGroupProps> = ({

@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, type KeyboardEvent, forwardRef, useCallback } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
-import { SearchProps } from "../types";
+import type { SearchProps } from "../types";
 
 /** Search component. `ref` points at the `<input>` element */
 const Search = forwardRef<HTMLInputElement, SearchProps>(

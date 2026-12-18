@@ -1,4 +1,4 @@
-import { FC, MouseEventHandler, ReactNode, useCallback } from "react";
+import { type FC, type MouseEventHandler, type ReactNode, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { useMergeRefs } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 import Checkbox from "@bbr/components/primitives/checkbox";
 
-import { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../../types";
+import type { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../../types";
 
 /** Multiselect item props */
 type MultiselectItemProps = Pick<MultiselectProps, "checkboxConfig"> & {

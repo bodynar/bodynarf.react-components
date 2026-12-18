@@ -1,14 +1,14 @@
 import {
-    BaseElementProps,
+    type BaseElementProps,
     ButtonStyle,
-    ClickableElement,
-    DisableableElement,
-    ElementIcon,
-    ElementWithIcon,
-    OutlinedElement,
-    RequireContent,
-    RoundedElement,
-    SizableElement
+    type ClickableElement,
+    type DisableableElement,
+    type ElementIcon,
+    type ElementWithIcon,
+    type OutlinedElement,
+    type RequireContent,
+    type RoundedElement,
+    type SizableElement
 } from "@bbr/types";
 
 // The enum lives in @bbr/types since v1.16; re-exported to keep the old import path working

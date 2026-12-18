@@ -1,8 +1,8 @@
-import { FC, KeyboardEvent, useMemo } from "react";
+import { type FC, type KeyboardEvent, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
-import { ElementRef, getTabStopIndex, useKeyboardNavigation } from "@bbr/hooks";
+import { type ElementRef, getTabStopIndex, useKeyboardNavigation } from "@bbr/hooks";
 
 /** Option of the month or the year picker of the calendar */
 export type CalendarPickerOption = {

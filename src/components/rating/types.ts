@@ -1,4 +1,4 @@
-import { BaseElementProps, SizableElement } from "@bbr/types";
+import type { BaseElementProps, SizableElement } from "@bbr/types";
 
 /** Rating component props */
 export type RatingProps = BaseElementProps &

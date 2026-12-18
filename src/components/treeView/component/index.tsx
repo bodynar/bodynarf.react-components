@@ -1,4 +1,4 @@
-import { FC, FocusEvent, KeyboardEvent, useCallback, useId, useMemo, useState } from "react";
+import { type FC, type FocusEvent, type KeyboardEvent, useCallback, useId, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TreeNode, TreeViewProps } from "../types";
+import type { TreeNode, TreeViewProps } from "../types";
 import TreeNodeItem from "../components";
 
 // ─── Flat-visible list ────────────────────────────────────────────────────────

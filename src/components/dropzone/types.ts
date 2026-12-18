@@ -1,6 +1,6 @@
-import { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { BaseElementProps, BaseInputElementProps, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, BaseInputElementProps, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
 
 import type DropzoneAccept from "./components/accept";
 import type DropzoneIdle from "./components/idle";

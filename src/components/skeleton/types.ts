@@ -1,4 +1,4 @@
-import { BaseElementProps, SizableElement } from "@bbr/types";
+import type { BaseElementProps, SizableElement } from "@bbr/types";
 
 /** Shared skeleton base props */
 type SkeletonBaseProps = BaseElementProps;

@@ -1,4 +1,4 @@
-import { ElementIcon } from "../elementIcon";
+import type { ElementIcon } from "../elementIcon";
 
 /** Element with a configurable inner icon */
 export type ElementWithIcon = {

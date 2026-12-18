@@ -1,15 +1,15 @@
-import { CSSProperties, FC, useCallback } from "react";
+import { type CSSProperties, type FC, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { useOverlay } from "@bbr/hooks";
-import { ElementSize, FloatPosition } from "@bbr/types";
+import { ElementSize, type FloatPosition } from "@bbr/types";
 import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatingPanelProps } from "../types";
+import type { FloatingPanelProps } from "../types";
 
 /** A viewport side the panel is pinned to and its distance in px; without the distance the default one is used */
 interface PinnedSide {

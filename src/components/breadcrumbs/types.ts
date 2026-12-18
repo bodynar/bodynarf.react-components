@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementIcon, ElementPosition, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ElementIcon, ElementPosition, SizableElement } from "@bbr/types";
 
 /** Breadcrumb item */
 export interface BreadCrumb {

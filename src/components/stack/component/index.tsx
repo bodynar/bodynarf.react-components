@@ -1,4 +1,4 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 import { getSizeValue, mapDataAttributes } from "@bbr/utils";
@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { StackProps } from "../types";
+import type { StackProps } from "../types";
 
 /** Flexbox container that lays out its children out in a column with a gap between them */
 const Stack: FC<StackProps> = ({

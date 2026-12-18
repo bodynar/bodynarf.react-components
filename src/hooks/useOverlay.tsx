@@ -1,16 +1,16 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { ElementRef, useElementRef } from "./useElementRef";
+import { type ElementRef, useElementRef } from "./useElementRef";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 import { focusElement, getTabbableElements } from "./overlay/focus";
 import {
     getFocusTargetBelow,
     getNextLayerZIndex,
     lockPageScroll,
-    OverlayLayer,
+    type OverlayLayer,
     registerLayer,
     unlockPageScroll
 } from "./overlay/layerStack";

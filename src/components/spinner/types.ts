@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementColor, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, SizableElement } from "@bbr/types";
 
 /** Spinner component props */
 export type SpinnerProps = BaseElementProps &

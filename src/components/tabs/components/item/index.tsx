@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { getClassName, isNotNullish, Optional } from "@bodynarf/utils";
+import { getClassName, isNotNullish, type Optional } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 
-import { TabItem as Item } from "../../types";
+import type { TabItem as Item } from "../../types";
 
 /** Tabs panel single tab item component props type */
 export type TabItemProps = {

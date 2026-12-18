@@ -1,6 +1,6 @@
-import { FC, ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 /** Toast notification body props */
 type ToastNotificationProps = {

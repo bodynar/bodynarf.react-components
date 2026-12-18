@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { TimePickerProps } from "../types";
+import type { TimePickerProps } from "../types";
 import TimePickerField from "../components/field";
 
 import "../../../../styles/tokens.scss";

@@ -1,13 +1,13 @@
 import {
     Children,
     cloneElement,
-    CSSProperties,
-    FC,
-    HTMLAttributes,
+    type CSSProperties,
+    type FC,
+    type HTMLAttributes,
     isValidElement,
-    KeyboardEvent as ReactKeyboardEvent,
-    MouseEvent as ReactMouseEvent,
-    ReactNode,
+    type KeyboardEvent as ReactKeyboardEvent,
+    type MouseEvent as ReactMouseEvent,
+    type ReactNode,
     useCallback,
     useEffect,
     useMemo,
@@ -33,7 +33,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ContextMenuProps } from "../types";
+import type { ContextMenuProps } from "../types";
 
 /** Point of the viewport the menu is opened at */
 type AnchorPoint = { x: number; y: number };

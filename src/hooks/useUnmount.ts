@@ -1,6 +1,6 @@
-import { DependencyList, useEffect, useRef } from "react";
+import { type DependencyList, useEffect, useRef } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 const emptyDependencies: DependencyList = [];
 

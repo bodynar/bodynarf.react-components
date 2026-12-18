@@ -1,4 +1,4 @@
-import { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
+import type { BaseNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Time value representation */
 export interface TimeValue {

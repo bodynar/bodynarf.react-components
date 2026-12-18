@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
 import Button from "@bbr/components/button";
 import SplitButton from "@bbr/components/splitButton";
 
-import { ComplexTableProps } from "@bbr/components/complexTable/types";
+import type { ComplexTableProps } from "@bbr/components/complexTable/types";
 
 import "../../../../styles/tokens.scss";
 import "./style.scss";

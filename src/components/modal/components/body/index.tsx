@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ModalWrapperBodyProps } from "../../types";
+import type { ModalWrapperBodyProps } from "../../types";
 import { useModalWrapperContext } from "../../component/context";
 
 /** Classes of the body section. The modal gives them to the body it creates around free content */

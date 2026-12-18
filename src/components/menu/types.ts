@@ -1,4 +1,4 @@
-import { BaseElementProps, ClickableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement } from "@bbr/types";
 
 /** A single navigation item within the menu */
 export type MenuItemConfig = {

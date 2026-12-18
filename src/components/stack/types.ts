@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, LayoutElement } from "@bbr/types";
+import type { BaseElementProps, LayoutElement } from "@bbr/types";
 
 /** Stack component props */
 export type StackProps = BaseElementProps & {

@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
+import type { BaseNotNullableInputElementProps, BlurableElement, ElementWithAddons, KeyboardElement, TextFieldElement } from "@bbr/types";
 
 /** Text input component props type */
 export type TextProps = BaseNotNullableInputElementProps<string> &

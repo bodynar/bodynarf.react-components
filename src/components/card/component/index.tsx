@@ -1,11 +1,11 @@
-import { FC, useCallback, useMemo, useState } from "react";
+import { type FC, useCallback, useMemo, useState } from "react";
 
 import { emptyFn, getClassName, isNullish } from "@bodynarf/utils";
 
 import { useStableId } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { CardProps } from "../types";
+import type { CardProps } from "../types";
 import { CardCollapseApiContext, CardCollapseStateContext } from "./context";
 
 import "../../../styles/tokens.scss";

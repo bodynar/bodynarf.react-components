@@ -1,6 +1,6 @@
-import { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { BaseElementProps, LayoutElement } from "@bbr/types";
+import type { BaseElementProps, LayoutElement } from "@bbr/types";
 
 /** Flexbox component props */
 export type FlexboxProps = BaseElementProps & {

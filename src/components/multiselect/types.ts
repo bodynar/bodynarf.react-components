@@ -1,6 +1,6 @@
-import { ChipProps } from "../chip";
-import { DropdownProps, SelectableItem } from "../dropdown";
-import { CheckBoxProps } from "../primitives";
+import type { ChipProps } from "../chip";
+import type { DropdownProps, SelectableItem } from "../dropdown";
+import type { CheckBoxProps } from "../primitives";
 
 /** Single multiselect item that user can select */
 export type MultiselectItem = SelectableItem & {

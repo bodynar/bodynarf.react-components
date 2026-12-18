@@ -1,4 +1,4 @@
-import { KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -20,7 +20,7 @@ import {
 } from "@bbr/hooks";
 import InternalHint from "@bbr/internalComponent/hint";
 
-import { DropdownProps, SelectableItem } from "../../types";
+import type { DropdownProps, SelectableItem } from "../../types";
 import DropdownItem from "../../components/item";
 import DropdownLabel from "../../components/label";
 

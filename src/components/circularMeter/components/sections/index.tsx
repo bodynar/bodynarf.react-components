@@ -1,10 +1,10 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { getElementColorClassName } from "@bbr/utils";
 import { CENTER, CIRCUMFERENCE, RADIUS, getMeterRatio, getRingSectionArcs } from "../../arc";
-import { CircularMeterProps } from "../../types";
+import type { CircularMeterProps } from "../../types";
 
 /** CircularMeterSections sub-component props */
 type CircularMeterSectionsProps = Required<

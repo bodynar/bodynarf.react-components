@@ -1,4 +1,4 @@
-import { CSSProperties, FC, KeyboardEvent, PointerEvent, useCallback, useMemo, useRef } from "react";
+import { type CSSProperties, type FC, type KeyboardEvent, type PointerEvent, useCallback, useMemo, useRef } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -22,7 +22,7 @@ import "./style.scss";
 
 import CircularMeterSections from "../components/sections";
 
-import { CircularMeterProps } from "../types";
+import type { CircularMeterProps } from "../types";
 
 /** CircularMeter — SVG progress ring with an optional interactive mode. */
 const CircularMeter: FC<CircularMeterProps> = ({

@@ -1,4 +1,4 @@
-import { ValidationStatus } from "./status";
+import type { ValidationStatus } from "./status";
 
 /** Component value validation state */
 export type ValidationState = {

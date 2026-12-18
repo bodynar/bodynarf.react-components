@@ -1,6 +1,6 @@
-import { Optional } from "@bodynarf/utils";
+import type { Optional } from "@bodynarf/utils";
 
-import {
+import type {
     BaseElementProps,
     BaseInputElementProps,
     BlurableElement,

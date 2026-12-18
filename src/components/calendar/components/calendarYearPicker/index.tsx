@@ -1,8 +1,9 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
-import { ElementRef } from "@bbr/hooks";
+import type { ElementRef } from "@bbr/hooks";
 
-import CalendarPickerGrid, { CalendarPickerOption } from "../pickerGrid";
+import CalendarPickerGrid from "../pickerGrid";
+import type { CalendarPickerOption } from "../pickerGrid";
 
 const YEARS_PER_PAGE = 12;
 

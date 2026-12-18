@@ -1,4 +1,4 @@
-import { ElementSize } from "../enums/elementSize";
+import type { ElementSize } from "../enums/elementSize";
 
 /** Element with a size modifier */
 export type SizableElement = {

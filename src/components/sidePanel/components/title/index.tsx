@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SidePanelTitleProps } from "../../types";
+import type { SidePanelTitleProps } from "../../types";
 import { useSidePanelContext } from "../../component/context";
 
 /** SidePanel header with optional close button */

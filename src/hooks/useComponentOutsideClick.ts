@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { ActionFn, isNull } from "@bodynarf/utils";
+import { type ActionFn, isNull } from "@bodynarf/utils";
 
 const outsideClickEvents: Array<keyof DocumentEventMap> = ["pointerdown", "click"];
 

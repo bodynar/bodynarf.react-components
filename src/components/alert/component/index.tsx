@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AlertProps } from "../types";
+import type { AlertProps } from "../types";
 
 /** Persistent inline notification block based on Bulma `.message` */
 const Alert: FC<AlertProps> = ({

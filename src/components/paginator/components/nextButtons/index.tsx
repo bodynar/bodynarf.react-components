@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { ActionFn, getClassName, isNullish } from "@bodynarf/utils";
+import { type ActionFn, getClassName, isNullish } from "@bodynarf/utils";
 
 import Button from "@bbr/components/button";
 
-import { PaginatorProps } from "../../types";
+import type { PaginatorProps } from "../../types";
 
 /** Props for {@link PaginatorNextButtons} */
 export type PaginatorNextButtonsProps = Pick<PaginatorProps, "nextButtonsConfig" | "size" | "rounded"> & {

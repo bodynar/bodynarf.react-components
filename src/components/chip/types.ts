@@ -1,4 +1,4 @@
-import { BaseElementProps, ClickableElement, ElementSize, RoundedElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement, ElementSize, RoundedElement, StylableElement } from "@bbr/types";
 
 /**
  * Chip item prop types.

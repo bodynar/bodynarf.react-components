@@ -1,6 +1,6 @@
 import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { DateInputProps } from "../types";
+import type { DateInputProps } from "../types";
 import DateInputField from "../components/field";
 
 import "../../../../styles/tokens.scss";

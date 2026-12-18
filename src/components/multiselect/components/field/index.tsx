@@ -1,11 +1,11 @@
-import { FC, KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FC, type KeyboardEvent, type MouseEvent, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getFieldAriaAttributes, getFieldHintId, getStyleClassName, mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
 import {
-    ElementRef,
+    type ElementRef,
     getTabStopIndex,
     useComponentOutsideClick,
     useElementRef,
@@ -16,7 +16,7 @@ import {
 import Search from "@bbr/components/search";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
-import { MultiselectItem as MultiselectItemModel, MultiselectProps, MultiselectResultAsChipDisplayConfig } from "../../types";
+import type { MultiselectItem as MultiselectItemModel, MultiselectProps, MultiselectResultAsChipDisplayConfig } from "../../types";
 import MultiselectItem from "../item";
 import MultiselectLabel from "../label/component";
 import ChipsLabel from "../label/components/chips";

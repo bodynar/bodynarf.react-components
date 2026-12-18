@@ -1,6 +1,6 @@
 import { isNullish, isNotNullish } from "@bodynarf/utils";
 
-import { MaskPattern, MaskTokens, MaskTransform } from "@bbr/types";
+import type { MaskPattern, MaskTokens, MaskTransform } from "@bbr/types";
 
 type MaskElement = { kind: "literal"; optional: boolean; value: string } | { kind: "slot"; optional: boolean; pattern: RegExp };
 

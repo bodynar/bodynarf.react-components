@@ -1,8 +1,15 @@
-import { ComponentType, ForwardRefExoticComponent, ForwardedRef, PropsWithoutRef, RefAttributes, forwardRef } from "react";
+import {
+    type ComponentType,
+    type ForwardRefExoticComponent,
+    type ForwardedRef,
+    type PropsWithoutRef,
+    type RefAttributes,
+    forwardRef
+} from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { ElementSize, LabelConfiguration, LabeledElement } from "@bbr/types";
+import { ElementSize, type LabelConfiguration, type LabeledElement } from "@bbr/types";
 import { useStableId } from "@bbr/hooks";
 import { createLabelRouter } from "@bbr/utils";
 

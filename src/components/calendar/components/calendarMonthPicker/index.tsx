@@ -1,10 +1,11 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { getMonthNames } from "@bodynarf/utils";
 
-import { ElementRef } from "@bbr/hooks";
+import type { ElementRef } from "@bbr/hooks";
 
-import CalendarPickerGrid, { CalendarPickerOption } from "../pickerGrid";
+import CalendarPickerGrid from "../pickerGrid";
+import type { CalendarPickerOption } from "../pickerGrid";
 
 /** Number of columns of the month grid */
 const columns = 3;

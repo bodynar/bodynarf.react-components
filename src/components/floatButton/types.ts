@@ -1,4 +1,4 @@
-import { BaseElementProps, ButtonStylableElement, ClickableElement, FloatPosition, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ButtonStylableElement, ClickableElement, FloatPosition, SizableElement } from "@bbr/types";
 
 /** Floating action button props. */
 export type FloatButtonProps = BaseElementProps &

@@ -1,4 +1,4 @@
-import { Children, FC, isValidElement, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Children, type FC, isValidElement, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -16,7 +16,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AccordionHeaderProps, AccordionProps } from "../types";
+import type { AccordionHeaderProps, AccordionProps } from "../types";
 import AccordionHeader from "../components/header";
 
 /** Accordion panel */

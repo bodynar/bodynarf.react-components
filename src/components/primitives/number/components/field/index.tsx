@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isStringEmpty } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClass
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { NumberProps } from "../../types";
+import type { NumberProps } from "../../types";
 
 /** Props of the number field: everything of {@link NumberProps} but the label, which the router renders */
 export type NumberFieldProps = Omit<NumberProps, "label"> & {

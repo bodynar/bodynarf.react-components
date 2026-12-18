@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ToolbarDividerProps } from "../../types";
+import type { ToolbarDividerProps } from "../../types";
 
 /**
  * Toolbar divider sub-component.

@@ -1,4 +1,4 @@
-import {
+import type {
     BaseElementProps,
     ClickableElement,
     DisableableElement,
@@ -7,7 +7,7 @@ import {
     RoundedElement,
     SizableElement
 } from "@bbr/types";
-import { ButtonStyle } from "@bbr/components/button";
+import type { ButtonStyle } from "@bbr/components/button";
 
 /** A single button in a {@link ButtonGroupProps}. */
 export type ButtonGroupItem = ElementWithIcon &

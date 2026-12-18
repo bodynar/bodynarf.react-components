@@ -1,9 +1,9 @@
-import { FC, useState } from "react";
+import { type FC, useState } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { useDebounce, useUpdateEffect } from "@bbr/hooks";
-import { ComplexTableProps } from "../../types";
+import type { ComplexTableProps } from "../../types";
 import Search from "@bbr/components/search";
 
 /** Props for the {@link ComplexTableToolbar} component */

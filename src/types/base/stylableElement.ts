@@ -1,4 +1,4 @@
-import { ElementColor } from "../enums/elementColor";
+import type { ElementColor } from "../enums/elementColor";
 
 /** Element with a color modifier */
 export type StylableElement = {

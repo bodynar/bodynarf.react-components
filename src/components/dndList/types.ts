@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import type { BaseElementProps } from "@bbr/types";
 
 /** Shape of an item that can be reordered by {@link DndList}. Must have a stable unique `id`. */
 export type DndListItem = {

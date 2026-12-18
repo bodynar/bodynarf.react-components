@@ -1,4 +1,4 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DataListProps } from "../types";
+import type { DataListProps } from "../types";
 
 /** List of «label — value» pairs */
 const DataList: FC<DataListProps> = ({

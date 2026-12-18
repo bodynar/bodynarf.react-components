@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { DataListItemProps } from "../../types";
+import type { DataListItemProps } from "../../types";
 
 /** One «label — value» pair of the DataList */
 const DataListItem: FC<DataListItemProps> = ({ children, className, title, data }) => {

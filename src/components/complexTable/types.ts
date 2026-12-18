@@ -1,16 +1,16 @@
-import { FC, Ref } from "react";
+import type { FC, Ref } from "react";
 
-import { IconProps } from "@bbr/components/icon";
-import { PaginatorProps } from "@bbr/components/paginator";
-import { SearchProps } from "@bbr/components/search";
-import { SortColumn, TableProps, TableSelectionCellProps } from "@bbr/components/table";
-import { SplitButtonProps } from "@bbr/components/splitButton";
-import { ButtonProps } from "@bbr/components/button";
-import { BaseElementProps } from "@bbr/types";
+import type { IconProps } from "@bbr/components/icon";
+import type { PaginatorProps } from "@bbr/components/paginator";
+import type { SearchProps } from "@bbr/components/search";
+import type { SortColumn, TableProps, TableSelectionCellProps } from "@bbr/components/table";
+import type { SplitButtonProps } from "@bbr/components/splitButton";
+import type { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps } from "@bbr/types";
 
 // Used in jsdoc
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { useComplexTable } from "@bbr/hooks";
+import type { useComplexTable } from "@bbr/hooks";
 
 /** Table item type */
 export type ComplexTableItem = {

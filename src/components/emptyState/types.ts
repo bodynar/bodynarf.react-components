@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /** EmptyState component props */
 export type EmptyStateProps = BaseElementProps &

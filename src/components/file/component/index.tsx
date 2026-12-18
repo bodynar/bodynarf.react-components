@@ -3,7 +3,7 @@ import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FileUploadProps } from "../types";
+import type { FileUploadProps } from "../types";
 import FileUploadField from "../components/field";
 
 /** File upload component */

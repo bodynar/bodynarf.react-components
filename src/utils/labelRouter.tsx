@@ -1,16 +1,16 @@
 import {
-    ComponentType,
-    ForwardRefExoticComponent,
-    ForwardRefRenderFunction,
-    ForwardedRef,
-    PropsWithoutRef,
-    RefAttributes,
+    type ComponentType,
+    type ForwardRefExoticComponent,
+    type ForwardRefRenderFunction,
+    type ForwardedRef,
+    type PropsWithoutRef,
+    type RefAttributes,
     forwardRef
 } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { LabeledElement } from "@bbr/types";
+import type { LabeledElement } from "@bbr/types";
 
 /** Props of the component the router renders: the rest of the field props, the `ref` and, when set, the label */
 type InnerProps<TProps, TElement extends HTMLElement> = PropsWithoutRef<Omit<TProps, "label">> &

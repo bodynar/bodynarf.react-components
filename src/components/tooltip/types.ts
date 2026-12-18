@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, SidePosition } from "@bbr/types";
+import type { BaseElementProps, SidePosition } from "@bbr/types";
 
 /** Tooltip placement relative to the trigger element */
 export enum TooltipPosition {

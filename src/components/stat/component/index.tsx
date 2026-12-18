@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Skeleton from "@bbr/components/skeleton";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { StatProps, StatTrendDirection } from "../types";
+import { type StatProps, StatTrendDirection } from "../types";
 
 const TREND_ICON: Record<StatTrendDirection, string> = {
     [StatTrendDirection.Up]: "arrow-up-short",

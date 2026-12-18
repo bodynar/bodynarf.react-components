@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, ElementSize } from "@bbr/types";
+import type { BaseElementProps, ElementColor, ElementSize } from "@bbr/types";
 
 /** A single node in the tree */
 export type TreeNode = {

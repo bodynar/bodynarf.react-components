@@ -1,8 +1,8 @@
-import { FC, HTMLAttributes, ReactNode, Ref } from "react";
+import type { FC, HTMLAttributes, ReactNode, Ref } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { SidePosition } from "@bbr/types";
+import type { SidePosition } from "@bbr/types";
 
 import { TooltipAnimation } from "../../types";
 

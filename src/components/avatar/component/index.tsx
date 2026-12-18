@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { type FC, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AvatarProps, AvatarShape } from "../types";
+import { type AvatarProps, AvatarShape } from "../types";
 
 /** Avatar component */
 const Avatar: FC<AvatarProps> = ({

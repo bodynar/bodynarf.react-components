@@ -1,4 +1,4 @@
-import { ElementIcon } from "./elementIcon";
+import type { ElementIcon } from "./elementIcon";
 
 /** Hint configuration */
 export type HintConfiguration = {

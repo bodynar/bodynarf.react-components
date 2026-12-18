@@ -1,6 +1,6 @@
-import { FC, ReactNode, useCallback, useMemo, useState } from "react";
+import { type FC, type ReactNode, useCallback, useMemo, useState } from "react";
 
-import { NotificationItem, AddNotificationOptions } from "../types";
+import type { NotificationItem, AddNotificationOptions } from "../types";
 import { NotificationContext } from "./context";
 
 let notifCounter = 0;

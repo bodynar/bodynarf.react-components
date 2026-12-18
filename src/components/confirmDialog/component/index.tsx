@@ -1,4 +1,4 @@
-import { FC, HTMLAttributes, useCallback } from "react";
+import { type FC, type HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ConfirmDialogProps } from "../types";
+import type { ConfirmDialogProps } from "../types";
 
 /** Confirmation dialog — a focused modal asking the user to confirm or cancel an action */
 const ConfirmDialog: FC<ConfirmDialogProps> = ({

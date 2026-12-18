@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { AddNotificationOptions, NotificationItem } from "../types";
+import type { AddNotificationOptions, NotificationItem } from "../types";
 
 /** Context value for the notification system */
 export type NotificationContextValue = {

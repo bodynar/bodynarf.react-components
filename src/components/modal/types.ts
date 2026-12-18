@@ -1,9 +1,9 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, SizableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, SizableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /** Modal window component props */
 export type ModalWrapperProps = BaseElementProps &

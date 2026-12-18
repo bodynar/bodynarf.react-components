@@ -1,4 +1,4 @@
-import { FC, HTMLAttributes, useCallback, useMemo } from "react";
+import { type FC, type HTMLAttributes, useCallback, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import Icon from "../../icon";
-import { StepItem, StepperProps, StepStatus } from "../types";
+import type { StepItem, StepperProps, StepStatus } from "../types";
 
 /** Get step status based on current step */
 const getStepStatus = (steps: Array<StepItem>, currentStepId: string, stepId: string): StepStatus => {

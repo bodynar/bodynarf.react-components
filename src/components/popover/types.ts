@@ -1,8 +1,8 @@
-import { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
-import { BaseElementProps, SidePosition } from "@bbr/types";
+import type { BaseElementProps, SidePosition } from "@bbr/types";
 
-import { PopoverTriggerAttributes } from "./component/context";
+import type { PopoverTriggerAttributes } from "./component/context";
 
 /**
  * Popover placement relative to the trigger element: the same sides as `SidePosition`.

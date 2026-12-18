@@ -1,11 +1,11 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { getMonthNames } from "@bodynarf/utils";
 
-import { ElementRef } from "@bbr/hooks";
+import type { ElementRef } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
-import { CalendarView } from "../../types";
+import type { CalendarView } from "../../types";
 
 /** Props for the CalendarHeader subcomponent */
 export type CalendarHeaderProps = {

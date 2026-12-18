@@ -1,4 +1,4 @@
-import { EffectCallback, DependencyList, useEffect, useLayoutEffect } from "react";
+import { type EffectCallback, type DependencyList, useEffect, useLayoutEffect } from "react";
 
 /**
  * `useLayoutEffect` that is safe on the server: React 18 warns when the hook is called there,

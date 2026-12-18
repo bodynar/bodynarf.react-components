@@ -1,8 +1,8 @@
-import { FC, MouseEvent, useCallback } from "react";
+import { type FC, type MouseEvent, useCallback } from "react";
 
 import Icon from "@bbr/components/icon";
 
-import { ComplexTableAction } from "@bbr/components/complexTable/types";
+import type { ComplexTableAction } from "@bbr/components/complexTable/types";
 
 /** {@link ComplexTableRowAction} component props */
 type ComplexTableRowActionProps = {

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SpinnerProps } from "../types";
+import type { SpinnerProps } from "../types";
 
 /** Circular loading indicator */
 const Spinner: FC<SpinnerProps> = ({

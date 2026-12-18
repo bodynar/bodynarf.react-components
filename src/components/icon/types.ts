@@ -1,4 +1,4 @@
-import { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
 
 /** Icon component props */
 export type IconProps = BaseElementProps &

@@ -1,4 +1,4 @@
-import { ChangeEvent, forwardRef, useCallback, useEffect } from "react";
+import { type ChangeEvent, forwardRef, useCallback, useEffect } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CheckBoxProps } from "../types";
+import type { CheckBoxProps } from "../types";
 
 /** Boolean input component. `ref` points at the `<input>` element */
 const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(

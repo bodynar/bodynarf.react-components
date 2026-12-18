@@ -1,6 +1,6 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { DropzoneAcceptProps } from "../../types";
+import type { DropzoneAcceptProps } from "../../types";
 
 /**
  * Dropzone.Accept — slot that declares the content shown while accepted

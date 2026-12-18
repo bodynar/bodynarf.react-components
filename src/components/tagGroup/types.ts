@@ -1,5 +1,5 @@
-import { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
-import { TagProps } from "@bbr/components/tag";
+import type { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
+import type { TagProps } from "@bbr/components/tag";
 
 /** TagGroup component props */
 export type TagGroupProps = BaseElementProps &

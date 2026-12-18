@@ -1,4 +1,4 @@
-import { BaseElementProps } from "@bbr/types";
+import type { BaseElementProps } from "@bbr/types";
 
 /** A single entry in a {@link TableOfContentsProps} list. */
 export type TableOfContentsItem = {

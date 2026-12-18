@@ -2,10 +2,10 @@ import { useCallback, useState } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { SidePosition } from "@bbr/types";
+import type { SidePosition } from "@bbr/types";
 
-import { AnchorAlign, BoxRect, CalculatedPosition, calculatePosition } from "../utils/position";
-import { ElementRef } from "./useElementRef";
+import { type AnchorAlign, type BoxRect, type CalculatedPosition, calculatePosition } from "../utils/position";
+import type { ElementRef } from "./useElementRef";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 
 /** Params of {@link useAnchoredPosition} */

@@ -9,6 +9,7 @@
         // The tests have @types/node of their own: a library type must not depend on the globals of Node
         "types": [],
         "isolatedModules": true,
+        "verbatimModuleSyntax": true,
         "noFallthroughCasesInSwitch": true,
         "skipLibCheck": true,
         "declaration": true,

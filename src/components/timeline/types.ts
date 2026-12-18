@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
 
 /** Single timeline event item */
 export interface TimelineItem extends StylableElement {

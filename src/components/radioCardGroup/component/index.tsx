@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, forwardRef, useCallback, useMemo } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, useCallback, useMemo } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -18,7 +18,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { RadioCardGroupProps } from "../types";
+import type { RadioCardGroupProps } from "../types";
 
 /**
  * RadioCardGroup — single selection from a set of card-like options.

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "../types";
+import type { BreadCrumb, BreadcrumbsProps, BreadCrumbElementGenerator } from "../types";
 
 const DefaultElementGenerator: BreadCrumbElementGenerator = (bc, isCurrent) => <BreadCrumbItem item={bc} isCurrent={isCurrent} />;
 

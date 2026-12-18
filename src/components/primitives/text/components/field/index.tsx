@@ -1,4 +1,4 @@
-import { ChangeEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, forwardRef, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClass
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { TextProps } from "../../types";
+import type { TextProps } from "../../types";
 
 /** Props of the text field: everything of {@link TextProps} but the label, which the router renders */
 export type TextFieldProps = Omit<TextProps, "label"> & {

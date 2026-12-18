@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, EdgeOffsets, FloatPosition, SizableElement } from "@bbr/types";
+import type { BaseElementProps, EdgeOffsets, FloatPosition, SizableElement } from "@bbr/types";
 
 /**
  * Distance in px between the {@link FloatingPanel} and the viewport edges.

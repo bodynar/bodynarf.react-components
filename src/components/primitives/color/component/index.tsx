@@ -3,7 +3,7 @@ import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ColorPickerProps } from "../types";
+import type { ColorPickerProps } from "../types";
 import ColorPickerField from "../components/field";
 
 /** Color picker component. `ref` points at the `<input type="color">` element */

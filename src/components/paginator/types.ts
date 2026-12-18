@@ -1,5 +1,5 @@
-import { BaseElementProps, ElementPosition, RoundedElement, SizableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, ElementPosition, RoundedElement, SizableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /** Configuration for the next buttons */
 export type PaginatorDirectionStepButtonConfig = Omit<ButtonProps, "onClick" | "disabled" | "size" | "rounded" | "caption">;

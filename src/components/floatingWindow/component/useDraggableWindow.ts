@@ -1,10 +1,10 @@
-import { PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { useElementRef, useEventListener, useIsomorphicLayoutEffect } from "@bbr/hooks";
 
-import { FloatingWindowPosition, FloatingWindowProps } from "../types";
+import type { FloatingWindowPosition, FloatingWindowProps } from "../types";
 
 type DraggableOptions = Pick<
     FloatingWindowProps,

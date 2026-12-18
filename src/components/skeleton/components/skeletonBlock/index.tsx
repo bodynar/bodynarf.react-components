@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonBlockProps } from "../../types";
+import type { SkeletonBlockProps } from "../../types";
 
 /** Rectangular block skeleton placeholder */
 const SkeletonBlock: FC<SkeletonBlockProps> = ({ width, height, className, title, data }) => {

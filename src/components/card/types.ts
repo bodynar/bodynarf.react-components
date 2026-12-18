@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ClickableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement } from "@bbr/types";
 
 /**
  * Card container props.

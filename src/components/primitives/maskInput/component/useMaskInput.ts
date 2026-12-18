@@ -1,11 +1,11 @@
-import { ChangeEvent, CompositionEvent, useCallback, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type CompositionEvent, useCallback, useMemo, useRef, useState } from "react";
 
 import { emptyFn, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { useElementRef, useIsomorphicLayoutEffect } from "@bbr/hooks";
-import { applyMask, getMaskCaret, MaskResult } from "@bbr/utils";
+import { applyMask, getMaskCaret, type MaskResult } from "@bbr/utils";
 
-import { MaskInputProps } from "../types";
+import type { MaskInputProps } from "../types";
 
 type MaskInputStateProps = Pick<
     MaskInputProps,

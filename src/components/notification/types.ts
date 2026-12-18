@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ElementColor, ElementPosition, StylableElement } from "@bbr/types";
+import type { ElementColor, ElementPosition, StylableElement } from "@bbr/types";
 
 /** A single notification entry */
 export type NotificationItem = StylableElement & {

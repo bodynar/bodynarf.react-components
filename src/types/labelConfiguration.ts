@@ -1,4 +1,4 @@
-import { BaseElementProps } from "./base/baseElementProps";
+import type { BaseElementProps } from "./base/baseElementProps";
 
 /** Element label configuration */
 export type LabelConfiguration = Pick<BaseElementProps, "title" | "data"> & {

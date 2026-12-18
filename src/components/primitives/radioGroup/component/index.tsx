@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, forwardRef, useCallback, useState } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, useCallback, useState } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -17,7 +17,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { RadioGroupProps } from "../types";
+import type { RadioGroupProps } from "../types";
 
 /**
  * RadioGroup component for selecting one option from multiple.

@@ -1,5 +1,12 @@
-import { BaseElementProps, ButtonStylableElement, DisableableElement, OutlinedElement, RoundedElement, SizableElement } from "@bbr/types";
-import { ToggleButtonProps } from "@bbr/components/toggleButton";
+import type {
+    BaseElementProps,
+    ButtonStylableElement,
+    DisableableElement,
+    OutlinedElement,
+    RoundedElement,
+    SizableElement
+} from "@bbr/types";
+import type { ToggleButtonProps } from "@bbr/components/toggleButton";
 
 /** A single button in a {@link ToggleButtonGroupProps} */
 export type ToggleButtonGroupItem = Pick<ToggleButtonProps, "caption" | "icon" | "disabled" | "title"> & {

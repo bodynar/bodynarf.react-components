@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDayCells, DayCell, FirstDayOfWeek } from "@bbr/components/calendar/utils";
+import { buildDayCells, type DayCell, type FirstDayOfWeek } from "@bbr/components/calendar/utils";
 
 const today = new Date(2026, 0, 10);
 

@@ -1,4 +1,4 @@
-import { Children, CSSProperties, FC } from "react";
+import { Children, type CSSProperties, type FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 import { getSizeValue, mapDataAttributes } from "@bbr/utils";
@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { GroupProps } from "../types";
+import type { GroupProps } from "../types";
 
 /** Flexbox container that lays out its children out in a row with a gap between them */
 const Group: FC<GroupProps> = ({

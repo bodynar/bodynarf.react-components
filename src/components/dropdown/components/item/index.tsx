@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
 import Icon from "@bbr/components/icon/component";
 
-import { SelectableItem } from "../../types";
+import type { SelectableItem } from "../../types";
 
 /** Dropdown item props */
 type DropdownItemProps = {

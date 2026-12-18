@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, FC, KeyboardEvent } from "react";
+import { useCallback, useRef, useState, type FC, type KeyboardEvent } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import ToggleButton from "@bbr/components/toggleButton";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToggleButtonGroupItem, ToggleButtonGroupProps } from "../types";
+import type { ToggleButtonGroupItem, ToggleButtonGroupProps } from "../types";
 
 /** Normalize the incoming `value` / `defaultValue` into a list of selected values */
 const normalizeValue = (value?: string | string[]): string[] => {

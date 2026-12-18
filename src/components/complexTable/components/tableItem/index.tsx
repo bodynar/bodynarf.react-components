@@ -1,8 +1,8 @@
-import { FC, HTMLAttributes, useCallback } from "react";
+import { type FC, type HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { ComplexTableItem, ComplexTableItemProps } from "@bbr/components/complexTable/types";
+import type { ComplexTableItem, ComplexTableItemProps } from "@bbr/components/complexTable/types";
 import { getClickableElementProps } from "@bbr/utils";
 
 import ComplexTableRowAction from "../rowAction";

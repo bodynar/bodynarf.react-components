@@ -1,5 +1,5 @@
-import { BaseElementProps, SizableElement } from "@bbr/types";
-import { AvatarProps, AvatarShape } from "@bbr/components/avatar";
+import type { BaseElementProps, SizableElement } from "@bbr/types";
+import type { AvatarProps, AvatarShape } from "@bbr/components/avatar";
 
 /**
  * AvatarGroup component props.

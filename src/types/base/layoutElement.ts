@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 /** Props of the layout containers that place their children with a gap between them */
 export type LayoutElement = {

@@ -1,4 +1,4 @@
-import { FC, useCallback, useState } from "react";
+import { type FC, useCallback, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ImageViewerProps } from "../types";
+import type { ImageViewerProps } from "../types";
 
 /**
  * Index of the image to show. `initialIndex` can point outside the list, and the list can grow shorter

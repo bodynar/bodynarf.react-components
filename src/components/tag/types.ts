@@ -1,4 +1,12 @@
-import { BaseElementProps, ClickableElement, ElementIcon, ElementSize, OutlinedElement, RoundedElement, StylableElement } from "@bbr/types";
+import type {
+    BaseElementProps,
+    ClickableElement,
+    ElementIcon,
+    ElementSize,
+    OutlinedElement,
+    RoundedElement,
+    StylableElement
+} from "@bbr/types";
 
 /** Content of a text tag: the text and optional icons beside it */
 export type TagTextProps = {

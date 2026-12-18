@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
 
 /** Single step item */
 export interface StepItem {

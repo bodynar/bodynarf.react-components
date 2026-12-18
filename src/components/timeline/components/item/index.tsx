@@ -1,13 +1,13 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { ElementColor } from "@bbr/types";
+import type { ElementColor } from "@bbr/types";
 import { getElementColorClassName } from "@bbr/utils";
 
 import Icon from "@bbr/components/icon";
 
-import { TimelineItem } from "../../types";
+import type { TimelineItem } from "../../types";
 
 /** Props for a single timeline item */
 interface TimelineItemProps {

@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, BlurableElement } from "@bbr/types";
+import type { BaseNotNullableInputElementProps, BlurableElement } from "@bbr/types";
 
 /** Slider/Range component props type */
 export type SliderProps = Omit<BaseNotNullableInputElementProps<number>, "readonly" | "loading" | "placeholder" | "rounded"> &

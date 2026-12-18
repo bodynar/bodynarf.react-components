@@ -1,4 +1,4 @@
-import { AriaAttributes, FocusEventHandler, forwardRef, KeyboardEvent, MouseEvent } from "react";
+import { type AriaAttributes, type FocusEventHandler, forwardRef, type KeyboardEvent, type MouseEvent } from "react";
 
 import { getClassName, isNullOrEmpty } from "@bodynarf/utils";
 

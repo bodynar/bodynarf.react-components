@@ -1,8 +1,8 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { ElementSize, FloatPosition } from "@bbr/types";
+import { ElementSize, type FloatPosition } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatButtonProps } from "../types";
+import type { FloatButtonProps } from "../types";
 
 /** Default corner the button is pinned to. */
 const DEFAULT_POSITION: FloatPosition = "bottom-right";

@@ -1,11 +1,11 @@
-import { useCallback, useMemo, MouseEvent, FC } from "react";
+import { useCallback, useMemo, type MouseEvent, type FC } from "react";
 
 import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
 import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ElementPosition, ElementSize } from "@bbr/types";
 
-import { PaginatorProps } from "../types";
+import type { PaginatorProps } from "../types";
 import { generatePageNumbers } from "../utils";
 import PaginatorNextButtons from "../components/nextButtons";
 import PaginatorNavButtons from "../components/navButtons";

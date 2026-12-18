@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useState, FC } from "react";
+import { type ReactNode, useCallback, useState, type FC } from "react";
 
 import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToggleButtonContentRequirement, ToggleButtonProps } from "../types";
+import type { ToggleButtonContentRequirement, ToggleButtonProps } from "../types";
 
 /**
  * ToggleButton view: requires `caption` or `icon`, an empty one renders nothing.

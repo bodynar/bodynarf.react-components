@@ -1,5 +1,5 @@
 /* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
-import { DragEvent, FocusEvent, KeyboardEvent, ReactElement, useMemo, useState } from "react";
+import { type DragEvent, type FocusEvent, type KeyboardEvent, type ReactElement, useMemo, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DndListItem, DndListProps } from "../types";
+import type { DndListItem, DndListProps } from "../types";
 
 /** Bootstrap icon used as the default drag handle. */
 const HANDLE_ICON_NAME = "grip-vertical";

@@ -1,4 +1,4 @@
-import { ComponentProps, useCallback, useEffect, useRef, useState } from "react";
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from "react";
 
 import { isNotNullish } from "@bodynarf/utils";
 

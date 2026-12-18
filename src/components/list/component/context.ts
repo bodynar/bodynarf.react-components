@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { ElementIcon, ElementSize } from "@bbr/types";
+import type { ElementIcon, ElementSize } from "@bbr/types";
 
 /** Internal context value shared between List and its sub-components */
 export type ListContextValue = {

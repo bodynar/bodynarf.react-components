@@ -1,4 +1,15 @@
-import { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+    type ChangeEvent,
+    type FocusEvent,
+    type KeyboardEvent,
+    type MouseEvent,
+    forwardRef,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 
 import { getClassName, isNotNullish, isNullish, startOfDay } from "@bodynarf/utils";
 
@@ -10,7 +21,7 @@ import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 import Calendar from "@bbr/components/calendar";
 
-import { DateInputProps } from "../../types";
+import type { DateInputProps } from "../../types";
 import { applyMask, formatDate, getFormatLength, getPlaceholder, hasForeignCharacters, parseDate, parseFormat } from "../../utils";
 
 /** Props of the date input itself: everything of {@link DateInputProps} but the label, which the wrapper renders */

@@ -1,4 +1,4 @@
-import { FC, useCallback, useRef, useState } from "react";
+import { type FC, useCallback, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CarouselProps, CarouselEffect } from "../types";
+import { type CarouselProps, CarouselEffect } from "../types";
 
 /** Current shift of the track, in slides. `undefined` when the track is not rendered or the shift is not reported (jsdom) */
 const getTrackShift = (track: HTMLDivElement | null): number | undefined => {

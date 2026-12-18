@@ -1,7 +1,7 @@
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 import { warnInDevelopment } from "@bbr/utils";
 
-import { DateFormatDescriptor, DateFormatPart } from "../types";
+import type { DateFormatDescriptor, DateFormatPart } from "../types";
 
 const FORMAT_TOKENS: Record<string, DateFormatPart["type"]> = {
     dd: "day",

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -6,7 +6,7 @@ import { ElementPosition } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
-import { ButtonWithIconProps } from "../../types";
+import type { ButtonWithIconProps } from "../../types";
 
 /** Button with icon component */
 const ButtonWithIcon: FC<ButtonWithIconProps> = ({

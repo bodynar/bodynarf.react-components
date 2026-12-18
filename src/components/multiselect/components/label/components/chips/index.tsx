@@ -1,4 +1,4 @@
-import { FC, forwardRef, MouseEvent, useCallback } from "react";
+import { type FC, forwardRef, type MouseEvent, useCallback } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -7,8 +7,9 @@ import { ElementSize } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 import Chip from "@bbr/components/chip";
 
-import { MultiselectItem, MultiselectResultAsChipDisplayConfig } from "../../../../types";
-import MultiselectLabel, { MultiselectLabelProps } from "../../component";
+import type { MultiselectItem, MultiselectResultAsChipDisplayConfig } from "../../../../types";
+import MultiselectLabel from "../../component";
+import type { MultiselectLabelProps } from "../../component";
 
 /** Props type of `ChipsLabel` */
 type ChipsLabelProps = MultiselectLabelProps & {

@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, useCallback } from "react";
 
 import { getClassName, getFontColorFromString, hexToRgb, isNotNullish, isNullish, rgbToHex, whiteHex } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { useControllableState, useElementRef, useMergeRefs } from "@bbr/hooks";
 import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
 
-import { ColorPickerCssProperties, ColorPickerProps } from "../../types";
+import type { ColorPickerCssProperties, ColorPickerProps } from "../../types";
 
 /** Props of `ColorPickerControl` */
 export type ColorPickerControlProps = Required<Pick<ColorPickerProps, "id" | "name">> &

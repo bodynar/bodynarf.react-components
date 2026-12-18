@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonTextProps } from "../../types";
+import type { SkeletonTextProps } from "../../types";
 
 /** One or more text-line skeleton placeholders */
 const SkeletonText: FC<SkeletonTextProps> = ({

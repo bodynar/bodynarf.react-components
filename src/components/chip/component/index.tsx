@@ -1,11 +1,11 @@
-import { FC, HTMLAttributes, useCallback } from "react";
+import { type FC, type HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getClickableElementProps, getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
-import { ChipProps } from "../types";
+import type { ChipProps } from "../types";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";

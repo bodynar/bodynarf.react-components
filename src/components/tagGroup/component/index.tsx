@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, useCallback, useRef, useState } from "react";
+import { type FC, type KeyboardEvent, useCallback, useRef, useState } from "react";
 
 import { getClassName, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import Tag from "@bbr/components/tag";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TagGroupProps } from "../types";
+import type { TagGroupProps } from "../types";
 
 const DEFAULT_CONFIRM_KEYS = ["Enter", ","];
 

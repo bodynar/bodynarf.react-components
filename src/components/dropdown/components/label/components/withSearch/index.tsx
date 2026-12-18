@@ -1,11 +1,11 @@
-import { ChangeEvent, forwardRef, useCallback, MouseEvent } from "react";
+import { type ChangeEvent, forwardRef, useCallback, type MouseEvent } from "react";
 
 import { getClassName, isNotNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import Icon from "@bbr/components/icon";
 
-import { DropdownLabelProps } from "../../types";
+import type { DropdownLabelProps } from "../../types";
 
 import "../../../../../../styles/tokens.scss";
 import "./style.scss";

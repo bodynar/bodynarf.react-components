@@ -1,8 +1,8 @@
-import { AriaAttributes } from "react";
+import type { AriaAttributes } from "react";
 
 import { isNullish, isNotNullish } from "@bodynarf/utils";
 
-import { BaseInputElementProps, ElementColor, ValidationState, ValidationStatus } from "@bbr/types";
+import { type BaseInputElementProps, ElementColor, type ValidationState, ValidationStatus } from "@bbr/types";
 import { getElementColorClassName } from "./styles";
 
 /**

@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { ElementColor, InputAddon } from "@bbr/types";
+import { ElementColor, type InputAddon } from "@bbr/types";
 import { getElementColorClassName } from "@bbr/utils";
 import Button, { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";

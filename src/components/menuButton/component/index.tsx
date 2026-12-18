@@ -1,16 +1,17 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
-import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
+import DropdownMenu from "@bbr/components/dropdownMenu";
+import type { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "../types";
+import type { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "../types";
 
 /**
  * Button that opens a dropdown list of actions, without a primary action.

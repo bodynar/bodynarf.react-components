@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 
 import Button, { ButtonStyle } from "@bbr/components/button";
 
-import { CalendarProps } from "../../types";
+import type { CalendarProps } from "../../types";
 import { ElementSize } from "@bbr/types";
 
 /** Props for the CalendarFooter subcomponent */

@@ -1,16 +1,17 @@
-import { FC, useCallback } from "react";
+import { type FC, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition, ElementSize } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
-import DropdownMenu, { DropdownMenuItem } from "@bbr/components/dropdownMenu";
+import DropdownMenu from "@bbr/components/dropdownMenu";
+import type { DropdownMenuItem } from "@bbr/components/dropdownMenu";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SplitButtonAction, SplitButtonProps } from "../types";
+import type { SplitButtonAction, SplitButtonProps } from "../types";
 
 /** Split button with dropdown of alternative actions */
 const SplitButton: FC<SplitButtonProps> = ({

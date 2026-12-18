@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -6,7 +6,7 @@ import { mapDataAttributes } from "@bbr/utils";
 
 import Icon from "@bbr/components/icon";
 
-import { ListItemProps } from "../../types";
+import type { ListItemProps } from "../../types";
 import { useListContext } from "../../component/context";
 
 /** Single item of the List */

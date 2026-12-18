@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { ModalWrapperHeaderProps } from "../../types";
+import type { ModalWrapperHeaderProps } from "../../types";
 import { useModalWrapperContext } from "../../component/context";
 
 /** ModalWrapper custom header section */

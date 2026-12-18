@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { EmptyStateProps } from "../types";
+import type { EmptyStateProps } from "../types";
 
 /** Empty-state placeholder shown when a list or panel has no content */
 const EmptyState: FC<EmptyStateProps> = ({

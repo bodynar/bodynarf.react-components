@@ -1,8 +1,8 @@
-import { AriaAttributes, FC, ReactElement, cloneElement, isValidElement, useContext } from "react";
+import { type AriaAttributes, type FC, type ReactElement, cloneElement, isValidElement, useContext } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { TooltipTargetProps } from "../../types";
+import type { TooltipTargetProps } from "../../types";
 import { TooltipContext } from "../../component/context";
 
 type TargetAttributes = Pick<AriaAttributes, "aria-describedby">;

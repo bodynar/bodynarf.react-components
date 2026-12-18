@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BadgeProps } from "../types";
+import type { BadgeProps } from "../types";
 
 /** Overlay badge rendered on top-right of its child element */
 const Badge: FC<BadgeProps> = ({

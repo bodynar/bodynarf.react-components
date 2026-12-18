@@ -1,6 +1,6 @@
-import { isNullish, Optional } from "@bodynarf/utils";
+import { isNullish, type Optional } from "@bodynarf/utils";
 
-import { DataAttributes } from "@bbr/types";
+import type { DataAttributes } from "@bbr/types";
 
 /**
  * Map object with key-value pairs to html data attributes format

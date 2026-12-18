@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/uti
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { IconProps } from "../types";
+import type { IconProps } from "../types";
 
 /**
  * Icon component. Based on bootstrap icons.

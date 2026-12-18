@@ -4,7 +4,7 @@ import "../../../styles/tokens.scss";
 import "../../dropdown/component/style.scss";
 import "./style.scss";
 
-import { MultiselectProps } from "../types";
+import type { MultiselectProps } from "../types";
 import MultiselectField from "../components/field";
 
 /** Multiselect component */

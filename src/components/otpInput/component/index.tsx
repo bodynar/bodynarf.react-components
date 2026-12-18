@@ -1,4 +1,13 @@
-import { ChangeEvent, ClipboardEvent, FocusEvent, KeyboardEvent, forwardRef, useCallback, useEffect, useRef } from "react";
+import {
+    type ChangeEvent,
+    type ClipboardEvent,
+    type FocusEvent,
+    type KeyboardEvent,
+    forwardRef,
+    useCallback,
+    useEffect,
+    useRef
+} from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -17,7 +26,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { OtpInputProps } from "../types";
+import type { OtpInputProps } from "../types";
 
 /** Default accessible name of a cell */
 const getDefaultCellLabel = (index: number, length: number): string => `Character ${index + 1} of ${length}`;

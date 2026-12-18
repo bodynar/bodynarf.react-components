@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import type { BaseElementProps } from "@bbr/types";
 
 /** Transition effect applied when switching between slides */
 export enum CarouselEffect {

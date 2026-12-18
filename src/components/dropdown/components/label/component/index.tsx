@@ -1,4 +1,4 @@
-import { forwardRef, ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 
 import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import Icon from "@bbr/components/icon";
 
 import DropdownLabelWithSearch from "../components/withSearch";
 
-import { DropdownLabelProps } from "../types";
+import type { DropdownLabelProps } from "../types";
 
 export type { DropdownLabelProps } from "../types";
 

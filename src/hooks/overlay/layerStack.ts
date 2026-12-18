@@ -1,6 +1,6 @@
 import { isNullish } from "@bodynarf/utils";
 
-import { ElementRef } from "../useElementRef";
+import type { ElementRef } from "../useElementRef";
 import { focusElement, getTabbableElements, getTabNeighbour, isTabLeaving } from "./focus";
 
 /** Open overlay registered in the stack */

@@ -1,4 +1,15 @@
-import { Children, cloneElement, FC, HTMLAttributes, ReactElement, ReactNode, isValidElement, useCallback, useMemo, useState } from "react";
+import {
+    Children,
+    cloneElement,
+    type FC,
+    type HTMLAttributes,
+    type ReactElement,
+    type ReactNode,
+    isValidElement,
+    useCallback,
+    useMemo,
+    useState
+} from "react";
 
 import { getClassName, isNotNullish, isNotNullOrEmpty, isNullish } from "@bodynarf/utils";
 
@@ -11,11 +22,11 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ModalWrapperBodyProps, ModalWrapperProps } from "../types";
+import type { ModalWrapperBodyProps, ModalWrapperProps } from "../types";
 import ModalWrapperBody, { modalBodyClassName } from "../components/body";
 import ModalWrapperFooter from "../components/footer";
 import ModalWrapperHeader from "../components/header";
-import { ModalWrapperContext, ModalWrapperContextValue, ModalWrapperSlot } from "./context";
+import { ModalWrapperContext, type ModalWrapperContextValue, type ModalWrapperSlot } from "./context";
 
 const emptyActions: ModalWrapperProps["actions"] = [];
 

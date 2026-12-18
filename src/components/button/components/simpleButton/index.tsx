@@ -1,8 +1,8 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SimpleButtonProps } from "../../types";
+import type { SimpleButtonProps } from "../../types";
 
 /** Simple button component, without icon */
 const SimpleButton: FC<SimpleButtonProps> = ({

@@ -1,6 +1,6 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, useCallback, useEffect, useRef, useState } from "react";
 
-import { getClassName, isNotNullish, Optional, toISODateString } from "@bodynarf/utils";
+import { getClassName, isNotNullish, type Optional, toISODateString } from "@bodynarf/utils";
 
 import { ElementColor } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -10,7 +10,7 @@ import Popover from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DateRangePickerProps } from "../types";
+import type { DateRangePickerProps } from "../types";
 
 /** Single-calendar date range picker.
  *  First click sets the start, second click confirms the end.

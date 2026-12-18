@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonButtonProps } from "../../types";
+import type { SkeletonButtonProps } from "../../types";
 
 const sizeToButtonWidth: Map<ElementSize, string> = new Map([
     [ElementSize.Small, "4rem"],

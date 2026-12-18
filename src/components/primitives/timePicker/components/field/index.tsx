@@ -1,8 +1,8 @@
 import {
-    ChangeEvent,
-    FocusEvent,
-    KeyboardEvent,
-    MouseEvent as ReactMouseEvent,
+    type ChangeEvent,
+    type FocusEvent,
+    type KeyboardEvent,
+    type MouseEvent as ReactMouseEvent,
     forwardRef,
     useCallback,
     useEffect,
@@ -21,7 +21,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 
-import { TimePickerProps, TimeValue } from "../../types";
+import type { TimePickerProps, TimeValue } from "../../types";
 
 /** AM/PM period for the 12-hour mode. */
 type TimePeriod = "AM" | "PM";

@@ -1,4 +1,4 @@
-import { FC, useCallback } from "react";
+import { type FC, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -6,7 +6,7 @@ import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 
-import { TagIconProps, TagProps, TagTextProps } from "../types";
+import type { TagIconProps, TagProps, TagTextProps } from "../types";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";

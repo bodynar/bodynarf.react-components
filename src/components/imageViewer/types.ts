@@ -1,4 +1,4 @@
-import { BaseElementProps } from "@bbr/types";
+import type { BaseElementProps } from "@bbr/types";
 
 /** A single image entry in the gallery */
 export type ImageViewerImage = {

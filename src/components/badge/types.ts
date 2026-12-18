@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
 
 /** Badge component props */
 export type BadgeProps = BaseElementProps &

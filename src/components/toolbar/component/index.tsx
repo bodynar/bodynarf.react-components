@@ -1,4 +1,4 @@
-import { CSSProperties, FC, FocusEvent, KeyboardEvent, useCallback, useState } from "react";
+import { type CSSProperties, type FC, type FocusEvent, type KeyboardEvent, useCallback, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { useElementRef, useIsomorphicLayoutEffect, useKeyboardNavigation } from 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToolbarOrientation, ToolbarProps } from "../types";
+import type { ToolbarOrientation, ToolbarProps } from "../types";
 
 /** Elements that can take the focus */
 const FOCUSABLE = [

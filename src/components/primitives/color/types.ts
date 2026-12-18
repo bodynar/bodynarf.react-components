@@ -1,8 +1,8 @@
-import { CSSProperties, FocusEventHandler } from "react";
+import type { CSSProperties, FocusEventHandler } from "react";
 
-import { Color } from "@bodynarf/utils";
+import type { Color } from "@bodynarf/utils";
 
-import { HorizontalPosition, BaseNotNullableInputElementProps } from "@bbr/types";
+import type { HorizontalPosition, BaseNotNullableInputElementProps } from "@bbr/types";
 
 /** Color picker props type */
 export interface ColorPickerProps extends Omit<

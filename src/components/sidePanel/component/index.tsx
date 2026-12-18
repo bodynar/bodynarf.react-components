@@ -1,4 +1,4 @@
-import { FC, HTMLAttributes, useCallback, useMemo, useState } from "react";
+import { type FC, type HTMLAttributes, useCallback, useMemo, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -9,8 +9,8 @@ import { useOverlay, useStableId } from "@bbr/hooks";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SidePanelProps } from "../types";
-import { SidePanelContext, SidePanelContextValue } from "./context";
+import type { SidePanelProps } from "../types";
+import { SidePanelContext, type SidePanelContextValue } from "./context";
 
 /** Sliding side panel with Title and Body sub-components */
 const SidePanel: FC<SidePanelProps> = ({

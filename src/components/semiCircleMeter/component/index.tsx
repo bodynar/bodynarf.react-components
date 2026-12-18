@@ -1,4 +1,4 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -19,7 +19,7 @@ import "../../../styles/tokens.scss";
 import "../../circularMeter/component/style.scss";
 import "./style.scss";
 
-import { SemiCircleMeterFillDirection, SemiCircleMeterOrientation, SemiCircleMeterProps } from "../types";
+import type { SemiCircleMeterFillDirection, SemiCircleMeterOrientation, SemiCircleMeterProps } from "../types";
 
 /** Length of the half of the circle the meter shows */
 const ARC_LENGTH = CIRCUMFERENCE / 2;

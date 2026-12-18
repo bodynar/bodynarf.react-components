@@ -1,10 +1,10 @@
 import {
     Children,
-    CSSProperties,
-    FC,
-    FocusEvent as ReactFocusEvent,
-    MouseEvent as ReactMouseEvent,
-    ReactNode,
+    type CSSProperties,
+    type FC,
+    type FocusEvent as ReactFocusEvent,
+    type MouseEvent as ReactMouseEvent,
+    type ReactNode,
     isValidElement,
     useCallback,
     useEffect,
@@ -34,9 +34,9 @@ import {
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { PopoverPosition, PopoverProps, PopoverTriggerType } from "../types";
+import { PopoverPosition, type PopoverProps, PopoverTriggerType } from "../types";
 import { PopoverContent, PopoverTrigger } from "../components";
-import { PopoverContext, PopoverContextValue } from "./context";
+import { PopoverContext, type PopoverContextValue } from "./context";
 import { focusTrigger } from "./focus";
 
 /** Gap between the trigger and the panel: the arrow spans it */

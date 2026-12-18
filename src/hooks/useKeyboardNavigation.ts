@@ -1,10 +1,10 @@
-import { KeyboardEvent, useCallback } from "react";
+import { type KeyboardEvent, useCallback } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
 import { handlesKeysByItself } from "@bbr/utils";
 
-import { ElementRef } from "./useElementRef";
+import type { ElementRef } from "./useElementRef";
 
 /** Direction of the main axis along which the arrow keys move the focus */
 export type KeyboardNavigationOrientation =

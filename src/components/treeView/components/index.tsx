@@ -1,11 +1,11 @@
-import { FC, MouseEvent, useCallback } from "react";
+import { type FC, type MouseEvent, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import CheckBox from "@bbr/components/primitives/checkbox";
 
 import Icon from "@bbr/components/icon";
-import { TreeNode, TreeViewCheckboxConfig } from "../types";
+import type { TreeNode, TreeViewCheckboxConfig } from "../types";
 import { getTreeNodeDomId } from "../utils";
 
 // ─── Aggregate checkbox state ─────────────────────────────────────────────────

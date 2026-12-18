@@ -1,6 +1,6 @@
 import { isNullish } from "@bodynarf/utils";
 
-import { ButtonStyle, ElementColor, ElementPosition, ElementSize } from "@bbr/types";
+import { type ButtonStyle, ElementColor, ElementPosition, ElementSize } from "@bbr/types";
 
 /**
  * Map of element positions to their corresponding Bulma CSS class names.

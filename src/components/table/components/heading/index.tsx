@@ -1,10 +1,10 @@
-import { FC, useCallback } from "react";
+import { type FC, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullOrEmpty } from "@bodynarf/utils";
 
 import Icon from "@bbr/components/icon";
 
-import { SortColumn, TableHeading } from "../../types";
+import type { SortColumn, TableHeading } from "../../types";
 
 /** Table heading cell component props */
 export type TableHeaderProps = {

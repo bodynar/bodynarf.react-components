@@ -1,4 +1,4 @@
-import { DataAttributes } from "../dataAttributes";
+import type { DataAttributes } from "../dataAttributes";
 
 /** Base interface for component props */
 export type BaseElementProps = {

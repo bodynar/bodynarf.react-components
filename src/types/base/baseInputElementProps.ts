@@ -1,13 +1,13 @@
-import { FocusEventHandler } from "react";
+import type { FocusEventHandler } from "react";
 
-import { BaseElementProps } from "./baseElementProps";
-import { HintConfiguration } from "../hintConfiguration";
-import { ValidationState } from "../validation/state";
-import { DisableableElement } from "./disableableElement";
-import { LabeledElement } from "./labeledElement";
-import { RoundedElement } from "./roundedElement";
-import { SizableElement } from "./sizableElement";
-import { StylableElement } from "./stylableElement";
+import type { BaseElementProps } from "./baseElementProps";
+import type { HintConfiguration } from "../hintConfiguration";
+import type { ValidationState } from "../validation/state";
+import type { DisableableElement } from "./disableableElement";
+import type { LabeledElement } from "./labeledElement";
+import type { RoundedElement } from "./roundedElement";
+import type { SizableElement } from "./sizableElement";
+import type { StylableElement } from "./stylableElement";
 
 /** Base properties for input components */
 export type BaseInputElementProps<TValue> = BaseElementProps &

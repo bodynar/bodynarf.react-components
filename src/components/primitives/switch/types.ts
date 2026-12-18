@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, LabelConfiguration, OutlinedElement, RoundedElement } from "@bbr/types";
+import type { BaseNotNullableInputElementProps, LabelConfiguration, OutlinedElement, RoundedElement } from "@bbr/types";
 
 /** Switch/Toggle component props type */
 export type SwitchProps = Omit<BaseNotNullableInputElementProps<boolean>, "readonly" | "loading" | "placeholder" | "label"> &

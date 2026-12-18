@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Popover, { PopoverPosition } from "@bbr/components/popover";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DropdownMenuItem, DropdownMenuProps } from "../types";
+import type { DropdownMenuItem, DropdownMenuProps } from "../types";
 
 /** Selector of the clickable items of the menu, in the DOM order */
 const itemSelector = ".bbr-dropdown-menu__item";

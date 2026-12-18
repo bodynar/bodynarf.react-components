@@ -1,4 +1,4 @@
-import { SidePosition } from "@bbr/types";
+import type { SidePosition } from "@bbr/types";
 
 /** Rectangle in the viewport coordinates; `DOMRect` fits */
 export type BoxRect = {

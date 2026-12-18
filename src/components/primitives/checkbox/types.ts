@@ -1,4 +1,4 @@
-import { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/types";
+import type { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/types";
 
 /** Checkbox component props type */
 export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>, "readonly" | "loading" | "placeholder" | "label"> & {

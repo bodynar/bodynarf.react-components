@@ -1,6 +1,6 @@
-import { AriaAttributes, createContext, MouseEvent } from "react";
+import { type AriaAttributes, createContext, type MouseEvent } from "react";
 
-import { ElementRef, HoverFocusHandlers } from "@bbr/hooks";
+import type { ElementRef, HoverFocusHandlers } from "@bbr/hooks";
 
 /** Attributes that tell assistive technologies about the panel the trigger opens */
 export type PopoverTriggerAttributes = Pick<AriaAttributes, "aria-expanded" | "aria-controls" | "aria-haspopup">;

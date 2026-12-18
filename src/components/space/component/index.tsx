@@ -1,4 +1,4 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SpaceProps, SpaceSize } from "../types";
+import type { SpaceProps, SpaceSize } from "../types";
 
 /** The named sizes: each one is its own `--bbr-space-<name>` token */
 const NAMED_SIZES: Array<string> = Object.values(ElementSize);

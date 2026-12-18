@@ -1,8 +1,8 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
-import { ElementSize, LabelConfiguration } from "@bbr/types";
+import { ElementSize, type LabelConfiguration } from "@bbr/types";
 import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 /** Form input component with label props */

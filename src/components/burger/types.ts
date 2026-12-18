@@ -1,4 +1,4 @@
-import { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
 
 /** Burger component props */
 export type BurgerProps = BaseElementProps &

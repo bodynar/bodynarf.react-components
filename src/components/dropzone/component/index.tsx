@@ -1,4 +1,14 @@
-import { ChangeEvent, Children, DragEvent, forwardRef, isValidElement, MouseEvent, ReactNode, useRef, useState } from "react";
+import {
+    type ChangeEvent,
+    Children,
+    type DragEvent,
+    forwardRef,
+    isValidElement,
+    type MouseEvent,
+    type ReactNode,
+    useRef,
+    useState
+} from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -19,7 +29,7 @@ import InternalHint from "@bbr/components/primitives/internal/hint";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { DropzoneAcceptProps, DropzoneDragState, DropzoneIdleProps, DropzoneProps, DropzoneRejectProps } from "../types";
+import type { DropzoneAcceptProps, DropzoneDragState, DropzoneIdleProps, DropzoneProps, DropzoneRejectProps } from "../types";
 import DropzoneAccept from "../components/accept";
 import DropzoneIdle from "../components/idle";
 import DropzoneReject from "../components/reject";

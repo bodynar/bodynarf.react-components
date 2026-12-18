@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, FloatPosition, SizableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, FloatPosition, SizableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /**
  * Screen edge where the {@link ActionBarProps} panel is pinned.

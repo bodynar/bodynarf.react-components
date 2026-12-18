@@ -1,4 +1,4 @@
-import { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ClickableElement, SizableElement } from "@bbr/types";
 
 /** Avatar shape variant */
 export enum AvatarShape {

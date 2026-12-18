@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementColor } from "@bbr/types";
+import type { BaseElementProps, ElementColor } from "@bbr/types";
 
 /** ConfirmDialog component props */
 export type ConfirmDialogProps = BaseElementProps & {

@@ -1,7 +1,7 @@
-import { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
-import { ButtonProps } from "../button";
+import type { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
+import type { ButtonProps } from "../button";
 
-import { FirstDayOfWeek } from "./utils";
+import type { FirstDayOfWeek } from "./utils";
 
 export type { FirstDayOfWeek };
 

@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, HorizontalPosition } from "@bbr/types";
+import type { BaseElementProps, HorizontalPosition } from "@bbr/types";
 
 /** SidePanel preset width in vw units */
 export enum SidePanelSize {

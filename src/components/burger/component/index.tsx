@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { BurgerProps } from "../types";
+import type { BurgerProps } from "../types";
 
 /** «Burger ↔ cross» toggle button: the Bulma `navbar-burger` with the `is-active` class when opened */
 const Burger: FC<BurgerProps> = ({

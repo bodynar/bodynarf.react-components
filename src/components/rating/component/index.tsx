@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, useCallback, useState } from "react";
+import { type FC, type KeyboardEvent, useCallback, useState } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { RatingProps } from "../types";
+import type { RatingProps } from "../types";
 
 /**
  * Star rating component.

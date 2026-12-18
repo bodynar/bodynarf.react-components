@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementColor, ElementSize, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, ElementSize, SizableElement, StylableElement } from "@bbr/types";
 
 /** Wrapper of a stat: the Bulma `box` or nothing */
 export type StatWrapper = "box" | "none";

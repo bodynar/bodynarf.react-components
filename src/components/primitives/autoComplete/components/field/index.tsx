@@ -1,4 +1,4 @@
-import { FocusEvent, forwardRef, useCallback } from "react";
+import { type FocusEvent, forwardRef, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { AutoCompleteProps } from "../../types";
+import type { AutoCompleteProps } from "../../types";
 import { useAutoComplete } from "../../component/useAutoComplete";
 import AutoCompleteDropdown from "../dropdown";
 

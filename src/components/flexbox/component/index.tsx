@@ -1,4 +1,4 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 import { getSizeValue, mapDataAttributes } from "@bbr/utils";
@@ -6,7 +6,7 @@ import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FlexboxProps } from "../types";
+import type { FlexboxProps } from "../types";
 
 /** Flexbox container: the items are laid out in a row or in a column with a gap between them */
 const Flexbox: FC<FlexboxProps> = ({

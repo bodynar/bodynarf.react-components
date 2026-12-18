@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useEventListener } from "../useEventListener";
-import { getWebStorage, readStoredValue, storeValue, WebStorageKind } from "./storage";
+import { getWebStorage, readStoredValue, storeValue, type WebStorageKind } from "./storage";
 
 /**
  * State that is stored in the `local` or the `session` web storage: the base of `useLocalStorage` and `useSessionStorage`

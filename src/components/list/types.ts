@@ -1,6 +1,6 @@
-import { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { BaseElementProps, ElementIcon, SizableElement } from "@bbr/types";
+import type { BaseElementProps, ElementIcon, SizableElement } from "@bbr/types";
 
 /** Kind of the list: the items are marked with bullets or with numbers */
 export type ListType = "ordered" | "unordered";

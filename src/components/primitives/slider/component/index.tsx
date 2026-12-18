@@ -1,4 +1,4 @@
-import { ChangeEvent, forwardRef, useCallback, useMemo } from "react";
+import { type ChangeEvent, forwardRef, useCallback, useMemo } from "react";
 
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SliderProps } from "../types";
+import type { SliderProps } from "../types";
 
 /** Get thumb size in rem based on ElementSize */
 const getThumbSize = (size: ElementSize): number => {

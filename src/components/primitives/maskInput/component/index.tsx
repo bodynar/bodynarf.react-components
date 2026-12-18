@@ -1,4 +1,4 @@
-import { PointerEvent as ReactPointerEvent, forwardRef } from "react";
+import { type PointerEvent as ReactPointerEvent, forwardRef } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import Icon from "@bbr/components/icon";
 
-import { MaskInputProps } from "../types";
+import type { MaskInputProps } from "../types";
 import { useMaskInput } from "./useMaskInput";
 
 import "../../../../styles/tokens.scss";

@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 /** Internal context value shared between SidePanel and its sub-components */
 export type SidePanelContextValue = {

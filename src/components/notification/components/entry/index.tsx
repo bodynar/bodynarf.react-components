@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -6,7 +6,7 @@ import { ElementColor } from "@bbr/types";
 import { getElementColorClassName } from "@bbr/utils";
 import { useTimeout } from "@bbr/hooks";
 
-import { NotificationItem } from "../../types";
+import type { NotificationItem } from "../../types";
 
 /** Props for the {@link NotificationEntry} component */
 type NotificationEntryProps = {

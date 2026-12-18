@@ -1,6 +1,6 @@
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import {
+import type {
     BaseElementProps,
     DisableableElement,
     ElementIcon,
@@ -10,7 +10,7 @@ import {
     SizableElement
 } from "@bbr/types";
 
-import { ButtonStyle } from "@bbr/components/button";
+import type { ButtonStyle } from "@bbr/components/button";
 
 /** Action item for SplitButton dropdown */
 export interface SplitButtonAction {

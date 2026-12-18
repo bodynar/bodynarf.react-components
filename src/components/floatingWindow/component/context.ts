@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 /** Slots of the window that change what the window renders by itself */
 export type FloatingWindowSlot =

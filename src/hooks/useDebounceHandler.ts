@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-import { ActionFn, isUndefined } from "@bodynarf/utils";
+import { type ActionFn, isUndefined } from "@bodynarf/utils";
 
 /**
  * Get a handler that runs an async action one at a time, with a cooldown after it

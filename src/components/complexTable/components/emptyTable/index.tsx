@@ -1,8 +1,8 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import Table from "@bbr/components/table";
 
-import { ComplexTableProps } from "@bbr/components/complexTable/types";
+import type { ComplexTableProps } from "@bbr/components/complexTable/types";
 
 /** Props for the {@link EmptyComplexTable} component */
 type EmptyComplexTableProps = Pick<

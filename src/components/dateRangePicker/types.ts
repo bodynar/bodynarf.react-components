@@ -1,4 +1,4 @@
-import { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, BlurableElement, DisableableElement, SizableElement, StylableElement } from "@bbr/types";
 
 /** A date range — start and end dates */
 export type DateRange = {

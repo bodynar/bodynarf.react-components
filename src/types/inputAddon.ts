@@ -1,8 +1,8 @@
-import { ClickableElement } from "./base/clickableElement";
-import { DisableableElement } from "./base/disableableElement";
-import { ElementIcon } from "./elementIcon";
-import { ElementWithIcon } from "./base/elementWithIcon";
-import { StylableElement } from "./base/stylableElement";
+import type { ClickableElement } from "./base/clickableElement";
+import type { DisableableElement } from "./base/disableableElement";
+import type { ElementIcon } from "./elementIcon";
+import type { ElementWithIcon } from "./base/elementWithIcon";
+import type { StylableElement } from "./base/stylableElement";
 
 /** Static, non-interactive text addon attached to an input. */
 export type InputTextAddon = StylableElement & {

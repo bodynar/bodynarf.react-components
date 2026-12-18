@@ -1,4 +1,4 @@
-import { FocusEventHandler } from "react";
+import type { FocusEventHandler } from "react";
 
 /** Element that have a blur event (focus out) */
 export type BlurableElement = {

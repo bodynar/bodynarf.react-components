@@ -1,4 +1,4 @@
-import { Ref, RefCallback, useCallback, useInsertionEffect, useRef } from "react";
+import { type Ref, type RefCallback, useCallback, useInsertionEffect, useRef } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 

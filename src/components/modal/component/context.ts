@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 
 /** Part of the content that the modal recognizes among its children */
 export type ModalWrapperSlot =

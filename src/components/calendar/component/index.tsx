@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday, toISODateString } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import { useElementRef, useStableId } from "@bbr/hooks";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CalendarProps, CalendarView } from "../types";
+import type { CalendarProps, CalendarView } from "../types";
 
 import CalendarHeader from "../components/calendarHeader";
 import CalendarDaysGrid from "../components/calendarDaysGrid";

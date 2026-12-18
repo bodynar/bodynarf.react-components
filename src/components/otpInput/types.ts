@@ -1,6 +1,6 @@
-import { FocusEventHandler } from "react";
+import type { FocusEventHandler } from "react";
 
-import {
+import type {
     BaseElementProps,
     DisableableElement,
     ElementColor,

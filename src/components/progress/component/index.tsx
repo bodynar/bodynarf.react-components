@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ProgressProps } from "../types";
+import type { ProgressProps } from "../types";
 
 /** Progress/Loader component */
 const Progress: FC<ProgressProps> = ({

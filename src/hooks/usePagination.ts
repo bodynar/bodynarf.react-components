@@ -1,4 +1,4 @@
-import { DependencyList, useCallback, useMemo, useState } from "react";
+import { type DependencyList, useCallback, useMemo, useState } from "react";
 
 import { useUpdateEffect } from "./useUpdateEffect";
 

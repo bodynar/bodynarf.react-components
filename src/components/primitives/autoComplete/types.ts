@@ -1,4 +1,4 @@
-import { BaseInputElementProps, ElementWithAddons, TextFieldElement } from "@bbr/types";
+import type { BaseInputElementProps, ElementWithAddons, TextFieldElement } from "@bbr/types";
 
 /** A single suggestion item in the AutoComplete dropdown */
 export type AutoCompleteItem = {

@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, DisableableElement, ElementIcon, SidePosition } from "@bbr/types";
-import { PopoverPosition } from "@bbr/components/popover";
+import type { BaseElementProps, DisableableElement, ElementIcon, SidePosition } from "@bbr/types";
+import type { PopoverPosition } from "@bbr/components/popover";
 
 /** Type of a dropdown menu entry */
 export type DropdownMenuItemType = "item" | "separator" | "header";

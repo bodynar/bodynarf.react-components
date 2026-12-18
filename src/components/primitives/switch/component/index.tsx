@@ -1,4 +1,4 @@
-import { ChangeEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, forwardRef, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -11,7 +11,7 @@ import InternalHint from "@bbr/internalComponent/hint";
 import "../../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SwitchProps } from "../types";
+import type { SwitchProps } from "../types";
 
 /** Switch/Toggle input component. `ref` points at the `<input>` element */
 const Switch = forwardRef<HTMLInputElement, SwitchProps>(

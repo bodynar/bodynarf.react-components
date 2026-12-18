@@ -1,4 +1,15 @@
-import { Children, CSSProperties, FC, HTMLAttributes, MouseEvent, ReactNode, isValidElement, useCallback, useMemo, useState } from "react";
+import {
+    Children,
+    type CSSProperties,
+    type FC,
+    type HTMLAttributes,
+    type MouseEvent,
+    type ReactNode,
+    isValidElement,
+    useCallback,
+    useMemo,
+    useState
+} from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -20,10 +31,10 @@ import {
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TooltipAnimation, TooltipCloseOn, TooltipPosition, TooltipProps } from "../types";
+import { TooltipAnimation, TooltipCloseOn, TooltipPosition, type TooltipProps } from "../types";
 import TooltipContent from "../components/content";
 import TooltipHint from "../components/hint";
-import { TooltipContext, TooltipContextValue } from "./context";
+import { TooltipContext, type TooltipContextValue } from "./context";
 
 /** Gap between the target and the box: the arrow spans it */
 const tooltipOffset = 6;

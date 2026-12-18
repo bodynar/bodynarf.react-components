@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import Button from "@bbr/components/button";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonGroupProps } from "../types";
+import type { ButtonGroupProps } from "../types";
 
 /** Group of attached buttons sharing a single style. */
 const ButtonGroup: FC<ButtonGroupProps> = ({

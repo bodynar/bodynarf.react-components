@@ -1,10 +1,10 @@
-import { FC, useMemo } from "react";
+import { type FC, useMemo } from "react";
 
 import { getClassName, getWeekdayLabels, startOfDay } from "@bodynarf/utils";
 
 import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 
-import { DayCell, FirstDayOfWeek, buildDayCells } from "../../utils";
+import { type DayCell, type FirstDayOfWeek, buildDayCells } from "../../utils";
 
 /** Props for the CalendarDaysGrid subcomponent */
 export type CalendarDaysGridProps = {

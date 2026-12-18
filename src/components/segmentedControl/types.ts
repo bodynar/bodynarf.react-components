@@ -1,4 +1,4 @@
-import { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
+import type { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
 
 /** A single option in the segmented control */
 export type SegmentedOption<T extends string = string> = {

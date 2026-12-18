@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, useCallback } from "react";
+import { type FC, type KeyboardEvent, useCallback } from "react";
 
 import { getClassName, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { SegmentedControlProps } from "../types";
+import type { SegmentedControlProps } from "../types";
 
 /** Selector of a segment: the element the roving tabindex lives on */
 const SEGMENT_SELECTOR = ".bbr-segmented-control__btn";

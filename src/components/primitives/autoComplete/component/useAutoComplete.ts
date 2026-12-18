@@ -1,10 +1,10 @@
-import { ChangeEvent, CompositionEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, type CompositionEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
-import { useControllableState, useDebounce, useEventListener, useElementRef, ElementRef } from "@bbr/hooks";
+import { useControllableState, useDebounce, useEventListener, useElementRef, type ElementRef } from "@bbr/hooks";
 
-import { AutoCompleteItem, AutoCompleteProps } from "../types";
+import type { AutoCompleteItem, AutoCompleteProps } from "../types";
 
 /** Search request created by the input change handler and executed after the debounce delay */
 type SearchRequest = {

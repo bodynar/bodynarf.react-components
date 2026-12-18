@@ -1,4 +1,4 @@
-import { HTMLAttributes, KeyboardEvent, KeyboardEventHandler, version as reactVersion } from "react";
+import { type HTMLAttributes, type KeyboardEvent, type KeyboardEventHandler, version as reactVersion } from "react";
 
 /**
  * Whether the list opened under the element does not fit the viewport and there is more room

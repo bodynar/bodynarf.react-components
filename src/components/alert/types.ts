@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
 
 /** Alert component props */
 export type AlertProps = BaseElementProps &

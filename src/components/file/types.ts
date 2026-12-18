@@ -1,4 +1,4 @@
-import { BaseElementProps, BaseNullableInputElementProps, HorizontalPosition, ElementPosition } from "@bbr/types";
+import type { BaseElementProps, BaseNullableInputElementProps, HorizontalPosition, ElementPosition } from "@bbr/types";
 
 /** File upload component props type */
 export type FileUploadProps = BaseElementProps &

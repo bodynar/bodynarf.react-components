@@ -1,4 +1,4 @@
-import { FC, useContext } from "react";
+import { type FC, useContext } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { ElementPosition } from "@bbr/types";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { NotificationContainerProps } from "../types";
+import type { NotificationContainerProps } from "../types";
 
 import { NotificationContext } from "./context";
 import { NotificationProvider } from "./provider";

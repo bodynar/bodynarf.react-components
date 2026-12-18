@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
 
 /** One colored arc of the ring divided into sections. */
 export type CircularMeterSection = {

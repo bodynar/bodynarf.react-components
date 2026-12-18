@@ -1,4 +1,4 @@
-import { FocusEvent as ReactFocusEvent, HTMLAttributes, MouseEvent as ReactMouseEvent, useCallback } from "react";
+import { type FocusEvent as ReactFocusEvent, type HTMLAttributes, type MouseEvent as ReactMouseEvent, useCallback } from "react";
 
 /** Parameters of {@link useHoverFocus} */
 export type HoverFocusParams = {

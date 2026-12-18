@@ -1,5 +1,5 @@
-import { HorizontalPosition } from "./enums/elementPosition";
-import { ElementSize } from "./enums/elementSize";
+import type { HorizontalPosition } from "./enums/elementPosition";
+import type { ElementSize } from "./enums/elementSize";
 
 /** Icon for component  */
 export type ElementIcon = {

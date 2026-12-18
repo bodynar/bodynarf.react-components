@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { FloatingWindowCloseProps } from "../../types";
+import type { FloatingWindowCloseProps } from "../../types";
 import { useFloatingWindowContext } from "../../component/context";
 
 /** FloatingWindow.Close — the close button of the window, the Bulma `delete` by default */

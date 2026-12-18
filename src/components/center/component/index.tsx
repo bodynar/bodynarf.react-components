@@ -1,11 +1,11 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 import { mapDataAttributes } from "@bbr/utils";
 
 import "./style.scss";
 
-import { CenterProps } from "../types";
+import type { CenterProps } from "../types";
 
 /** Centers its content along the specified axis using absolute positioning. Has no intrinsic size — sized by content */
 const Center: FC<CenterProps> = ({

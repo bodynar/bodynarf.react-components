@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, LayoutElement, SizableElement } from "@bbr/types";
+import type { BaseElementProps, LayoutElement, SizableElement } from "@bbr/types";
 
 /** Direction of the toolbar main axis */
 export type ToolbarOrientation = "horizontal" | "vertical";

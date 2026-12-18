@@ -1,4 +1,4 @@
-import { CSSProperties, FC, useMemo } from "react";
+import { type CSSProperties, type FC, useMemo } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -7,7 +7,7 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ListProps } from "../types";
+import type { ListProps } from "../types";
 import { ListContext } from "./context";
 
 /** Ordered or unordered list with optional icons instead of the markers */

@@ -1,4 +1,4 @@
-import { useCallback, useState, MouseEvent, KeyboardEvent, FC } from "react";
+import { useCallback, useState, type MouseEvent, type KeyboardEvent, type FC } from "react";
 
 import { getClassName, isNullOrEmpty, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { TabItem, TabsProps, TabsStyle } from "../types";
+import { type TabItem, type TabsProps, TabsStyle } from "../types";
 import TabItemComponent from "../components/item";
 
 /**

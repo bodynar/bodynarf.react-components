@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, EdgeOffsets } from "@bbr/types";
+import type { BaseElementProps, EdgeOffsets } from "@bbr/types";
 
 /**
  * Axis the {@link FloatingWindow} can be dragged along.

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { emptyFn, getClassName } from "@bodynarf/utils";
 
@@ -9,7 +9,7 @@ import { useTimeout } from "@bbr/hooks";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToastProps } from "../types";
+import type { ToastProps } from "../types";
 import ToastNotification from "../components/notification";
 import ToastFixedContainer from "../components/fixedContainer";
 

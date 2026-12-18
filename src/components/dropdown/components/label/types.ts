@@ -1,6 +1,6 @@
-import { AriaAttributes, FocusEventHandler, KeyboardEvent, MouseEvent } from "react";
+import type { AriaAttributes, FocusEventHandler, KeyboardEvent, MouseEvent } from "react";
 
-import { SelectableItem } from "../../types";
+import type { SelectableItem } from "../../types";
 
 /** Props type of `DropdownLabel` */
 export type DropdownLabelProps = {

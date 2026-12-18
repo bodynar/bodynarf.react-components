@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, SizableElement } from "@bbr/types";
+import type { BaseElementProps, SizableElement } from "@bbr/types";
 
 /** Placement of the label relative to the value: to the left of it or above it */
 export type DataListOrientation = "horizontal" | "vertical";

@@ -1,8 +1,8 @@
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, DisableableElement, ElementIcon, OutlinedElement, RoundedElement, SizableElement } from "@bbr/types";
+import type { BaseElementProps, DisableableElement, ElementIcon, OutlinedElement, RoundedElement, SizableElement } from "@bbr/types";
 
-import { ButtonStyle } from "@bbr/components/button";
+import type { ButtonStyle } from "@bbr/components/button";
 
 /** Action item for MenuButton dropdown */
 export interface MenuButtonAction {

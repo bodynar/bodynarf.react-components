@@ -1,4 +1,4 @@
-import { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
 /** Attributes of a text field that the browser uses for autofill and validation */
 export type TextFieldElement = {

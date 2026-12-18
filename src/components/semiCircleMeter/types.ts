@@ -1,4 +1,4 @@
-import { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, SizableElement, StylableElement } from "@bbr/types";
 
 /** Side of the baseline (the flat side of the meter) the arc is drawn on */
 export type SemiCircleMeterOrientation =

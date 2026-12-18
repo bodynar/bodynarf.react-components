@@ -1,6 +1,6 @@
-import { FocusEventHandler } from "react";
+import type { FocusEventHandler } from "react";
 
-import { BaseElementProps, ElementIcon, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
+import type { BaseElementProps, ElementIcon, HintConfiguration, SizableElement, StylableElement, ValidationState } from "@bbr/types";
 
 /** Single card in a {@link RadioCardGroupProps} */
 export type RadioCardItem = {

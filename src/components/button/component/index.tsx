@@ -1,5 +1,5 @@
 /* eslint-disable react/destructuring-assignment */
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getButtonStyleClassName, getSizeClassName, warnInDevelopment } from "@b
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonContentRequirement, ButtonProps } from "../types";
+import type { ButtonContentRequirement, ButtonProps } from "../types";
 
 import ButtonWithIcon from "../components/buttonWithIcon";
 import SimpleButton from "../components/simpleButton";

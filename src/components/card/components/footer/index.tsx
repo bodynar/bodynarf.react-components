@@ -1,10 +1,10 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { CardFooterProps } from "../../types";
+import type { CardFooterProps } from "../../types";
 
 /** Card footer section */
 const CardFooter: FC<CardFooterProps> = ({ children, className, title, data }) => {

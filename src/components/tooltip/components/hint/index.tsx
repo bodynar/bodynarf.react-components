@@ -1,9 +1,9 @@
-import { FC, ReactElement, useContext } from "react";
+import { type FC, type ReactElement, useContext } from "react";
 import { createPortal } from "react-dom";
 
 import { isNullish } from "@bodynarf/utils";
 
-import { TooltipHintProps } from "../../types";
+import type { TooltipHintProps } from "../../types";
 import { TooltipContext } from "../../component/context";
 
 /**

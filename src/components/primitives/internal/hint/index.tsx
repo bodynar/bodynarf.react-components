@@ -1,8 +1,8 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { BaseInputElementProps, ElementPosition, ElementSize, HintConfiguration, ValidationStatus } from "@bbr/types";
+import { type BaseInputElementProps, ElementPosition, ElementSize, type HintConfiguration, ValidationStatus } from "@bbr/types";
 import { hasValidationMessages } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 

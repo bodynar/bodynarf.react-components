@@ -1,4 +1,4 @@
-import { ChangeEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, forwardRef, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -8,7 +8,7 @@ import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClass
 import InternalHint from "@bbr/internalComponent/hint";
 import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
 
-import { MultilineProps } from "../../types";
+import type { MultilineProps } from "../../types";
 
 /** Props of the multiline field: everything of {@link MultilineProps} but the label, which the router renders */
 export type MultilineFieldProps = Omit<MultilineProps, "label"> & {
