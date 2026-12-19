@@ -118,7 +118,7 @@
                 },
                 {
                     "name": "ConfirmDialog",
-                    "description": "confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `cancellable` is `false`"
+                    "description": "confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `dismissible` is `true` and `isLoading` is `false`"
                 },
                 { "name": "SidePanel", "description": "sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`" },
                 {

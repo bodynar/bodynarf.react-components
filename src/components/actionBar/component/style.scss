@@ -6,6 +6,10 @@
     gap: 0.5rem;
     max-width: calc(100vw - 3rem);
     padding: 0.5rem 0.75rem;
+
+    // A row that does not fit a narrow screen wraps
+    flex-wrap: wrap;
+    justify-content: center;
     border-radius: 0.75rem;
     background-color: color-mix(in srgb, var(--bbr-white) 92%, transparent);
     box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 20%, transparent);
@@ -80,6 +84,16 @@
         align-items: center;
         min-width: 0;
         padding: 0 0.25rem;
+
+        // A long text ends with an ellipsis instead of pushing the buttons out
+        white-space: nowrap;
+
+        > * {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         font-weight: 600;
     }
 

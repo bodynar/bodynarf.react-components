@@ -124,6 +124,15 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **Hint and validation messages** — The hint and the validation messages do not carry the class `m-help` anymore. (see «Removed»)
   - BEFORE: a selector of the application like `.m-help` or `.field .m-help` matched them.
   - AFTER: select `.bbr-hint` or the class passed to the component.
+- **ConfirmDialog** — `isLoading` keeps the dialog open: the backdrop and `Escape` do not close it. (see «Fixed»)
+  - BEFORE: `<ConfirmDialog visible isLoading />` was closed by `onCancel` on a click on the backdrop or on `Escape`, while the action was still running.
+  - AFTER: it stays open until `isLoading` is `false`; pass `dismissible={false}` only for a dialog that is not dismissible at all.
+- **Toast / ActionBar / FloatingPanel** — The close (×) button needs its handler: without `onClose` it is not rendered. (see «Fixed»)
+  - BEFORE: `<Toast closable>…</Toast>`, `<ActionBar open actions={[…]} />` and `<FloatingPanel opened withCloseButton>…</FloatingPanel>` showed the close (×) button that did nothing.
+  - AFTER: the button is rendered only with `onClose`: `<Toast closable onClose={hide}>`.
+- **Notification** — The notifications beyond `maxVisible` are removed, not hidden. (see «Fixed»)
+  - BEFORE: with `maxVisible={3}` the fourth notification reappeared when one of the three was dismissed.
+  - AFTER: it is gone for good; its timer and its close button never run.
 
 ### Added
 
@@ -182,6 +191,7 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **Prettier** — the JavaScript, TypeScript and JSON files are formatted by Prettier: 140 columns, four spaces, no trailing commas (`.prettierrc.json`). `npm run format` formats the repository and `npm run format:check` only lists the files that differ. ESLint checks nothing that Prettier answers for: `eslint-config-prettier` turns those rules off, and the five rules that only formatted JSX are removed from the block of the demo. The styles are checked by stylelint only and markdown is not formatted (`.prettierignore`).
 - **ESLint** — `import/no-cycle` and `import/export` of `eslint-plugin-import` do not let a cycle of imports into the sources, and a test of `npm test` catches a cycle through the `@bbr/*` aliases, which ESLint does not resolve. The modules of the package import a type or a component from the file that declares it instead of the `index` of their folder; the public entries are the same.
 - **NumberInput** — `min` and `max`. The browser blocks the form submit with a value outside them and does not spin the field beyond them. `resetToDefaultOnBlur` resets an empty field to `min` when `defaultValue` is not set (to `0` without `min`, as before)
+- **FloatButton** — the prop `disabled`. The prop `tooltip` is the same as `title`: it is kept for backward compatibility, pass `title` in new code.
 
 ### Updated
 
@@ -239,6 +249,7 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **TypeScript** — The package is compiled with `isolatedModules` and `noFallthroughCasesInSwitch`, and the types of Node are not loaded for the sources of the library any more: a module that needs a global of Node gets the error now.
 - **Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete** — the addons take the `size` of the field: before, an addon of a small or large field kept the normal size. Every addon, the text and the icon ones included, accepts `className` and `title`
 - **Checkbox / Switch** — the JSDoc of `label` names the settings that work with `isFormLabel` only: `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`
+- **ConfirmDialog** — the prop `dismissible` replaces `cancellable`, which means the opposite of its name: `false` keeps the dialog from being closed by the backdrop and by `Escape`, `true` (by default) lets them call `onCancel`. `cancellable` is deprecated and keeps working; when both are given, `dismissible` wins. The `title` of the dialog is not written into the HTML `title` attribute of its root anymore: the browser showed the tooltip with it over any point of the dialog.
 
 ### Removed
 
@@ -307,6 +318,13 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete** — a field with addons does not stand off its hint and validation messages by an extra margin anymore: the row of the addons is a Bulma field of its own and had the margin of one
 - **ColorPicker** — with `label` the swatch button of `preview` shows the picked color and the `<input>` has the pointer cursor. Before, the rules were bound to the container that is rendered in the variant without a label only
 - **Switch** — a disabled switch and its label fade to the same level: before, the track and the paddle faded twice, to a quarter against the half of the label
+- **ConfirmDialog** — **Breaking:** `isLoading` keeps the dialog open: while it is `true`, the backdrop and `Escape` do not call `onCancel`. The buttons are disabled too, so the dialog can be left only when the action is over. Before, a click on the backdrop or `Escape` closed the dialog while its action was still running.
+- **Toast / ActionBar / FloatingPanel** — **Breaking:** the close (×) button is rendered only when its handler is given: `onClose` in all three. Before, `closable` of `Toast` and of `ActionBar` (`true` by default) and `withCloseButton` of `FloatingPanel` showed the button without `onClose`, and a click on it did nothing. `closeLabel` works only together with the handler.
+- **Notification** — **Breaking:** the notifications beyond `maxVisible` are removed from the stack, as the JSDoc promised. Before, they were only hidden and came back as the older ones were dismissed. A `NotificationContainer` rendered without its provider writes a warning to the console in development: nothing is shown then.
+- **Tooltip / FloatingPanel** *(CSS)* — a long tooltip wraps: the box is at most `20rem` wide and never wider than the viewport, and a word that does not fit is broken. Before, the text was on one line and ran over the edge of the viewport. `FloatingPanel` is limited in height as well: a panel taller than the room between its edges ends `1.5rem` from the opposite edge and its content scrolls.
+- **FloatingWindow** — the window is kept inside the viewport without the scrollbar: `constrainToViewport` and `initialPosition` used the size with the scrollbar, so the window could be dragged under it. A window that has no size when it appears — it is empty until its content comes — gets its position on a later render instead of being placed by a size of zero.
+- **ActionBar** *(CSS)* — on a narrow screen the buttons wrap onto a new row instead of running out of the panel, and a long `content` ends with an ellipsis.
+- **ContextMenu** — the root of the menu has no `position: relative` anymore: the root is `display: contents` and has no box, so the declaration did nothing. The JSDoc of `className` and `title` says what does not work on the root.
 
 ## v1.16.2 (2026-10-10)
 

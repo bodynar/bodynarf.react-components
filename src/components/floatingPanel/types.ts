@@ -25,6 +25,7 @@ export type FloatingPanelProps = BaseElementProps &
 
         /**
          * Show the close (×) button in the top right corner.
+         * Works only with `onClose`: without the handler the button is not rendered
          * @default false
          */
         withCloseButton?: boolean;
@@ -47,15 +48,15 @@ export type FloatingPanelProps = BaseElementProps &
 
         /**
          * Accessible label of the close (×) button.
-         * Works only with `withCloseButton`.
+         * Works only with `withCloseButton` and `onClose`.
          * @default "Close"
          */
         closeLabel?: string;
 
         /**
          * Called when the panel is to be closed: by the close (×) button, which is rendered only
-         * when `withCloseButton` is `true`, and by the Escape key while the panel is the top overlay —
-         * a menu or a dialog opened from the panel takes the key first.
+         * when `withCloseButton` is `true` together with this handler, and by the Escape key while
+         * the panel is the top overlay — a menu or a dialog opened from the panel takes the key first.
          */
         onClose?: () => void;
     };

@@ -1,8 +1,9 @@
-import { type FC, useContext } from "react";
+import { type FC, useContext, useEffect } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
+import { warnInDevelopment } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -22,10 +23,25 @@ const NotificationContainer: FC<NotificationContainerProps> & {
     const ctx = useContext(NotificationContext);
 
     if (ctx === null) {
+        warnInDevelopment("[NotificationContainer] No provider found: nothing is shown. Wrap the tree in <NotificationContainer.Provider>");
+
         return null;
     }
 
-    const visibleItems = ctx.items.slice(0, maxVisible);
+    const { items, remove } = ctx;
+    const isOverflowing = items.length > maxVisible;
+
+    // The entries beyond `maxVisible` leave the stack: one that has left it does not come back when
+    // an older one is dismissed
+    useEffect(() => {
+        if (!isOverflowing) {
+            return;
+        }
+
+        items.slice(maxVisible).forEach((item) => remove(item.id));
+    }, [isOverflowing, items, maxVisible, remove]);
+
+    const visibleItems = items.slice(0, maxVisible);
 
     const containerClassName = getClassName([
         "bbr-notification-container",

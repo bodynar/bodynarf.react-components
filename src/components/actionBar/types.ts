@@ -33,12 +33,16 @@ export type ActionBarProps = BaseElementProps &
         /** Left part of the panel, e.g. `5 items selected`. */
         content?: ReactNode;
 
-        /** Show the close (×) button. Defaults to `true`. */
+        /**
+         * Show the close (×) button.
+         * Works only with `onClose`: without the handler the button is not rendered
+         * @default true
+         */
         closable?: boolean;
 
         /**
          * Title of the close (×) button.
-         * Works only with `closable` (the default)
+         * Works only with `closable` (the default) and `onClose`
          * @default "Close"
          */
         closeLabel?: string;
@@ -48,7 +52,7 @@ export type ActionBarProps = BaseElementProps &
 
         /**
          * Called without arguments when the close (×) button is clicked.
-         * Works only with `closable`: the button is rendered only when {@link ActionBarProps.closable} is `true`.
+         * The button is rendered only when `closable` is `true` (the default) and this handler is given
          */
         onClose?: () => void;
     };

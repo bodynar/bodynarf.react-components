@@ -97,7 +97,7 @@ const FloatButtonExamples: FC = () => {
                             />
                         </div>
                         <p className="help">
-                            Without it the name is the caption, or the <code>tooltip</code> for a button without a caption.
+                            Without it the name is the caption, or the <code>title</code> for a button without a caption.
                         </p>
                     </div>
 
@@ -113,7 +113,7 @@ const FloatButtonExamples: FC = () => {
                     position={position}
                     style={style}
                     size={size}
-                    tooltip="Add new item"
+                    title="Add new item"
                     ariaLabel={ariaLabel || undefined}
                     onClick={() => setClicks((c) => c + 1)}
                 />

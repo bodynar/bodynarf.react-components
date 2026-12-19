@@ -21,3 +21,8 @@
         }
     }
 }
+
+// TODO: the `fixed` toasts do not stack: every one gets a container of its own at the same corner, so two of them overlap.
+// A stack container for them, like the `NotificationContainer` of the notifications, is not made: the change breaks
+// the consumers who place several fixed toasts themselves, so it waits for the next major version. Until then several
+// messages in a row are shown with `NotificationContainer`

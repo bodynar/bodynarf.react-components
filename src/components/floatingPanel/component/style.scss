@@ -6,7 +6,12 @@
     // A unitless zero is invalid next to lengths inside `calc()`
     // stylelint-disable-next-line length-zero-no-unit
     max-width: calc(100% - var(--bbr-floating-panel-left, 0px) - var(--bbr-floating-panel-right, 0px) - 1.5rem);
+
+    // The same on height: a tall panel ends 1.5rem from the opposite edge, and its content scrolls
+    // stylelint-disable-next-line length-zero-no-unit
+    max-height: calc(100% - var(--bbr-floating-panel-top, 0px) - var(--bbr-floating-panel-bottom, 0px) - 1.5rem);
     padding: 1rem;
+    overflow-y: auto;
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
 
     // Sides of an axis without a value

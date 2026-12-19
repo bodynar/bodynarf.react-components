@@ -1,5 +1,5 @@
+// The root has no box of its own: the children stay in the layout of their parent
 .bbr-context-menu {
-    position: relative;
     display: contents;
 
     &__dropdown {

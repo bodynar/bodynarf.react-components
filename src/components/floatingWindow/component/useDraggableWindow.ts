@@ -2,6 +2,7 @@ import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef,
 
 import { isNotNullish, isNullish } from "@bodynarf/utils";
 
+import { getViewport } from "@bbr/utils";
 import { useElementRef, useEventListener, useIsomorphicLayoutEffect } from "@bbr/hooks";
 
 import type { FloatingWindowPosition, FloatingWindowProps } from "../types";
@@ -56,17 +57,23 @@ const constrainAxis = (value: number, size: number, viewport: number, offset: nu
     return max < offset ? clamp(value, 0, max) : clamp(value, offset, max);
 };
 
-const constrainPosition = ({ top, left }: Coordinates, { height, width }: Size, offset: number): Coordinates => ({
-    top: constrainAxis(top, height, window.innerHeight, offset),
-    left: constrainAxis(left, width, window.innerWidth, offset)
-});
+/** Keeps the window inside the viewport, out of the scrollbar too */
+export const constrainPosition = ({ top, left }: Coordinates, { height, width }: Size, offset: number): Coordinates => {
+    const viewport = getViewport();
+
+    return {
+        top: constrainAxis(top, height, viewport.height, offset),
+        left: constrainAxis(left, width, viewport.width, offset)
+    };
+};
 
 const resolveInitialPosition = (position: FloatingWindowPosition | undefined, { height, width }: Size): Coordinates => {
     const { bottom, left, right, top } = position ?? NO_POSITION;
+    const viewport = getViewport();
 
     return {
-        top: top ?? (isNotNullish(bottom) ? window.innerHeight - height - bottom : 0),
-        left: left ?? (isNotNullish(right) ? window.innerWidth - width - right : 0)
+        top: top ?? (isNotNullish(bottom) ? viewport.height - height - bottom : 0),
+        left: left ?? (isNotNullish(right) ? viewport.width - width - right : 0)
     };
 };
 
@@ -123,9 +130,16 @@ export const useDraggableWindow = ({
             return;
         }
 
+        const { height, width } = element.getBoundingClientRect();
+
+        // A window that has no size yet — it is empty until its content comes — gets its position
+        // on a later render: a size of zero would put it to the far corner
+        if (height === 0 && width === 0) {
+            return;
+        }
+
         hasInitialPositionRef.current = true;
 
-        const { height, width } = element.getBoundingClientRect();
         const size = { height, width };
 
         move(resolveInitialPosition(initialPosition, size), size);

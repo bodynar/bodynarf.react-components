@@ -23,6 +23,7 @@ const FloatButton: FC<FloatButtonProps> = ({
     size = ElementSize.Normal,
     position = DEFAULT_POSITION,
     tooltip,
+    disabled,
     ariaLabel,
     onClick,
 
@@ -48,6 +49,7 @@ const FloatButton: FC<FloatButtonProps> = ({
 
             type="button"
             onClick={onClick}
+            disabled={disabled}
             aria-label={ariaLabel}
             className={elClassName}
             title={tooltip ?? title}

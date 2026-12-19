@@ -21,7 +21,7 @@ export type ContextMenuItem = {
 };
 
 /** ContextMenu component props */
-export type ContextMenuProps = BaseElementProps &
+export type ContextMenuProps = Omit<BaseElementProps, "className" | "title"> &
     DisableableElement & {
         /** Items to show in the menu */
         items: ContextMenuItem[];
@@ -36,4 +36,16 @@ export type ContextMenuProps = BaseElementProps &
 
         /** Accessible name of the menu */
         ariaLabel?: string;
+
+        /**
+         * Class names of the root, which has no box of its own (`display: contents`): a frame, a padding
+         * or a background set by them are not shown. They only mark the place for the selectors of
+         * the application, like `.my-table .my-row`
+         */
+        className?: string;
+
+        /**
+         * Not shown: the root has no box, so the browser has no area for the tooltip
+         */
+        title?: string;
     };

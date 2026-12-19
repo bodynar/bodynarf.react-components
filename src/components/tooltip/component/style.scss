@@ -20,7 +20,11 @@
         color: var(--bbr-white);
         border-radius: var(--bbr-radius);
         padding: 0.4em 0.75em;
-        white-space: nowrap;
+
+        // A long text wraps instead of running over the viewport
+        max-width: min(20rem, calc(100vw - 16px));
+        white-space: normal;
+        overflow-wrap: anywhere;
         font-size: 0.85rem;
         pointer-events: none;
         opacity: 0;

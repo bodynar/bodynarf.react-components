@@ -1040,6 +1040,65 @@
                     "description": "the class `m-help`: it was set on the hint and on the validation messages and was not described by any stylesheet of the library",
                     "breaking": true,
                     "breakingDescription": "The hint and the validation messages do not carry the class `m-help` anymore.\nBEFORE: a selector of the application like `.m-help` or `.field .m-help` matched them.\nAFTER: select `.bbr-hint` or the class passed to the component."
+                },
+                {
+                    "component": "ConfirmDialog",
+                    "type": "fix",
+                    "description": "`isLoading` keeps the dialog open: while it is `true`, the backdrop and `Escape` do not call `onCancel`. The buttons are disabled too, so the dialog can be left only when the action is over. Before, a click on the backdrop or `Escape` closed the dialog while its action was still running.",
+                    "breaking": true,
+                    "breakingDescription": "`isLoading` keeps the dialog open: the backdrop and `Escape` do not close it.\nBEFORE: `<ConfirmDialog visible isLoading />` was closed by `onCancel` on a click on the backdrop or on `Escape`, while the action was still running.\nAFTER: it stays open until `isLoading` is `false`; pass `dismissible={false}` only for a dialog that is not dismissible at all."
+                },
+                {
+                    "component": "ConfirmDialog",
+                    "type": "update",
+                    "description": "the prop `dismissible` replaces `cancellable`, which means the opposite of its name: `false` keeps the dialog from being closed by the backdrop and by `Escape`, `true` (by default) lets them call `onCancel`. `cancellable` is deprecated and keeps working; when both are given, `dismissible` wins. The `title` of the dialog is not written into the HTML `title` attribute of its root anymore: the browser showed the tooltip with it over any point of the dialog.",
+                    "breaking": false
+                },
+                {
+                    "component": "Toast / ActionBar / FloatingPanel",
+                    "type": "fix",
+                    "description": "the close (×) button is rendered only when its handler is given: `onClose` in all three. Before, `closable` of `Toast` and of `ActionBar` (`true` by default) and `withCloseButton` of `FloatingPanel` showed the button without `onClose`, and a click on it did nothing. `closeLabel` works only together with the handler.",
+                    "breaking": true,
+                    "breakingDescription": "The close (×) button needs its handler: without `onClose` it is not rendered.\nBEFORE: `<Toast closable>…</Toast>`, `<ActionBar open actions={[…]} />` and `<FloatingPanel opened withCloseButton>…</FloatingPanel>` showed the close (×) button that did nothing.\nAFTER: the button is rendered only with `onClose`: `<Toast closable onClose={hide}>`."
+                },
+                {
+                    "component": "Notification",
+                    "type": "fix",
+                    "description": "the notifications beyond `maxVisible` are removed from the stack, as the JSDoc promised. Before, they were only hidden and came back as the older ones were dismissed. A `NotificationContainer` rendered without its provider writes a warning to the console in development: nothing is shown then.",
+                    "breaking": true,
+                    "breakingDescription": "The notifications beyond `maxVisible` are removed, not hidden.\nBEFORE: with `maxVisible={3}` the fourth notification reappeared when one of the three was dismissed.\nAFTER: it is gone for good; its timer and its close button never run."
+                },
+                {
+                    "component": "Tooltip / FloatingPanel",
+                    "tag": "CSS",
+                    "type": "fix",
+                    "description": "a long tooltip wraps: the box is at most `20rem` wide and never wider than the viewport, and a word that does not fit is broken. Before, the text was on one line and ran over the edge of the viewport. `FloatingPanel` is limited in height as well: a panel taller than the room between its edges ends `1.5rem` from the opposite edge and its content scrolls.",
+                    "breaking": false
+                },
+                {
+                    "component": "FloatingWindow",
+                    "type": "fix",
+                    "description": "the window is kept inside the viewport without the scrollbar: `constrainToViewport` and `initialPosition` used the size with the scrollbar, so the window could be dragged under it. A window that has no size when it appears — it is empty until its content comes — gets its position on a later render instead of being placed by a size of zero.",
+                    "breaking": false
+                },
+                {
+                    "component": "ActionBar",
+                    "tag": "CSS",
+                    "type": "fix",
+                    "description": "on a narrow screen the buttons wrap onto a new row instead of running out of the panel, and a long `content` ends with an ellipsis.",
+                    "breaking": false
+                },
+                {
+                    "component": "ContextMenu",
+                    "type": "fix",
+                    "description": "the root of the menu has no `position: relative` anymore: the root is `display: contents` and has no box, so the declaration did nothing. The JSDoc of `className` and `title` says what does not work on the root.",
+                    "breaking": false
+                },
+                {
+                    "component": "FloatButton",
+                    "type": "add",
+                    "description": "the prop `disabled`. The prop `tooltip` is the same as `title`: it is kept for backward compatibility, pass `title` in new code.",
+                    "breaking": false
                 }
             ]
         },

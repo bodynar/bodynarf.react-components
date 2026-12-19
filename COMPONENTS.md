@@ -55,7 +55,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
 The overlays are drawn from a portal at the end of `body` and stacked: a key goes to the top overlay only.
 
  - **Modal** (`ModalWrapper`) — modal window with header/body/actions; the focus stays inside and returns on close, Escape closes it (`closeOnEscape`); `closeLabel`, `maximizeLabel`, `restoreLabel` and `ariaLabel` name the controls and the window
- - **ConfirmDialog** — confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `cancellable` is `false`
+ - **ConfirmDialog** — confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `dismissible` is `true` and `isLoading` is `false`
  - **SidePanel** — sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`
  - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay
  - **FloatingPanel** *(new in v1.17)* — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay

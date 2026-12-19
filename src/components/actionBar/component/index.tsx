@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { getClassName, isNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -40,7 +40,11 @@ const ActionBar: FC<ActionBarProps> = ({
     const dataAttributes = mapDataAttributes(data);
 
     const hasContent = !isNullish(content);
-    const hasSeparator = hasContent && (actions.length > 0 || closable);
+
+    // The button has nothing to do without the handler
+    const isClosable = closable && isNotNullish(onClose);
+
+    const hasSeparator = hasContent && (actions.length > 0 || isClosable);
 
     return (
         <div
@@ -68,7 +72,7 @@ const ActionBar: FC<ActionBarProps> = ({
                 />
             ))}
 
-            {closable ? (
+            {isClosable ? (
                 <Button
                     size={size}
                     onClick={onClose}

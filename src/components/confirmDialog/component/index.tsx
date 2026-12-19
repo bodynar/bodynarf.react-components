@@ -23,26 +23,32 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
     confirmColor = ElementColor.Danger,
     isLoading = false,
     icon = "exclamation-triangle",
+    dismissible,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     cancellable = false,
     onConfirm,
     onCancel,
 
     className,
-    title: elTitle,
     data
 }) => {
     const titleId = useStableId();
     const messageId = useStableId();
 
+    // `dismissible` wins over the deprecated `cancellable`, which means the opposite.
+    // A dialog waiting for its action cannot be left either
+    const isDismissible = isNotNullish(dismissible) ? dismissible : !cancellable;
+    const canClose = isDismissible && !isLoading;
+
     // The key reaches the handler only while the dialog is the top layer;
-    // a non-cancellable dialog keeps it to itself: the layer below stays open
+    // a dialog that cannot be closed keeps it to itself: the layer below stays open
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !cancellable) {
+            if (event.key === "Escape" && canClose) {
                 onCancel();
             }
         },
-        [cancellable, onCancel]
+        [canClose, onCancel]
     );
 
     const { overlayRef, renderPortal } = useOverlay<HTMLDivElement>({
@@ -68,14 +74,13 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
         !isNotNullish(message) ? "bbr-confirm-dialog__card--compact" : ""
     ]);
 
-    // The backdrop of a non-cancellable dialog is the way to close it, from the keyboard too
-    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = cancellable ? {} : getClickableElementProps<HTMLDivElement>();
+    // The backdrop of a dismissible dialog is the way to close it, from the keyboard too
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = canClose ? {} : getClickableElementProps<HTMLDivElement>();
 
     return renderPortal(
         <div
             {...dataAttributes}
 
-            title={elTitle}
             className={modalClassName}
         >
             <div
@@ -84,8 +89,8 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
                 onKeyDown={onKeyDown}
 
                 className="modal-background"
-                onClick={cancellable ? undefined : onCancel}
-                aria-label={cancellable ? undefined : cancelLabel}
+                onClick={canClose ? undefined : onCancel}
+                aria-label={canClose ? undefined : cancelLabel}
             />
             <div
                 tabIndex={-1}

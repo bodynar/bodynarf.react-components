@@ -18,14 +18,15 @@ export type ToastProps = BaseElementProps &
         color?: ElementColor;
 
         /**
-         * Show close (delete) button.
+         * Show the close (×) button.
+         * Works only with `onClose`: without the handler the button is not rendered
          * @default true
          */
         closable?: boolean;
 
         /**
          * Accessible name of the close (×) button.
-         * Works only with `closable` (default `true`): the button is rendered only then
+         * Works only with `closable` (default `true`) and `onClose`
          * @default "Close"
          */
         closeLabel?: string;
@@ -39,6 +40,9 @@ export type ToastProps = BaseElementProps &
 
         /**
          * Render toast in a fixed position overlay (top corner of viewport).
+         * The toasts of one corner do not stack: every `fixed` toast gets a container of its own at the same
+         * place, so two of them overlap. To show several messages one under another, use `NotificationContainer`
+         * with `useNotification`
          * @default false
          */
         fixed?: boolean;
@@ -52,7 +56,8 @@ export type ToastProps = BaseElementProps &
 
         /**
          * Called without arguments when the close (×) button is clicked and when the `autoClose` delay
-         * passes. The parent controls visibility: hide the toast in this handler
+         * passes. The parent controls visibility: hide the toast in this handler.
+         * The close (×) button is rendered only when the handler is given
          */
         onClose?: ActionFn;
     };

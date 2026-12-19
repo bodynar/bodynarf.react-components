@@ -86,6 +86,16 @@ export type CalculatedPosition = {
     arrowOffset: number;
 };
 
+/**
+ * The viewport without the scrollbar, in the coordinates of `position: fixed`
+ */
+export const getViewport = (): BoxRect => {
+    // The client size leaves the scrollbar out, unlike `innerWidth` / `innerHeight`
+    const { documentElement } = document;
+
+    return { top: 0, left: 0, width: documentElement.clientWidth, height: documentElement.clientHeight };
+};
+
 const oppositeSide: Record<SidePosition, SidePosition> = {
     top: "bottom",
     bottom: "top",

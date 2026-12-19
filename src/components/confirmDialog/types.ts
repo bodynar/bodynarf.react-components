@@ -29,7 +29,8 @@ export type ConfirmDialogProps = BaseElementProps & {
     confirmLabel?: string;
 
     /**
-     * Label for the cancel button. Also the accessible name of the backdrop, which cancels the dialog.
+     * Label for the cancel button. Also the accessible name of the backdrop, which cancels the dialog
+     * while it is dismissible.
      * @default "Cancel"
      */
     cancelLabel?: string;
@@ -42,6 +43,8 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * When true, the confirm button shows a loading spinner.
+     * Both buttons are disabled, and the backdrop with the Escape key do not close the dialog,
+     * whatever `dismissible` is.
      * Use this while an async `onConfirm` is in progress.
      * @default false
      */
@@ -54,8 +57,15 @@ export type ConfirmDialogProps = BaseElementProps & {
     icon?: string;
 
     /**
-     * When `true`, clicking the backdrop or pressing Escape does NOT close the dialog.
+     * When `false`, clicking the backdrop or pressing Escape does NOT close the dialog.
      * The user must interact with one of the buttons.
+     * @default true
+     */
+    dismissible?: boolean;
+
+    /**
+     * The opposite of `dismissible`: `true` keeps the dialog from being closed by the backdrop and by Escape.
+     * @deprecated [Will be removed in v1.18] Use `dismissible` instead.
      * @default false
      */
     cancellable?: boolean;
@@ -65,7 +75,7 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * Called when the user clicks the cancel button or the backdrop, or presses Escape.
-     * The backdrop and the Escape key work only when `cancellable` is `false`
+     * The backdrop and the Escape key work only while `dismissible` is `true` and `isLoading` is `false`
      */
     onCancel: ActionFn;
 };

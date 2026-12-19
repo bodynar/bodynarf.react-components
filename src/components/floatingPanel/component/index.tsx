@@ -84,13 +84,16 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
     const vertical = resolveVertical(position);
     const horizontal = resolveHorizontal(position);
 
+    // The button has nothing to do without the handler
+    const isClosable = withCloseButton && isNotNullish(onClose);
+
     const elClassName = getClassName([
         "bbr-floating-panel",
         "card",
         `bbr-floating-panel--${vertical.side}`,
         `bbr-floating-panel--${horizontal.side}`,
         getSizeClassName(size, ElementSize.Normal),
-        withCloseButton ? "bbr-floating-panel--with-close-button" : "",
+        isClosable ? "bbr-floating-panel--with-close-button" : "",
         opened ? "" : "bbr-floating-panel--hidden",
         className
     ]);
@@ -112,7 +115,7 @@ const FloatingPanel: FC<FloatingPanelProps> = ({
             style={elStyle}
             className={elClassName}
         >
-            {withCloseButton ? (
+            {isClosable ? (
                 <button type="button" onClick={onClose} aria-label={closeLabel} className="delete bbr-floating-panel__close" />
             ) : null}
 

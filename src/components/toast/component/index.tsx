@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { emptyFn, getClassName } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementColor, ElementPosition } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
@@ -20,7 +20,7 @@ const Toast: FC<ToastProps> = ({
     color = ElementColor.Default,
     style,
     closable = true,
-    onClose = emptyFn,
+    onClose,
     closeLabel = "Close",
     position = ElementPosition.Right,
     fixed = false,
@@ -30,7 +30,12 @@ const Toast: FC<ToastProps> = ({
     title,
     data
 }) => {
-    useTimeout(onClose, autoClose ?? null);
+    const close = onClose ?? emptyFn;
+
+    useTimeout(close, autoClose ?? null);
+
+    // The button has nothing to do without the handler
+    const isClosable = closable && isNotNullish(onClose);
 
     const notificationClassName = getClassName(["bbr-toast", "notification", getElementColorClassName(style ?? color), className]);
 
@@ -39,8 +44,8 @@ const Toast: FC<ToastProps> = ({
     const notification = (
         <ToastNotification
             title={title}
-            onClose={onClose}
-            closable={closable}
+            onClose={close}
+            closable={isClosable}
             closeLabel={closeLabel}
             dataAttributes={dataAttributes}
             className={notificationClassName}

@@ -30,7 +30,7 @@ const ConfirmDialogExamples: FC = () => {
                 <p className="block help">
                     When the dialog opens, the focus lands on the Cancel button; <kbd>Tab</kbd> stays inside the dialog and after it closes
                     the focus returns to the button that opened it. <kbd>Escape</kbd> and the backdrop act like the Cancel button while{" "}
-                    <code>cancellable</code> is <code>false</code>.
+                    <code>dismissible</code> is <code>true</code> (the default) and <code>isLoading</code> is <code>false</code>.
                 </p>
 
                 {result ? (
@@ -102,9 +102,9 @@ const ConfirmDialogExamples: FC = () => {
                     />
                 </div>
 
-                {/* Cancellable (no outside-click close) */}
+                {/* Not dismissible (no outside-click close) */}
                 <div className="box">
-                    <p className="subtitle is-5">cancellable is true</p>
+                    <p className="subtitle is-5">dismissible is false</p>
                     <p className="help mb-4">
                         Clicking outside or pressing Escape does <strong>not</strong> close the dialog. It keeps <kbd>Escape</kbd> to
                         itself: the window it was opened from stays open too.
@@ -116,7 +116,7 @@ const ConfirmDialogExamples: FC = () => {
                         visible={visible4}
                         title="Are you absolutely sure?"
                         message="You must explicitly choose an action."
-                        cancellable
+                        dismissible={false}
                         onConfirm={() => {
                             setVisible4(false);
                             setResult("Confirmed via button!");
@@ -129,7 +129,8 @@ const ConfirmDialogExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">isLoading — async confirm</p>
                     <p className="help mb-4">
-                        Buttons are disabled while <code>isLoading</code> is true.
+                        While <code>isLoading</code> is true the buttons are disabled, and neither the backdrop nor <kbd>Escape</kbd> closes
+                        the dialog: wait for the action to finish.
                     </p>
                     <button type="button" className="button is-primary is-light" onClick={() => setVisible5(true)}>
                         Save with async
@@ -141,7 +142,6 @@ const ConfirmDialogExamples: FC = () => {
                         confirmLabel="Save"
                         confirmColor={ElementColor.Primary}
                         isLoading={loading}
-                        cancellable={loading}
                         onConfirm={handleAsyncConfirm}
                         onCancel={() => setVisible5(false)}
                     />

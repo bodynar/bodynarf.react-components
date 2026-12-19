@@ -4,7 +4,7 @@ import { isNullish } from "@bodynarf/utils";
 
 import type { SidePosition } from "@bbr/types";
 
-import { type AnchorAlign, type BoxRect, type CalculatedPosition, calculatePosition } from "../utils/position";
+import { type AnchorAlign, type CalculatedPosition, calculatePosition, getViewport } from "../utils/position";
 import type { ElementRef } from "./useElementRef";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 
@@ -60,13 +60,6 @@ const isSamePosition = (left: CalculatedPosition | undefined, right: CalculatedP
     left.left === right.left &&
     left.placement === right.placement &&
     left.maxHeight === right.maxHeight;
-
-const getViewport = (): BoxRect => {
-    // The client size leaves the scrollbar out, unlike `innerWidth` / `innerHeight`
-    const { documentElement } = document;
-
-    return { top: 0, left: 0, width: documentElement.clientWidth, height: documentElement.clientHeight };
-};
 
 /**
  * Position of a floating element next to its anchor: measured, flipped to the other side
