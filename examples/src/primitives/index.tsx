@@ -191,7 +191,14 @@ const PrimitivesExamples: FC = () => {
                     <hr />
                     <div className="columns">
                         <div className="column is-4">
-                            <NumberInput label={LABEL("Step = 5")} defaultValue={0} step={5} onValueChange={() => {}} />
+                            <NumberInput
+                                label={LABEL("0 – 100, step = 5")}
+                                defaultValue={0}
+                                min={0}
+                                max={100}
+                                step={5}
+                                onValueChange={() => {}}
+                            />
                         </div>
                         <div className="column is-4">
                             <NumberInput label={LABEL("Disabled")} defaultValue={10} disabled onValueChange={() => {}} />
@@ -508,8 +515,21 @@ const PrimitivesExamples: FC = () => {
                     </p>
 
                     <hr />
-                    <p className="help mb-2">With custom min/max and step:</p>
-                    <Slider defaultValue={50} min={0} max={200} step={10} showValue showMinMax onValueChange={() => {}} />
+                    <p className="help mb-2">With custom min/max, step and value formatter (the min/max labels use it too):</p>
+                    <Slider
+                        defaultValue={50}
+                        min={0}
+                        max={200}
+                        step={10}
+                        showValue
+                        showMinMax
+                        valueFormatter={(value) => `${value} kg`}
+                        onValueChange={() => {}}
+                    />
+
+                    <hr />
+                    <p className="help mb-2">Default value outside the range is brought into it (300 becomes 200):</p>
+                    <Slider defaultValue={300} min={0} max={200} showValue onValueChange={() => {}} />
 
                     <hr />
                     <p className="help mb-2">Show progress:</p>

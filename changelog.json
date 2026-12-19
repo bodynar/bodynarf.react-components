@@ -985,6 +985,61 @@
                     "type": "update",
                     "description": "The package is compiled with `isolatedModules` and `noFallthroughCasesInSwitch`, and the types of Node are not loaded for the sources of the library any more: a module that needs a global of Node gets the error now.",
                     "breaking": false
+                },
+                {
+                    "component": "Slider",
+                    "type": "fix",
+                    "description": "a `defaultValue` outside the range or off the step grid is brought into it on the mount, the way the browser treats the value of a range input: with `max={200}` the default `300` is shown as `200`, so the thumb, the fill of the track and the value reported by `onValueChange` agree. The controlled `value` is not changed",
+                    "breaking": false
+                },
+                {
+                    "component": "Slider",
+                    "type": "fix",
+                    "description": "`valueFormatter` is applied to the min and max labels of `showMinMax` too",
+                    "breaking": false
+                },
+                {
+                    "component": "NumberInput",
+                    "type": "add",
+                    "description": "`min` and `max`. The browser blocks the form submit with a value outside them and does not spin the field beyond them. `resetToDefaultOnBlur` resets an empty field to `min` when `defaultValue` is not set (to `0` without `min`, as before)",
+                    "breaking": false
+                },
+                {
+                    "component": "Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete",
+                    "type": "update",
+                    "description": "the addons take the `size` of the field: before, an addon of a small or large field kept the normal size. Every addon, the text and the icon ones included, accepts `className` and `title`",
+                    "breaking": false
+                },
+                {
+                    "component": "Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete",
+                    "type": "fix",
+                    "description": "a field with addons does not stand off its hint and validation messages by an extra margin anymore: the row of the addons is a Bulma field of its own and had the margin of one",
+                    "breaking": false
+                },
+                {
+                    "component": "ColorPicker",
+                    "type": "fix",
+                    "description": "with `label` the swatch button of `preview` shows the picked color and the `<input>` has the pointer cursor. Before, the rules were bound to the container that is rendered in the variant without a label only",
+                    "breaking": false
+                },
+                {
+                    "component": "Switch",
+                    "type": "fix",
+                    "description": "a disabled switch and its label fade to the same level: before, the track and the paddle faded twice, to a quarter against the half of the label",
+                    "breaking": false
+                },
+                {
+                    "component": "Checkbox / Switch",
+                    "type": "update",
+                    "description": "the JSDoc of `label` names the settings that work with `isFormLabel` only: `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`",
+                    "breaking": false
+                },
+                {
+                    "component": "Hint and validation messages",
+                    "type": "remove",
+                    "description": "the class `m-help`: it was set on the hint and on the validation messages and was not described by any stylesheet of the library",
+                    "breaking": true,
+                    "breakingDescription": "The hint and the validation messages do not carry the class `m-help` anymore.\nBEFORE: a selector of the application like `.m-help` or `.field .m-help` matched them.\nAFTER: select `.bbr-hint` or the class passed to the component."
                 }
             ]
         },

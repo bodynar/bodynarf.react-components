@@ -86,13 +86,6 @@ $white: var(--bbr-white);
         }
     }
 
-    &.is-normal {
-        .bbr-radio-card {
-            padding: 0.875rem 1rem;
-            font-size: 1rem;
-        }
-    }
-
     &.is-medium {
         .bbr-radio-card {
             padding: 1.125rem 1.25rem;

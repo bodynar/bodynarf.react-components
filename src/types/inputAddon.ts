@@ -1,3 +1,4 @@
+import type { BaseElementProps } from "./base/baseElementProps";
 import type { ClickableElement } from "./base/clickableElement";
 import type { DisableableElement } from "./base/disableableElement";
 import type { ElementIcon } from "./elementIcon";
@@ -11,6 +12,12 @@ export type InputTextAddon = StylableElement & {
 
     /** Text shown inside the addon. */
     content: string;
+
+    /** Additional class names of the addon element */
+    className?: string;
+
+    /** Title (tooltip) of the addon element */
+    title?: string;
 };
 
 /** Static, non-interactive icon addon attached to an input. */
@@ -18,6 +25,12 @@ export type InputIconAddon = Required<ElementWithIcon> &
     StylableElement & {
         /** Discriminator for an icon addon. */
         type: "icon";
+
+        /** Additional class names of the addon element */
+        className?: string;
+
+        /** Title (tooltip) of the addon element */
+        title?: string;
     };
 
 /**
@@ -28,6 +41,7 @@ export type InputIconAddon = Required<ElementWithIcon> &
 export type InputButtonAddon = DisableableElement &
     Required<ClickableElement> &
     StylableElement &
+    Pick<BaseElementProps, "className" | "title"> &
     (
         | {
               /** Discriminator for a button addon. */

@@ -6,7 +6,7 @@ import { ElementSize } from "@bbr/types";
 import { useMergeRefs, useStableId } from "@bbr/hooks";
 import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
-import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
+import FieldControl from "@bbr/internalComponent/fieldControl";
 import ComponentWithLabel from "@bbr/internalComponent/componentWithLabel";
 import Icon from "@bbr/components/icon";
 
@@ -81,7 +81,6 @@ const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(
 
         const sizeClassName = getSizeClassName(size, ElementSize.Normal);
         const showClear = clearable && text !== "" && !disabled && !readonly && !loading;
-        const hasAddons = isNotNullish(addonLeft) || isNotNullish(addonRight);
 
         const inputClassName = getClassName([
             className,
@@ -92,65 +91,56 @@ const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(
             "bbr-mask-input__input"
         ]);
 
-        const controlClassName = getClassName([
-            "control",
-            loading ? "is-loading" : "",
-            showClear ? "has-icons-right" : "",
-            hasAddons ? "is-expanded" : ""
-        ]);
+        const controlClassName = getClassName([loading ? "is-loading" : "", showClear ? "has-icons-right" : ""]);
 
         const clearClassName = getClassName(["icon", "is-right", sizeClassName, "bbr-mask-input__clear"]);
         const dataAttributes = mapDataAttributes(data);
         const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
-        const control = (
-            <div className={controlClassName}>
-                <input
-                    {...dataAttributes}
-                    {...fieldAriaAttributes}
-
-                    type="text"
-                    value={text}
-                    title={title}
-                    id={elementId}
-                    onBlur={onBlur}
-                    ref={mergedRef}
-                    name={inputName}
-                    pattern={pattern}
-                    onFocus={onFocus}
-                    onKeyUp={onKeyUp}
-                    readOnly={readonly}
-                    required={required}
-                    disabled={disabled}
-                    onChange={onChange}
-                    inputMode={inputMode}
-                    onKeyDown={onKeyDown}
-                    autoFocus={autoFocus}
-                    placeholder={placeholder}
-                    className={inputClassName}
-                    onCompositionEnd={onCompositionEnd}
-                    autoComplete={autoComplete ?? "off"}
-                    onCompositionStart={onCompositionStart}
-                />
-
-                {showClear ? (
-                    <button
-                        type="button"
-                        onClick={onClear}
-                        title={clearTitle}
-                        aria-label={clearTitle}
-                        onPointerDown={keepFocus}
-                        className={clearClassName}
-                    >
-                        <Icon name="x-lg" size={size} />
-                    </button>
-                ) : null}
-            </div>
-        );
-
         const field = (
             <>
-                {renderControlWithAddons(control, addonLeft, addonRight)}
+                <FieldControl size={size} addonLeft={addonLeft} addonRight={addonRight} className={controlClassName}>
+                    <input
+                        {...dataAttributes}
+                        {...fieldAriaAttributes}
+
+                        type="text"
+                        value={text}
+                        title={title}
+                        id={elementId}
+                        onBlur={onBlur}
+                        ref={mergedRef}
+                        name={inputName}
+                        pattern={pattern}
+                        onFocus={onFocus}
+                        onKeyUp={onKeyUp}
+                        readOnly={readonly}
+                        required={required}
+                        disabled={disabled}
+                        onChange={onChange}
+                        inputMode={inputMode}
+                        onKeyDown={onKeyDown}
+                        autoFocus={autoFocus}
+                        placeholder={placeholder}
+                        className={inputClassName}
+                        onCompositionEnd={onCompositionEnd}
+                        autoComplete={autoComplete ?? "off"}
+                        onCompositionStart={onCompositionStart}
+                    />
+
+                    {showClear ? (
+                        <button
+                            type="button"
+                            onClick={onClear}
+                            title={clearTitle}
+                            aria-label={clearTitle}
+                            onPointerDown={keepFocus}
+                            className={clearClassName}
+                        >
+                            <Icon name="x-lg" size={size} />
+                        </button>
+                    ) : null}
+                </FieldControl>
                 <InternalHint hint={hint} id={getFieldHintId(elementId)} validationState={validationState} />
             </>
         );

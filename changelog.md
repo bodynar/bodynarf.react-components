@@ -121,6 +121,9 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **`File` / `OtpInput` / `TableOfContents` / `SegmentedControl`** *(CSS)* — The old class names are deprecated and are removed in the next major version; in this version every element carries both the old and the new class, and nothing breaks. (see «Updated»)
   - BEFORE: `.bbr-fileUpload`, `.bbr-otp__cell`, `.bbr-toc__link`, `.bbr-segmented__btn` in the styles of the application.
   - AFTER: `.bbr-file`, `.bbr-otp-input__cell`, `.bbr-table-of-contents__link`, `.bbr-segmented-control__btn`. The old selectors keep matching until the next major version.
+- **Hint and validation messages** — The hint and the validation messages do not carry the class `m-help` anymore. (see «Removed»)
+  - BEFORE: a selector of the application like `.m-help` or `.field .m-help` matched them.
+  - AFTER: select `.bbr-hint` or the class passed to the component.
 
 ### Added
 
@@ -178,6 +181,7 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **Reduced motion** *(CSS)* — with the system setting `prefers-reduced-motion: reduce` the endless animations stop: the animated and the indeterminate `Progress`, `Skeleton`, `Spinner`, the utility classes of `animations.scss` (`bbr-pulse`, `bbr-spin`, `bbr-spin-reverse`, `bbr-bounce`, `bbr-heartbeat`, `bbr-float`, `bbr-wobble`) and BorderBeam. The rules are in the styles of every component, so they work without `animations.scss`.
 - **Prettier** — the JavaScript, TypeScript and JSON files are formatted by Prettier: 140 columns, four spaces, no trailing commas (`.prettierrc.json`). `npm run format` formats the repository and `npm run format:check` only lists the files that differ. ESLint checks nothing that Prettier answers for: `eslint-config-prettier` turns those rules off, and the five rules that only formatted JSX are removed from the block of the demo. The styles are checked by stylelint only and markdown is not formatted (`.prettierignore`).
 - **ESLint** — `import/no-cycle` and `import/export` of `eslint-plugin-import` do not let a cycle of imports into the sources, and a test of `npm test` catches a cycle through the `@bbr/*` aliases, which ESLint does not resolve. The modules of the package import a type or a component from the file that declares it instead of the `index` of their folder; the public entries are the same.
+- **NumberInput** — `min` and `max`. The browser blocks the form submit with a value outside them and does not spin the field beyond them. `resetToDefaultOnBlur` resets an empty field to `min` when `defaultValue` is not set (to `0` without `min`, as before)
 
 ### Updated
 
@@ -233,12 +237,15 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **Accordion / Tabs / DndList / ImageViewer / Carousel / DropdownMenu / Calendar / Multiselect / usePagination / useComplexTable** — The corrections that used to be made by an effect a frame later are made in the render that sees the change, so a component no longer shows the old value for one frame: the expanded state of Accordion follows its height, the first item of Tabs becomes active when it arrives, the lifted item of DndList is reset when it is gone, ImageViewer returns to `initialIndex` when it opens, a page of `usePagination` that fell out of range is replaced with the last one, the track of Carousel follows a controlled `activeIndex`, `totalCount` of `useComplexTable` is applied and the page that fell out of range is reloaded, DropdownMenu closes when it is locked by `disabled`. `usePrevious` and `useMergeRefs` behave the same and read their refs in the way React asks for.
 - **ESLint** — `eslint-plugin-react-hooks` is updated to version 7 with the rules of the React compiler: a state updated from an effect, a ref read or written during the render and a mutation of the props or state do not pass the lint. `@typescript-eslint/no-floating-promises`, `no-misused-promises` and `no-deprecated` read the types of the package. The configuration, the own rules and the scripts are linted by the base rules of ESLint as well (`npm run build` includes them), and the messages of `optional-props-last` are in English like the messages of the other rules.
 - **TypeScript** — The package is compiled with `isolatedModules` and `noFallthroughCasesInSwitch`, and the types of Node are not loaded for the sources of the library any more: a module that needs a global of Node gets the error now.
+- **Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete** — the addons take the `size` of the field: before, an addon of a small or large field kept the normal size. Every addon, the text and the icon ones included, accepts `className` and `title`
+- **Checkbox / Switch** — the JSDoc of `label` names the settings that work with `isFormLabel` only: `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`
 
 ### Removed
 
 - **Stack (v1.16), `HStack`, `VStack`** — **Breaking:** the previous flexbox container with `direction` row / column. The name `Stack` now belongs to the new column container, `Group` replaces the row. To migrate: a `Stack direction="column"` / `VStack` becomes the new `Stack` — the props `direction` and `wrap` are gone and a number in `gap` is rem now (`gap={8}` is `gap={0.5}`); a `Stack direction="row"` / `HStack` becomes `Group` — it wraps by default and centers the items, `wrap="nowrap"` and `align="flex-start"` give the look of the old row. The class of the root stays `bbr-stack` and is the class of the new `Stack`; the modifiers `bbr-stack--row` / `bbr-stack--column` are gone.
 - **Checkbox / RadioGroup** *(CSS)* — **Breaking:** the styles of the `bulma-checkradio` package are not needed anymore: the box, the checkmark and the radio circle are drawn by the styles of the components with the color tokens. The `is-checkradio` class is gone from the fields — consumer styles keyed on it must be re-keyed (`Checkbox` keeps `m-check-radio`, an option of `RadioGroup` is `.bbr-radio-item`). The package is removed from the demo; an application that installed it for these fields can remove it with its stylesheet.
 - **`src/styles/_variables.scss`** — **Breaking:** The file is not shipped anymore; the tokens live in `styles/tokens.scss` (the same block and the color of the focus ring). A stylesheet that imported it — `@use "@bodynarf/react.components/styles/variables"` — imports `styles/tokens` instead. The component styles do not `@use` it anymore: its block used to be embedded in the compiled CSS of every component (59 files of 82); now `tokens.scss` is imported by the module of every component, and the bundler of the application loads it once.
+- **Hint and validation messages** — **Breaking:** the class `m-help`: it was set on the hint and on the validation messages and was not described by any stylesheet of the library
 
 ### Fixed
 
@@ -295,6 +302,11 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **`Timeline`** *(CSS)* — with `animated` an item no longer starts at `opacity: 0` in a rule: the start state is in the keyframes, so an item is visible when the animation does not run (reduced motion).
 - **`Dropzone`** *(CSS)* — the border and the color of the accept and reject drag states are not replaced by the color modifier of the zone (`is-primary` and the others) and by the hover state anymore.
 - **Dropdown** *(CSS)* — the color and the slant of the placeholder of the search input are set through `::placeholder`; before, the rule was for the Chromium and Safari engines only.
+- **Slider** — a `defaultValue` outside the range or off the step grid is brought into it on the mount, the way the browser treats the value of a range input: with `max={200}` the default `300` is shown as `200`, so the thumb, the fill of the track and the value reported by `onValueChange` agree. The controlled `value` is not changed
+- **Slider** — `valueFormatter` is applied to the min and max labels of `showMinMax` too
+- **Text / NumberInput / Password / Multiline / MaskInput / TimePicker / DateInput / AutoComplete** — a field with addons does not stand off its hint and validation messages by an extra margin anymore: the row of the addons is a Bulma field of its own and had the margin of one
+- **ColorPicker** — with `label` the swatch button of `preview` shows the picked color and the `<input>` has the pointer cursor. Before, the rules were bound to the container that is rendered in the variant without a label only
+- **Switch** — a disabled switch and its label fade to the same level: before, the track and the paddle faded twice, to a quarter against the half of the label
 
 ## v1.16.2 (2026-10-10)
 

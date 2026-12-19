@@ -94,3 +94,5 @@ export type RadioCardGroupProps = BaseElementProps &
          */
         onChange?: (value: string) => void;
     };
+
+// TODO: the two radio groups speak differently: this one reports the value string through `onChange`, RadioGroup reports the selected `RadioItem` through `onValueChange`. A single API for both groups changes the signature of one of them and waits for the next major version

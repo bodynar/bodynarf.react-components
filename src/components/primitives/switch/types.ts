@@ -4,7 +4,13 @@ import type { BaseNotNullableInputElementProps, LabelConfiguration, OutlinedElem
 export type SwitchProps = Omit<BaseNotNullableInputElementProps<boolean>, "readonly" | "loading" | "placeholder" | "label"> &
     OutlinedElement &
     RoundedElement & {
-        /** Label configuration */
+        /**
+         * Label configuration.
+         *
+         * Without `isFormLabel` the label stands right after the switch and takes `caption`, `title` and `data`;
+         * `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`
+         * work with `isFormLabel` only
+         */
         label?: LabelConfiguration;
 
         /**

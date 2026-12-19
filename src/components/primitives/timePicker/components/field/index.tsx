@@ -1114,7 +1114,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
     return (
         <>
-            {renderControlWithAddons(control, addonLeft, addonRight)}
+            {renderControlWithAddons(control, addonLeft, addonRight, size)}
             <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>
     );

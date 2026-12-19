@@ -169,23 +169,13 @@ $switch-paddle-transition: all 0.25s ease-out !default;
         outline-offset: 2px;
     }
 
+    // The label fades and carries the track and the paddle with it: the same level for all three
     &[disabled] {
         cursor: not-allowed;
 
         + label {
             opacity: 0.5;
-
-            &::before {
-                opacity: 0.5;
-            }
-
-            &::after {
-                opacity: 0.5;
-            }
-
-            &:hover {
-                cursor: not-allowed;
-            }
+            cursor: not-allowed;
         }
     }
 

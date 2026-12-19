@@ -7,7 +7,7 @@ import Multiline from "@bodynarf/react.components/components/primitives/multilin
 import TimePicker from "@bodynarf/react.components/components/primitives/timePicker";
 import DateInput from "@bodynarf/react.components/components/primitives/dateInput";
 import AutoComplete from "@bodynarf/react.components/components/primitives/autoComplete";
-import { ElementColor, InputAddon } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, InputAddon } from "@bodynarf/react.components";
 
 const FRUITS = [
     { id: "1", label: "Apple" },
@@ -220,6 +220,36 @@ const InputAddonsExamples: FC = () => (
                         />
                     </div>
                 </div>
+            </div>
+
+            {/* 5. The addons take the size of the field */}
+            <div className="box">
+                <p className="subtitle is-5">5 — The addons take the size of the field</p>
+                <div className="columns is-multiline">
+                    <div className="column is-6">
+                        <Text
+                            placeholder="small"
+                            size={ElementSize.Small}
+
+                            addonLeft={ICON("search")}
+                            addonRight={BTN("Go", () => {})}
+                            onValueChange={() => {}}
+                        />
+                    </div>
+                    <div className="column is-6">
+                        <Text
+                            placeholder="large"
+                            size={ElementSize.Large}
+
+                            addonLeft={{ type: "text", content: "https://", title: "Protocol" }}
+                            addonRight={ICON("lock")}
+                            onValueChange={() => {}}
+                        />
+                    </div>
+                </div>
+                <p className="help">
+                    A text or icon addon also takes <code>className</code> and <code>title</code>.
+                </p>
             </div>
         </div>
     </section>

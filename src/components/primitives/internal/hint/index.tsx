@@ -28,7 +28,7 @@ const InternalHint: FC<HintProps> = ({ id, validationState, hint }) => {
         const validationClassName = validationState.status === ValidationStatus.Valid ? "is-success" : "is-danger";
 
         return (
-            <p id={id} className={`help m-help bbr-hint ${validationClassName}`}>
+            <p id={id} className={`help bbr-hint ${validationClassName}`}>
                 {(validationState.messages ?? []).join("\n")}
             </p>
         );
@@ -41,7 +41,6 @@ const InternalHint: FC<HintProps> = ({ id, validationState, hint }) => {
     const className = getClassName([
         "bbr-hint",
         "help",
-        "m-help",
         (hint.grey ?? false) ? "has-text-grey" : undefined,
         (hint.italic ?? false) ? "is-italic" : undefined
     ]);
@@ -70,24 +69,21 @@ type HintWithIconProps = Required<Pick<HintConfiguration, "content" | "icon">> &
 
 /** Hint element with icon */
 const HintWithIcon: FC<HintWithIconProps> = ({ className, id, content, icon }) => {
-    const iconClassName: string = getClassName([
-        icon.className,
-        icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"
-    ]);
+    const iconElement = (
+        <Icon
+            name={icon.name}
 
-    if (icon.position === ElementPosition.Right) {
-        return (
-            <p id={id} className={className}>
-                {content}
-                <Icon name={icon.name} className={iconClassName} size={icon.size ?? ElementSize.Small} />
-            </p>
-        );
-    }
+            size={icon.size ?? ElementSize.Small}
+            className={getClassName([icon.className, icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"])}
+        />
+    );
+
+    const iconGoesFirst = icon.position !== ElementPosition.Right;
 
     return (
         <p id={id} className={className}>
-            <Icon name={icon.name} className={iconClassName} size={icon.size ?? ElementSize.Small} />
-            {content}
+            {iconGoesFirst ? iconElement : content}
+            {iconGoesFirst ? content : iconElement}
         </p>
     );
 };

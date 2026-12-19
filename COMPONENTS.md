@@ -15,7 +15,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **DateRangePicker** — calendar-based date range selector with a live hover preview; a range of one day can be picked
  - **MaskInput** *(new in v1.17)* — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
  - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
- - **NumberInput** — numeric input with step and reset-on-blur
+ - **NumberInput** — numeric input with step, min / max and reset-on-blur
  - **Password** — password input with an optional visibility toggle
  - **RadioCardGroup** *(new in v1.16)* — single selection from card-like options laid out in a grid; takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)
  - **RadioGroup** — group of radio buttons drawn by the styles of the library, vertical or horizontal; controlled (`value`) or uncontrolled (`defaultValue`); takes the props of the other fields (`label`, `ariaLabel`, `hint`, `validationState`, …)

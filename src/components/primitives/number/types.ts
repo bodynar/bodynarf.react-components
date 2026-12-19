@@ -26,7 +26,20 @@ export type NumberProps = BaseNullableInputElementProps<number> &
         step?: number;
 
         /**
-         * Reset value to `defaultValue` (or `0` if not specified) on focus out when the field is empty.
+         * Minimum value. The browser blocks the form submit with a smaller number
+         * and does not spin the field below it
+         */
+        min?: number;
+
+        /**
+         * Maximum value. The browser blocks the form submit with a larger number
+         * and does not spin the field above it
+         */
+        max?: number;
+
+        /**
+         * Reset value to `defaultValue` on focus out when the field is empty.
+         * Without `defaultValue` — to `min`, or to `0` when it is not set either.
          * Prevents the input from having no value.
          * @default false
          */

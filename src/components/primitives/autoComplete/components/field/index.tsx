@@ -166,7 +166,7 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
                 ref={containerRef}
                 className={containerClassName}
             >
-                {renderControlWithAddons(inputControl, addonLeft, addonRight)}
+                {renderControlWithAddons(inputControl, addonLeft, addonRight, size)}
                 {isOpen ? (
                     <AutoCompleteDropdown
                         listboxId={listboxId}

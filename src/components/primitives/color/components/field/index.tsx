@@ -48,7 +48,8 @@ const ColorPickerField = forwardRef<HTMLInputElement, ColorPickerFieldProps>(
             rounded ? "is-rounded" : "",
             getStyleClassName(undefined, validationState),
             getSizeClassName(size, ElementSize.Normal),
-            "input"
+            "input",
+            "bbr-color-picker__input"
         ]);
 
         return (

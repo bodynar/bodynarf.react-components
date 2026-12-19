@@ -28,7 +28,7 @@
                     "description": "text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled"
                 },
                 { "name": "Multiline", "description": "textarea with fixed/autosized height; controlled (`value`) or uncontrolled" },
-                { "name": "NumberInput", "description": "numeric input with step and reset-on-blur" },
+                { "name": "NumberInput", "description": "numeric input with step, min / max and reset-on-blur" },
                 { "name": "Password", "description": "password input with an optional visibility toggle" },
                 {
                     "name": "RadioCardGroup",

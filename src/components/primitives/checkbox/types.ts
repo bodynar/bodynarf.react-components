@@ -2,7 +2,13 @@ import type { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/
 
 /** Checkbox component props type */
 export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>, "readonly" | "loading" | "placeholder" | "label"> & {
-    /** Label configuration */
+    /**
+     * Label configuration.
+     *
+     * Without `isFormLabel` the label stands right after the box and takes `caption`, `title` and `data`;
+     * `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`
+     * work with `isFormLabel` only
+     */
     label?: LabelConfiguration;
 
     /** Is full colored checkbox */

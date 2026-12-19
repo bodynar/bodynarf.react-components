@@ -12,6 +12,7 @@ import "../../../../styles/tokens.scss";
 import "./style.scss";
 
 import type { SliderProps } from "../types";
+import { normalizeSliderValue } from "../utils";
 
 /** Get thumb size in rem based on ElementSize */
 const getThumbSize = (size: ElementSize): number => {
@@ -65,7 +66,13 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
         ref
     ) => {
         const elementId = useStableId(id);
-        const [shownValue, setValue] = useControllableState<number>({ value, defaultValue: defaultValue ?? min, onValueChange });
+
+        // A default value outside the range or off the step grid would leave the thumb and the fill apart from the value
+        const [shownValue, setValue] = useControllableState<number>({
+            value,
+            defaultValue: normalizeSliderValue(defaultValue ?? min, min, max, step),
+            onValueChange
+        });
 
         const currentValue = shownValue ?? min;
 
@@ -159,8 +166,8 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
                 </div>
                 {showMinMax === true && (
                     <div className="bbr-slider-labels">
-                        <span className="bbr-slider-label-min">{min}</span>
-                        <span className="bbr-slider-label-max">{max}</span>
+                        <span className="bbr-slider-label-min">{valueFormatter ? valueFormatter(min) : min}</span>
+                        <span className="bbr-slider-label-max">{valueFormatter ? valueFormatter(max) : max}</span>
                     </div>
                 )}
             </div>
@@ -188,3 +195,5 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(
 Slider.displayName = "Slider";
 
 export default Slider;
+
+// TODO: the class `has-output-tooltip` stands for the fill of the track, not for a tooltip (the value bubble is shown by `showValue`). Rename it to `has-progress` together with the styles of the consumers: the rename breaks their CSS and waits for the next major version

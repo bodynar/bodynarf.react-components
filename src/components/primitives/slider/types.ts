@@ -69,7 +69,7 @@ export type SliderProps = Omit<BaseNotNullableInputElementProps<number>, "readon
 
         /**
          * Format the displayed value.
-         * Used when `showValue` is true.
+         * Used when `showValue` is true, and for the min and max labels when `showMinMax` is true
          * @example (value) => `${value}%`
          * @example (value) => `${value}°C`
          */

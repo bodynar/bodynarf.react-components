@@ -372,7 +372,8 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
                     </Popover.Content>
                 </Popover>,
                 addonLeft,
-                addonRight
+                addonRight,
+                size
             )}
             <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </div>

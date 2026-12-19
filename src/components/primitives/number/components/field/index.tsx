@@ -1,12 +1,12 @@
 import { type ChangeEvent, type FocusEvent, forwardRef, useCallback } from "react";
 
-import { emptyFn, getClassName, isNotNullish, isStringEmpty } from "@bodynarf/utils";
+import { emptyFn, getClassName, isStringEmpty } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { useControllableState } from "@bbr/hooks";
 import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
 import InternalHint from "@bbr/internalComponent/hint";
-import { renderControlWithAddons } from "@bbr/internalComponent/renderAddon";
+import FieldControl from "@bbr/internalComponent/fieldControl";
 
 import type { NumberProps } from "../../types";
 
@@ -43,6 +43,8 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             onKeyDown,
             onKeyUp,
             step = 1,
+            min,
+            max,
             resetToDefaultOnBlur = false,
 
             className,
@@ -66,12 +68,12 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
         const onInputBlur = useCallback(
             (event: FocusEvent<HTMLInputElement>) => {
                 if (resetToDefaultOnBlur && isStringEmpty(event.target.value)) {
-                    setValue(defaultValue ?? 0);
+                    setValue(defaultValue ?? min ?? 0);
                 }
 
                 onBlur?.(event);
             },
-            [resetToDefaultOnBlur, defaultValue, setValue, onBlur]
+            [resetToDefaultOnBlur, defaultValue, min, setValue, onBlur]
         );
 
         const elClassName = getClassName([
@@ -82,49 +84,41 @@ const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             "input"
         ]);
 
-        const inputContainerClassName = getClassName([
-            "control",
-            loading ? "is-loading" : "",
-            isNotNullish(addonLeft) || isNotNullish(addonRight) ? "is-expanded" : ""
-        ]);
-
         const dataAttributes = mapDataAttributes(data);
         const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
         return (
             <>
-                {renderControlWithAddons(
-                    <div className={inputContainerClassName}>
-                        <input
-                            {...dataAttributes}
-                            {...fieldAriaAttributes}
+                <FieldControl size={size} addonLeft={addonLeft} addonRight={addonRight} className={loading ? "is-loading" : ""}>
+                    <input
+                        {...dataAttributes}
+                        {...fieldAriaAttributes}
 
-                            id={id}
-                            ref={ref}
-                            step={step}
-                            title={title}
-                            type="number"
-                            name={inputName}
-                            onKeyUp={onKeyUp}
-                            onFocus={onFocus}
-                            pattern={pattern}
-                            onChange={onChange}
-                            readOnly={readonly}
-                            required={required}
-                            disabled={disabled}
-                            onBlur={onInputBlur}
-                            onKeyDown={onKeyDown}
-                            inputMode={inputMode}
-                            autoFocus={autoFocus}
-                            className={elClassName}
-                            value={shownValue ?? ""}
-                            placeholder={placeholder}
-                            autoComplete={autoComplete}
-                        />
-                    </div>,
-                    addonLeft,
-                    addonRight
-                )}
+                        id={id}
+                        ref={ref}
+                        min={min}
+                        max={max}
+                        step={step}
+                        title={title}
+                        type="number"
+                        name={inputName}
+                        onKeyUp={onKeyUp}
+                        onFocus={onFocus}
+                        pattern={pattern}
+                        onChange={onChange}
+                        readOnly={readonly}
+                        required={required}
+                        disabled={disabled}
+                        onBlur={onInputBlur}
+                        onKeyDown={onKeyDown}
+                        inputMode={inputMode}
+                        autoFocus={autoFocus}
+                        className={elClassName}
+                        value={shownValue ?? ""}
+                        placeholder={placeholder}
+                        autoComplete={autoComplete}
+                    />
+                </FieldControl>
                 <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
             </>
         );
