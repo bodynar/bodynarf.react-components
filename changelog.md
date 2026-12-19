@@ -325,6 +325,7 @@ What an application has to change when it updates to v1.17.0. Each item points a
 - **FloatingWindow** — the window is kept inside the viewport without the scrollbar: `constrainToViewport` and `initialPosition` used the size with the scrollbar, so the window could be dragged under it. A window that has no size when it appears — it is empty until its content comes — gets its position on a later render instead of being placed by a size of zero.
 - **ActionBar** *(CSS)* — on a narrow screen the buttons wrap onto a new row instead of running out of the panel, and a long `content` ends with an ellipsis.
 - **ContextMenu** — the root of the menu has no `position: relative` anymore: the root is `display: contents` and has no box, so the declaration did nothing. The JSDoc of `className` and `title` says what does not work on the root.
+- **RadioGroup** — the group keeps the selection the way the other fields do (`useControllableState`): a group mounted with `value` stays controlled when the prop becomes `undefined` and shows no selected option. Before, such a group fell back to its own record of the option clicked last and marked it, against the value of the parent
 
 ## v1.16.2 (2026-10-10)
 

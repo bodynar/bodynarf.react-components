@@ -1,9 +1,9 @@
-import { type ChangeEvent, type FocusEvent, forwardRef, useCallback, useState } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { useStableId } from "@bbr/hooks";
+import { useControllableState, useStableId } from "@bbr/hooks";
 import {
     getFieldAriaAttributes,
     getFieldHintId,
@@ -55,20 +55,21 @@ const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
         ref
     ) => {
         const elementId = useStableId(id);
-        const [internalValue, setInternalValue] = useState(defaultValue);
 
-        const onChange = useCallback(
-            (event: ChangeEvent<HTMLInputElement>) => {
-                const selectedId = event.target.value;
-                const selectedItem = items.find((item) => item.id === selectedId);
+        const onSelectedIdChange = useCallback(
+            (nextId: string) => {
+                const selectedItem = items.find((item) => item.id === nextId);
 
-                if (selectedItem) {
-                    setInternalValue(selectedId);
+                if (isNotNullish(selectedItem)) {
                     onValueChange(selectedItem);
                 }
             },
             [items, onValueChange]
         );
+
+        const [selectedId, setSelectedId] = useControllableState<string>({ value, defaultValue, onValueChange: onSelectedIdChange });
+
+        const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => setSelectedId(event.target.value), [setSelectedId]);
 
         // The focus moving between the options stays inside the group, so it is not a blur of the field
         const onGroupBlur = useCallback(
@@ -82,8 +83,6 @@ const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
 
         const groupName = name ?? elementId;
         const labelId = `${elementId}-label`;
-
-        const selectedId = isNotNullish(value) ? value : internalValue;
 
         const refItemId = items.find((item) => item.id === selectedId)?.id ?? items.find((item) => !item.disabled)?.id;
 

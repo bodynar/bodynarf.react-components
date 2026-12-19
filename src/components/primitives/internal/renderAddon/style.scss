@@ -1,5 +1,6 @@
-// The addons row is a Bulma field inside the field of the library. Left alone, it stands
-// off the messages under it by a margin of its own, which the fields without addons have not
-.bbr-field > .field.has-addons {
+// The addons row is a Bulma field inside the field of the library, sometimes behind the own
+// element of the component (the calendar of DateInput). Left alone, it stands off the messages
+// under it by a margin of its own, which the fields without addons have not
+.bbr-field .field.has-addons {
     margin-bottom: 0;
 }

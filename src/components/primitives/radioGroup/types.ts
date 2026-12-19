@@ -31,12 +31,13 @@ export type RadioGroupProps = BaseElementProps &
         /**
          * Currently selected item id.
          * When set, the selection is controlled: the component changes only when this prop changes.
+         * A group mounted with it stays controlled when it becomes `undefined`: nothing is selected then
          */
         value?: string;
 
         /**
          * Initially selected item id.
-         * Works only when `value` is not set: then the component keeps the selection itself.
+         * Works only when the group is not controlled (`value` is not set on the mount): read once, on mount
          */
         defaultValue?: string;
 

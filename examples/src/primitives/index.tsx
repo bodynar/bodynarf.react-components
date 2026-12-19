@@ -580,6 +580,12 @@ const PrimitivesExamples: FC = () => {
                     <p className="help mt-1">
                         Selected: <strong>{radioVal?.displayValue ?? "none"}</strong>
                     </p>
+                    <button type="button" className="button is-small" onClick={() => setRadioVal(undefined)}>
+                        Clear from outside
+                    </button>
+                    <p className="help mt-1">
+                        A controlled group shows no selected option when <code>value</code> is <code>undefined</code>.
+                    </p>
 
                     <hr />
                     <p className="help mb-2">Horizontal:</p>
