@@ -277,6 +277,41 @@
                     "breakingDescription": "The old class names are deprecated and are removed in the next major version; in this version every element carries both the old and the new class, and nothing breaks.\nBEFORE: `.bbr-fileUpload`, `.bbr-otp__cell`, `.bbr-toc__link`, `.bbr-segmented__btn` in the styles of the application.\nAFTER: `.bbr-file`, `.bbr-otp-input__cell`, `.bbr-table-of-contents__link`, `.bbr-segmented-control__btn`. The old selectors keep matching until the next major version."
                 },
                 {
+                    "component": "Menu",
+                    "type": "update",
+                    "description": "An item without `href` is a `<button type=\"button\">` with the `bbr-menu__item` class, not a link to `#`. Such an item is an action: it reports the click through `onClick` and does not change the address of the page. To migrate: a style of the list written as `.menu-list a` should name the button too — `.menu-list a, .menu-list button` — or use the class `bbr-menu__item`.",
+                    "breaking": true,
+                    "breakingDescription": "An item without `href` is rendered as a `<button>`, so a style keyed on the `a` element of the list does not reach it.\nBEFORE: `<a href=\"#\">` for an item without `href`.\nAFTER: `<button type=\"button\" class=\"bbr-menu__item\">` for it."
+                },
+                {
+                    "component": "Menu",
+                    "type": "update",
+                    "description": "`aria-disabled` is set only on a disabled item. Every item used to carry the attribute, the enabled ones with the value `false`.",
+                    "breaking": true,
+                    "breakingDescription": "An enabled item has no `aria-disabled` anymore: a style or a test that looks for `aria-disabled=\"false\"` does not find it.\nBEFORE: `aria-disabled=\"false\"` on every enabled item.\nAFTER: no `aria-disabled` on an enabled item, `aria-disabled=\"true\"` on a disabled one."
+                },
+                {
+                    "component": "ToggleButtonGroup",
+                    "type": "update",
+                    "description": "The props of the selection follow `mode`: in `mode=\"single\"` `value`, `defaultValue` are a `string` and `onChange` receives a `string`; in `mode=\"multiple\"` they are a `string[]`. When `mode` is chosen at runtime, the three props are not allowed — their types depend on the mode. To migrate: a group with a dynamic `mode` needs a branch per mode, or it keeps no selection of its own.",
+                    "breaking": true,
+                    "breakingDescription": "`value`, `defaultValue` and `onChange` have the type of the mode now, and a group whose `mode` is `\"single\" | \"multiple\"` does not take them.\nBEFORE: `mode: \"single\" | \"multiple\"` with `value?: string | string[]` and `onChange?: (value: string | string[]) => void` in any combination.\nAFTER: `mode=\"single\"` with `value={\"bold\"}` and `onChange={(value: string) => ...}`; `mode=\"multiple\"` with `value={[\"bold\"]}`; no selection props when the type of `mode` is the union."
+                },
+                {
+                    "component": "ToggleButtonGroup",
+                    "type": "update",
+                    "description": "The roles follow the mode: `mode=\"single\"` is a `radiogroup` of `radio` buttons reported with `aria-checked`, `mode=\"multiple\"` is a `group` of buttons reported with `aria-pressed`. Both modes used to report `aria-pressed`, which named a single choice a toggle button. The group gets `ariaLabel` for its accessible name. To migrate: a test or a style that looks for `aria-pressed` in the single mode should look for `aria-checked`.",
+                    "breaking": true,
+                    "breakingDescription": "A single choice is reported with `aria-checked` and the `radio` role, not with `aria-pressed`.\nBEFORE: `role=\"group\"` and `aria-pressed` in both modes.\nAFTER: `role=\"radiogroup\"` with `role=\"radio\"` and `aria-checked` in the single mode, `role=\"group\"` with `aria-pressed` in the multiple one."
+                },
+                {
+                    "component": "ToggleButtonGroup",
+                    "type": "update",
+                    "description": "The vertical group is an attached column, like the vertical `ButtonGroup`: the buttons touch each other, the border between the neighbors is 1px, only the inner corners are square and the outer ones keep the radius. It used to be a loose column with a gap of `0.5rem` under every button. In both groups a single `rounded` button of a vertical group is rounded on all four corners.",
+                    "breaking": true,
+                    "breakingDescription": "The look of the vertical group has changed: the buttons are attached to each other.\nBEFORE: `vertical` — a `0.5rem` gap between the buttons, every button but the last one shifted 1px to the left and rounded at the top and at the bottom; a single `rounded` button is rounded at the bottom only.\nAFTER: `vertical` — no gap, the borders of the neighbors collapse, only the inner corners are square; a single `rounded` button of `ButtonGroup` and of `ToggleButtonGroup` is rounded on all four corners."
+                },
+                {
                     "component": "Multiselect",
                     "type": "add",
                     "description": "controlled mode: pass `value: Array<string>` (selected item identifiers) and the selection is driven by the prop instead of `items[].selected`. Selection changes are reported through `onChange` / `onClear` as before. Without `value` the component stays uncontrolled.",
@@ -754,7 +789,7 @@
                 {
                     "component": "Group",
                     "type": "fix",
-                    "description": "`preventGrowOverflow` works without `gap` too: with `grow` the share of an item is calculated with the default gap (`1rem`). Before, without the prop the `calc()` was invalid, the `max-width` of an item stayed `none` and a wide item was not squeezed to its share.",
+                    "description": "`preventGrowOverflow` works without `gap` too. Before, without the prop the `calc()` was invalid and a wide item was not squeezed to its share.",
                     "breaking": false
                 },
                 {
@@ -1104,6 +1139,108 @@
                     "component": "RadioGroup",
                     "type": "fix",
                     "description": "the group keeps the selection the way the other fields do (`useControllableState`): a group mounted with `value` stays controlled when the prop becomes `undefined` and shows no selected option. Before, such a group fell back to its own record of the option clicked last and marked it, against the value of the parent",
+                    "breaking": false
+                },
+                {
+                    "component": "Accordion",
+                    "type": "add",
+                    "description": "controlled mode: `expanded` drives the panel. `defaultExpanded` works only without it; a later change of either prop is applied both ways, to a collapse too. `onToggle` keeps its signature and is called only when the user toggles the panel. `Accordion.Header` is also found inside a condition, a fragment and an array, not only as a direct child.",
+                    "breaking": false
+                },
+                {
+                    "component": "Tabs",
+                    "type": "add",
+                    "description": "controlled mode: `activeId` names the active tab; an unknown `id` shows the first tab as active. `defaultActive` is read once, on the mount.",
+                    "breaking": false
+                },
+                {
+                    "component": "Tabs",
+                    "type": "update",
+                    "description": "`onActiveItemChange` is optional and is called when the user picks a tab, when `activeId` changes, when the first item arrives and when the active tab is removed. New `items` with the same active tab are not reported again.",
+                    "breaking": false
+                },
+                {
+                    "component": "TableOfContents",
+                    "type": "add",
+                    "description": "`root` — the scroll container or the document the list watches (`HTMLElement` or a ref to it; the window by default), `activationLine` — the share of the viewport height above which a heading becomes active (`0.3` by default), `scrollOffset` — the distance left above the target after the scroll (`0` by default; it is added to `scroll-margin-top` of the target).",
+                    "breaking": false
+                },
+                {
+                    "component": "TableOfContents",
+                    "type": "update",
+                    "description": "The active section is found by the scroll position, not by `IntersectionObserver` anymore: it works inside any scroll container, a target that was added or replaced is found again, and at the end of the scroll the last section is active. A click on an item respects the reduced motion setting, writes the `hash` with `history.replaceState` and moves the focus to the target.",
+                    "breaking": false
+                },
+                {
+                    "component": "Carousel",
+                    "type": "add",
+                    "description": "`pauseOnHover` and `pauseOnFocus` stop the autoplay while the pointer is over the carousel or the focus is inside it; `showPauseButton` adds a pause button to the corner of the slides, with the labels `pauseLabel` (`\"Pause slides\"`) and `resumeLabel` (`\"Resume slides\"`). The props work only with `autoPlay`; `showPauseButton` is `false` by default.",
+                    "breaking": false
+                },
+                {
+                    "component": "Carousel",
+                    "type": "update",
+                    "description": "The text of the slides can be selected: `user-select: none` is kept on the arrows, the dots and the pause button only.",
+                    "breaking": false
+                },
+                {
+                    "component": "Carousel",
+                    "type": "fix",
+                    "description": "A slide ends on the `transform` transition of the track itself. Before, a `transitionend` of a nested element ended the slide early.",
+                    "breaking": false
+                },
+                {
+                    "component": "Menu",
+                    "type": "add",
+                    "description": "`onClick` is passed to the root element of the menu. A section gets an optional `id` — it is the key of the section; without it the label is the key, and then the index.",
+                    "breaking": false
+                },
+                {
+                    "component": "Button",
+                    "type": "add",
+                    "description": "`ariaLabel` for an icon-only button, `ref` to the `<button>` element and the attributes of a native button: `type` (`\"button\"` by default), `name`, `value`, `form`, `autoFocus`.",
+                    "breaking": false
+                },
+                {
+                    "component": "Button / ButtonGroup / SplitButton / MenuButton",
+                    "type": "update",
+                    "description": "`style` is optional in all four; the primary style is used when it is not set.",
+                    "breaking": false
+                },
+                {
+                    "component": "ButtonGroup",
+                    "type": "add",
+                    "description": "An item gets an optional `id` — it is the key of the button; without it the title or the caption is the key, and then the index.",
+                    "breaking": false
+                },
+                {
+                    "component": "ToggleButton",
+                    "type": "add",
+                    "description": "`role=\"radio\"` names the button a radio button: the selection is reported with `aria-checked`, not with `aria-pressed`. `ToggleButtonGroup` sets it in the `single` mode.",
+                    "breaking": false
+                },
+                {
+                    "component": "Button / ToggleButton",
+                    "type": "update",
+                    "description": "The padding of an icon-only button grows with its size, so the button is as tall as a text button of the same size: `small` `0.375rem`, normal `0.5rem`, `medium` `0.625rem`, `large` `0.75rem`. Before, every size had `0.55rem`: a `small` icon-only button is a bit narrower now.",
+                    "breaking": false
+                },
+                {
+                    "component": "Stepper",
+                    "type": "add",
+                    "description": "`vertical` works with `variant=\"panel\"`: a column of full-width flags with the point turned down. Before, the panel kept the look of a row and was shifted to the left.",
+                    "breaking": false
+                },
+                {
+                    "component": "Timeline",
+                    "type": "update",
+                    "description": "With `animated` the items that appeared since the previous render fade in one after another. Before, every item animated again on each re-render.",
+                    "breaking": false
+                },
+                {
+                    "component": "Group",
+                    "type": "update",
+                    "description": "With `grow` and `preventGrowOverflow` every item starts from zero width, so the browser gives each line of the wrapped row an equal share (`flex-basis: 0` instead of `max-width`): the items are of equal width, unless one cannot shrink below its minimum. The layout of a grown row can differ a little from the previous one.",
                     "breaking": false
                 }
             ]

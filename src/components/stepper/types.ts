@@ -44,8 +44,8 @@ export type StepperProps = BaseElementProps &
         color?: ElementColor;
 
         /**
-         * Display stepper vertically.
-         * Not styled with `variant` set as `panel`
+         * Display stepper vertically: a column of steps with the connectors going down.
+         * Works with every `variant`: with `panel` the flags are stacked and point down
          * @default false
          */
         vertical?: boolean;
@@ -88,7 +88,7 @@ export type StepperProps = BaseElementProps &
         /**
          * Display variant.
          * - `default` — circles connected by lines.
-         * - `panel` — full-width attached chevron/flag steps; not styled with `vertical`
+         * - `panel` — attached chevron/flag steps: in a row the flags point to the right, with `vertical` they are stacked and point down
          * @default "default"
          */
         variant?: "default" | "panel";

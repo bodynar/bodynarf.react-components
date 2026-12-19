@@ -1,3 +1,5 @@
+import type { Ref } from "react";
+
 import {
     type BaseElementProps,
     ButtonStyle,
@@ -21,8 +23,49 @@ export type ButtonProps = BaseElementProps &
     OutlinedElement &
     RoundedElement &
     DisableableElement & {
-        /** Style */
-        style: ButtonStyle;
+        /**
+         * Style.
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
+
+        /**
+         * Accessible name of the button. Set it when the button has no text (an icon only) or the text
+         * does not say what the button does; a named button is announced by that name, not by its text
+         */
+        ariaLabel?: string;
+
+        /**
+         * Ref of the `<button>` element
+         */
+        ref?: Ref<HTMLButtonElement>;
+
+        /**
+         * Type of the `<button>` element. `submit` and `reset` work inside a `<form>`
+         * @default "button"
+         */
+        type?: "button" | "submit" | "reset";
+
+        /**
+         * Name of the button. With `type="submit"` it is sent with the form together with `value`
+         */
+        name?: string;
+
+        /**
+         * Value of the button. Sent with the form by `type="submit"` when `name` is set
+         */
+        value?: string | number | readonly string[];
+
+        /**
+         * `id` of the form the button belongs to. Without it the button submits the form it is rendered in
+         */
+        form?: string;
+
+        /**
+         * The button takes the focus when it is mounted
+         * @default false
+         */
+        autoFocus?: boolean;
 
         /**
          * Button displaying text.

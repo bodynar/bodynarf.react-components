@@ -27,17 +27,18 @@ const ToggleButtonGroupExamples: FC = () => {
     const [formats, setFormats] = useState<string[]>(["bold"]);
     const [deselectableView, setDeselectableView] = useState("grid");
     const [groupDisabled, setGroupDisabled] = useState(false);
+    const [runtimeMode, setRuntimeMode] = useState<"single" | "multiple">("single");
 
-    const onViewChange = (value: string | string[]): void => {
-        setView(Array.isArray(value) ? value[0] : value);
+    const onViewChange = (value: string): void => {
+        setView(value);
     };
 
-    const onFormatsChange = (value: string | string[]): void => {
-        setFormats(Array.isArray(value) ? value : [value]);
+    const onFormatsChange = (value: string[]): void => {
+        setFormats(value);
     };
 
-    const onDeselectableViewChange = (value: string | string[]): void => {
-        setDeselectableView(Array.isArray(value) ? (value[0] ?? "") : value);
+    const onDeselectableViewChange = (value: string): void => {
+        setDeselectableView(value);
     };
 
     return (
@@ -48,7 +49,8 @@ const ToggleButtonGroupExamples: FC = () => {
                 <p className="block help">
                     Group of attached toggle buttons.
                     <code> mode=&quot;single&quot; </code> gives radio behavior (one active button),
-                    <code> mode=&quot;multiple&quot; </code> gives checkbox behavior (independent toggles).
+                    <code> mode=&quot;multiple&quot; </code> gives checkbox behavior (independent toggles). The type of <code>value</code>,{" "}
+                    <code>defaultValue</code> and <code>onChange</code> follows <code>mode</code>.
                 </p>
 
                 {/* Single mode */}
@@ -60,10 +62,12 @@ const ToggleButtonGroupExamples: FC = () => {
                         items={ALIGNMENT_ITEMS}
                         defaultValue="center"
 
+                        ariaLabel="Text alignment"
                         onChange={(value) => console.log("alignment:", value)}
                     />
                     <p className="help mt-2">
-                        Clicking an active button does not deselect it (until <code>deselectable</code> is set);
+                        The group reports <code>role=&quot;radiogroup&quot;</code>, every button <code>role=&quot;radio&quot;</code> with{" "}
+                        <code>aria-checked</code>. Clicking an active button does not deselect it (until <code>deselectable</code> is set);{" "}
                         <code>onChange</code> receives a single string.
                     </p>
                 </div>
@@ -138,6 +142,31 @@ const ToggleButtonGroupExamples: FC = () => {
                     </p>
                 </div>
 
+                {/* Mode chosen at runtime */}
+                <div className="box">
+                    <p className="subtitle is-5">Mode chosen at runtime</p>
+                    <div className="field">
+                        <label className="checkbox">
+                            <input
+                                type="checkbox"
+                                checked={runtimeMode === "multiple"}
+                                onChange={(e) => setRuntimeMode(e.target.checked ? "multiple" : "single")}
+                            />{" "}
+                            <code>mode=&quot;multiple&quot;</code>
+                        </label>
+                    </div>
+
+                    <ToggleButtonGroup
+                        mode={runtimeMode}
+
+                        items={VIEW_ITEMS}
+                    />
+                    <p className="help mt-2">
+                        When <code>mode</code> is not a literal, the group takes no <code>value</code>, <code>defaultValue</code> and{" "}
+                        <code>onChange</code>: their types depend on the mode.
+                    </p>
+                </div>
+
                 {/* Disabled */}
                 <div className="box">
                     <p className="subtitle is-5">Disabled group</p>
@@ -176,25 +205,45 @@ const ToggleButtonGroupExamples: FC = () => {
                         onChange={(value) => console.log("formats:", value)}
                     />
                     <p className="help mt-2">
-                        Every button toggles independently; <code>onChange</code> receives an array of strings.
+                        The group reports <code>role=&quot;group&quot;</code>, every button <code>aria-pressed</code>. Every button toggles
+                        independently; <code>onChange</code> receives an array of strings.
                     </p>
                 </div>
 
                 {/* Vertical */}
                 <div className="box">
                     <p className="subtitle is-5">Vertical layout</p>
-                    <ToggleButtonGroup
-                        mode="single"
+                    <div className="columns">
+                        <div className="column is-narrow">
+                            <ToggleButtonGroup
+                                mode="single"
 
-                        items={VIEW_ITEMS}
-                        defaultValue="grid"
+                                items={VIEW_ITEMS}
+                                defaultValue="grid"
 
-                        vertical
-                        outlined
-                        rounded
-                        size={ElementSize.Medium}
-                        style={ButtonStyle.Success}
-                    />
+                                vertical
+                                outlined
+                                rounded
+                                size={ElementSize.Medium}
+                                style={ButtonStyle.Success}
+                            />
+                        </div>
+                        <div className="column is-narrow">
+                            <ToggleButtonGroup
+                                mode="single"
+
+                                items={[VIEW_ITEMS[2] ?? VIEW_ITEMS[0]]}
+                                defaultValue="table"
+
+                                vertical
+                                rounded
+                            />
+                        </div>
+                    </div>
+                    <p className="help">
+                        A vertical group is an attached column: the borders of the buttons collapse, only the corners between the buttons
+                        are square. A single button of a <code>rounded</code> group is rounded on all four corners.
+                    </p>
                 </div>
 
                 {/* Controlled */}

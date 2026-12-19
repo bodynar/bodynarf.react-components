@@ -31,6 +31,12 @@ interface TimelineItemProps {
 
     /** Whether the timeline is left-aligned */
     leftAligned: boolean;
+
+    /**
+     * Delay of the appearance, in seconds.
+     * Set only with `animated`: no delay for an item that was already on the screen
+     */
+    animationDelay?: number;
 }
 
 /** Single timeline event item */
@@ -41,7 +47,8 @@ const TimelineItemComponent: FC<TimelineItemProps> = ({
     animated,
     showConnector,
     showTimestampsSeparate,
-    leftAligned
+    leftAligned,
+    animationDelay
 }) => {
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     const itemColorClass = getElementColorClassName(item.style ?? item.color ?? defaultColor);
@@ -55,7 +62,7 @@ const TimelineItemComponent: FC<TimelineItemProps> = ({
     const showSeparateTimestamp = showTimestampsSeparate && !leftAligned && item.timestamp !== undefined;
 
     return (
-        <div className={itemClassName} style={animated ? { animationDelay: `${index * 0.15}s` } : undefined}>
+        <div className={itemClassName} style={animated ? { animationDelay: `${animationDelay ?? 0}s` } : undefined}>
             {showSeparateTimestamp ? <div className="bbr-timeline-timestamp is-left">{item.timestamp}</div> : null}
 
             <div className={`bbr-timeline-marker${item.marker !== undefined && item.icon === undefined ? " has-text-marker" : ""}`}>

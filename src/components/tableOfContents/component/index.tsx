@@ -1,80 +1,169 @@
 import { type FC, type MouseEvent, useEffect, useState } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import type { TableOfContentsItem, TableOfContentsProps } from "../types";
+import type { TableOfContentsProps, TableOfContentsRoot } from "../types";
+import { getScrollBehavior, getScrollPosition, isScrolledToEnd, pickActiveAnchor, type SectionPosition } from "../utils";
 
 /** Pixels of left padding applied per {@link TableOfContentsItem.order} level. */
 const INDENT_PER_LEVEL = 16;
 
-/**
- * Pick the entry to mark as active: the topmost currently-intersecting one.
- * Sorts visible entries by their vertical position and returns the first.
- */
-const pickTopmostVisible = (entries: IntersectionObserverEntry[]): Element | null => {
-    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+const resolveRoot = (root: TableOfContentsRoot | undefined): HTMLElement | undefined =>
+    root instanceof HTMLElement ? root : (root?.current ?? undefined);
 
-    return visible.length > 0 ? visible[0].target : null;
+/** Scrolls the container so that the target lands below a sticky header, names the target in the address and moves the focus to it */
+const scrollToAnchor = (anchor: string, root: TableOfContentsRoot | undefined, offset: number): void => {
+    const target = document.querySelector<HTMLElement>(anchor);
+
+    if (isNullish(target)) {
+        return;
+    }
+
+    const container = resolveRoot(root);
+
+    const scrollMarginTop = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+
+    const top = getScrollPosition(
+        target.getBoundingClientRect().top,
+        container?.getBoundingClientRect().top ?? 0,
+        container?.scrollTop ?? window.scrollY,
+        offset + scrollMarginTop
+    );
+    const behavior = getScrollBehavior(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (isNullish(container)) {
+        window.scrollTo({ top, behavior });
+    } else {
+        container.scrollTo({ top, behavior });
+    }
+
+    // The state of the history entry is kept: a router of the application may keep its own data there
+    if (anchor.startsWith("#")) {
+        history.replaceState(history.state, "", anchor);
+    }
+
+    // A section is not focusable by itself: it takes the focus once, without joining the Tab order
+    if (target.hasAttribute("tabindex")) {
+        target.focus({ preventScroll: true });
+    } else {
+        target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+        target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
 };
 
-/** Table of contents with scrollspy and smooth scrolling. */
+/**
+ * Table of contents with scrollspy.
+ * Highlights the current section while the container is scrolled and scrolls to a section on click
+ */
 const TableOfContents: FC<TableOfContentsProps> = ({
     items,
     title,
+    root,
+    activationLine = 0.3,
+    scrollOffset = 0,
 
     className,
     data
 }) => {
+    // The list is known by its anchors: a new array with the same anchors does not start the tracking anew
+    const anchorsKey = JSON.stringify(items.map(({ anchor }) => anchor));
+
     const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
 
     useEffect(() => {
-        const observed: { item: TableOfContentsItem; element: Element }[] = [];
+        const anchors: Array<string> = JSON.parse(anchorsKey);
+        const targets = new Map<string, HTMLElement>();
+        const watcher = new MutationObserver(() => schedule());
 
-        for (const item of items) {
-            const element = document.querySelector(item.anchor);
+        let hasMissing = true;
+        let frameId = 0;
+        let isWatching = false;
 
-            if (isNotNullish(element)) {
-                observed.push({ item, element });
-            }
-        }
+        const update = (): void => {
+            frameId = 0;
 
-        if (observed.length === 0) {
-            return;
-        }
+            // Every target is looked up again: one that is not rendered yet, or was replaced, is picked up when it appears
+            let isMissing = false;
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const target = pickTopmostVisible(entries);
-
-                if (isNotNullish(target)) {
-                    const matched = observed.find(({ element }) => element === target);
-
-                    if (isNotNullish(matched)) {
-                        setActiveAnchor(matched.item.anchor);
-                    }
+            for (const anchor of anchors) {
+                if (targets.get(anchor)?.isConnected) {
+                    continue;
                 }
-            },
-            { rootMargin: "0px 0px -70% 0px", threshold: 0 }
-        );
 
-        observed.forEach(({ element }) => observer.observe(element));
+                targets.delete(anchor);
 
-        return () => observer.disconnect();
-    }, [items]);
+                const element = document.querySelector<HTMLElement>(anchor);
+
+                if (isNullish(element)) {
+                    isMissing = true;
+                    continue;
+                }
+
+                targets.set(anchor, element);
+            }
+
+            hasMissing = isMissing;
+
+            const container = resolveRoot(root);
+
+            const containerTop = container?.getBoundingClientRect().top ?? 0;
+            const containerHeight = container?.clientHeight ?? window.innerHeight;
+            const scrollTop = container?.scrollTop ?? window.scrollY;
+            const scrollHeight = container?.scrollHeight ?? document.documentElement.scrollHeight;
+
+            const sections = anchors.flatMap((anchor): SectionPosition[] => {
+                const element = targets.get(anchor);
+
+                return isNotNullish(element) ? [{ anchor, top: element.getBoundingClientRect().top - containerTop }] : [];
+            });
+
+            setActiveAnchor(
+                pickActiveAnchor(sections, containerHeight * activationLine, isScrolledToEnd(scrollTop, containerHeight, scrollHeight))
+            );
+
+            // A target that is not rendered yet is looked up again when the document changes
+            if (hasMissing && !isWatching) {
+                watcher.observe(document, { childList: true, subtree: true });
+                isWatching = true;
+            } else if (!hasMissing && isWatching) {
+                watcher.disconnect();
+                isWatching = false;
+            }
+        };
+
+        // The positions are read once per frame, however many scroll events came in it
+        const schedule = (): void => {
+            if (frameId === 0) {
+                frameId = requestAnimationFrame(update);
+            }
+        };
+
+        const scrollTarget = resolveRoot(root) ?? window;
+
+        scrollTarget.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+
+        schedule();
+
+        return () => {
+            cancelAnimationFrame(frameId);
+            watcher.disconnect();
+
+            scrollTarget.removeEventListener("scroll", schedule);
+            window.removeEventListener("resize", schedule);
+        };
+    }, [anchorsKey, root, activationLine]);
 
     const onItemClick = (anchor: string) => (event: MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
 
-        const target = document.querySelector(anchor);
-
-        if (isNotNullish(target)) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
+        scrollToAnchor(anchor, root, scrollOffset);
     };
 
     const containerClassName = getClassName([

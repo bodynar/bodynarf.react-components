@@ -28,6 +28,7 @@ const GALLERY = [
 
 const MENU_SECTIONS: MenuSectionConfig[] = [
     {
+        id: "general",
         label: "General",
         items: [
             { id: "dashboard", label: "Dashboard", icon: "speedometer2", href: "#" },
@@ -35,6 +36,7 @@ const MENU_SECTIONS: MenuSectionConfig[] = [
         ]
     },
     {
+        id: "settings",
         label: "Settings",
         items: [
             { id: "profile", label: "Profile", icon: "person-circle", href: "#" },
@@ -43,6 +45,7 @@ const MENU_SECTIONS: MenuSectionConfig[] = [
         ]
     },
     {
+        id: "account",
         items: [{ id: "logout", label: "Log out", icon: "box-arrow-right" }]
     }
 ];
@@ -54,6 +57,7 @@ const ImageViewerAndMenuExamples: FC = () => {
     const [initIndex, setInitIndex] = useState(0);
     const [gallery, setGallery] = useState(GALLERY);
     const [activeItem, setActiveItem] = useState("dashboard");
+    const [menuClicks, setMenuClicks] = useState(0);
     const shrinkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     const closeGallery = () => {
@@ -148,15 +152,23 @@ const ImageViewerAndMenuExamples: FC = () => {
                     <p className="subtitle is-5">Navigation menu with sections</p>
                     <p className="help mb-4">
                         Controlled via <code>activeItemId</code> / <code>onItemClick</code>. &quot;Billing&quot; is disabled. The active
-                        item reports itself with <code>aria-current=&quot;page&quot;</code>.
+                        item reports itself with <code>aria-current=&quot;page&quot;</code>. An item with <code>href</code> is a link; an
+                        item without it (<code>Log out</code>) is a <code>&lt;button&gt;</code> that only calls <code>onItemClick</code>.
+                        Only a disabled item reports <code>aria-disabled</code>. A section is keyed by <code>id</code>, then by its label.{" "}
+                        <code>onClick</code> of the menu receives every click inside it.
                     </p>
                     <div className="columns">
                         <div className="column is-narrow" style={{ minWidth: 220 }}>
-                            <Menu sections={MENU_SECTIONS} activeItemId={activeItem} onItemClick={setActiveItem} />
+                            <Menu
+                                sections={MENU_SECTIONS}
+                                activeItemId={activeItem}
+                                onItemClick={setActiveItem}
+                                onClick={() => setMenuClicks(menuClicks + 1)}
+                            />
                         </div>
                         <div className="column">
                             <div className="notification is-light">
-                                Active item: <strong>{activeItem}</strong>
+                                Active item: <strong>{activeItem}</strong>; clicks inside the menu: <strong>{menuClicks}</strong>
                             </div>
                         </div>
                     </div>

@@ -17,13 +17,16 @@ const ButtonGroupExamples: FC = () => (
             <div className="box">
                 <p className="subtitle is-5">Horizontal</p>
                 <ButtonGroup
-                    style={ButtonStyle.Primary}
                     items={[
-                        { caption: "Save", icon: { name: "save" }, onClick: () => console.log("save") },
-                        { caption: "Edit", icon: { name: "pencil" }, onClick: () => console.log("edit") },
-                        { caption: "Delete", icon: { name: "trash" }, disabled: true }
+                        { id: "save", caption: "Save", icon: { name: "save" }, onClick: () => console.log("save") },
+                        { id: "edit", caption: "Edit", icon: { name: "pencil" }, onClick: () => console.log("edit") },
+                        { id: "delete", caption: "Delete", icon: { name: "trash" }, disabled: true }
                     ]}
                 />
+                <p className="help mt-2">
+                    Without <code>style</code> the buttons are primary. An item with <code>id</code> is keyed by it: set it when the buttons
+                    change and a button must keep its state through the re-renders.
+                </p>
             </div>
 
             {/* Vertical */}
@@ -60,6 +63,13 @@ const ButtonGroupExamples: FC = () => (
                         style={ButtonStyle.Success}
                         items={[{ caption: "Yes" }, { caption: "No" }, { caption: "Maybe" }]}
                     />
+                    <div className="field">
+                        <ButtonGroup vertical rounded style={ButtonStyle.Success} light items={[{ caption: "Only one button" }]} />
+                    </div>
+                    <p className="help">
+                        A vertical group is an attached column: only the corners between the buttons are square; a single button of a{" "}
+                        <code>rounded</code> group is rounded on all four corners.
+                    </p>
                 </div>
             </div>
 

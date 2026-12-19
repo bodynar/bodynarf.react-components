@@ -1,4 +1,4 @@
-import { useCallback, useState, type MouseEvent, type KeyboardEvent, type FC } from "react";
+import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { getClassName, isNullOrEmpty, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -9,11 +9,13 @@ import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { type TabItem, type TabsProps, TabsStyle } from "../types";
+import { type TabsProps, TabsStyle } from "../types";
 import TabItemComponent from "../components/item";
+import { getActiveTab } from "../utils";
 
 /**
- * Tabs panel
+ * Tabs panel.
+ * Keeps the active tab itself from `defaultActive`, or follows `activeId`
  *
  * An empty `items` renders an empty container. The first item that arrives after the mount becomes active.
  *
@@ -21,6 +23,7 @@ import TabItemComponent from "../components/item";
  */
 const Tabs: FC<TabsProps> = ({
     items,
+    activeId: controlledActiveId,
     onActiveItemChange,
     defaultActive,
     size,
@@ -32,7 +35,42 @@ const Tabs: FC<TabsProps> = ({
     title,
     data
 }) => {
-    const [activeItem, setActiveItem] = useState<TabItem | undefined>(defaultActive ?? items[0]);
+    const isControlled = !isNullish(controlledActiveId);
+    const [internalActiveId, setInternalActiveId] = useState<string | undefined>(defaultActive?.id);
+    const onActiveItemChangeRef = useRef(onActiveItemChange);
+    // The `id` reported last: re-created `items` give the same tab as a new object, it is not reported again
+    const reportedIdRef = useRef<string | undefined>(undefined);
+
+    useEffect(() => {
+        onActiveItemChangeRef.current = onActiveItemChange;
+    }, [onActiveItemChange]);
+
+    useUpdateEffect(() => {
+        const item = getActiveTab(items, controlledActiveId ?? internalActiveId);
+
+        if (isNotNullish(item) && reportedIdRef.current !== item.id) {
+            reportedIdRef.current = item.id;
+            onActiveItemChangeRef.current?.(item);
+        }
+    }, [items, controlledActiveId, internalActiveId]);
+
+    /** The user asks for another tab: it becomes active, or is reported to the parent that keeps the active tab */
+    const requestActiveTab = useCallback(
+        (itemId: string | undefined) => {
+            if (isNotNullish(controlledActiveId)) {
+                const item = items.find(({ id }) => id === itemId);
+
+                if (isNotNullish(item) && item.id !== controlledActiveId) {
+                    onActiveItemChangeRef.current?.(item);
+                }
+
+                return;
+            }
+
+            setInternalActiveId(itemId);
+        },
+        [items, controlledActiveId]
+    );
 
     const onTabsClick = useCallback(
         (event: MouseEvent<HTMLElement>) => {
@@ -44,19 +82,13 @@ const Tabs: FC<TabsProps> = ({
 
             const itemId = closestTab.attributes.getNamedItem("data-item-id")?.value ?? "";
 
-            if (isNullOrEmpty(itemId)) {
+            if (isNullOrEmpty(itemId) || itemId === getActiveTab(items, controlledActiveId ?? internalActiveId)?.id) {
                 return;
             }
 
-            const item = items.find(({ id }) => id === itemId);
-
-            if (isNullish(item) || item === activeItem) {
-                return;
-            }
-
-            setActiveItem(item);
+            requestActiveTab(itemId);
         },
-        [activeItem, items]
+        [items, controlledActiveId, internalActiveId, requestActiveTab]
     );
 
     const onTabsKeyDown = useCallback(
@@ -81,21 +113,18 @@ const Tabs: FC<TabsProps> = ({
 
             // the tab that received the focus becomes active
             tabs[nextIndex]?.focus();
-            setActiveItem(items[nextIndex]);
+            requestActiveTab(items[nextIndex]?.id);
         },
-        [items]
+        [items, requestActiveTab]
     );
 
-    // Items may arrive after the mount, when there was nothing to activate
-    if (isNullish(activeItem) && items.length > 0) {
-        setActiveItem(items[0]);
+    // The active tab is gone from `items`: the first one becomes active, as on the mount
+    if (!isControlled && isNotNullish(internalActiveId) && isNullish(items.find(({ id }) => id === internalActiveId))) {
+        setInternalActiveId(items[0]?.id);
     }
 
-    useUpdateEffect(() => {
-        if (isNotNullish(activeItem)) {
-            onActiveItemChange(activeItem);
-        }
-    }, [activeItem]);
+    const activeItem = getActiveTab(items, controlledActiveId ?? internalActiveId);
+    const activeItemId = activeItem?.id;
 
     const elClassName = getClassName([
         "bbr-tabs",
@@ -124,7 +153,7 @@ const Tabs: FC<TabsProps> = ({
                         key={item.id}
 
                         item={item}
-                        activeItem={activeItem?.id}
+                        activeItem={activeItemId}
                     />
                 ))}
             </ul>

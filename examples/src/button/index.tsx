@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { type FC, useRef, useState } from "react";
 
 import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
@@ -29,6 +29,36 @@ const SaveButton: FC = () => {
     );
 };
 
+/** A form whose buttons submit it with their own `name` / `value`; `ref` gives the focus to the first button */
+const FormButtons: FC = () => {
+    const [submitted, setSubmitted] = useState("nothing yet");
+    const saveButtonRef = useRef<HTMLButtonElement>(null);
+
+    return (
+        <form
+            className="box"
+            onSubmit={(event) => {
+                event.preventDefault();
+
+                setSubmitted(String(new FormData(event.currentTarget).get("action")));
+            }}
+        >
+            <p className="subtitle is-5">Form, type, name, value and ref</p>
+            <div className="buttons">
+                <Button ref={saveButtonRef} type="submit" name="action" value="save" caption="Save" />
+                <Button type="submit" name="action" value="delete" caption="Delete" style={ButtonStyle.Danger} />
+                <Button caption="Focus the first button" style={ButtonStyle.Text} onClick={() => saveButtonRef.current?.focus()} />
+                <Button caption="Type button (does not submit)" style={ButtonStyle.Text} onClick={() => console.log("click only")} />
+            </div>
+            <p className="help mt-2">
+                The two first buttons submit the form with <code>name=&quot;action&quot;</code> and their <code>value</code>. Without{" "}
+                <code>type</code> a button is <code>type=&quot;button&quot;</code>: it submits nothing. Submitted action:{" "}
+                <code>{submitted}</code>
+            </p>
+        </form>
+    );
+};
+
 const ButtonExamples: FC = () => (
     <section className="section">
         <div className="container">
@@ -38,6 +68,7 @@ const ButtonExamples: FC = () => (
             <div className="box">
                 <p className="subtitle is-5">Styles</p>
                 <div className="buttons">
+                    <Button caption="No style (primary)" onClick={() => console.log("No style")} />
                     <Button style={ButtonStyle.Default} caption="Default" onClick={() => console.log("Default")} />
                     <Button style={ButtonStyle.Primary} caption="Primary" onClick={() => console.log("Primary")} />
                     <Button style={ButtonStyle.Link} caption="Link" onClick={() => console.log("Link")} />
@@ -62,6 +93,16 @@ const ButtonExamples: FC = () => (
                     <Button style={ButtonStyle.Primary} caption="Normal" size={ElementSize.Normal} onClick={() => {}} />
                     <Button style={ButtonStyle.Primary} caption="Medium" size={ElementSize.Medium} onClick={() => {}} />
                     <Button style={ButtonStyle.Primary} caption="Large" size={ElementSize.Large} onClick={() => {}} />
+                </div>
+                <p className="help mt-2">
+                    Without <code>style</code> the button is primary. An icon-only button has the padding of its size: it is as tall as the
+                    text button next to it.
+                </p>
+                <div className="buttons mt-2">
+                    <Button icon={{ name: "floppy" }} size={ElementSize.Small} ariaLabel="Save small" onClick={() => {}} />
+                    <Button icon={{ name: "floppy" }} size={ElementSize.Normal} ariaLabel="Save" onClick={() => {}} />
+                    <Button icon={{ name: "floppy" }} size={ElementSize.Medium} ariaLabel="Save medium" onClick={() => {}} />
+                    <Button icon={{ name: "floppy" }} size={ElementSize.Large} ariaLabel="Save large" onClick={() => {}} />
                 </div>
             </div>
 
@@ -96,6 +137,9 @@ const ButtonExamples: FC = () => (
                 <SaveButton />
             </div>
 
+            {/* Form, type, name, value, ref */}
+            <FormButtons />
+
             {/* With icon */}
             <div className="box">
                 <p className="subtitle is-5">With Icon</p>
@@ -105,12 +149,14 @@ const ButtonExamples: FC = () => (
                     <Button style={ButtonStyle.Info} caption="Edit" icon={{ name: "pencil" }} onClick={() => {}} />
                     <Button style={ButtonStyle.Success} caption="Done" icon={{ name: "check-lg" }} onClick={() => {}} />
                 </div>
-                <p className="help mt-2">Icon only (no caption)</p>
+                <p className="help mt-2">
+                    Icon only (no caption). <code>ariaLabel</code> names the button: without the text, nothing else does
+                </p>
                 <div className="buttons mt-2">
-                    <Button style={ButtonStyle.Primary} icon={{ name: "floppy" }} onClick={() => {}} />
-                    <Button style={ButtonStyle.Danger} icon={{ name: "trash" }} onClick={() => {}} />
-                    <Button style={ButtonStyle.Info} icon={{ name: "pencil" }} onClick={() => {}} />
-                    <Button style={ButtonStyle.Warning} icon={{ name: "gear" }} onClick={() => {}} />
+                    <Button style={ButtonStyle.Primary} icon={{ name: "floppy" }} ariaLabel="Save" onClick={() => {}} />
+                    <Button style={ButtonStyle.Danger} icon={{ name: "trash" }} ariaLabel="Delete" onClick={() => {}} />
+                    <Button style={ButtonStyle.Info} icon={{ name: "pencil" }} ariaLabel="Edit" onClick={() => {}} />
+                    <Button style={ButtonStyle.Warning} icon={{ name: "gear" }} ariaLabel="Settings" onClick={() => {}} />
                 </div>
             </div>
         </div>

@@ -46,7 +46,16 @@ export interface TabsProps extends BaseElementProps, SizableElement {
     items: Array<TabItem>;
 
     /**
+     * Active tab by its `id`, kept by the parent. When set, the component is controlled: the active tab follows
+     * the prop, and a click or the keys report the new tab through {@link TabsProps.onActiveItemChange} and
+     * change nothing until the prop changes.
+     * An `id` that is not among `items` shows the first tab as active
+     */
+    activeId?: string;
+
+    /**
      * Active item by default.
+     * Read once, on the mount. Works only without `activeId`.
      * If not set - first item will be active
      */
     defaultActive?: TabItem;
@@ -62,7 +71,9 @@ export interface TabsProps extends BaseElementProps, SizableElement {
 
     /**
      * Called with the tab that became active: when another tab is clicked or reached with ← / →,
-     * Home or End, and when the first item arrives after the mount. Not called on the mount
+     * Home or End, when `activeId` changes, when the first item arrives after the mount and when the active
+     * tab is removed from `items` (the first one becomes active).
+     * Not called on the mount, and not called again for `items` re-created with the same active tab
      */
-    onActiveItemChange: (item: TabItem) => void;
+    onActiveItemChange?: (item: TabItem) => void;
 }

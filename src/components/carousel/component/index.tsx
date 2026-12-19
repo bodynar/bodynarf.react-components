@@ -1,4 +1,4 @@
-import { type FC, useCallback, useRef, useState } from "react";
+import { type FC, type FocusEvent, type TransitionEvent, useCallback, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -10,6 +10,7 @@ import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { type CarouselProps, CarouselEffect } from "../types";
+import { getSettledTrackIndex, isTrackTransitionEnd } from "../utils";
 
 /** Current shift of the track, in slides. `undefined` when the track is not rendered or the shift is not reported (jsdom) */
 const getTrackShift = (track: HTMLDivElement | null): number | undefined => {
@@ -41,6 +42,11 @@ const Carousel: FC<CarouselProps> = ({
     prevSlideLabel = "Previous slide",
     nextSlideLabel = "Next slide",
     goToSlideLabel = "Go to slide {0}",
+    pauseOnHover = false,
+    pauseOnFocus = false,
+    showPauseButton = false,
+    pauseLabel = "Pause slides",
+    resumeLabel = "Resume slides",
 
     className,
     title,
@@ -61,6 +67,10 @@ const Carousel: FC<CarouselProps> = ({
     // where to go from the real slide that has the same view as the clone; 0 — nowhere
     const [pendingTrackIndex, setPendingTrackIndex] = useState(0);
     const trackRef = useRef<HTMLDivElement>(null);
+
+    const [isHovered, setIsHovered] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
+    const [isPausedByButton, setIsPausedByButton] = useState(false);
     // The controlled index that the track position corresponds to
     const [prevControlledIndex, setPrevControlledIndex] = useState(controlledIndex);
 
@@ -178,27 +188,36 @@ const Carousel: FC<CarouselProps> = ({
     }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange, moveTrack]);
 
     // After slide animation ends, snap from clone position to the real counterpart
-    const handleTransitionEnd = useCallback(() => {
-        if (!isSlideLoop) {
-            return;
-        }
-
-        setTrackIndex((t) => {
-            if (t === 0) {
-                setSkipTransition(true);
-
-                return count;
+    const handleTransitionEnd = useCallback(
+        (event: TransitionEvent<HTMLDivElement>) => {
+            if (!isSlideLoop || !isTrackTransitionEnd(event)) {
+                return;
             }
 
-            if (t === count + 1) {
-                setSkipTransition(true);
+            const settledIndex = getSettledTrackIndex(trackIndex, count);
 
-                return 1;
+            if (settledIndex === trackIndex) {
+                return;
             }
 
-            return t;
-        });
-    }, [isSlideLoop, count]);
+            setSkipTransition(true);
+            setTrackIndex(settledIndex);
+        },
+        [isSlideLoop, trackIndex, count]
+    );
+
+    const onMouseEnter = useCallback(() => setIsHovered(true), []);
+    const onMouseLeave = useCallback(() => setIsHovered(false), []);
+
+    // The focus stays in the carousel while it moves between its controls
+    const onFocus = useCallback(() => setIsFocused(true), []);
+    const onBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
+        setIsFocused(event.currentTarget.contains(event.relatedTarget));
+    }, []);
+
+    const onPlaybackClick = useCallback(() => setIsPausedByButton((paused) => !paused), []);
+
+    const isAutoPlayPaused = (pauseOnHover && isHovered) || (pauseOnFocus && isFocused) || isPausedByButton;
 
     // A controlled index change moves the track to the new slide
     if (isSlideLoop && isControlled && controlledIndex !== prevControlledIndex) {
@@ -220,7 +239,7 @@ const Carousel: FC<CarouselProps> = ({
         }
     }
 
-    useInterval(next, autoPlay && count > 1 ? interval : null);
+    useInterval(next, autoPlay && count > 1 && !isAutoPlayPaused ? interval : null);
 
     const currentIndex = isControlled ? controlledIndex! : internalIndex;
 
@@ -261,7 +280,11 @@ const Carousel: FC<CarouselProps> = ({
             {...dataAttributes}
 
             title={title}
+            onBlur={onBlur}
+            onFocus={onFocus}
             className={elClassName}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
         >
             {/* Slides */}
             <div
@@ -310,6 +333,19 @@ const Carousel: FC<CarouselProps> = ({
                         <Icon name="chevron-right" />
                     </button>
                 </>
+            ) : null}
+
+            {/* Pause / resume of the auto-play */}
+            {showPauseButton && autoPlay && count > 1 ? (
+                <button
+                    type="button"
+                    onClick={onPlaybackClick}
+                    aria-pressed={isPausedByButton}
+                    className="bbr-carousel__playback"
+                    aria-label={isPausedByButton ? resumeLabel : pauseLabel}
+                >
+                    <Icon name={isPausedByButton ? "play-fill" : "pause-fill"} />
+                </button>
             ) : null}
 
             {/* Dots */}

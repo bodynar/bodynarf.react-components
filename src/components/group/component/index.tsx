@@ -1,4 +1,4 @@
-import { Children, type CSSProperties, type FC } from "react";
+import { type CSSProperties, type FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 import { getSizeValue, mapDataAttributes } from "@bbr/utils";
@@ -24,21 +24,19 @@ const Group: FC<GroupProps> = ({
     title,
     data
 }) => {
-    const elClassName = getClassName(["bbr-group", grow ? "bbr-group--grow" : "", reverse ? "bbr-group--reverse" : "", className]);
-
-    // The share of an item is the width of the row divided by the number of items.
-    // Children that render nothing are not items
-    const childCount = grow && preventGrowOverflow ? Children.toArray(children).length : 0;
+    const elClassName = getClassName([
+        "bbr-group",
+        grow ? "bbr-group--grow" : "",
+        grow && preventGrowOverflow ? "bbr-group--limited" : "",
+        reverse ? "bbr-group--reverse" : "",
+        className
+    ]);
 
     const elStyle = {
         "--bbr-group-align": align,
         "--bbr-group-justify": justify,
         "--bbr-group-wrap": wrap,
-        "--bbr-group-gap": getSizeValue(gap),
-        "--bbr-group-child-width":
-            childCount > 0
-                ? `calc(100% / ${childCount} - (var(--bbr-group-gap, 1rem) - var(--bbr-group-gap, 1rem) / ${childCount}))`
-                : undefined
+        "--bbr-group-gap": getSizeValue(gap)
     } as CSSProperties;
 
     return (

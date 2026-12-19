@@ -57,7 +57,9 @@ export type TimelineProps = BaseElementProps &
         showConnectors?: boolean;
 
         /**
-         * Use animated appearance for items.
+         * Use animated appearance for items: they fade in one after another.
+         * Items added after the mount fade in the same way when they appear; the items that are
+         * already on the screen stay as they are
          * @default false
          */
         animated?: boolean;

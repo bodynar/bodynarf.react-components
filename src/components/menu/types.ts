@@ -1,4 +1,6 @@
-import type { BaseElementProps, ClickableElement } from "@bbr/types";
+import type { MouseEventHandler } from "react";
+
+import type { BaseElementProps } from "@bbr/types";
 
 /** A single navigation item within the menu */
 export type MenuItemConfig = {
@@ -10,8 +12,8 @@ export type MenuItemConfig = {
 
     /**
      * Navigation address of the item.
-     * The item is always an `<a>`: with `href` the browser navigates to the address, without it the link points
-     * to `#`, the click is prevented and only `onItemClick` is called
+     * With `href` the item is an `<a>` and the browser navigates to the address; without it the item
+     * is a `<button>`: the click calls only `onItemClick`
      */
     href?: string;
 
@@ -19,7 +21,8 @@ export type MenuItemConfig = {
     icon?: string;
 
     /**
-     * Mark item as disabled — not clickable, visually dimmed.
+     * Mark item as disabled — not clickable, visually dimmed. A disabled item with `href` stays a link
+     * that reports `aria-disabled="true"`: its click is prevented, so the browser does not navigate
      * @default false
      */
     disabled?: boolean;
@@ -30,25 +33,36 @@ export type MenuSectionConfig = {
     /** Items in this section */
     items: MenuItemConfig[];
 
+    /**
+     * Unique identifier of the section across all sections.
+     * It is the key of the section: set it when the sections change and a section keeps its `label`
+     */
+    id?: string;
+
     /** Optional section label displayed above the items */
     label?: string;
 };
 
 /** Menu component props */
-export type MenuProps = BaseElementProps &
-    ClickableElement & {
-        /** Sections (groups) of navigation items */
-        sections: MenuSectionConfig[];
+export type MenuProps = BaseElementProps & {
+    /** Sections (groups) of navigation items */
+    sections: MenuSectionConfig[];
 
-        /**
-         * ID of the currently active item.
-         * The matching item receives the `is-active` class and reports itself with `aria-current="page"`
-         */
-        activeItemId?: string;
+    /**
+     * ID of the currently active item.
+     * The matching item receives the `is-active` class and reports itself with `aria-current="page"`
+     */
+    activeItemId?: string;
 
-        /**
-         * Item click handler.
-         * Receives the `id` of the activated item: by a click or by Enter on the focused link. Disabled items are skipped
-         */
-        onItemClick?: (id: string) => void;
-    };
+    /**
+     * Item click handler.
+     * Receives the `id` of the activated item: by a click or by Enter on the focused item. Disabled items are skipped
+     */
+    onItemClick?: (id: string) => void;
+
+    /**
+     * Click handler of the menu itself. It receives every click inside the menu, the items included:
+     * their own handlers run first
+     */
+    onClick?: MouseEventHandler<HTMLElement>;
+};

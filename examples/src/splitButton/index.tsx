@@ -40,9 +40,11 @@ const SplitButtonExamples: FC = () => {
                 {/* Toggle label */}
                 <div className="box">
                     <p className="subtitle is-5">Toggle label</p>
+                    <p className="help">
+                        Without <code>style</code> the buttons are primary; the first one sets no style.
+                    </p>
                     <div className="is-flex is-flex-wrap-wrap" style={{ columnGap: "1rem", rowGap: "0.75rem" }}>
                         <SplitButton
-                            style={ButtonStyle.Primary}
                             caption="Save"
                             toggleLabel={toggleLabel}
                             actions={saveActions(setLastAction)}

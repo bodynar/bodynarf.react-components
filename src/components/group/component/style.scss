@@ -14,12 +14,18 @@
         flex-direction: row-reverse;
     }
 
-    // `grow`: the items share the free space of the row. With `preventGrowOverflow` an item takes
-    // no more than one share — a part of the width of the row left after its share of the gaps
+    // `grow`: the items share the free space of their line
     &--grow {
         > * {
             flex-grow: 1;
-            max-width: var(--bbr-group-child-width, none);
+        }
+    }
+
+    // `preventGrowOverflow`: every item starts from zero width, so each one takes exactly one share
+    // of its line — the browser shares the width of the line between the items that are on it
+    &--limited {
+        > * {
+            flex-basis: 0;
         }
     }
 }

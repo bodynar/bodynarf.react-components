@@ -2,7 +2,7 @@ import type { FC } from "react";
 
 import { getClassName, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
-import { ElementSize } from "@bbr/types";
+import { ButtonStyle, ElementSize } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu from "@bbr/components/dropdownMenu";
@@ -18,7 +18,7 @@ import type { MenuButtonDivider, MenuButtonEntry, MenuButtonProps } from "../typ
  * An empty `icon` renders nothing and warns in development
  */
 const MenuButton: FC<MenuButtonProps> = ({
-    style,
+    style = ButtonStyle.Primary,
     actions,
     size,
     icon = "three-dots-vertical",

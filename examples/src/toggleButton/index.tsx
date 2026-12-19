@@ -92,6 +92,15 @@ const ToggleButtonExamples: FC = () => {
                         <ToggleButton caption="Medium" size={ElementSize.Medium} defaultActive />
                         <ToggleButton caption="Large" size={ElementSize.Large} defaultActive />
                     </div>
+                    <p className="help mt-2">
+                        Icon only: the padding follows the size, so the button is as tall as the text button of the same size
+                    </p>
+                    <div className="buttons mt-2">
+                        <ToggleButton icon={{ name: "volume-up" }} title="Volume" size={ElementSize.Small} defaultActive />
+                        <ToggleButton icon={{ name: "volume-up" }} title="Volume" size={ElementSize.Normal} defaultActive />
+                        <ToggleButton icon={{ name: "volume-up" }} title="Volume" size={ElementSize.Medium} defaultActive />
+                        <ToggleButton icon={{ name: "volume-up" }} title="Volume" size={ElementSize.Large} defaultActive />
+                    </div>
                 </div>
 
                 {/* Modifiers */}
@@ -104,7 +113,12 @@ const ToggleButtonExamples: FC = () => {
                         <ToggleButton caption="Not outlined (always solid)" />
                         <ToggleButton caption="Disabled" disabled defaultActive />
                         <ToggleButton caption="Disabled inactive" disabled />
+                        <ToggleButton caption="role radio" role="radio" defaultActive />
                     </div>
+                    <p className="help mt-2">
+                        With <code>role=&quot;radio&quot;</code> the state is reported with <code>aria-checked</code>, otherwise with{" "}
+                        <code>aria-pressed</code>
+                    </p>
                     <p className="help mt-2">Icon only (no caption)</p>
                     <div className="buttons mt-2">
                         <ToggleButton icon={{ name: "volume-up" }} title="Volume" />

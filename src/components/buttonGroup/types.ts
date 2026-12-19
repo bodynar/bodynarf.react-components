@@ -14,6 +14,12 @@ export type ButtonGroupItem = ElementWithIcon &
     DisableableElement &
     ClickableElement &
     Pick<BaseElementProps, "title"> & {
+        /**
+         * Unique identifier of the button across the group. It is the key of the button:
+         * set it when the buttons change and a button must keep its state through the re-renders
+         */
+        id?: string;
+
         /** Button caption. */
         caption?: string;
     };
@@ -26,8 +32,11 @@ export type ButtonGroupProps = BaseElementProps &
         /** Buttons to render. */
         items: ButtonGroupItem[];
 
-        /** Shared button style applied to every button. */
-        style: ButtonStyle;
+        /**
+         * Shared button style applied to every button.
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
 
         /** Whether buttons use the light color variant. */
         light?: boolean;

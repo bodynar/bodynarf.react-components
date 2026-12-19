@@ -72,6 +72,14 @@ export type ToggleButtonProps = BaseElementProps &
         static?: boolean;
 
         /**
+         * Role of the button in the Tab order and for assistive technology. `radio` is set by a group
+         * with one selected button (ToggleButtonGroup in `single` mode)
+         *
+         * With `role="radio"` the state is reported with `aria-checked`, otherwise with `aria-pressed`
+         */
+        role?: "radio";
+
+        /**
          * Called when the button active state changes.
          * Receives the next active state
          */

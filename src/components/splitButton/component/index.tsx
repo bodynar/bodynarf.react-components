@@ -2,7 +2,7 @@ import { type FC, useCallback } from "react";
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { ElementPosition, ElementSize } from "@bbr/types";
+import { ButtonStyle, ElementPosition, ElementSize } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
 import DropdownMenu from "@bbr/components/dropdownMenu";
@@ -15,7 +15,7 @@ import type { SplitButtonAction, SplitButtonProps } from "../types";
 
 /** Split button with dropdown of alternative actions */
 const SplitButton: FC<SplitButtonProps> = ({
-    style,
+    style = ButtonStyle.Primary,
     caption,
     toggleLabel,
     icon,

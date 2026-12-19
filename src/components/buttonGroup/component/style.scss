@@ -31,8 +31,10 @@
             margin: 0;
         }
 
+        // the margins are reset and the line between the buttons collapses: Bulma gives its buttons
+        // a margin of their own and pulls every button but the first one 1px to the left
         .button:not(:last-child) {
-            margin-bottom: -1px;
+            margin: 0 0 -1px;
             border-bottom-left-radius: 0;
             border-bottom-right-radius: 0;
         }
@@ -44,6 +46,11 @@
     }
 
     &--rounded.is-vertical {
+        // a single button is both the first and the last: it is rounded like any other single button
+        .button:only-child {
+            border-radius: 290486px;
+        }
+
         .button:first-child {
             border-radius: 290486px 290486px 0 0;
         }

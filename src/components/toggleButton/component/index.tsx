@@ -33,6 +33,7 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
         static: isStatic = false,
         disabled = false,
         tabIndex,
+        role,
 
         className,
         title,
@@ -119,12 +120,14 @@ const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
         <button
             {...dataAttributes}
 
+            role={role}
             type="button"
             title={title}
             onClick={onClick}
             tabIndex={tabIndex}
             className={elClassName}
-            aria-pressed={isActive}
+            aria-checked={role === "radio" ? isActive : undefined}
+            aria-pressed={role === "radio" ? undefined : isActive}
 
             aria-busy={isLoading || undefined}
             disabled={disabled || isLoading || isStatic}

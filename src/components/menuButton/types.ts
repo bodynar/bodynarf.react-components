@@ -43,11 +43,14 @@ export type MenuButtonProps = BaseElementProps &
     OutlinedElement &
     RoundedElement &
     DisableableElement & {
-        /** Style */
-        style: ButtonStyle;
-
         /** Actions displayed in dropdown. Must contain at least 1 item */
         actions: [MenuButtonEntry, ...MenuButtonEntry[]];
+
+        /**
+         * Style
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
 
         /**
          * Icon to display inside the toggle button.

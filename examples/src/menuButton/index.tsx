@@ -64,7 +64,10 @@ const MenuButtonExamples: FC = () => {
                 {/* Toggle label */}
                 <div className="box">
                     <p className="subtitle is-5">Toggle label</p>
-                    <MenuButton style={ButtonStyle.Default} toggleLabel={toggleLabel} actions={basicActions(setLastAction)} />
+                    <MenuButton toggleLabel={toggleLabel} actions={basicActions(setLastAction)} />
+                    <p className="help mt-2">
+                        Without <code>style</code> the button is primary.
+                    </p>
                     <div className="field mt-4">
                         <label className="label">
                             Accessible name of the toggle (<code>toggleLabel</code>)

@@ -29,16 +29,19 @@ export type GroupProps = BaseElementProps & {
     /**
      * The items share the free space of the row: each direct child gets `flex-grow: 1`.
      * Takes effect when the row has free space — items that fill it do not change.
+     * A fragment is not an item: its children are the items of the row.
      * Children that render nothing (`null`, `undefined`, `true`, `false`) are not items; a child
-     * component that renders an empty or hidden element stays an item and keeps its share
+     * component that renders an empty element stays an item and keeps its share
      * @default false
      */
     grow?: boolean;
 
     /**
-     * An item takes no more than one share of the row: its `max-width` is the width of the row
-     * divided by the number of items, so a wider item shrinks to its share.
-     * Works only with `grow`
+     * Every item starts from zero width and takes exactly one share of its line, whatever its own
+     * width: a wider item shrinks to the share of the others. An item that cannot shrink below its
+     * minimum (a long word, a `min-width`) takes more, and the other items of its line take the rest.
+     * When the row wraps, every line is shared by the items on it.
+     * Works only with `grow`: with `false` an item grows from its own width, so a wider item stays wider
      * @default true
      */
     preventGrowOverflow?: boolean;

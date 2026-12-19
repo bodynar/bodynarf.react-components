@@ -8,12 +8,15 @@ import Button from "@bbr/components/button";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
+import { ButtonStyle } from "@bbr/types";
+
 import type { ButtonGroupProps } from "../types";
+import { getItemKey } from "../utils";
 
 /** Group of attached buttons sharing a single style. */
 const ButtonGroup: FC<ButtonGroupProps> = ({
     items,
-    style,
+    style = ButtonStyle.Primary,
     size,
     outlined = false,
     rounded = false,
@@ -50,7 +53,7 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
 
                 return (
                     <Button
-                        key={item.title ?? item.caption ?? index}
+                        key={getItemKey(item, index)}
 
                         size={size}
                         light={light}

@@ -27,9 +27,45 @@ export type CarouselProps = BaseElementProps & {
 
     /**
      * Auto-advance slides.
+     * With `pauseOnHover`, `pauseOnFocus` or `showPauseButton` the auto-play can be paused
      * @default false
      */
     autoPlay?: boolean;
+
+    /**
+     * Pause the auto-play while the pointer is over the carousel.
+     * Works only with `autoPlay`
+     * @default false
+     */
+    pauseOnHover?: boolean;
+
+    /**
+     * Pause the auto-play while the carousel or a control inside it has the focus.
+     * Works only with `autoPlay`
+     * @default false
+     */
+    pauseOnFocus?: boolean;
+
+    /**
+     * Show the button that pauses the auto-play and resumes it.
+     * Works only with `autoPlay`
+     * @default false
+     */
+    showPauseButton?: boolean;
+
+    /**
+     * Accessible label of the pause button while the auto-play is running.
+     * Works only with `showPauseButton`
+     * @default "Pause slides"
+     */
+    pauseLabel?: string;
+
+    /**
+     * Accessible label of the pause button while the auto-play is paused.
+     * Works only with `showPauseButton`
+     * @default "Resume slides"
+     */
+    resumeLabel?: string;
 
     /**
      * Auto-play interval in milliseconds.

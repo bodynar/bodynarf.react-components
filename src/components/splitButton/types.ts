@@ -40,14 +40,17 @@ export type SplitButtonProps = BaseElementProps &
     OutlinedElement &
     RoundedElement &
     DisableableElement & {
-        /** Style */
-        style: ButtonStyle;
-
         /** Button displaying text */
         caption: string;
 
         /** Dropdown items - alternative actions. Must contain at least 1 item */
         actions: [SplitButtonAction, ...SplitButtonAction[]];
+
+        /**
+         * Style
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
 
         /**
          * Accessible name of the toggle button that opens the list of alternative actions.

@@ -76,6 +76,13 @@ const orderedTags = ["First", "Second", "Third"].map((caption) => (
     </span>
 ));
 
+/** Six tags for a frame too narrow for them in one line */
+const wrappingTags = ["One", "Two", "Three", "Four", "Five", "Six"].map((caption) => (
+    <span key={caption} className="tag">
+        {caption}
+    </span>
+));
+
 /** An always-off flag: its item renders nothing and is not counted by `grow` */
 const SHOW_HIDDEN_ITEM = false;
 
@@ -172,8 +179,9 @@ const GroupExamples: FC = () => {
                                 value={itemCount}
                                 onChange={setItemCount}
                             >
-                                How many items are in the row. Six do not fit in the frame of the result and wrap. With <code>grow</code> an
-                                item takes no more than one share of the row, so six fit in one line.
+                                How many items are in the row. Six do not fit in the frame of the result and wrap. With <code>grow</code>{" "}
+                                every line is shared by the items on it: six fit in one line, and when they wrap, the last line is filled
+                                too.
                             </Choice>
 
                             <div className="field">
@@ -184,7 +192,7 @@ const GroupExamples: FC = () => {
                             </div>
                             <p className="help">
                                 The items share the free space of the row in equal parts. An item that renders nothing (<code>null</code>,{" "}
-                                <code>false</code>) is not counted.
+                                <code>false</code>) is not an item; a fragment is not an item either — its children are.
                             </p>
 
                             <div className="field">
@@ -211,8 +219,9 @@ const GroupExamples: FC = () => {
                                     </button>
                                 </div>
                                 <p className="help">
-                                    <code>true</code> — an item takes no more than one share of the row; <code>false</code> — it grows from
-                                    its own width. Works only with <code>grow</code>: without it no item grows.
+                                    <code>true</code> — every item takes exactly one share of its line, whatever its own width;{" "}
+                                    <code>false</code> — it grows from its own width, so a wider item stays wider. Works only with{" "}
+                                    <code>grow</code>: without it no item grows.
                                 </p>
                             </div>
 
@@ -522,6 +531,28 @@ const GroupExamples: FC = () => {
                                     {null}
 
                                     <span className="tag">Two</span>
+                                </Group>
+                            </Frame>
+
+                            <p className="help mb-1 mt-4">
+                                <code>grow</code> in a narrow frame: every line is shared by the items on it
+                            </p>
+
+                            <Frame width="14rem">
+                                <Group grow>{wrappingTags}</Group>
+                            </Frame>
+
+                            <p className="help mb-1 mt-4">A fragment is not an item: its children are — three equal parts</p>
+
+                            <Frame>
+                                <Group grow>
+                                    <>
+                                        <span className="tag">One</span>
+
+                                        <span className="tag">Two</span>
+                                    </>
+
+                                    <span className="tag">Three</span>
                                 </Group>
                             </Frame>
 
