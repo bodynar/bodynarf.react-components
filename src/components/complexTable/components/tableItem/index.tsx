@@ -50,7 +50,7 @@ const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<ComplexTableIte
                     <div role="group" aria-label={rowActionsLabel} className="bbr-complex-table__actions-group">
                         {actions.map((action) => (
                             <ComplexTableRowAction
-                                key={action.name}
+                                key={action.id ?? action.name}
 
                                 action={action}
                                 itemId={item.id}

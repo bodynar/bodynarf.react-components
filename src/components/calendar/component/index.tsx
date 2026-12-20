@@ -280,7 +280,8 @@ const Calendar: FC<CalendarProps> = ({
         className,
         getSizeClassName(size, ElementSize.Normal),
         getElementColorClassName(style),
-        disabled ? "bbr-calendar--disabled" : ""
+        disabled ? "bbr-calendar--disabled" : "",
+        allowSameDaySelect ? "bbr-calendar--same-day-select" : ""
     ]);
 
     const dataAttributes = isNullish(data) ? undefined : mapDataAttributes(data);

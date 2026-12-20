@@ -53,6 +53,13 @@
         border-color: var(--bbr-danger);
     }
 
+    // A zone in focus is marked like a focused field, whatever brought the focus;
+    // the ring above is added from the keyboard only
+    &:focus:not(.is-disabled):not(.is-drag-accept):not(.is-drag-reject) {
+        border-color: var(--bbr-focus-ring);
+        color: var(--bbr-text);
+    }
+
     // The drag feedback comes last: it replaces the border and the color of any color modifier
     &.is-drag-accept {
         border-color: var(--bbr-success);

@@ -215,8 +215,10 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
                 {useCheckboxes ? (
                     <span onFocus={() => onFocusNode(node.id)} className="bbr-tree-view__checkbox-wrapper">
                         <CheckBox
+                            ariaLabel={node.label}
                             disabled={node.disabled}
                             size={checkboxConfig?.size}
+                            name={checkboxConfig?.name}
                             style={checkboxConfig?.style}
                             checked={checkState!.checked}
                             rounded={checkboxConfig?.rounded}

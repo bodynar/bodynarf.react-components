@@ -388,6 +388,30 @@ const PrimitivesExamples: FC = () => {
                         />
                         <Checkbox label={{ caption: "Indeterminate" }} indeterminate onValueChange={() => {}} />
                     </div>
+
+                    <hr />
+                    <p className="help mb-2">All sizes — the box grows together with the caption:</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "24px" }}>
+                        {SIZES.map((s) => (
+                            <Checkbox key={s} label={{ caption: s }} size={s} defaultValue onValueChange={() => {}} />
+                        ))}
+                    </div>
+
+                    <hr />
+                    <p className="help mb-2">Without a caption, without a border and as a block:</p>
+                    <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "16px" }}>
+                        <Checkbox title="Without a caption" defaultValue onValueChange={() => {}} />
+                        <Checkbox label={{ caption: "Without border" }} withoutBorder defaultValue onValueChange={() => {}} />
+                    </div>
+                    <Checkbox label={{ caption: "Block: the caption takes the whole width" }} block defaultValue onValueChange={() => {}} />
+                    <p className="help">
+                        Without a caption the box takes no room around it, as in a table cell. Its accessible name comes from{" "}
+                        <code>title</code> or <code>ariaLabel</code>
+                    </p>
+
+                    <hr />
+                    <p className="help mb-2">With a form label:</p>
+                    <Checkbox label={LABEL("Form label:", true)} isFormLabel defaultValue onValueChange={() => {}} />
                 </div>
 
                 {/* Checkbox: required, hint and validation */}
@@ -422,7 +446,8 @@ const PrimitivesExamples: FC = () => {
                         <Checkbox label={{ caption: "Invalid" }} defaultValue validationState={INVALID} onValueChange={() => {}} />
                     </div>
                     <p className="help">
-                        The checkmark takes the state color; an invalid state is reported through <code>aria-invalid</code>
+                        The checkmark takes the state color; an invalid state is reported through <code>aria-invalid</code>. A hint
+                        or a message stands under the box, as under any other field
                     </p>
                 </div>
 
@@ -502,7 +527,8 @@ const PrimitivesExamples: FC = () => {
                         <Switch label={{ caption: "Invalid" }} defaultValue validationState={INVALID} onValueChange={() => {}} />
                     </div>
                     <p className="help">
-                        An on switch takes the state color; an invalid state is reported through <code>aria-invalid</code>
+                        An on switch takes the state color; an invalid state is reported through <code>aria-invalid</code>. The message
+                        stands under the switch, as in the other fields
                     </p>
                 </div>
 

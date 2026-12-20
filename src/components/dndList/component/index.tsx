@@ -1,5 +1,5 @@
 /* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
-import { type DragEvent, type FocusEvent, type KeyboardEvent, type ReactElement, useMemo, useState } from "react";
+import { type DragEvent, type FocusEvent, type KeyboardEvent, type ReactElement, useEffect, useMemo, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -44,6 +44,7 @@ type KeyboardMove = {
 
 /**
  * Drag-and-drop list that reorders its items via native HTML5 DnD.
+ * With `withHandle` a drag starts from the handle only, the rest of the item stays plain content.
  * From the keyboard Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move
  */
 const DndList = <T extends DndListItem>({
@@ -60,6 +61,8 @@ const DndList = <T extends DndListItem>({
     const [dragOverId, setDragOverId] = useState<T["id"] | null>(null);
     const [keyboardMove, setKeyboardMove] = useState<KeyboardMove | null>(null);
     const [announcement, setAnnouncement] = useState("");
+    // The item whose handle is pressed: until the press ends, only this one can be dragged by the handle
+    const [armedId, setArmedId] = useState<T["id"] | null>(null);
     const instructionsId = useStableId();
     const statusId = useStableId();
     const containerRef = useElementRef<HTMLDivElement>();
@@ -74,6 +77,19 @@ const DndList = <T extends DndListItem>({
         () => (keyboardMove !== null && fromIndex !== -1 ? arrayMove(items, fromIndex, keyboardMove.toIndex) : items),
         [items, keyboardMove, fromIndex]
     );
+
+    // A press on the handle that ended without a drag disarms the item, wherever the pointer was released
+    useEffect(() => {
+        if (armedId === null) {
+            return;
+        }
+
+        const disarm = (): void => setArmedId(null);
+
+        window.addEventListener("mouseup", disarm);
+
+        return () => window.removeEventListener("mouseup", disarm);
+    }, [armedId]);
 
     // The lifted item is gone from the list: there is nothing left to move
     if (keyboardMove !== null && fromIndex === -1) {
@@ -168,6 +184,8 @@ const DndList = <T extends DndListItem>({
     const onItemDragStart = (id: T["id"]) => (event: DragEvent<HTMLDivElement>) => {
         setDraggedId(id);
 
+        // Firefox starts no drag without the data of `dataTransfer`
+        event.dataTransfer.setData("text/plain", String(id));
         event.dataTransfer.effectAllowed = "move";
     };
 
@@ -203,6 +221,7 @@ const DndList = <T extends DndListItem>({
     const onItemDragEnd = () => {
         setDraggedId(null);
         setDragOverId(null);
+        setArmedId(null);
     };
 
     const containerClassName = getClassName([
@@ -243,7 +262,6 @@ const DndList = <T extends DndListItem>({
                     <div
                         key={itemId}
 
-                        draggable
                         tabIndex={0}
                         className={itemClassName}
                         onDragEnd={onItemDragEnd}
@@ -253,9 +271,11 @@ const DndList = <T extends DndListItem>({
                         onKeyDown={onItemKeyDown(itemId)}
                         onDragOver={onItemDragOver(itemId)}
                         onDragStart={onItemDragStart(itemId)}
+                        draggable={!withHandle || armedId === itemId}
                     >
                         {withHandle ? (
-                            <span className="bbr-dnd-list__handle">
+                            // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- a mouse target only: from the keyboard the whole item is lifted
+                            <span className="bbr-dnd-list__handle" onMouseDown={() => setArmedId(itemId)}>
                                 <Icon name={HANDLE_ICON_NAME} />
                             </span>
                         ) : null}

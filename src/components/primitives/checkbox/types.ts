@@ -38,6 +38,12 @@ export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>, "rea
     isFormLabel?: boolean;
 
     /**
+     * Accessible name of the box when it has no `label`. Without it the name comes from `title`;
+     * without both the box has no accessible name
+     */
+    ariaLabel?: string;
+
+    /**
      * Controlled checked state.
      * @description When provided, component works in controlled mode instead of using `defaultValue`
      */

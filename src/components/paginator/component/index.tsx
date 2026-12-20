@@ -79,7 +79,7 @@ const Paginator: FC<PaginatorProps> = ({
         return null;
     }
 
-    if (pageNumbers.length <= 1) {
+    if (count <= 1) {
         return null;
     }
 

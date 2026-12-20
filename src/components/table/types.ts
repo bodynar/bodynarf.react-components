@@ -3,10 +3,13 @@ import type { ReactElement, ReactNode } from "react";
 import type { BaseElementProps } from "@bbr/types";
 import type { CheckBoxProps } from "@bbr/components/primitives/checkbox";
 
-/** Checkbox visual configuration for table selection column */
+/**
+ * Checkbox configuration for the selection column of the table.
+ * `name` names the checkboxes in the form, `ariaLabel` names them for assistive technology: the checkboxes have no label
+ */
 export type TableCheckBoxConfig = Pick<
     CheckBoxProps,
-    "size" | "style" | "rounded" | "block" | "withoutBorder" | "hasBackgroundColor" | "fixBackgroundColor"
+    "size" | "style" | "rounded" | "block" | "withoutBorder" | "hasBackgroundColor" | "fixBackgroundColor" | "name" | "ariaLabel"
 >;
 
 /**
@@ -73,8 +76,8 @@ export type TableProps = BaseElementProps & {
     hasStickyHeader?: boolean;
 
     /**
-     * Header has border.
-     * @description Applied only with `hasStickyHeader` sets as `true`. Adds border effect
+     * Header has no borders and gets an inner shadow outline around every heading cell.
+     * Works with and without `hasStickyHeader`; `headerBorderless` adds nothing to it
      */
     headerWithBorder?: boolean;
 
@@ -103,10 +106,16 @@ export type TableProps = BaseElementProps & {
      */
     selectedRows?: Array<string>;
 
-    /** Visual configuration for the "select all" checkbox in the header */
+    /**
+     * Configuration for the "select all" checkbox in the header.
+     * Visual settings, the form `name` and the `ariaLabel` for assistive technology
+     */
     headerCheckBoxConfig?: TableCheckBoxConfig;
 
-    /** Visual configuration for row selection checkboxes */
+    /**
+     * Configuration for the row selection checkboxes.
+     * Visual settings, the form `name` and the `ariaLabel` for assistive technology
+     */
     rowCheckBoxConfig?: TableCheckBoxConfig;
 
     /**

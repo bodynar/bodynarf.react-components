@@ -8,6 +8,12 @@
         pointer-events: none;
     }
 
+    // The group of the cells is an inline-level box, so a hint or a message of the field placed
+    // after it would stand on the same line, to the right of the cells. A block-level box goes under them
+    ~ .bbr-hint {
+        display: flex;
+    }
+
     // `input` is added: the rule outranks the `width` and `padding` of Bulma's `.input`
     @at-root input#{&}__cell {
         width: 2.5rem;

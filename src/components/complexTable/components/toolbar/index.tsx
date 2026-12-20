@@ -22,11 +22,12 @@ const ComplexTableToolbar: FC<ComplexTableToolbarProps> = ({ searchConfig, onSea
 
     useUpdateEffect(() => {
         if (shouldDebounce) {
-            onSearch(debouncedQuery);
+            onSearch?.(debouncedQuery);
         }
     }, [debouncedQuery]);
 
-    if (isNullish(searchConfig)) {
+    // The field has nothing to call without the handler: it is not rendered then
+    if (isNullish(searchConfig) || isNullish(onSearch)) {
         return null;
     }
 

@@ -31,17 +31,17 @@ const MENU_SECTIONS: MenuSectionConfig[] = [
         id: "general",
         label: "General",
         items: [
-            { id: "dashboard", label: "Dashboard", icon: "speedometer2", href: "#" },
-            { id: "analytics", label: "Analytics", icon: "bar-chart-line", href: "#" }
+            { id: "dashboard", label: "Dashboard", icon: "speedometer2" },
+            { id: "analytics", label: "Analytics", icon: "bar-chart-line" }
         ]
     },
     {
         id: "settings",
         label: "Settings",
         items: [
-            { id: "profile", label: "Profile", icon: "person-circle", href: "#" },
-            { id: "security", label: "Security", icon: "shield-lock", href: "#" },
-            { id: "billing", label: "Billing", icon: "credit-card", href: "#", disabled: true }
+            { id: "profile", label: "Profile", icon: "person-circle" },
+            { id: "security", label: "Security", icon: "shield-lock" },
+            { id: "billing", label: "Billing", icon: "credit-card", disabled: true }
         ]
     },
     {

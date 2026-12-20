@@ -24,20 +24,30 @@ $colors: (
 );
 
 // The input itself is invisible: the label that follows it draws the box and the checkmark.
-// Both scale with the CSS variables set here (`--bbr-checkbox-offset` is the left of the box
-// inside the label), so every size is a few lines long
+// Both scale with the CSS variables (`--bbr-checkbox-offset` is the left of the box inside
+// the label), so every size is a few lines long.
+// The label is a sibling of the input and inherits nothing from it: the variables are set
+// on the label itself, setting them on the input leaves the box without size and border
 .m-check-radio[type="checkbox"] {
-    --bbr-checkbox-size: 1.25rem;
-    --bbr-checkbox-border: 0.1rem;
-
     outline: 0;
     user-select: none;
     display: inline-block;
     position: absolute;
     opacity: 0;
 
+    // The label of the box is an inline box, so a hint or a message of the field placed after
+    // it would stand on the same line, to the right of the box. A block-level box goes under it
+    ~ .bbr-hint {
+        display: flex;
+    }
+
     + label {
-        --bbr-checkbox-offset: 0;
+        --bbr-checkbox-size: 1.25rem;
+        --bbr-checkbox-border: 0.1rem;
+
+        // With a unit on purpose: a bare zero is not a length inside `calc()`, and the left
+        // of the checkmark would turn into `auto`
+        --bbr-checkbox-offset: 0px;
 
         position: relative;
         display: inline-flex;
@@ -73,12 +83,14 @@ $colors: (
         }
 
         // The checkmark: an L-shaped border turned by 45 degrees.
-        // The shape is wider at the bottom, so it is lifted a little to sit in the middle of the box
+        // Turned, the middle of its outline is `0.354 * (width - border)` below the middle
+        // of the element, so the element is lifted by as much to keep the checkmark in the
+        // middle of the box
         &::after {
             box-sizing: border-box;
             position: absolute;
             left: calc(var(--bbr-checkbox-offset) + var(--bbr-checkbox-size) * 0.35);
-            top: calc(50% - var(--bbr-checkbox-size) * 0.07);
+            top: calc(50% - var(--bbr-checkbox-size) * 0.106 + var(--bbr-checkbox-border) * 0.354);
             width: calc(var(--bbr-checkbox-size) * 0.3);
             height: calc(var(--bbr-checkbox-size) * 0.5);
             border: 0 solid $primary;
@@ -88,6 +100,11 @@ $colors: (
             content: "";
             transition: transform 0.15s ease-out;
         }
+    }
+
+    // The margin under the label would part it from its hint or message more than in any other field
+    + label:has(~ .bbr-hint) {
+        margin-bottom: 0;
     }
 
     &:checked + label {
@@ -126,32 +143,21 @@ $colors: (
         }
     }
 
-    // No caption: the label is as small as the box
-    & + label.is-empty {
-        width: var(--bbr-checkbox-size);
-        min-height: var(--bbr-checkbox-size);
-        padding: 0;
-    }
-
     // Rounded box
     &.is-circle + label::before {
         border-radius: 50%;
     }
 
-    // Block style: the label is a tinted bar
+    // Block style: the label is a tinted bar of the whole width: a margin beside it would
+    // push the bar out of the field
     &.is-block + label {
         --bbr-checkbox-offset: 0.5rem;
 
+        margin-left: 0;
+        margin-right: 0;
         padding: 0.5rem 0.75rem 0.5rem 2.25rem;
         background: $white-bis;
         border-radius: var(--bbr-radius);
-        width: 100%;
-    }
-
-    &.is-block + label.is-empty {
-        --bbr-checkbox-offset: 0.25rem;
-
-        padding: 0.25rem 0.75rem 0.25rem 2rem;
         width: 100%;
     }
 
@@ -184,31 +190,42 @@ $colors: (
     }
 
     // Size variations
-    &.is-small {
+    &.is-small + label {
         --bbr-checkbox-size: 1rem;
 
-        + label {
-            font-size: $size-small;
-            padding-left: 1.5rem;
-        }
+        font-size: $size-small;
+        padding-left: 1.5rem;
     }
 
-    &.is-medium {
+    &.is-medium + label {
         --bbr-checkbox-size: 1.5rem;
 
-        + label {
-            font-size: $size-medium;
-            padding-left: 2rem;
-        }
+        font-size: $size-medium;
+        padding-left: 2rem;
     }
 
-    &.is-large {
+    &.is-large + label {
         --bbr-checkbox-size: 1.75rem;
 
-        + label {
-            font-size: $size-large;
-            padding-left: 2.25rem;
-        }
+        font-size: $size-large;
+        padding-left: 2.25rem;
+    }
+
+    // No caption: the label is as small as the box and takes no room around it, as in a table cell.
+    // The rule stands after the sizes on purpose: it has the same weight as theirs, so only
+    // the order lets its `padding` win over their `padding-left`
+    & + label.is-empty {
+        width: var(--bbr-checkbox-size);
+        min-height: var(--bbr-checkbox-size);
+        margin: 0;
+        padding: 0;
+    }
+
+    &.is-block + label.is-empty {
+        --bbr-checkbox-offset: 0.25rem;
+
+        padding: 0.25rem 0.75rem 0.25rem 2rem;
+        width: 100%;
     }
 
     &.is-small.is-block + label {

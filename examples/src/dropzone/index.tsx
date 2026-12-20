@@ -158,7 +158,9 @@ const DropzoneExamples: FC = () => {
                     <p className="help mb-2">
                         The zone is a button: <kbd>Tab</kbd> to it, then <kbd>Enter</kbd> or <kbd>Space</kbd> opens the file dialog. A{" "}
                         <code>disabled</code> zone leaves the Tab order and is announced as disabled. A file picked in the dialog is checked
-                        against <code>accept</code> and skipped when it does not match.
+                        against <code>accept</code> and skipped when it does not match. A zone in focus gets the border of a focused field,
+                        whatever brought the focus — the keyboard, a click or the “Focus the zone” button at the bottom of the page; from
+                        the keyboard the ring is added.
                     </p>
                     <Dropzone text="Tab here and press Enter" onValueChange={setFiles} />
                 </div>

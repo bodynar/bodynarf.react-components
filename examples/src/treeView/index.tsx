@@ -112,19 +112,6 @@ const TreeViewExamples: FC = () => {
             return next;
         });
 
-    // Generic single-select handler
-    const makeSingleSelectHandler = (setter: Dispatch<SetStateAction<Set<string>>>) => (id: string, selected: boolean) =>
-        setter(selected ? new Set([id]) : new Set());
-
-    // Generic multi-select handler
-    const makeMultiSelectHandler = (setter: Dispatch<SetStateAction<Set<string>>>) => (id: string, selected: boolean) =>
-        setter((prev) => {
-            const next = new Set(prev);
-            if (selected) next.add(id);
-            else next.delete(id);
-            return next;
-        });
-
     return (
         <section className="section">
             <div className="container">
@@ -135,7 +122,8 @@ const TreeViewExamples: FC = () => {
                     <kbd>Up</kbd> / <kbd>Down</kbd> move between the visible nodes,
                     <kbd>Home</kbd> / <kbd>End</kbd> go to the first and the last one, <kbd>Right</kbd> expands a node or enters its
                     children, <kbd>Left</kbd> collapses it or returns to the parent,
-                    <kbd>Enter</kbd> / <kbd>Space</kbd> select the node. Disabled nodes are skipped.
+                    <kbd>Enter</kbd> / <kbd>Space</kbd> select the node. Disabled nodes are skipped. Every change of the selection comes
+                    to <code>onSelectionChange</code> as the whole new set of ids, in one call.
                 </p>
 
                 {/* Single select */}
@@ -152,7 +140,7 @@ const TreeViewExamples: FC = () => {
                                 expandedIds={singleExpanded}
                                 selectedIds={singleSelected}
                                 onToggleExpand={makeExpandHandler(setSingleExpanded)}
-                                onSelect={makeSingleSelectHandler(setSingleSelected)}
+                                onSelectionChange={setSingleSelected}
                             />
                         </div>
                         <div className="column">
@@ -178,7 +166,7 @@ const TreeViewExamples: FC = () => {
                                 selectedIds={multiSelected}
                                 multiSelect
                                 onToggleExpand={makeExpandHandler(setMultiExpanded)}
-                                onSelect={makeMultiSelectHandler(setMultiSelected)}
+                                onSelectionChange={setMultiSelected}
                             />
                         </div>
                         <div className="column">
@@ -194,7 +182,7 @@ const TreeViewExamples: FC = () => {
                     <p className="subtitle is-5">Checkboxes</p>
                     <p className="help mb-4">
                         <code>showCheckboxes</code> renders a checkbox next to every node. A click on a folder checks or unchecks the whole
-                        branch.
+                        branch. Every checkbox is named by its node.
                     </p>
                     <div className="columns">
                         <div className="column is-6">
@@ -205,7 +193,7 @@ const TreeViewExamples: FC = () => {
                                 showCheckboxes
                                 multiSelect
                                 onToggleExpand={makeExpandHandler(setCheckExpanded)}
-                                onSelect={makeMultiSelectHandler(setCheckSelected)}
+                                onSelectionChange={setCheckSelected}
                             />
                         </div>
                         <div className="column">
@@ -247,7 +235,7 @@ const TreeViewExamples: FC = () => {
                             selectedIds={colorSelected}
                             selectionColor={selectionColor}
                             onToggleExpand={makeExpandHandler(setColorExpanded)}
-                            onSelect={makeSingleSelectHandler(setColorSelected)}
+                            onSelectionChange={setColorSelected}
                         />
                     </div>
                 </div>

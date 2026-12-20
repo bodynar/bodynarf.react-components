@@ -1,4 +1,4 @@
-import { type RefCallback, useCallback, useEffect, useRef, useState } from "react";
+import { type RefCallback, useCallback, useRef, useState } from "react";
 
 import { type ActionFn, isNullish } from "@bodynarf/utils";
 
@@ -17,6 +17,8 @@ export const useFocus = <T extends HTMLElement = HTMLElement>(): [RefCallback<T>
     const [focused, setFocused] = useState(false);
     const unsubscribeRef = useRef<ActionFn | null>(null);
 
+    // The listeners are taken away by the ref itself: React calls it with `null` before an unmount.
+    // A cleanup of an effect would run in the remount of StrictMode too and leave a mounted element deaf
     const ref = useCallback((element: T | null): void => {
         unsubscribeRef.current?.();
         unsubscribeRef.current = null;
@@ -38,14 +40,6 @@ export const useFocus = <T extends HTMLElement = HTMLElement>(): [RefCallback<T>
             element.removeEventListener("blur", onBlur);
         };
     }, []);
-
-    useEffect(
-        () => () => {
-            unsubscribeRef.current?.();
-            unsubscribeRef.current = null;
-        },
-        []
-    );
 
     return [ref, focused];
 };

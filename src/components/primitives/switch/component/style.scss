@@ -179,6 +179,12 @@ $switch-paddle-transition: all 0.25s ease-out !default;
         }
     }
 
+    // The label of the switch is an inline box, so a hint or a message of the field placed after
+    // it would stand on the same line, to the right of the switch. A block-level box goes under it
+    ~ .bbr-hint {
+        display: flex;
+    }
+
     // Size variations
     @include switch-size($size-normal);
 

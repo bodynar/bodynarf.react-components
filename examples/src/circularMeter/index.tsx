@@ -169,7 +169,7 @@ const CircularMeterExamples: FC = () => {
                     </div>
                     <p className="help mt-3">
                         Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ (also → / ←) arrows.
-                        <code>label</code> names the meter for screen readers.
+                        <code>label</code> names the meter for screen readers. A focused meter gets no outline.
                     </p>
                 </div>
 

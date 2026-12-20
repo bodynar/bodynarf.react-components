@@ -44,6 +44,8 @@ export type CalendarProps = BaseElementProps &
 
         /**
          * Allows to select the already selected day again: a click on the day equal to `value` calls `onChange` with it.
+         * The selected day also answers the hover then, with a slightly faded circle; without the prop it keeps
+         * its color under the pointer, as a click on it changes nothing.
          * Works only when `value` is set — without a selected day every click already calls `onChange`
          * @default false
          */

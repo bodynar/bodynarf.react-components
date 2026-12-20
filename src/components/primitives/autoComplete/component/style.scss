@@ -49,6 +49,7 @@
         color: var(--bbr-black);
         opacity: 0.25;
         transition: opacity 0.15s ease;
+        height: 100%;
 
         &:hover {
             opacity: 1;

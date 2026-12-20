@@ -134,7 +134,7 @@ const ComplexTableExamples: FC = () => {
         [shrinkingPool]
     );
 
-    const { tableProps, selectedRows } = useComplexTable({
+    const { tableProps, selectedRows, clearSelection } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
         loadPage
@@ -143,6 +143,7 @@ const ComplexTableExamples: FC = () => {
     const { tableProps: restoredTableProps } = useComplexTable({
         totalCount: RESTORED_MATCHES.length,
         pageSize: PAGE_SIZE,
+        initialSearch: RESTORED_QUERY,
         loadPage: loadRestoredPage
     });
 
@@ -160,6 +161,10 @@ const ComplexTableExamples: FC = () => {
 
     const requestedPoolRef = useRef(shrinkingPool);
 
+    // The paging props of `tableProps` are optional: a table can stand without them
+    const shrinkingPage = shrinkingTableProps.currentPage ?? 1;
+    const shrinkReloadPage = shrinkingTableProps.onPageChange;
+
     // After records are removed the current page is requested again; a page that no longer exists is replaced by the hook
     useEffect(() => {
         if (requestedPoolRef.current === shrinkingPool) {
@@ -168,10 +173,10 @@ const ComplexTableExamples: FC = () => {
 
         requestedPoolRef.current = shrinkingPool;
 
-        if (shrinkingTableProps.currentPage <= Math.ceil(shrinkingPool.length / PAGE_SIZE)) {
-            shrinkingTableProps.onPageChange(shrinkingTableProps.currentPage);
+        if (shrinkReloadPage && shrinkingPage <= Math.ceil(shrinkingPool.length / PAGE_SIZE)) {
+            shrinkReloadPage(shrinkingPage);
         }
-    }, [shrinkingPool, shrinkingTableProps]);
+    }, [shrinkReloadPage, shrinkingPage, shrinkingPool]);
 
     const [actionItems, setActionItems] = useState<Array<Employee>>(ACTION_POOL.slice(0, ACTION_PAGE_SIZE));
     const [lastAction, setLastAction] = useState("(none)");
@@ -199,7 +204,8 @@ const ComplexTableExamples: FC = () => {
                     <p className="help mb-3">
                         {ALL_EMPLOYEES.length} total employees. Selected:{" "}
                         <strong>{selectedRows.length > 0 ? selectedRows.join(", ") : "none"}</strong>
-                        <br />A sortable heading is a real button: Tab to it and press Enter or Space.
+                        <br />A sortable heading is a real button: Tab to it and press Enter or Space. The selection is kept when the page,
+                        the search or the sorting changes: select rows on several pages, then clear them from the bar over the table.
                     </p>
 
                     <ComplexTable
@@ -212,11 +218,18 @@ const ComplexTableExamples: FC = () => {
                             searchPlaceholder: "Search by name, department, role...",
                             noItemsFoundBySearchCaption: "No employees match the search query"
                         }}
+                        selectionBarConfig={{
+                            type: "Button list",
+                            selectedCountPlaceholder: (count) => `${count} selected`,
+                            actions: [{ caption: "Clear the selection", onClick: clearSelection }]
+                        }}
                         tableConfig={{
                             hoverable: true,
                             hasBorder: true,
                             fullWidth: true,
-                            zebra: true
+                            zebra: true,
+                            headerCheckBoxConfig: { ariaLabel: "Select all employees" },
+                            rowCheckBoxConfig: { ariaLabel: "Select the employee" }
                         }}
                     />
                 </div>
@@ -225,7 +238,8 @@ const ComplexTableExamples: FC = () => {
                     <p className="subtitle is-5">Restored Search Query with Debounce</p>
                     <p className="help mb-3">
                         The search field starts with <code>searchProps.defaultValue</code> (<code>{RESTORED_QUERY}</code>), as if restored
-                        from storage, and the table is already filtered by it. Clear the field in one go (select all + Delete): after the{" "}
+                        from storage, the table is already filtered by it, and <code>initialSearch</code> of the hook holds the same query:
+                        the hook knows that the search is active. Clear the field in one go (select all + Delete): after the{" "}
                         <code>debounceTime</code> ({SEARCH_DEBOUNCE_MS} ms) the table resets to all employees. Last query sent:{" "}
                         <strong>{lastQuery}</strong>
                     </p>

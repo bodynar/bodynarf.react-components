@@ -20,7 +20,10 @@ export type DndListProps<T extends DndListItem> = BaseElementProps & {
     /** Ordered list of items to render and reorder. */
     items: T[];
 
-    /** When `true`, a drag handle icon is shown and the item body keeps the default cursor. */
+    /**
+     * When `true`, a drag handle icon is shown and a drag starts from the handle only:
+     * the text of the item can be selected with the mouse. From the keyboard the whole item is lifted as before
+     */
     withHandle?: boolean;
 
     /** Render prop: receives the item and its index in the current order, returns the content of the item. */

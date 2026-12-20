@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize, type FloatPosition } from "@bbr/types";
 import { getButtonStyleClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -10,7 +10,7 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import type { FloatButtonProps } from "../types";
+import { type FloatButtonProps, FloatButtonShape } from "../types";
 
 /** Default corner the button is pinned to. */
 const DEFAULT_POSITION: FloatPosition = "bottom-right";
@@ -21,6 +21,7 @@ const FloatButton: FC<FloatButtonProps> = ({
     caption,
     style = ButtonStyle.Primary,
     size = ElementSize.Normal,
+    shape = FloatButtonShape.Circle,
     position = DEFAULT_POSITION,
     tooltip,
     disabled,
@@ -37,6 +38,7 @@ const FloatButton: FC<FloatButtonProps> = ({
         getButtonStyleClassName(style),
         getSizeClassName(size),
         `bbr-float-button--${position}`,
+        `bbr-float-button--${shape}`,
         caption ? "has-caption" : "",
         className
     ]);
@@ -54,7 +56,7 @@ const FloatButton: FC<FloatButtonProps> = ({
             className={elClassName}
             title={tooltip ?? title}
         >
-            <Icon size={size} name={icon} />
+            {isNullish(icon) ? null : <Icon size={size} name={icon} />}
             {caption ? <span className="bbr-float-button__caption">{caption}</span> : null}
         </button>
     );

@@ -14,6 +14,8 @@
     pointer-events: all;
     appearance: none;
 
+    height: 100%;
+
     &:hover {
         color: var(--bbr-danger);
     }

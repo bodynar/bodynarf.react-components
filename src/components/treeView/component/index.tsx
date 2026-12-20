@@ -100,7 +100,8 @@ const TREE_ITEM_SELECTOR = '[role="treeitem"]';
 /**
  * Hierarchical tree view with expand/collapse and selection support.
  * The rows form a single Tab stop: Up / Down, Home / End move between them, Right expands a collapsed node
- * or goes to its first child, Left collapses an expanded node or goes to its parent, Enter / Space toggle the selection
+ * or goes to its first child, Left collapses an expanded node or goes to its parent, Enter / Space toggle the selection.
+ * Every change of the selection is reported as a whole through `onSelectionChange` in one call
  */
 const TreeView: FC<TreeViewProps> = ({
     nodes,
@@ -111,6 +112,8 @@ const TreeView: FC<TreeViewProps> = ({
     checkboxConfig,
     selectionColor,
     onToggleExpand,
+    onSelectionChange,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     onSelect,
 
     className,
@@ -168,14 +171,20 @@ const TreeView: FC<TreeViewProps> = ({
         (id: string, shiftKey: boolean) => {
             setFocusedId(id);
 
+            /** Applies the next selection and reports it in one call */
+            const applySelection = (next: Set<string>): void => {
+                if (!isControlledSelect) {
+                    setInternalSelected(next);
+                }
+
+                onSelectionChange?.(next);
+            };
+
             if (!multiSelect) {
                 // Single-select: toggle clicked node, clear others
                 const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
 
-                if (!isControlledSelect) {
-                    setInternalSelected(isNowSelected ? new Set([id]) : emptySet);
-                }
-
+                applySelection(isNowSelected ? new Set([id]) : emptySet);
                 onSelect?.(id, isNowSelected);
                 setLastSelectedId(id);
 
@@ -197,24 +206,19 @@ const TreeView: FC<TreeViewProps> = ({
                     const allIds = [...new Set(rangeEntries.flatMap((entry) => [entry.id, ...getAllDescendantIds(nodes, entry.id)]))];
 
                     const clickedIsSelected = isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+                    const next = new Set(selectedIds);
 
-                    if (!isControlledSelect) {
-                        setInternalSelected((prev) => {
-                            const next = new Set(prev);
-
-                            if (clickedIsSelected) {
-                                // Clicked is already selected → toggle every node in the range
-                                allIds.forEach((rid) =>
-                                    isNodeSelected(nodes, selectedIds, useCheckboxes, rid) ? next.delete(rid) : next.add(rid)
-                                );
-                            } else {
-                                // Clicked is not selected → select all in range
-                                allIds.forEach((rid) => next.add(rid));
-                            }
-
-                            return next;
-                        });
+                    if (clickedIsSelected) {
+                        // Clicked is already selected → toggle every node in the range
+                        allIds.forEach((rid) =>
+                            isNodeSelected(nodes, selectedIds, useCheckboxes, rid) ? next.delete(rid) : next.add(rid)
+                        );
+                    } else {
+                        // Clicked is not selected → select all in range
+                        allIds.forEach((rid) => next.add(rid));
                     }
+
+                    applySelection(next);
 
                     if (clickedIsSelected) {
                         allIds.forEach((rid) => onSelect?.(rid, !isNodeSelected(nodes, selectedIds, useCheckboxes, rid)));
@@ -229,20 +233,16 @@ const TreeView: FC<TreeViewProps> = ({
                 const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
                 const affectedIds = [id, ...descendants];
 
-                if (!isControlledSelect) {
-                    setInternalSelected((prev) => {
-                        const next = new Set(prev);
-                        affectedIds.forEach((rid) => (isNowSelected ? next.add(rid) : next.delete(rid)));
+                const next = new Set(selectedIds);
 
-                        return next;
-                    });
-                }
+                affectedIds.forEach((rid) => (isNowSelected ? next.add(rid) : next.delete(rid)));
 
+                applySelection(next);
                 affectedIds.forEach((rid) => onSelect?.(rid, isNowSelected));
                 setLastSelectedId(id);
             }
         },
-        [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelect]
+        [multiSelect, selectedIds, isControlledSelect, lastSelectedId, flatVisible, nodes, useCheckboxes, onSelectionChange, onSelect]
     );
 
     // ── Keyboard navigation: roving tabindex ──────────────────────────────────
@@ -288,9 +288,13 @@ const TreeView: FC<TreeViewProps> = ({
 
                     if (current.hasChildren && !expandedIds.has(current.id)) {
                         handleToggleExpand(current.id, true);
-                    } else if (current.hasChildren && idx + 1 < flatVisible.length) {
-                        // The first child follows the expanded row
-                        focusVisibleIndex(idx + 1);
+                    } else if (current.hasChildren) {
+                        // The first enabled child follows the expanded row
+                        const firstChild = flatVisible.findIndex((n, i) => i > idx && n.parentId === current.id && !n.disabled);
+
+                        if (firstChild !== -1) {
+                            focusVisibleIndex(firstChild);
+                        }
                     }
 
                     break;

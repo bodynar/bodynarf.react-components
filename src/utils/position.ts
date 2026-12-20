@@ -142,7 +142,14 @@ export const calculatePosition = ({
 
     const isAfterAnchor = side === "bottom" || side === "right";
 
-    const mainStart = isAfterAnchor ? anchorEnd + offset : anchorStart - offset - floatingMainSize;
+    const heightLimit = isVertical ? space : viewport.height - padding * 2;
+
+    const maxHeight = heightLimit < floating.height ? Math.max(heightLimit, 0) : null;
+
+    // Above the anchor a limited element ends at it: it starts lower than the whole one would
+    const mainSize = !isAfterAnchor && isVertical && maxHeight !== null ? maxHeight : floatingMainSize;
+
+    const mainStart = isAfterAnchor ? anchorEnd + offset : anchorStart - offset - mainSize;
 
     const anchorCrossStart = isVertical ? anchor.left : anchor.top;
     const anchorCrossSize = isVertical ? anchor.width : anchor.height;
@@ -151,17 +158,16 @@ export const calculatePosition = ({
 
     let crossStart = align === "center" ? anchorCrossCenter - floatingCrossSize / 2 : anchorCrossStart;
 
-    const minCross = viewportStart + padding;
-    const maxCross = viewportEnd - padding - floatingCrossSize;
+    const crossViewportStart = isVertical ? viewport.left : viewport.top;
+    const crossViewportEnd = isVertical ? viewport.left + viewport.width : viewport.top + viewport.height;
+
+    const minCross = crossViewportStart + padding;
+    const maxCross = crossViewportEnd - padding - floatingCrossSize;
 
     // A wider element than the viewport is placed against its near edge
     if (shift) {
         crossStart = maxCross < minCross ? minCross : Math.min(Math.max(crossStart, minCross), maxCross);
     }
-
-    const heightLimit = isVertical ? space : viewport.height - padding * 2;
-
-    const maxHeight = heightLimit < floating.height ? Math.max(heightLimit, 0) : null;
 
     const top = Math.round(isVertical ? mainStart : crossStart);
     const left = Math.round(isVertical ? crossStart : mainStart);

@@ -72,6 +72,8 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                 return;
             }
 
+            tableConfig?.onHeaderClick?.(heading);
+
             let next: SortColumn | undefined;
 
             if (isNullish(currentSortColumn) || currentSortColumn.columnName !== heading.name) {
@@ -84,7 +86,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
 
             onSortChange?.(next);
         },
-        [currentSortColumn, onSortChange]
+        [currentSortColumn, onSortChange, tableConfig]
     );
 
     const prevLoadingRef = useRef(loading);
@@ -100,6 +102,8 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
 
     // The `--with-search` and `--with-toolbar` modifiers are styling hooks for the application:
     // the library sets no rule for them
+    const tableClassName = getClassName([tableConfig?.className, className]);
+
     const wrapperClassName = getClassName([
         "bbr-complex-table__wrapper",
         isNotNullish(onSearch) ? "bbr-complex-table__wrapper--with-search" : undefined,
@@ -107,10 +111,33 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
         className
     ]);
 
+    // The paginator has nothing to call without the handler: it is not rendered then
+    const paginator = isNotNullish(pagesCount) && pagesCount > 1 && isNotNullish(onPageChange) ? (
+        <Paginator
+            {...paginatorConfig}
+
+            count={pagesCount}
+            onPageChange={onPageChange}
+            currentPage={currentPage ?? 1}
+        />
+    ) : null;
+
+    const spinner = (
+        <Spinner
+            overlay
+            visible={loading}
+
+            zIndex={5}
+            size={ElementSize.Large}
+            style={ElementColor.Link}
+        />
+    );
+
     if (items.length === 0) {
         return (
-            <div className={wrapperClassName}>
-                <ComplexTableToolbar loading={loading} onSearch={onSearch} disabled={!hasActiveSearch} searchConfig={searchConfig} />
+            <div ref={containerRef} className={wrapperClassName}>
+                {/* While a page is loading the empty table can be searched already: the items on the way may answer another query */}
+                <ComplexTableToolbar loading={loading} onSearch={onSearch} disabled={!hasActiveSearch && !loading} searchConfig={searchConfig} />
 
                 <EmptyComplexTable
                     headings={headingColumns}
@@ -119,6 +146,8 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                     noItemsCaption={noItemsCaption}
                     hasActiveSearch={hasActiveSearch}
                 />
+
+                {spinner}
             </div>
         );
     }
@@ -132,15 +161,15 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
             <Table
                 {...tableConfig}
 
-                fullWidth
                 ref={tableRef}
-                className={className}
                 headings={headingColumns}
+                className={tableClassName}
                 selectedRows={selectedRows}
                 selectable={hasMultiSelection}
                 onHeaderClick={handleHeaderClick}
                 currentSortColumn={currentSortColumn}
                 onSelectedRowsChange={onSelectionChange}
+                fullWidth={tableConfig?.fullWidth ?? true}
             >
                 {items.map((item) => {
                     const Item = itemComponent;
@@ -159,26 +188,14 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                 })}
             </Table>
 
-            {pagesCount > 1 ? (
-                <Paginator
-                    {...paginatorConfig}
+            {paginator}
 
-                    count={pagesCount}
-                    currentPage={currentPage}
-                    onPageChange={onPageChange}
-                />
-            ) : null}
-
-            <Spinner
-                overlay
-                visible={loading}
-
-                zIndex={5}
-                size={ElementSize.Large}
-                style={ElementColor.Link}
-            />
+            {spinner}
         </div>
     );
 };
+
+// TODO: `afterPageLoad` of the component and the option of `useComplexTable` do not replace each other: when both are given,
+// every loaded page scrolls to the table and runs the callback of the owner. Left as is by the decision of the owner
 
 export default ComplexTable;

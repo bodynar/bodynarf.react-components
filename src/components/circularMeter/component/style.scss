@@ -57,11 +57,10 @@
         touch-action: none;
         user-select: none;
 
-        // The outline follows the radius: the ring is round
+        // By the decision of the owner a focused meter has no outline, on the keyboard focus too
+        &:focus,
         &:focus-visible {
-            outline: 2px solid var(--bbr-focus-ring);
-            outline-offset: 2px;
-            border-radius: 50%;
+            outline: none;
         }
     }
 

@@ -30,16 +30,17 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
     noItemsCaption: string;
 
     /**
-     * Total number of pages. Used for pagination.
+     * Total number of pages. The paginator needs it to be greater than 1.
+     * Optional: without it the table has no paginator.
      * Must be passed from the hook {@link useComplexTable} to work correctly.
      */
-    pagesCount: number;
+    pagesCount?: number;
 
     /**
-     * Current page number. Used for pagination.
+     * Current page number. Used for pagination, `1` without it.
      * Must be passed from the hook {@link useComplexTable} to work correctly.
      */
-    currentPage: number;
+    currentPage?: number;
 
     /**
      * Keys of currently selected rows.
@@ -55,7 +56,11 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
      */
     itemComponent?: FC<ComplexTableItemProps<TItem>>;
 
-    /** Configuration for the inner table */
+    /**
+     * Configuration for the inner table.
+     * `fullWidth` (the default of the table is `true`), `className` of the table and `onHeaderClick` work here too:
+     * the handler of the configuration is called before the sorting of the column it belongs to
+     */
     tableConfig?: ComplexTableInnerTableProps;
 
     /** Configuration for the paginator */
@@ -63,7 +68,8 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
     /**
      * Configuration for selection bar.
-     * If not provided, a default selection bar with the same actions as in `selection` is rendered.
+     * With it the table gets a column of checkboxes and the bar of actions over the selected rows;
+     * without it there are neither the column nor the bar
      */
     selectionBarConfig?: ComplexTableSelectionBarConfig;
 
@@ -105,38 +111,41 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
     /**
      * Page change handler.
-     * Receives the number of the page to show
+     * Receives the number of the page to show.
+     * Optional: without it the paginator is not rendered, whatever `pagesCount` is.
      * Must be passed from the hook {@link useComplexTable} to work correctly.
      * @param page Page number
      */
-    onPageChange: (page: number) => void;
+    onPageChange?: (page: number) => void;
 
     /**
      * Search handler.
-     * Receives the current search query
+     * Receives the current search query.
+     * Optional: without it the search field is not rendered, whatever `searchConfig` says.
      * Must be passed from the hook {@link useComplexTable} to work correctly.
      * @param query Search query
      */
-    onSearch: (query: string) => void;
+    onSearch?: (query: string) => void;
 
     /**
      * Sort change handler.
      * Receives the current sort or `undefined` when the sorting is reset.
      * Called when a sortable column heading is activated: by a click or by Enter / Space on the focused heading button.
-     * Toggle order: ascending → descending → no sorting
+     * Toggle order: ascending → descending → no sorting.
+     * Optional: without it the headings are not sorted, the handler of `tableConfig.onHeaderClick` is still called.
      * Must be passed from the hook {@link useComplexTable} to work correctly.
      * @param sortColumn Current sort or `undefined` when reset
      */
-    onSortChange: (sortColumn?: SortColumn) => void;
+    onSortChange?: (sortColumn?: SortColumn) => void;
 
     /**
      * Selected items change handler.
      * Receives the identifiers of the currently selected items.
-     * Called when the set of selected rows changes
+     * Called when the set of selected rows changes.
      * Must be passed from the hook {@link useComplexTable} to work correctly when row selection is enabled.
-     * @param selectedIds Selected item identifiers
+     * @param selectedRows Selected item identifiers
      */
-    onSelectionChange?: (selectedIds: Array<string>) => void;
+    onSelectionChange?: (selectedRows: Array<string>) => void;
 
     /**
      * Table row click handler.
@@ -148,9 +157,10 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
     onRowClick?: (itemId: string) => void;
 
     /**
-     * Callback invoked after a page has successfully loaded (page change, search, or sort).
-     * When provided, replaces the default scroll-to-top behavior performed by the hook.
-     * @see {@link useComplexTable} `afterPageLoad` option
+     * Callback invoked after a page has loaded: when `loading` turns from `true` to `false`.
+     * It does not replace the scroll to the table made by the hook: the `afterPageLoad` option of
+     * {@link useComplexTable} is what does that. When the callback is given to the hook and to this prop,
+     * both run after every loaded page
      */
     afterPageLoad?: () => void;
 };
@@ -184,6 +194,13 @@ export type ComplexTableItemProps<TItem extends ComplexTableItem = ComplexTableI
 
 /** Table row action type */
 export type ComplexTableAction = Omit<IconProps, "onClick"> & {
+    /**
+     * Identifier of the action.
+     * @description Give it to tell the actions apart: without it the icon `name` is the key of the action button,
+     * and two actions with one icon get the same key
+     */
+    id?: string;
+
     /**
      * Accessible name of the action button.
      * Falls back to `title`; without both the button has no accessible name

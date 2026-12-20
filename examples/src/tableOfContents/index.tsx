@@ -14,7 +14,7 @@ const SECTIONS: TableOfContentsItem[] = [
 ];
 
 const BOX_SECTIONS: TableOfContentsItem[] = [
-    { label: "Window", anchor: "#toc-box-window", order: 0 },
+    { label: "Without root", anchor: "#toc-box-window", order: 0 },
     { label: "Container", anchor: "#toc-box-container", order: 0 },
     { label: "Sticky header", anchor: "#toc-box-header", order: 1 },
     { label: "Focus and address", anchor: "#toc-box-focus", order: 1 },
@@ -93,8 +93,13 @@ const TableOfContentsExamples: FC = () => {
                     </div>
                 </div>
 
+                <p className="block help">
+                    The first list is given no <code>root</code>: the sections are watched in whatever scrolls them, here the area of the
+                    page and not the window.
+                </p>
+
                 <div className="columns">
-                    {/* Sticky TOC: the window is the scrolling container */}
+                    {/* Sticky TOC: the scrolling container is found by the sections */}
                     <div className="column is-3">
                         <div style={{ position: "sticky", top: "1rem" }}>
                             <TableOfContents title="Contents" items={SECTIONS} activationLine={activationLine} />
@@ -171,8 +176,8 @@ const TableOfContentsExamples: FC = () => {
                             <div className="px-5">
                                 <Section
                                     id="toc-box-window"
-                                    title="Window"
-                                    body="Without `root` the window scrolls. Here the box does."
+                                    title="Without root"
+                                    body="Without `root` the sections are watched in whatever scrolls them. Here `root` names the box: its scroll is counted, and a click scrolls it."
                                     minHeight="50vh"
                                 />
                                 <Section

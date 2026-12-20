@@ -83,6 +83,11 @@ const FileExamples: FC = () => {
                 {/* Boxed */}
                 <div className="box">
                     <p className="subtitle is-5">Boxed Style</p>
+                    <p className="help mb-2">
+                        Select a file: under the button the name of the file and the clear (×) button form one row. The name takes the free
+                        width and is cut with an ellipsis, the cross stands at the right end of the row. Both rows are as wide as the
+                        widest of them, and the component takes just that width.
+                    </p>
                     <FileUpload placeholder="Drop file here or click to browse" boxed onValueChange={() => {}} />
                 </div>
 
@@ -154,9 +159,16 @@ const FileExamples: FC = () => {
                     <p className="subtitle is-5">Without the file name</p>
                     <p className="help mb-2">
                         The name of the selected file is shown by default. <code>{"displayFileName={false}"}</code>
-                        hides it; the clear (×) button is shown regardless.
+                        hides it; the clear (×) button is shown regardless. While a file is selected the button shows
+                        <code>fileSelectedCaption</code> instead of <code>placeholder</code>: &quot;Replace file&quot; by default.
                     </p>
                     <FileUpload placeholder="Choose file..." displayFileName={false} onValueChange={() => {}} />
+
+                    <p className="help mt-4 mb-2">
+                        The caption can be own, and it works with the name of the file shown too: without the prop the button keeps
+                        its <code>placeholder</code> there.
+                    </p>
+                    <FileUpload placeholder="Choose file..." fileSelectedCaption="Pick another one" displayFileName onValueChange={() => {}} />
                 </div>
 
                 {/* Field attributes, hint and validation */}
@@ -168,7 +180,8 @@ const FileExamples: FC = () => {
                         <code>placeholder</code> is the caption of the upload button. <code>required</code> blocks the submit while no file
                         is picked, <code>accept</code> only narrows the dialog. The hint is read through <code>aria-describedby</code>;
                         validation messages replace it, and the
-                        <code>Invalid</code> status adds <code>aria-invalid</code>.
+                        <code>Invalid</code> status adds <code>aria-invalid</code>. A focused field is outlined with a ring, whatever
+                        brought the focus: the keyboard, a click or the button below.
                     </p>
                     <form onSubmit={onFileSubmit}>
                         <FileUpload

@@ -33,8 +33,9 @@ export type PaginatorProps = BaseElementProps &
         };
 
         /**
-         * Max amount of pages from left & right from current page. `3` by default
-         * @description If set to 2 it will show `[1, 2], 3, [4, 5]`
+         * Max amount of pages from left & right from current page. `3` by default.
+         * @description If set to 2 it will show `[1, 2], 3, [4, 5]`. Near the first or the last page the window slides
+         * to keep that amount of numbers: `0` leaves the current page between the first and the last one
          */
         nearPagesCount?: number;
 

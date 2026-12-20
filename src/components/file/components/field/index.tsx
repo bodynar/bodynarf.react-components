@@ -18,6 +18,7 @@ import Icon from "@bbr/components/icon";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
 import type { FileUploadProps } from "../../types";
+import { getButtonCaption } from "../../utils";
 
 /** Props of the file upload field: everything of {@link FileUploadProps} but the label, which the wrapper renders */
 export type FileUploadFieldProps = Omit<FileUploadProps, "label"> & {
@@ -34,6 +35,7 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
     const {
         onValueChange = emptyFn,
         placeholder,
+        fileSelectedCaption,
         name,
         disabled = false,
         size = ElementSize.Normal,
@@ -119,7 +121,11 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
 
     const hasSelectedFile = isNotNullish(selectedFileName);
     const shouldDisplayFileName = displayFileName && hasSelectedFile;
-
+    // In the boxed style the name and the clear (×) button form one row under the button.
+    // The row stands outside the label: a button must not be nested in a label.
+    // The name is a second label of the input, so a click on it opens the dialog as in the row layout
+    const isNameGrouped = boxed && shouldDisplayFileName;
+    const buttonCaption = getButtonCaption({ placeholder, fileSelectedCaption, hasSelectedFile, displayFileName });
     const clearButton =
         hasSelectedFile && !disabled ? (
             <button
@@ -132,6 +138,21 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
                 <Icon name="x-lg" size={size} />
             </button>
         ) : null;
+
+    const fileNameElement = shouldDisplayFileName ? (
+        isNameGrouped ? (
+            <span className="file-name bbr-file__name-group" title={selectedFileName}>
+                <label className="bbr-file__name-text" htmlFor={id}>
+                    {selectedFileName}
+                </label>
+                {clearButton}
+            </span>
+        ) : (
+            <span className="file-name" title={selectedFileName}>
+                {selectedFileName}
+            </span>
+        )
+    ) : null;
 
     return (
         <>
@@ -159,15 +180,12 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
                         <span className="file-icon">
                             <Icon size={size} name="upload" />
                         </span>
-                        <span className="file-label">{placeholder}</span>
+                        <span className="file-label">{buttonCaption}</span>
                     </span>
-                    {shouldDisplayFileName ? (
-                        <span className="file-name" title={selectedFileName}>
-                            {selectedFileName}
-                        </span>
-                    ) : null}
+                    {isNameGrouped ? null : fileNameElement}
                 </label>
-                {alignment === ElementPosition.Left ? clearButton : null}
+                {isNameGrouped ? fileNameElement : null}
+                {alignment === ElementPosition.Left && !isNameGrouped ? clearButton : null}
             </div>
             <InternalHint hint={hint} id={getFieldHintId(id)} validationState={validationState} />
         </>

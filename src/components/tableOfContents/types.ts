@@ -26,7 +26,8 @@ export type TableOfContentsProps = BaseElementProps & {
 
     /**
      * The scrolling container, or a ref to it: the sections are watched and scrolled in it.
-     * When not set, the window is the container
+     * When not set, the sections are watched and scrolled in the nearest ancestor that scrolls
+     * its content, and in the window when there is none
      */
     root?: TableOfContentsRoot;
 

@@ -24,6 +24,12 @@ const MANY_ITEMS: Array<SelectableItem> = Array.from({ length: 20 }, (_, i) => (
     displayValue: `Item ${i + 1}`
 }));
 
+const LONG_ITEMS: Array<SelectableItem> = [
+    { id: "1", value: "draft", displayValue: "Draft: filled in, not sent yet" },
+    { id: "2", value: "sent", displayValue: "Sent to the customer, waiting for the reply" },
+    { id: "3", value: "paid", displayValue: "Paid and closed" }
+];
+
 const LABEL: LabelConfiguration = { caption: "Select fruit:", horizontal: false };
 
 const INVALID: ValidationState = { status: ValidationStatus.Invalid, messages: ["Pick a fruit to continue"] };
@@ -129,10 +135,19 @@ const DropdownExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Compact Mode</p>
                     <p className="help mb-2">
-                        The trigger shrinks to the width of its content instead of the full width of the container; the list keeps a minimum
-                        width.
+                        The trigger shrinks to the width of its content instead of the full width of the container; the list is as wide
+                        as its longest item on one line.
                     </p>
-                    <Dropdown items={FRUITS} placeholder="Compact..." compact />
+                    <div style={{ display: "flex", gap: "3rem", flexWrap: "wrap" }}>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">Short items</p>
+                            <Dropdown items={FRUITS} placeholder="Compact..." compact />
+                        </div>
+                        <div>
+                            <p className="is-size-7 has-text-grey mb-2">Long items: the list grows to the longest one</p>
+                            <Dropdown items={LONG_ITEMS} placeholder="Compact with long items..." compact />
+                        </div>
+                    </div>
                 </div>
 
                 {/* Uncontrolled with defaultValue */}

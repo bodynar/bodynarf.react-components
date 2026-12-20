@@ -3,6 +3,23 @@ import { FC } from "react";
 import ButtonGroup from "@bodynarf/react.components/components/buttonGroup";
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
 
+/** Every color of `ButtonStyle`, as the group `style` takes it */
+const COLORS = [
+    [ButtonStyle.Default, "Default"],
+    [ButtonStyle.Primary, "Primary"],
+    [ButtonStyle.Link, "Link"],
+    [ButtonStyle.Info, "Info"],
+    [ButtonStyle.Success, "Success"],
+    [ButtonStyle.Warning, "Warning"],
+    [ButtonStyle.Danger, "Danger"],
+    [ButtonStyle.White, "White"],
+    [ButtonStyle.Light, "Light"],
+    [ButtonStyle.Dark, "Dark"],
+    [ButtonStyle.Black, "Black"],
+    [ButtonStyle.Text, "Text"],
+    [ButtonStyle.Ghost, "Ghost"]
+] as const;
+
 const ButtonGroupExamples: FC = () => (
     <section className="section">
         <div className="container">
@@ -73,16 +90,29 @@ const ButtonGroupExamples: FC = () => (
                 </div>
             </div>
 
-            {/* Sizes & colors */}
+            {/* Sizes */}
             <div className="box">
-                <p className="subtitle is-5">Sizes &amp; colors</p>
+                <p className="subtitle is-5">Sizes</p>
                 {([ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large] as ElementSize[]).map((sz) => (
                     <div key={sz} className="field">
                         <ButtonGroup size={sz} style={ButtonStyle.Warning} items={[{ caption: `${sz} A` }, { caption: `${sz} B` }]} />
                     </div>
                 ))}
-                <div className="field">
-                    <ButtonGroup style={ButtonStyle.Danger} items={[{ caption: "Cancel" }, { caption: "Confirm" }]} />
+            </div>
+
+            {/* Colors */}
+            <div className="box">
+                <p className="subtitle is-5">Colors</p>
+                <p className="help mb-4">
+                    <code>style</code> is set once for the whole group and every button takes it: an item has no style of its own.
+                </p>
+                <div className="columns is-multiline">
+                    {COLORS.map(([buttonStyle, label]) => (
+                        <div key={buttonStyle} className="column is-4">
+                            <p className="help mb-1">{label}</p>
+                            <ButtonGroup style={buttonStyle} items={[{ caption: "Yes" }, { caption: "No" }, { caption: "Maybe" }]} />
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>

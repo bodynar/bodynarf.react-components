@@ -21,7 +21,10 @@ export type TreeNode = {
     disabled?: boolean;
 };
 
-/** Style configuration for the BBR Checkbox rendered inside each tree node */
+/**
+ * Style and form configuration for the BBR Checkbox rendered inside each tree node.
+ * For assistive technology every checkbox is named by the label of its node
+ */
 export type TreeViewCheckboxConfig = {
     /** Bulma color applied to the checkbox */
     style?: ElementColor;
@@ -40,6 +43,12 @@ export type TreeViewCheckboxConfig = {
      * @see CheckBoxProps.fixBackgroundColor
      */
     fixBackgroundColor?: boolean;
+
+    /**
+     * Name of the checkbox inputs in the form.
+     * Without it every checkbox is named by its generated `id`, like any other field
+     */
+    name?: string;
 };
 
 /** TreeView component props */
@@ -98,9 +107,18 @@ export type TreeViewProps = BaseElementProps & {
     onToggleExpand?: (id: string, expanded: boolean) => void;
 
     /**
+     * Selection change handler.
+     * Receives the whole new set of the selected node ids in one call, whatever the number of the affected nodes:
+     * a click, a keyboard activation or a Shift+Click on a range
+     */
+    onSelectionChange?: (selectedIds: Set<string>) => void;
+
+    /**
      * Selection handler.
      * Receives the id of the node and its new state: `true` when it is selected.
      * Called for every affected node: a click with `multiSelect` affects the descendants, Shift+Click — the range
+     * @deprecated [Will be removed in the next major version] Since v1.17 — use `onSelectionChange`: it reports
+     * the whole selection in one call, while this handler is called once per node
      */
     onSelect?: (id: string, selected: boolean) => void;
 };

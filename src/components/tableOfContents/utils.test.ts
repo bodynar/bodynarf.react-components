@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getScrollBehavior, getScrollPosition, isScrolledToEnd, pickActiveAnchor, type SectionPosition } from "./utils";
+import { getScrollBehavior, getScrollPosition, isScrolledToEnd, isScrollContainer, pickActiveAnchor, type SectionPosition } from "./utils";
 
 const sections = (tops: Array<[string, number]>): SectionPosition[] => tops.map(([anchor, top]) => ({ anchor, top }));
 
@@ -63,6 +63,24 @@ describe("isScrolledToEnd", () => {
 
     it("is false for content that fits without scrolling", () => {
         expect(isScrolledToEnd(0, 600, 600)).toBe(false);
+    });
+});
+
+describe("isScrollContainer", () => {
+    it("is true for overflowing content in an element that lets it scroll", () => {
+        expect(isScrollContainer("auto", 2000, 600)).toBe(true);
+        expect(isScrollContainer("scroll", 2000, 600)).toBe(true);
+    });
+
+    it("is false for content that fits: the element does not scroll, whatever is above it does", () => {
+        expect(isScrollContainer("auto", 600, 600)).toBe(false);
+        expect(isScrollContainer("scroll", 600, 600)).toBe(false);
+    });
+
+    it("is false for an element that keeps its content in place", () => {
+        expect(isScrollContainer("visible", 2000, 600)).toBe(false);
+        expect(isScrollContainer("hidden", 2000, 600)).toBe(false);
+        expect(isScrollContainer("clip", 2000, 600)).toBe(false);
     });
 });
 

@@ -1,7 +1,10 @@
 import { FC, useState } from "react";
 
 import Calendar, { CalendarProps } from "@bodynarf/react.components/components/calendar";
-import { ElementColor, ElementSize } from "@bodynarf/react.components";
+import Flexbox from "@bodynarf/react.components/components/flexbox";
+import DateInput from "@bodynarf/react.components/components/primitives/dateInput";
+import TimePicker from "@bodynarf/react.components/components/primitives/timePicker";
+import { ElementColor, ElementSize, TimeValue } from "@bodynarf/react.components";
 
 /**
  * Wrapper that owns the selected-date state so each demo is independently interactive.
@@ -59,6 +62,26 @@ const SameDayClicks: FC<{ allowSameDaySelect?: boolean }> = ({ allowSameDaySelec
     );
 };
 
+/** Date and time fields that stand in a flex row after another item */
+const FieldsInFlexRow: FC = () => {
+    const [date, setDate] = useState<Date | undefined>(APRIL_10);
+    const [time, setTime] = useState<TimeValue | undefined>({ hours: 9, minutes: 30 });
+
+    return (
+        <div>
+            <Flexbox columnGap={1} justify="flex-end">
+                <span className="tag is-medium">First item of the row</span>
+                <DateInput value={date} onValueChange={setDate} />
+                <TimePicker variant="picker" value={time} onValueChange={setTime} />
+            </Flexbox>
+            <p className="help mt-2">
+                Date field: <strong>{date?.toDateString() ?? "empty"}</strong>. Time field:{" "}
+                <strong>{time === undefined ? "empty" : `${time.hours}:${String(time.minutes).padStart(2, "0")}`}</strong>
+            </p>
+        </div>
+    );
+};
+
 /** All Calendar component variations */
 const CalendarExamples: FC = () => {
     return (
@@ -87,12 +110,23 @@ const CalendarExamples: FC = () => {
                     <CalendarDemo initialValue={new Date(2026, 3, 10)} />
                 </div>
 
+                {/* ── Field with the calendar inside a flex row ──── */}
+                <div className="box">
+                    <p className="subtitle is-5">Date field inside a flex row</p>
+                    <p className="help mb-4">
+                        The panel of a field opens under its own field wherever the field stands. Here the date and the time fields
+                        are the second and the third items of a flex row, at its end; the panel is centered on the field.
+                    </p>
+                    <FieldsInFlexRow />
+                </div>
+
                 {/* ── Select the selected day again ───────────────── */}
                 <div className="box">
                     <p className="subtitle is-5">Select the selected day again</p>
                     <p className="help mb-4">
-                        A click on the selected day is ignored by default. With <code>allowSameDaySelect</code> it calls{" "}
-                        <code>onChange</code> again.
+                        A click on the selected day is ignored by default, and its circle stays as it is under the pointer. With{" "}
+                        <code>allowSameDaySelect</code> a click calls <code>onChange</code> again, and the circle fades a little under
+                        the pointer.
                     </p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
                         <div>

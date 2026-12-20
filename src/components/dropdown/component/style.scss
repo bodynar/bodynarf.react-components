@@ -5,7 +5,8 @@
         width: fit-content;
 
         & .dropdown-menu {
-            min-width: 11.75rem;
+            // The trigger is narrow, and the list would take its width: it is as wide as the longest item on one line
+            min-width: max-content;
         }
     }
 
@@ -17,10 +18,8 @@
         }
     }
 
-    & .dropdown-menu {
-        & .dropdown-content {
-            overflow: auto;
-        }
+    & .dropdown-content {
+        overflow: auto;
     }
 
     #{&}__label {

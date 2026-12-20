@@ -78,11 +78,18 @@ const PaginatorExamples: FC = () => {
                     <p className="help mb-2">
                         <code>nearPagesCount=1</code> - shows only 1 page on each side of current
                     </p>
+                    <p className="help mb-2">
+                        Near the first or the last page the window slides, so the amount of the numbers stays the same
+                    </p>
                     <Paginator count={20} currentPage={page4} nearPagesCount={1} onPageChange={setPage4} />
                     <p className="help mt-3 mb-2">
                         <code>nearPagesCount=3</code> - shows 3 pages on each side
                     </p>
                     <Paginator count={20} currentPage={page4} nearPagesCount={3} onPageChange={setPage4} />
+                    <p className="help mt-3 mb-2">
+                        <code>nearPagesCount=0</code> - the current page between the first and the last one
+                    </p>
+                    <Paginator count={20} currentPage={page4} nearPagesCount={0} onPageChange={setPage4} />
                 </div>
             </div>
         </section>

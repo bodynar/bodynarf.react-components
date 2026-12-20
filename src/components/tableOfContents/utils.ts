@@ -50,6 +50,13 @@ export const pickActiveAnchor = (sections: ReadonlyArray<SectionPosition>, line:
 export const isScrolledToEnd = (scrollTop: number, containerHeight: number, scrollHeight: number): boolean =>
     scrollTop > 0 && scrollTop + containerHeight >= scrollHeight - SCROLL_END_TOLERANCE;
 
+/**
+ * Whether an element is what scrolls its content vertically: it lets the content scroll, and
+ * there is more of it than fits. Content that fits is scrolled by an element further up, or by the window
+ */
+export const isScrollContainer = (overflowY: string, scrollHeight: number, clientHeight: number): boolean =>
+    (overflowY === "auto" || overflowY === "scroll") && scrollHeight > clientHeight;
+
 /** The position to scroll the container to, so that the target lands `offset` pixels below its top edge */
 export const getScrollPosition = (targetTop: number, containerTop: number, scrollTop: number, offset: number): number =>
     targetTop - containerTop + scrollTop - offset;

@@ -31,6 +31,11 @@
             cursor: default;
         }
 
+        // The text of the items is not swept into a selection while an item is dragged over them
+        .bbr-dnd-list.is-drag-active & {
+            user-select: none;
+        }
+
         // The dragged or the keyboard-lifted item reads as a lifted card, not a faded ghost
         &.is-dragging,
         &.is-lifted {
@@ -65,6 +70,7 @@
         align-items: center;
         color: var(--bbr-grey-light);
         cursor: grab;
+        user-select: none;
 
         &:active {
             cursor: grabbing;

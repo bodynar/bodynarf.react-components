@@ -8,13 +8,28 @@ import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import type { TableOfContentsProps, TableOfContentsRoot } from "../types";
-import { getScrollBehavior, getScrollPosition, isScrolledToEnd, pickActiveAnchor, type SectionPosition } from "../utils";
+import { getScrollBehavior, getScrollPosition, isScrolledToEnd, isScrollContainer, pickActiveAnchor, type SectionPosition } from "../utils";
 
 /** Pixels of left padding applied per {@link TableOfContentsItem.order} level. */
 const INDENT_PER_LEVEL = 16;
 
 const resolveRoot = (root: TableOfContentsRoot | undefined): HTMLElement | undefined =>
     root instanceof HTMLElement ? root : (root?.current ?? undefined);
+
+/** The nearest ancestor of the element that scrolls its content, or `undefined` when the element is scrolled by the window */
+const findScrollContainer = (element: HTMLElement): HTMLElement | undefined => {
+    for (let ancestor = element.parentElement; isNotNullish(ancestor); ancestor = ancestor.parentElement) {
+        if (isScrollContainer(getComputedStyle(ancestor).overflowY, ancestor.scrollHeight, ancestor.clientHeight)) {
+            return ancestor;
+        }
+    }
+
+    return undefined;
+};
+
+/** The container the element is watched and scrolled in: the given one, or the one that scrolls the element */
+const resolveContainer = (root: TableOfContentsRoot | undefined, element: HTMLElement | undefined): HTMLElement | undefined =>
+    resolveRoot(root) ?? (isNullish(element) ? undefined : findScrollContainer(element));
 
 /** Scrolls the container so that the target lands below a sticky header, names the target in the address and moves the focus to it */
 const scrollToAnchor = (anchor: string, root: TableOfContentsRoot | undefined, offset: number): void => {
@@ -24,7 +39,7 @@ const scrollToAnchor = (anchor: string, root: TableOfContentsRoot | undefined, o
         return;
     }
 
-    const container = resolveRoot(root);
+    const container = resolveContainer(root, target);
 
     const scrollMarginTop = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
 
@@ -110,7 +125,8 @@ const TableOfContents: FC<TableOfContentsProps> = ({
 
             hasMissing = isMissing;
 
-            const container = resolveRoot(root);
+            // Without `root` the container is looked up by the first section on every update: the layout may change
+            const container = resolveContainer(root, targets.get(anchors[0]));
 
             const containerTop = container?.getBoundingClientRect().top ?? 0;
             const containerHeight = container?.clientHeight ?? window.innerHeight;
@@ -144,9 +160,11 @@ const TableOfContents: FC<TableOfContentsProps> = ({
             }
         };
 
-        const scrollTarget = resolveRoot(root) ?? window;
+        // The scroll event does not bubble: a capturing listener on the document gets it from any element,
+        // and without `root` the container is any element that scrolls the sections
+        const scrollTarget = resolveRoot(root) ?? document;
 
-        scrollTarget.addEventListener("scroll", schedule, { passive: true });
+        scrollTarget.addEventListener("scroll", schedule, { capture: true, passive: true });
         window.addEventListener("resize", schedule);
 
         schedule();
@@ -155,7 +173,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
             cancelAnimationFrame(frameId);
             watcher.disconnect();
 
-            scrollTarget.removeEventListener("scroll", schedule);
+            scrollTarget.removeEventListener("scroll", schedule, { capture: true });
             window.removeEventListener("resize", schedule);
         };
     }, [anchorsKey, root, activationLine]);

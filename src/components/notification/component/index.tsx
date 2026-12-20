@@ -3,7 +3,6 @@ import { type FC, useContext, useEffect } from "react";
 import { getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
-import { warnInDevelopment } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
 import "./style.scss";
@@ -23,9 +22,7 @@ const NotificationContainer: FC<NotificationContainerProps> & {
     const ctx = useContext(NotificationContext);
 
     if (ctx === null) {
-        warnInDevelopment("[NotificationContainer] No provider found: nothing is shown. Wrap the tree in <NotificationContainer.Provider>");
-
-        return null;
+        throw new Error("[NotificationContainer] No provider found: nothing is shown. Wrap the tree in <NotificationContainer.Provider>");
     }
 
     const { items, remove } = ctx;

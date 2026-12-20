@@ -38,6 +38,7 @@ const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(
             onFocus,
             hint,
             validationState,
+            ariaLabel,
 
             className,
             data,
@@ -144,7 +145,7 @@ const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(
                     onChange={onChecked}
                     autoFocus={autoFocus}
                     className={elClassName}
-                    aria-label={isEmptyLabel ? title : undefined}
+                    aria-label={ariaLabel ?? (isEmptyLabel ? title : undefined)}
                 />
                 <label
                     {...labelDataAttributes}

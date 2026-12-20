@@ -4,6 +4,7 @@
     --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-link) 12%, transparent);
     --bbr-calendar-border: var(--bbr-grey-lighter);
     --bbr-calendar-hover-bg: color-mix(in srgb, var(--bbr-black) 5%, transparent);
+    --bbr-calendar-selected-hover-bg: color-mix(in srgb, var(--bbr-calendar-accent) 85%, var(--bbr-white));
     --bbr-calendar-other-month: var(--bbr-grey-light);
 
     display: inline-flex;
@@ -288,8 +289,13 @@
             font-weight: 600;
         }
 
-        // Single-selection and range endpoints — solid accent circle.
-        // Same specificity as the hover circle and after it, so the circle stays on hover
+        // Hover. It has the specificity of the selected circles and stands before them:
+        // they keep their color under the pointer, as a click on a selected day changes nothing by default
+        .bbr-calendar__day:hover & {
+            background-color: var(--bbr-calendar-hover-bg);
+        }
+
+        // Single-selection and range endpoints — solid accent circle
         .bbr-calendar__day.bbr-calendar__day--selected &,
         .bbr-calendar__day.bbr-calendar__day--range-start &,
         .bbr-calendar__day.bbr-calendar__day--range-end &,
@@ -304,9 +310,9 @@
             background-color: transparent;
         }
 
-        // Hover (non-selected states)
-        .bbr-calendar__day:hover:not(:disabled) & {
-            background-color: var(--bbr-calendar-hover-bg);
+        // `allowSameDaySelect`: the selected day can be picked again, so it answers the hover with a faded circle
+        .bbr-calendar--same-day-select .bbr-calendar__day.bbr-calendar__day--selected:hover & {
+            background-color: var(--bbr-calendar-selected-hover-bg);
         }
     }
 

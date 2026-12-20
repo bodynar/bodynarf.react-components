@@ -666,7 +666,8 @@ const StatAndOtpInputExamples: FC = () => {
                         </div>
                     </div>
                     <p className="help">
-                        An invalid state is reported through <code>aria-invalid</code>
+                        An invalid state is reported through <code>aria-invalid</code>. The message stands under the cells, as in the other
+                        fields
                     </p>
 
                     <hr />

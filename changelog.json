@@ -312,6 +312,20 @@
                     "breakingDescription": "The look of the vertical group has changed: the buttons are attached to each other.\nBEFORE: `vertical` — a `0.5rem` gap between the buttons, every button but the last one shifted 1px to the left and rounded at the top and at the bottom; a single `rounded` button is rounded at the bottom only.\nAFTER: `vertical` — no gap, the borders of the neighbors collapse, only the inner corners are square; a single `rounded` button of `ButtonGroup` and of `ToggleButtonGroup` is rounded on all four corners."
                 },
                 {
+                    "component": "File",
+                    "type": "update",
+                    "description": "the `boxed` style is one column: the upload button and, under it, the row of the name of the selected file with the clear (×) button. The name and the button are one group — `span.file-name.bbr-file__name-group` after the `label.file-label` (the button). The name in the group is `label.bbr-file__name-text`, a second label of the `<input>`: a click on it opens the dialog. The cross is no longer put in place by a padding and a bottom alignment: it stands at the right end of the row on its full height, and its focus ring is drawn inside the name box. A long name is cut with an ellipsis (the box is at most `17rem` wide, as in the row layouts); the whole name is in the `title` tooltip. The row layouts are not changed. Both rows are as wide as the widest of them, and the component takes just that width, not the width of the place it stands in.",
+                    "breaking": true,
+                    "breakingDescription": "The name of the selected file and the clear (×) button of the `boxed` style of `File` have moved: the name stands after the `label.file-label`, and the button is inside the name box.\nBEFORE: `<label class=\"file-label\">…<span class=\"file-name\">name</span></label><button class=\"file-clear\">` — the styles of an application could reach the name through the label (`label.file-label .file-name`) and the button as the next sibling of the label (`.file-label + .file-clear`).\nAFTER: `<label class=\"file-label\">…</label><span class=\"file-name bbr-file__name-group\"><label class=\"bbr-file__name-text\">name</label><button class=\"file-clear\">…</button></span>` — the name is selected by `.file-name` as before, its text by `.bbr-file__name-text`, the button by `.bbr-file__name-group .file-clear`."
+                },
+                {
+                    "component": "DndList",
+                    "type": "update",
+                    "description": "With `withHandle` the item is dragged by the handle only: the rest of the row is plain text that can be selected with the mouse, and from the keyboard the whole item is lifted as before. Before, the handle only changed the cursor and the drag could start from any point of the item, so its text could not be selected.",
+                    "breaking": true,
+                    "breakingDescription": "With `withHandle` the drag starts from the handle only.\nBEFORE: the handle changed the cursor and the icon, and the item could be dragged from any point of it.\nAFTER: the item is dragged by its handle; the rest of the row is selected as text. From the keyboard the whole item is lifted as before."
+                },
+                {
                     "component": "Multiselect",
                     "type": "add",
                     "description": "controlled mode: pass `value: Array<string>` (selected item identifiers) and the selection is driven by the prop instead of `items[].selected`. Selection changes are reported through `onChange` / `onClear` as before. Without `value` the component stays uncontrolled.",
@@ -471,7 +485,7 @@
                 {
                     "component": "Calendar",
                     "type": "add",
-                    "description": "`allowSameDaySelect` (`false` by default): a click on the already selected day calls `onChange` with that day again. Without the prop such a click is ignored, as before. Works when `value` is set: without a selected day every click already calls `onChange`. `DateRangePicker` turns it on, so a range of one day can be picked (see «Fixed»).",
+                    "description": "`allowSameDaySelect` (`false` by default): a click on the already selected day calls `onChange` with that day again. Without the prop such a click is ignored, as before, and the selected day keeps its color under the pointer. With the prop the selected day answers the hover with a slightly faded circle of the same accent (the token `--bbr-calendar-selected-hover-bg`). Works when `value` is set: without a selected day every click already calls `onChange`. `DateRangePicker` turns it on, so a range of one day can be picked (see «Fixed»).",
                     "breaking": false
                 },
                 {
@@ -605,7 +619,7 @@
                 {
                     "component": "Fields",
                     "type": "update",
-                    "description": "the eleven fields that were built from a pair of variants «with a label / without a label» (`Text`, `Multiline`, `Number`, `Password`, `Color`, `AutoComplete`, `DateInput`, `TimePicker`, `Dropdown`, `Multiselect`, `File`) have one body each: the internal `createFieldRouter` renders it under or beside the label, or alone in the container of the field. The markup is the same as before, apart from the classes listed in «CSS classes» in «BREAKING CHANGES».",
+                    "description": "the eleven fields that were built from a pair of variants «with a label / without a label» (`Text`, `Multiline`, `Number`, `Password`, `Color`, `AutoComplete`, `DateInput`, `TimePicker`, `Dropdown`, `Multiselect`, `File`) have one body each: the internal `createFieldRouter` renders it under or beside the label, or alone in the container of the field. The markup is the same as before, apart from the classes listed in «CSS classes» in «BREAKING CHANGES» — and the `boxed` style of `File`, where the name and the clear (×) button have become one group (see «BREAKING CHANGES» about `File`).",
                     "breaking": false
                 },
                 {
@@ -1099,7 +1113,7 @@
                 {
                     "component": "Notification",
                     "type": "fix",
-                    "description": "the notifications beyond `maxVisible` are removed from the stack, as the JSDoc promised. Before, they were only hidden and came back as the older ones were dismissed. A `NotificationContainer` rendered without its provider writes a warning to the console in development: nothing is shown then.",
+                    "description": "the notifications beyond `maxVisible` are removed from the stack, as the JSDoc promised. Before, they were only hidden and came back as the older ones were dismissed. A `NotificationContainer` rendered without its provider throws an error that names the way to fix it, as `useNotification` does. Before, it rendered nothing.",
                     "breaking": true,
                     "breakingDescription": "The notifications beyond `maxVisible` are removed, not hidden.\nBEFORE: with `maxVisible={3}` the fourth notification reappeared when one of the three was dismissed.\nAFTER: it is gone for good; its timer and its close button never run."
                 },
@@ -1132,7 +1146,7 @@
                 {
                     "component": "FloatButton",
                     "type": "add",
-                    "description": "the prop `disabled`. The prop `tooltip` is the same as `title`: it is kept for backward compatibility, pass `title` in new code.",
+                    "description": "the prop `shape` — the corners of the button: `FloatButtonShape.Circle` by default (a circle for a button with an icon only, a pill for one with a caption), `FloatButtonShape.Rounded` (the radius of the controls, `--bbr-radius`) and `FloatButtonShape.Square` (right angles). The prop `disabled`. The prop `tooltip` is the same as `title`: it is kept for backward compatibility, pass `title` in new code. `icon` is optional: a button can carry a `caption` alone, without an icon (before, the icon was required). Either `icon` or `caption` has to be set.",
                     "breaking": false
                 },
                 {
@@ -1162,7 +1176,7 @@
                 {
                     "component": "TableOfContents",
                     "type": "add",
-                    "description": "`root` — the scroll container or the document the list watches (`HTMLElement` or a ref to it; the window by default), `activationLine` — the share of the viewport height above which a heading becomes active (`0.3` by default), `scrollOffset` — the distance left above the target after the scroll (`0` by default; it is added to `scroll-margin-top` of the target).",
+                    "description": "`root` — the scroll container or the document the list watches (`HTMLElement` or a ref to it; without it the nearest ancestor of the sections that scrolls its content is watched, and the window when there is none), `activationLine` — the share of the viewport height above which a heading becomes active (`0.3` by default), `scrollOffset` — the distance left above the target after the scroll (`0` by default; it is added to `scroll-margin-top` of the target).",
                     "breaking": false
                 },
                 {
@@ -1241,6 +1255,127 @@
                     "component": "Group",
                     "type": "update",
                     "description": "With `grow` and `preventGrowOverflow` every item starts from zero width, so the browser gives each line of the wrapped row an equal share (`flex-basis: 0` instead of `max-width`): the items are of equal width, unless one cannot shrink below its minimum. The layout of a grown row can differ a little from the previous one.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable / useComplexTable",
+                    "type": "fix",
+                    "description": "An empty table works while a page is being loaded: the search is enabled, the `Spinner` overlay is shown and the hook can scroll to the table. Before, the empty state was a separate markup branch without the spinner, without the container `ref` and with the search locked, so the first request of an empty table gave no feedback and a table without the hook could not be searched at all. In the empty state at rest the search stays locked unless it is active.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable / useComplexTable",
+                    "type": "add",
+                    "description": "`clearSelection` in the result of `useComplexTable`: the selection is kept when the page, the search or the sorting changes, so rows can be selected on several pages; the hook gives a way to drop it from outside — for example, by an action of the selection bar.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable / useComplexTable",
+                    "type": "add",
+                    "description": "`initialSearch` in the options of `useComplexTable`: the query that is already applied to the first page. Pass the same value as `searchConfig.searchProps.defaultValue`: the hook starts with `hasActiveSearch` set, so the empty state can be cleared. Before, a table that started filtered showed an empty state that could not be searched.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable / useComplexTable",
+                    "type": "update",
+                    "description": "`loadPage` receives `signal` (`AbortSignal`): it is aborted when a newer request replaces it and when the component is unmounted. A late answer can no longer overwrite the `items` written by the request that came after it.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "update",
+                    "description": "`onSearch`, `onSortChange`, `onPageChange`, `pagesCount` and `currentPage` are optional: without `onPageChange` the paginator is not rendered, without `onSearch` the search field is not. A table with client-side data needs no stubs. Before, the stubs were required and an empty `onSearch` could leave the search locked.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "fix",
+                    "description": "`fullWidth` (`true` by default), `className` and `onHeaderClick` of `tableConfig` work: before, the props spread after the configuration put their own values over them, so the settings had no effect. The class of the configuration is added to the `className` of the table.",
+                    "breaking": false
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "add",
+                    "description": "`id` of a row action: the key of its button. Without it the key is the name of the icon, so two actions with one icon warned about a duplicate key.",
+                    "breaking": false
+                },
+                {
+                    "component": "TreeView",
+                    "type": "add",
+                    "description": "`onSelectionChange` receives the whole new set of the selected ids in one call, whatever the number of the affected nodes. `onSelect` is deprecated: it is called once per affected node, and in the controlled mode such a call loses all the changes but the first.",
+                    "breaking": false
+                },
+                {
+                    "component": "TreeView",
+                    "type": "update",
+                    "description": "Every checkbox is named for assistive technology by the label of its node, and `checkboxConfig.name` sets the `name` of the checkboxes. Before, a new random `name` was generated on every render and the checkbox had no accessible name.",
+                    "breaking": false
+                },
+                {
+                    "component": "TreeView",
+                    "type": "fix",
+                    "description": "`ArrowRight` moves the focus to the first enabled child: before, it could land on a disabled node where `Space` and `Enter` did nothing.",
+                    "breaking": false
+                },
+                {
+                    "component": "Table / Checkbox",
+                    "type": "add",
+                    "description": "`ariaLabel` in `headerCheckBoxConfig` and `rowCheckBoxConfig` of Table names the checkboxes, and `name` sets their `name`. Without `ariaLabel` a checkbox is named by its `title`. The checkbox itself gets the prop `ariaLabel`.",
+                    "breaking": false
+                },
+                {
+                    "component": "DndList",
+                    "type": "update",
+                    "description": "The dragged item puts its id into `dataTransfer` (Firefox needs it to start a drag) and does not select its text while it is dragged.",
+                    "breaking": false
+                },
+                {
+                    "component": "Paginator",
+                    "type": "fix",
+                    "description": "The window of the numbers grows at the edges: with `nearPagesCount={3}` the first and the last page of a hundred show seven numbers, as in the middle — before, four. `nearPagesCount={0}` shows the current page between the first and the last one: before, it removed the paginator at all. The paginator is not rendered only when there is one page or none.",
+                    "breaking": false
+                },
+                {
+                    "component": "Dropdown",
+                    "tag": "CSS",
+                    "type": "update",
+                    "description": "the list of a `compact` component is as wide as its longest item on one line: `min-width` of the menu is `max-content` (was a fixed `11.75rem`, and a longer item wrapped inside it). A list of short items is narrower than before: before it was at least `11.75rem` wide.",
+                    "breaking": false
+                },
+                {
+                    "component": "File",
+                    "type": "fix",
+                    "description": "the focus of the `<input>` is seen: a ring is drawn around the whole component, whatever brought the focus — a click on the button, the keyboard, `autoFocus`. Before, the component did not show the focus at all.",
+                    "breaking": false
+                },
+                {
+                    "component": "Dropzone",
+                    "type": "fix",
+                    "description": "a zone in focus is marked like a focused field: the border takes the color of the focus ring and the text its usual color, whatever brought the focus; from the keyboard the ring is drawn around the zone as well. Before, only the hover changed the border. The accept and reject states of a drag keep their own border and color.",
+                    "breaking": false
+                },
+                {
+                    "component": "AutoComplete / MaskInput / Search",
+                    "type": "fix",
+                    "description": "the clear (×) button is as high as the field (`height: 100%`), so its cross stands in the middle of the field. Before, the button had the height Bulma gives an icon in a control — `2.5em` of the font size of the icon — whatever the height of the field: in `MaskInput` and `Search` of the normal size it was 33px against the 40px of the field, and the cross stood 3px above the middle.",
+                    "breaking": false
+                },
+                {
+                    "component": "File",
+                    "type": "add",
+                    "description": "`fileSelectedCaption`: the text of the upload button while a file is selected, until the selection is cleared. The default, `\"Replace file\"`, comes only when the name of the file is hidden (`displayFileName={false}`): with the name shown next to the button the caption stays `placeholder` unless the prop is set. Before, the button kept `placeholder` after a selection in both layouts.",
+                    "breaking": false
+                },
+                {
+                    "component": "Checkbox",
+                    "type": "add",
+                    "description": "`hint` and `validationState` (before, the checkbox had neither). A hint or a validation message stands under the box, as under any other field, and is linked to the `<input>` with `aria-describedby`. A validation state colors the box and the checkmark green or red; the invalid one sets `aria-invalid`.",
+                    "breaking": false
+                },
+                {
+                    "component": "FloatButton",
+                    "type": "update",
+                    "description": "the text of the caption grows with the `size` of the button: `0.75rem` in `small`, `0.875rem` in `normal`, `1rem` in `medium` and `1.25rem` in `large`. Before, it was `0.85rem` at every size.",
                     "breaking": false
                 }
             ]

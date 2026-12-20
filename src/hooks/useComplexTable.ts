@@ -24,6 +24,12 @@ export type PagedRequest = {
 
     /** Sort order */
     sortOrder?: "asc" | "desc";
+
+    /**
+     * Signal of the request. It is aborted when a newer request replaces this one or when the owner of the hook unmounts.
+     * Pass it to the request so that the superseded one stops before it writes its items
+     */
+    signal?: AbortSignal;
 };
 
 /** Options for the `useComplexTable` hook */
@@ -38,7 +44,16 @@ export type UseComplexTableOptions = {
     pageSize?: number;
 
     /**
+     * Search query that is already applied to the first loaded page, as if restored from the storage.
+     * The table starts with an active search: the next request for a page or a sort keeps the query,
+     * and the empty state says that nothing is found by the search.
+     * Pass the same value as `searchConfig.searchProps.defaultValue` of the table, so that the field shows it
+     */
+    initialSearch?: string;
+
+    /**
      * Function to load a page of items.
+     * `params.signal` is aborted when the request is superseded by a newer one: pass it to the request
      * @returns Total number of available items. When it leaves the requested page out of range, the last existing page is loaded
      */
     loadPage: (params: PagedRequest) => Promise<number>;
@@ -73,7 +88,10 @@ type UseComplexTableProps = Pick<
 
 /** Result of the `useComplexTable` hook */
 export type UseComplexTableResult = {
-    /** Selected item identifiers */
+    /**
+     * Selected item identifiers.
+     * The selection is kept when the page, the search or the sorting changes, so items of several pages can be selected at once
+     */
     selectedRows: Array<string>;
 
     /** Props to spread onto `ComplexTable` */
@@ -84,6 +102,9 @@ export type UseComplexTableResult = {
      * The page, the search and the sorting stay as they were before the failed request
      */
     error: unknown;
+
+    /** Deselects every item, the selected ones of the other pages included */
+    clearSelection: () => void;
 };
 
 /** What the loaded page is filtered and ordered with */
@@ -103,9 +124,10 @@ type ComplexTableFilter = {
  *
  * @example
  * ```tsx
- * const { tableProps, selectedRows, error } = useComplexTable({
+ * const { tableProps, selectedRows, clearSelection, error } = useComplexTable({
  *     totalCount: agents.totalCount,
  *     loadPage: async (params) => {
+ *         // `params.signal` is aborted when a newer request replaces this one
  *         const result = await api.getItems(params);
  *         dispatch(setItems(result.items));
  *         return result.total;
@@ -124,6 +146,7 @@ export function useComplexTable({
     loadPage,
     totalCount,
     pageSize = DEFAULT_PAGE_SIZE,
+    initialSearch,
     afterPageLoad,
     onError
 }: UseComplexTableOptions): UseComplexTableResult {
@@ -132,7 +155,7 @@ export function useComplexTable({
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<unknown>();
-    const [search, setSearch] = useState<string | undefined>();
+    const [search, setSearch] = useState<string | undefined>(initialSearch);
     const [sort, setSort] = useState<SortColumn | undefined>();
     const [selectedIds, setSelectedIds] = useState<Array<string>>([]);
     // The page to load in place of the one that has fallen out of range, with the filter of that moment
@@ -140,6 +163,7 @@ export function useComplexTable({
 
     const tableContainerRef = useRef<HTMLDivElement>(null);
     const requestIdRef = useRef(0);
+    const abortControllerRef = useRef<AbortController>(undefined);
     // The handlers read the current filter and callbacks through these refs: they keep the same identity in every render
     const filterRef = useRef<ComplexTableFilter>({ search, sort });
     const afterPageLoadRef = useRef(afterPageLoad);
@@ -154,6 +178,14 @@ export function useComplexTable({
         async (requestedPage: number, { search, sort }: ComplexTableFilter): Promise<void> => {
             const requestId = ++requestIdRef.current;
 
+            // The hook cannot undo the items written by `loadPage` itself, so the superseded request is cancelled:
+            // its handler stops at the aborted signal before it writes anything
+            abortControllerRef.current?.abort();
+
+            const abortController = new AbortController();
+
+            abortControllerRef.current = abortController;
+
             setLoading(true);
             setError(undefined);
 
@@ -166,7 +198,8 @@ export function useComplexTable({
                         limit: pageSize,
                         search,
                         sortBy: sort?.columnName,
-                        sortOrder: sort ? (sort.ascending ? "asc" : "desc") : undefined
+                        sortOrder: sort ? (sort.ascending ? "asc" : "desc") : undefined,
+                        signal: abortController.signal
                     });
 
                     if (requestId !== requestIdRef.current) {
@@ -219,6 +252,13 @@ export function useComplexTable({
         }
     }, [outOfRangePage]);
 
+    // A request that is in flight at the unmount is cancelled
+    useEffect(() => {
+        const controllerRef = abortControllerRef;
+
+        return () => controllerRef.current?.abort();
+    }, []);
+
     const onPageChange = useCallback((page: number): void => {
         void loadRef.current(page, filterRef.current);
     }, []);
@@ -239,6 +279,10 @@ export function useComplexTable({
         setSelectedIds(ids);
     }, []);
 
+    const clearSelection = useCallback((): void => {
+        setSelectedIds([]);
+    }, []);
+
     // The owner has reported a new total: it replaces the one of the last loaded page,
     // and a page that has fallen out of range is replaced with the last existing one
     if (totalCount !== seenTotalCount) {
@@ -257,6 +301,7 @@ export function useComplexTable({
 
     return {
         selectedRows: selectedIds,
+        clearSelection,
         error,
         tableProps: {
             containerRef: tableContainerRef,
