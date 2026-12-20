@@ -1,11 +1,24 @@
 @charset "utf-8";
 
-html,
-body,
-#root {
-    height: 100%;
-    overflow: hidden !important;
+html {
+    scroll-padding-top: 90px;
+}
 
-    font-family: "Tomorrow", sans-serif;
-    font-optical-sizing: auto;
+// Bulma owns the viewport overflow (html { overflow-y: scroll }), so the lock goes to html, not to body
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
+body,
+button,
+input,
+optgroup,
+select,
+textarea {
+    font-family: var(--bbr-font);
+}
+
+body {
+    color: var(--bbr-text);
+    background-color: var(--bbr-surface);
 }

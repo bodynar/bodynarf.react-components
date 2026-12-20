@@ -1,142 +1,163 @@
-.root {
-    position: relative;
-    height: 100%;
-    // margin-left: 2rem !important;
+$rail-width: 264px;
 
-    gap: 1rem;
+// A registered property can transition, so the column and the content follow one value and cannot drift apart
+@property --rail-edge {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: $rail-width;
+}
 
-    .left-menu {
-        width: 15%;
-        flex: none;
+$edge-motion-duration: 200ms;
+$edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
 
-        overflow: hidden;
-        height: 100%;
+.shell {
+    --rail: #{$rail-width};
+    --head: 66px;
+    --pad: clamp(24px, 3.3vw, 60px);
+    --rail-edge: var(--rail);
 
-        @media (max-width: 768px) {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 82% !important;
-            max-width: 300px;
-            height: 100%;
-            z-index: 200;
-            background: white;
-            transform: translateX(-105%);
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
-            box-shadow: none;
+    min-height: 100vh;
+    padding-left: var(--rail-edge);
+    transition: --rail-edge $edge-motion;
 
-            &--open {
-                transform: translateX(0);
-                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
-            }
-        }
+    @media (max-width: 1210px) {
+        --pad: 25px;
     }
 
-    .content {
-        position: relative;
-        height: 100%;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-
-        border-radius: 0;
-        padding-right: 7.25rem;
-        padding-bottom: 7.5rem;
-
-        @media (max-width: 768px) {
-            padding-right: 1rem;
-            padding-left: 1rem;
-            padding-top: 3.5rem !important;
-        }
+    @media (max-width: 930px) {
+        --head: 58px;
+        --pad: 22px;
+        padding-left: 0;
+        transition: none;
     }
 
-    @media (max-width: 768px) {
-        margin-left: 0;
-    }
-    @media (min-width: 1366px) {
-        margin-left: 2rem !important;
+    @media (max-width: 680px) {
+        --pad: 16px;
     }
 }
 
-.mobile-overlay {
-    display: none;
-
-    @media (max-width: 768px) {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.45);
-        z-index: 150;
-    }
+.shell--thin {
+    --rail-edge: 0px;
 }
 
-.hamburger {
-    display: none;
-
-    @media (max-width: 768px) {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: fixed;
-        top: 0.6rem;
-        left: 0.6rem;
-        z-index: 100;
-        padding: 0.35rem 0.45rem;
-        font-size: 1.25rem;
-        background: white;
-        border: 1px solid rgba(0, 0, 0, 0.15);
-        border-radius: 0.375rem;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-}
-
-.settings-button {
+.sidebar {
+    --rail-edge: var(--rail);
     position: fixed;
-    top: 1rem;
-    right: 1rem;
-    z-index: 33;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: var(--rail);
+    background-color: var(--bbr-surface);
+    border-right: 1px solid var(--bbr-border-soft);
+    visibility: visible;
+    transform: translateX(calc(var(--rail-edge) - var(--rail)));
+    transition:
+        --rail-edge $edge-motion,
+        visibility 0s linear 0s;
 
-    &__btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.4rem 0.5rem;
-        font-size: 1.25rem;
-        background: transparent;
-        border: 1px solid transparent;
-        border-radius: 0.375rem;
-        cursor: pointer;
+    // Without the hint Chrome re-rasterises the moving column, and its first raster after a browser start pauses it for ~60 ms
+    will-change: transform;
 
-        &:hover {
-            background: rgba(0, 0, 0, 0.06);
-            border-color: rgba(0, 0, 0, 0.15);
-        }
+    @media (max-width: 930px) {
+        display: none;
+    }
+}
+
+.shell--thin .sidebar {
+    --rail-edge: 0px;
+    visibility: hidden;
+    transition:
+        --rail-edge $edge-motion,
+        visibility 0s linear $edge-motion-duration;
+}
+
+@media (max-width: 930px) {
+    .sidebar,
+    .shell--thin .sidebar {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shell,
+    .sidebar,
+    .shell--thin .sidebar {
+        transition: none;
+    }
+}
+
+.sidebar__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 12px 0 14px;
+}
+
+.main {
+    max-width: 1660px;
+    margin: auto;
+    padding: 36px var(--pad) 64px;
+    outline: none;
+
+    @media (max-width: 930px) {
+        padding: 26px 22px 50px;
+    }
+
+    @media (max-width: 680px) {
+        padding: 23px 16px 50px;
+    }
+}
+
+.skip {
+    position: fixed;
+    top: -100px;
+    left: 8px;
+    z-index: 60;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background-color: var(--bbr-primary);
+    color: var(--bbr-on-primary);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+
+    &:hover {
+        color: var(--bbr-on-primary);
+    }
+
+    &:focus {
+        top: 8px;
     }
 }
 
 .back-to-top {
     position: fixed;
-    bottom: 2rem;
-    right: 1rem;
-    z-index: 33;
+    right: 24px;
+    bottom: 24px;
+    z-index: 15;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--bbr-border);
+    border-radius: 8px;
+    background-color: var(--bbr-surface);
+    color: var(--bbr-soft);
+    font-size: 16px;
+    line-height: 1;
+    box-shadow: var(--bbr-shadow-sm);
+    cursor: pointer;
 
-    &__btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.4rem 0.5rem;
-        font-size: 1.25rem;
-        background: white;
-        border: 1px solid rgba(0, 0, 0, 0.15);
-        border-radius: 0.375rem;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-        transition: background 0.125s ease-in-out, box-shadow 0.125s ease-in-out;
+    &:hover {
+        background-color: var(--bbr-surface-3);
+        border-color: var(--bbr-border-hover);
+    }
 
-        &:hover {
-            background: rgba(0, 0, 0, 0.04);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-        }
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
     }
 }

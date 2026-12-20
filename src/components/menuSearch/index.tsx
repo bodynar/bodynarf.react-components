@@ -1,6 +1,5 @@
 import { FC, useCallback, useMemo, useState } from "react";
 
-import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 
 import { ElementSize } from "@bodynarf/react.components";
@@ -28,7 +27,7 @@ const allItems: SearchItem[] = routeList.flatMap(item =>
         : [{ caption: item.caption, path: (item as RouteMenuItem).path }]
 );
 
-/** Sidebar menu search — shows overlay + dropdown when typing */
+/** Sidebar menu search — shows dropdown when typing */
 const MenuSearch: FC = () => {
     const navigate = useNavigate();
     const [query, setQuery] = useState("");
@@ -55,11 +54,6 @@ const MenuSearch: FC = () => {
         setIsFocused(false);
         setActiveIndex(-1);
         setCloseKey(k => k + 1);
-    }, []);
-
-    const handleOverlayClick = useCallback(() => {
-        setIsFocused(false);
-        setActiveIndex(-1);
     }, []);
 
     useEventListener("keydown", useCallback((e: KeyboardEvent) => {
@@ -98,58 +92,49 @@ const MenuSearch: FC = () => {
     }, []);
 
     return (
-        <>
-            {isOpen ? createPortal(
-                <div
-                    className={styles.overlay}
-                    onClick={handleOverlayClick}
-                />,
-                document.body
+        <div
+            className={styles.container}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+        >
+            <SearchComponent
+                key={closeKey}
+                caption="Search by name..."
+                onSearch={handleQueryChange}
+                searchType="byTyping"
+                size={ElementSize.Small}
+            />
+            {query.trim().length > 0 ? (
+                <div className={`${styles.dropdown}${isOpen ? ` ${styles["dropdown--open"]}` : ""}`}>
+                    {/* onMouseDown preventDefault keeps input focused when clicking items */}
+                    <ul onMouseDown={e => e.preventDefault()} role="listbox">
+                        {filteredItems.length > 0
+                            ? filteredItems.map((item, index) => (
+                                <li
+                                    key={item.path}
+                                    role="option"
+                                    aria-selected={index === activeIndex}
+                                    className={`${styles.item}${index === activeIndex ? ` ${styles["item--active"]}` : ""}`}
+                                    onClick={() => handleSelect(item.path)}
+                                >
+                                    <span>{item.caption}</span>
+                                    {item.groupCaption != null && (
+                                        <span className={`has-text-grey ml-1 ${styles["item__group"]}`}>
+                                            ({item.groupCaption})
+                                        </span>
+                                    )}
+                                </li>
+                            ))
+                            : (
+                                <li className={`has-text-grey ${styles["no-results"]}`}>
+                                    No results
+                                </li>
+                            )
+                        }
+                    </ul>
+                </div>
             ) : null}
-            <div
-                className={styles.container}
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-            >
-                <SearchComponent
-                    key={closeKey}
-                    caption="Search by name..."
-                    onSearch={handleQueryChange}
-                    searchType="byTyping"
-                    size={ElementSize.Small}
-                />
-                {query.trim().length > 0 ? (
-                    <div className={`${styles.dropdown}${isOpen ? ` ${styles["dropdown--open"]}` : ""}`}>
-                        {/* onMouseDown preventDefault keeps input focused when clicking items */}
-                        <ul onMouseDown={e => e.preventDefault()} role="listbox">
-                            {filteredItems.length > 0
-                                ? filteredItems.map((item, index) => (
-                                    <li
-                                        key={item.path}
-                                        role="option"
-                                        aria-selected={index === activeIndex}
-                                        className={`${styles.item}${index === activeIndex ? ` ${styles["item--active"]}` : ""}`}
-                                        onClick={() => handleSelect(item.path)}
-                                    >
-                                        <span>{item.caption}</span>
-                                        {item.groupCaption != null && (
-                                            <span className={`has-text-grey ml-1 ${styles["item__group"]}`}>
-                                                ({item.groupCaption})
-                                            </span>
-                                        )}
-                                    </li>
-                                ))
-                                : (
-                                    <li className={`has-text-grey ${styles["no-results"]}`}>
-                                        No results
-                                    </li>
-                                )
-                            }
-                        </ul>
-                    </div>
-                ) : null}
-            </div>
-        </>
+        </div>
     );
 };
 

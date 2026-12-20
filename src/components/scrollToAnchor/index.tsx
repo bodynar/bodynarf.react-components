@@ -1,37 +1,37 @@
-import { FC, RefObject, useEffect } from "react";
+import { FC, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-/** Scroll to anchor component props type */
-type ScrollToAnchorProps = {
-    /** Reference to scrollable parent container */
-    parentContainerRef: RefObject<HTMLElement | null>;
-};
-
 /** Component that scrolls to anchor element on location change or resets scroll to top */
-const ScrollToAnchor: FC<ScrollToAnchorProps> = ({
-    parentContainerRef
-}) => {
+const ScrollToAnchor: FC = () => {
     const location = useLocation();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!location.hash) {
-            parentContainerRef.current?.scrollTo(0, 0);
+            window.scrollTo(0, 0);
 
             return;
         }
 
+        const targetId = location.hash.slice(1);
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth";
+        let frame = 0;
+
         const tryScroll = () => {
-            const el = document.getElementById(location.hash.slice(1));
+            const el = document.getElementById(targetId);
 
             if (el) {
-                el.scrollIntoView({ behavior: "smooth", block: "start" });
+                el.scrollIntoView({ behavior, block: "start" });
             } else {
-                requestAnimationFrame(tryScroll);
+                frame = requestAnimationFrame(tryScroll);
             }
         };
 
-        requestAnimationFrame(tryScroll);
-    }, [location, parentContainerRef]);
+        frame = requestAnimationFrame(tryScroll);
+
+        return () => cancelAnimationFrame(frame);
+    }, [location]);
 
     return null;
 };

@@ -9,10 +9,12 @@ import { NotificationContainer } from "@bodynarf/react.components";
 
 import App from "./component";
 
+import "@fontsource-variable/manrope";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "bulma/bulma.sass";
 import "bulma-checkradio/dist/css/bulma-checkradio.min.css";
 
+import "./shared/styles/tokens.scss";
 import "./style.scss";
 
 createRoot(

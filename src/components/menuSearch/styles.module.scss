@@ -2,13 +2,6 @@
 
 $border-bottom: 1px solid vars.$color-gray-lighten;
 
-.overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 34;
-}
-
 .container {
     position: relative;
     z-index: 35;

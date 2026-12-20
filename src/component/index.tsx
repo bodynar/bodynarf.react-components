@@ -1,9 +1,5 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
-
-import TooltipComponent from "@bodynarf/react.components/components/tooltip";
-import { TooltipPosition } from "@bodynarf/react.components";
-import Icon from "@bodynarf/react.components/components/icon";
+import { FC, MouseEvent, useCallback, useEffect, useRef, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import Customization from "@app/pages/customization";
 
@@ -12,20 +8,20 @@ import routeList, { isRootMenuItem } from "@app/pages/routing";
 import styles from "./style.module.scss";
 
 import LeftMenu from "../components/leftMenu";
+import MobileMenu from "../components/mobileMenu";
 import ScrollToAnchor from "../components/scrollToAnchor";
+import TopBar from "../components/topBar";
 import SuspenseWrapper from "src/components/suspense/pageWithSmartSuspense";
 import { SuspenseReadyProvider } from "src/components/suspense/readyProvider";
 
 const routes = routeList.flatMap(x => isRootMenuItem(x) ? x.children : [x]);
 
-/** Bootstrap component */
 const App: FC = () => {
-    const contentRef = useRef<HTMLElement>(null);
-    const navigate = useNavigate();
+    const mainRef = useRef<HTMLElement>(null);
     const { pathname } = useLocation();
-    const isCustomizationPage = pathname === "/customization";
     const [showBackToTop, setShowBackToTop] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [thin, setThin] = useState(false);
 
     // Close mobile menu on route change
     useEffect(() => {
@@ -33,46 +29,55 @@ const App: FC = () => {
     }, [pathname]);
 
     useEffect(() => {
-        const el = contentRef.current;
-        if (el == null) {
-            return;
-        }
+        const onScroll = () => setShowBackToTop(window.scrollY > 300);
 
-        const onScroll = () => setShowBackToTop(el.scrollTop > 300);
-        el.addEventListener("scroll", onScroll, { passive: true });
-        return () => el.removeEventListener("scroll", onScroll);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    // HashRouter would turn "#main" into a route, so the link only moves the focus
+    const skipToContent = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault();
+        mainRef.current?.focus();
     }, []);
 
     const scrollToTop = useCallback(() => {
-        contentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth";
+
+        window.scrollTo({ top: 0, behavior });
     }, []);
 
+    const closeMenu = useCallback(() => setMenuOpen(false), []);
+    const openMenu = useCallback(() => setMenuOpen(true), []);
+    const toggleThin = useCallback(() => setThin(x => !x), []);
+
     return (
-        <main className={`${styles.root} columns my-0`}>
-            {menuOpen ? (
-                <div
-                    aria-hidden="true"
-                    onClick={() => setMenuOpen(false)}
-                    className={styles["mobile-overlay"]}
-                />
-            ) : null}
-            <button
-                type="button"
-                className={styles.hamburger}
-                aria-label="Open navigation menu"
-                onClick={() => setMenuOpen(true)}
-            >
-                <Icon name="list" />
-            </button>
-            <aside className={`column ${styles["left-menu"]}${menuOpen ? ` ${styles["left-menu--open"]}` : ""}`}>
-                <LeftMenu />
+        <div className={`${styles.shell}${thin ? ` ${styles["shell--thin"]}` : ""}`}>
+            <a href="#main" className={styles.skip} onClick={skipToContent}>
+                Skip to content
+            </a>
+            <aside className={styles.sidebar} inert={thin}>
+                <div className={styles["sidebar__content"]}>
+                    <LeftMenu />
+                </div>
             </aside>
+            <TopBar
+                isThin={thin}
+                onToggleThin={toggleThin}
+                onOpenMenu={openMenu}
+            />
             <main
-                ref={contentRef}
-                className={`column box ${styles.content} pt-5 pl-5`}
+                id="main"
+                ref={mainRef}
+                tabIndex={-1}
+                className={styles.main}
             >
                 <SuspenseReadyProvider>
-                    <ScrollToAnchor parentContainerRef={contentRef} />
+                    <ScrollToAnchor />
 
                     <Routes>
                         <Route
@@ -104,45 +109,24 @@ const App: FC = () => {
                         />
                     </Routes>
                 </SuspenseReadyProvider>
-                <div className={styles["settings-button"]}>
-                    <TooltipComponent position={TooltipPosition.Left}>
-                        <TooltipComponent.Target>
-                            <button
-                                type="button"
-                                className={`button ${styles["settings-button__btn"]}`}
-                                onClick={() => navigate("/customization")}
-                                disabled={isCustomizationPage}
-                            >
-                                <Icon name="gear" />
-                            </button>
-                        </TooltipComponent.Target>
-                        <TooltipComponent.Hint>
-                            Open Display Settings
-                        </TooltipComponent.Hint>
-                    </TooltipComponent>
-                </div>
-
-                {showBackToTop ? (
-                    <div className={styles["back-to-top"]}>
-                        <TooltipComponent position={TooltipPosition.Left}>
-                            <TooltipComponent.Target>
-                                <button
-                                    type="button"
-                                    className={`button ${styles["back-to-top__btn"]}`}
-                                    onClick={scrollToTop}
-                                >
-                                    <Icon name="arrow-up" />
-                                </button>
-                            </TooltipComponent.Target>
-                            <TooltipComponent.Hint>
-                                Back to top
-                            </TooltipComponent.Hint>
-                        </TooltipComponent>
-                    </div>
-                ) : null}
             </main>
 
-        </main>
+            <MobileMenu open={menuOpen} onClose={closeMenu}>
+                <LeftMenu />
+            </MobileMenu>
+
+            {showBackToTop ? (
+                <button
+                    type="button"
+                    className={styles["back-to-top"]}
+                    aria-label="Back to top"
+                    title="Back to top"
+                    onClick={scrollToTop}
+                >
+                    <i className="bi bi-arrow-up" aria-hidden="true" />
+                </button>
+            ) : null}
+        </div>
     );
 };
 
