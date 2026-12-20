@@ -31,8 +31,10 @@ export type CircularMeterProps = BaseElementProps &
         max?: number;
 
         /**
-         * Step of the value. As the step of dragging and the arrow keys it works only with `readonly={false}`;
-         * its digits after the decimal point set the precision of the text in the center in both modes
+         * Step of the value: the grid that the drag and the arrow keys report the values of. The grid starts at `min`;
+         * `Home` and `End` report `min` and `max` as they are. The digits after the decimal point of the step set
+         * the precision of the text in the center in both modes.
+         * As a step it works only with `readonly={false}`
          * @default 1
          */
         step?: number;
@@ -95,7 +97,7 @@ export type CircularMeterProps = BaseElementProps &
         transitionDuration?: number;
 
         /**
-         * Called with the new value when the user drags the ring or presses the arrow keys.
+         * Called with the new value when the user drags the ring or presses the arrow keys, `Home` or `End`.
          * Works only with `readonly={false}`: the parent stores the value and passes it back in `value`
          */
         onChange?: (value: number) => void;

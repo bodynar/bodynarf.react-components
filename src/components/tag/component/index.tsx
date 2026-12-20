@@ -96,7 +96,7 @@ const Tag: FC<TagProps> = ({
     }
 
     return (
-        <div className="tags has-addons">
+        <span className="bbr-tag__group">
             {tag}
             <button
                 type="button"
@@ -110,7 +110,7 @@ const Tag: FC<TagProps> = ({
                     getSizeClassName(size, ElementSize.Normal)
                 ])}
             />
-        </div>
+        </span>
     );
 };
 

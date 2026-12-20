@@ -168,7 +168,8 @@ const CircularMeterExamples: FC = () => {
                         </div>
                     </div>
                     <p className="help mt-3">
-                        Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ (also → / ←) arrows.
+                        Click + drag on a meter, or focus it (Tab) and use ↑ / ↓ (also → / ←) arrows. <kbd>Home</kbd> and <kbd>End</kbd>{" "}
+                        jump to the ends of the range. Every change lands on the grid of <code>step</code> counted from <code>min</code>.
                         <code>label</code> names the meter for screen readers. A focused meter gets no outline.
                     </p>
                 </div>

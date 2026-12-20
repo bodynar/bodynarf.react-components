@@ -51,6 +51,32 @@ const BadgeExamples: FC = () => {
                     </div>
                 </div>
 
+                {/* Zero and no value */}
+                <div className="box">
+                    <p className="subtitle is-5">Zero and no value</p>
+                    <p className="help mb-4">
+                        A badge without <code>value</code> and without <code>dot</code> draws nothing. The value <code>0</code> is hidden
+                        the same way; <code>showZero</code> keeps it.
+                    </p>
+                    <div className="is-flex" style={{ gap: "2rem", flexWrap: "wrap" }}>
+                        <Badge>
+                            <button type="button" className="button is-light">
+                                No value
+                            </button>
+                        </Badge>
+                        <Badge value={0}>
+                            <button type="button" className="button is-light">
+                                value=0
+                            </button>
+                        </Badge>
+                        <Badge value={0} showZero>
+                            <button type="button" className="button is-light">
+                                value=0, showZero
+                            </button>
+                        </Badge>
+                    </div>
+                </div>
+
                 {/* Dot badge */}
                 <div className="box">
                     <p className="subtitle is-5">Dot badge</p>
@@ -124,7 +150,7 @@ const BadgeExamples: FC = () => {
                 {/* Interactive counter */}
                 <div className="box">
                     <p className="subtitle is-5">Interactive counter</p>
-                    <p className="help mb-4">Overflow kicks in at 99.</p>
+                    <p className="help mb-4">Overflow kicks in at 99. At zero the indicator is not drawn.</p>
                     <div className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
                         <Badge value={count}>
                             <button type="button" className="button is-primary is-light">

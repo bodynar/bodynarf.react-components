@@ -22,6 +22,7 @@ const Avatar: FC<AvatarProps> = ({
     shape = AvatarShape.Circle,
     status,
     color,
+    textColor,
 
     className,
     title,
@@ -54,7 +55,7 @@ const Avatar: FC<AvatarProps> = ({
         <>
             <div
                 className="bbr-avatar__inner"
-                style={!showImage && isNotNullish(color) ? { backgroundColor: color, color: "var(--bbr-white)" } : undefined}
+                style={!showImage && isNotNullish(color) ? { backgroundColor: color, color: textColor ?? "var(--bbr-white)" } : undefined}
             >
                 {showImage ? <img src={src} alt={alt} className="bbr-avatar__image" onError={() => setImageError(true)} /> : null}
 
@@ -97,3 +98,8 @@ const Avatar: FC<AvatarProps> = ({
 };
 
 export default Avatar;
+
+// TODO: the image has no empty `alt` by default, so a screen reader reads the address of the picture, and the status dot
+// has no text to announce. An empty `alt` would take the name away from a clickable avatar that has neither `ariaLabel`
+// nor `title`, so the fix needs the fallback chain of the name and a `statusLabel` prop.
+// Left out by the decision of the owner and waits for the next release

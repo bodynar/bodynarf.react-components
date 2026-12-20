@@ -9,6 +9,7 @@ import {
     CIRCUMFERENCE,
     CENTER,
     DEFAULT_STROKE_WIDTH,
+    DEFAULT_TRANSITION_DURATION,
     RADIUS,
     clamp,
     formatMeterValue,
@@ -65,6 +66,7 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
     strokeWidth = DEFAULT_STROKE_WIDTH,
     label,
     valueTemplate,
+    transitionDuration = DEFAULT_TRANSITION_DURATION,
 
     className,
     title,
@@ -96,6 +98,7 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
     ]);
     const dataAttributes = mapDataAttributes(data);
     const trackStyle: CSSProperties | undefined = isNotNullish(trackColor) ? { stroke: trackColor } : undefined;
+    const svgStyle = { "--bbr-meter-transition": `${transitionDuration}ms` } as CSSProperties;
 
     return (
         <div
@@ -109,7 +112,7 @@ const SemiCircleMeter: FC<SemiCircleMeterProps> = ({
             aria-valuenow={ariaValue}
             aria-labelledby={label ? labelId : undefined}
         >
-            <svg aria-hidden="true" viewBox="0 0 100 50" className={svgClassName}>
+            <svg aria-hidden="true" viewBox="0 0 100 50" style={svgStyle} className={svgClassName}>
                 <circle
                     r={RADIUS}
                     cx={CENTER}

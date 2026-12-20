@@ -8,3 +8,8 @@
     padding: 0.5rem;
     border: 1px dotted var(--bbr-grey-light);
 }
+
+// The space between the label and the value of a DataList is two sizes of the text: on the DataList page
+.bbr-demo-label-gap .bbr-data-list__item {
+    --bbr-data-list-label-gap: 4em;
+}

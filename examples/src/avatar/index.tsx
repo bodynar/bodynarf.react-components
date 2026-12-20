@@ -40,6 +40,20 @@ const AvatarExamples: FC = () => {
                     </div>
                 </div>
 
+                {/* Text color */}
+                <div className="box">
+                    <p className="subtitle is-5">Text color on a custom background</p>
+                    <p className="help mb-4">
+                        The text of the initials is white by default. <code>textColor</code> recolors it — for a light background; it works
+                        only together with <code>color</code>.
+                    </p>
+                    <div className="is-flex is-align-items-center" style={{ gap: "1.5rem" }}>
+                        <Avatar initials="AJ" color="#ffe08a" />
+                        <Avatar initials="AJ" color="#ffe08a" textColor="#0a0a0a" />
+                        <Avatar initials="BS" color="#b3e5fc" textColor="#1565c0" />
+                    </div>
+                </div>
+
                 {/* Icon fallback */}
                 <div className="box">
                     <p className="subtitle is-5">Icon fallback</p>
@@ -177,7 +191,8 @@ const AvatarExamples: FC = () => {
                     <p className="help mb-4">
                         Avatars beyond <code>maxVisible</code> collapse into a <code>+N</code> avatar — click it to open the popover with
                         the hidden members. The popover is rendered at the end of <code>&lt;body&gt;</code>, flips up when there is no room
-                        below and closes on Escape or a click outside.
+                        below and closes on Escape or a click outside. A member in the popover is named by <code>label</code>, then by{" "}
+                        <code>alt</code>, then by <code>initials</code>.
                     </p>
                     <div className="is-flex is-flex-direction-column" style={{ gap: "1.5rem" }}>
                         <AvatarGroup
@@ -199,7 +214,7 @@ const AvatarExamples: FC = () => {
                                 { initials: "JW", color: "#2e7d32", alt: "Jack" },
                                 { initials: "KX", color: "#e65100", alt: "Karen" },
                                 { src: "https://i.pravatar.cc/80?img=20", alt: "Leo", shape: AvatarShape.Circle },
-                                { initials: "MZ", color: "#6a1b9a", alt: "Mia" }
+                                { initials: "MZ", color: "#6a1b9a", label: "Mia (on leave)" }
                             ]}
                             maxVisible={3}
                             size={ElementSize.Medium}

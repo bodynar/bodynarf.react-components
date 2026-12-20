@@ -60,15 +60,35 @@ export const getRingSectionArcs = (shares: number[], gap: number): Array<RingSec
     });
 };
 
-/** Number of digits after the decimal point that `step` has */
-const getStepDecimals = (step: number): number => String(step).split(".")[1]?.length ?? 0;
+/** Number of digits after the decimal point that `number` has */
+const countDecimals = (number: number): number => String(number).split(".")[1]?.length ?? 0;
+
+/** The value with no more digits after the decimal point than `precision` has */
+const fixPrecision = (value: number, precision: number): number => Number(value.toFixed(Math.min(precision, 15)));
+
+/**
+ * The point of the step grid nearest to `value`. The grid starts at `min` and goes by `step` from it, so the drag
+ * and the arrow keys report the same values. A value outside the `[min, max]` range is taken to the edge of it first.
+ * The result keeps the digits after the decimal point of `step` and `min`, so the sums of the step carry no noise
+ */
+export const snapMeterValue = (value: number, min: number, max: number, step: number): number => {
+    const limited = clamp(value, min, max);
+
+    if (!(step > 0)) {
+        return limited;
+    }
+
+    const stepIndex = Math.round((limited - min) / step);
+
+    return fixPrecision(min + stepIndex * step, Math.max(countDecimals(step), countDecimals(min)));
+};
 
 /**
  * Format the value using a `{value}` template. The value keeps as many digits after the decimal point as
  * `step` has; an integer `step` rounds it to an integer
  */
 export const formatMeterValue = (value: number, template?: string, step = 1): string => {
-    const decimals = getStepDecimals(step);
+    const decimals = countDecimals(step);
     const text = (decimals > 0 ? Number(value.toFixed(decimals)) : Math.round(value)).toString();
 
     return (template ?? "{value}").replace("{value}", text);

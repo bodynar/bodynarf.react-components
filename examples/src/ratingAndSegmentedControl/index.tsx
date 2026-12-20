@@ -6,7 +6,9 @@ import { ElementColor, ElementSize, SegmentedOption } from "@bodynarf/react.comp
 
 // ─── SegmentedControl options ─────────────────────────────────────────────────
 
-const VIEW_OPTIONS: SegmentedOption[] = [
+type View = "grid" | "list" | "table";
+
+const VIEW_OPTIONS: SegmentedOption<View>[] = [
     { value: "grid", label: "Grid", icon: "grid" },
     { value: "list", label: "List", icon: "list" },
     { value: "table", label: "Table", icon: "table" }
@@ -31,7 +33,7 @@ const RatingAndSegmentedControlExamples: FC = () => {
     const [rating2, setRating2] = useState<number | undefined>(3);
     const [rating3, setRating3] = useState<number | undefined>(2.5);
     const [ratingMax, setRatingMax] = useState<number | undefined>(7);
-    const [view, setView] = useState("grid");
+    const [view, setView] = useState<View>("grid");
     const [freq, setFreq] = useState("weekly");
     const [priority, setPriority] = useState("medium");
     const [segColor, setSegColor] = useState<ElementColor>(ElementColor.Primary);
@@ -77,6 +79,15 @@ const RatingAndSegmentedControlExamples: FC = () => {
                     <Rating value={4} readonly />
                 </div>
 
+                {/* Without onChange */}
+                <div className="box">
+                    <p className="subtitle is-5">Without onChange</p>
+                    <p className="help mb-3">
+                        A rating that reports nothing behaves as <code>readonly</code>: no pointer cursor, no hover.
+                    </p>
+                    <Rating value={3} />
+                </div>
+
                 {/* Max */}
                 <div className="box">
                     <p className="subtitle is-5">Custom max (max=10)</p>
@@ -105,7 +116,8 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 <p className="block help">
                     The control is a radio group with a single Tab stop: an arrow key moves the focus to the next enabled segment, the
                     disabled ones are skipped, and selects it at once. A segment with an empty <code>label</code> is named by its{" "}
-                    <code>value</code>; the group itself is named with <code>ariaLabel</code>.
+                    <code>value</code>; the group itself is named with <code>ariaLabel</code>. The options keep their type:{" "}
+                    <code>onChange</code> reports the values of <code>SegmentedOption&lt;View&gt;</code>, not <code>string</code>.
                 </p>
 
                 {/* With icons */}
@@ -135,7 +147,18 @@ const RatingAndSegmentedControlExamples: FC = () => {
                 {/* Fully disabled */}
                 <div className="box">
                     <p className="subtitle is-5">Fully disabled</p>
-                    <SegmentedControl options={FREQ_OPTIONS} value="weekly" onChange={() => {}} ariaLabel="Frequency" disabled />
+                    <p className="help mb-3">
+                        The segments take the <code>disabled</code> opacity of Bulma, the same as a single disabled option. The hint of{" "}
+                        <code>title</code> still shows over the switched off control.
+                    </p>
+                    <SegmentedControl
+                        options={FREQ_OPTIONS}
+                        value="weekly"
+                        title="Frequency is locked"
+                        onChange={() => {}}
+                        ariaLabel="Frequency"
+                        disabled
+                    />
                 </div>
 
                 {/* Full width */}

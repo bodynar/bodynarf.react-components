@@ -35,7 +35,8 @@ export type RatingProps = BaseElementProps &
 
         /**
          * Value change handler.
-         * Receives the new value: from a click on a star or from the arrows, Home and End on the focused component
+         * Receives the new value: from a click on a star or from the arrows, Home and End on the focused component.
+         * Works only without `readonly`: without it the rating behaves exactly as with `readonly`
          */
         onChange?: (value: number) => void;
     };

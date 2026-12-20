@@ -18,10 +18,12 @@ const TREND_ICON: Record<StatTrendDirection, string> = {
     [StatTrendDirection.Neutral]: "dash"
 };
 
-const TREND_COLOR: Record<StatTrendDirection, string> = {
-    [StatTrendDirection.Up]: "has-text-success",
-    [StatTrendDirection.Down]: "has-text-danger",
-    [StatTrendDirection.Neutral]: "has-text-grey"
+// The Bulma helper of the direction stays on the trend next to the own modifier: the styles of the application
+// written for the helper keep working
+const TREND_CLASS: Record<StatTrendDirection, string> = {
+    [StatTrendDirection.Up]: "bbr-stat__trend--up has-text-success",
+    [StatTrendDirection.Down]: "bbr-stat__trend--down has-text-danger",
+    [StatTrendDirection.Neutral]: "bbr-stat__trend--neutral has-text-grey"
 };
 
 /** KPI / statistics display card */
@@ -80,7 +82,7 @@ const Stat: FC<StatProps> = ({
                     <p className="bbr-stat__label">{label}</p>
 
                     {!loading && isNotNullish(trend) && (
-                        <span className={getClassName(["bbr-stat__trend", TREND_COLOR[trend.direction]])}>
+                        <span className={getClassName(["bbr-stat__trend", TREND_CLASS[trend.direction]])}>
                             <Icon name={TREND_ICON[trend.direction]} />
                             {trend.label}
                         </span>

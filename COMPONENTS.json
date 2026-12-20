@@ -201,9 +201,15 @@
                     "name": "Tag",
                     "description": "tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`"
                 },
-                { "name": "TagGroup", "description": "group of tags" },
+                {
+                    "name": "TagGroup",
+                    "description": "editable group of tags: a tag is confirmed by Enter or a comma, a pasted comma-separated list is split, Backspace removes the last tag; `label`, `id` and `name` turn it into a form field, `onReject` reports a tag that was not added"
+                },
                 { "name": "Chip", "description": "compact tag with an inner delete button named by `removeLabel`" },
-                { "name": "Badge", "description": "small count/label badge" },
+                {
+                    "name": "Badge",
+                    "description": "small count/label badge over its content; it is drawn with a `value` above zero, with `showZero` or with a `dot`"
+                },
                 {
                     "name": "Alert",
                     "description": "inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`"
@@ -229,7 +235,7 @@
                 { "name": "Rating", "description": "star rating (half stars, clearable, readonly)" },
                 {
                     "name": "SegmentedControl",
-                    "description": "segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`"
+                    "description": "segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`; the option values keep their type in `onChange`"
                 },
                 {
                     "name": "CircularMeter",
@@ -239,13 +245,17 @@
                 {
                     "name": "SemiCircleMeter",
                     "since": "1.17",
-                    "description": "read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable"
+                    "description": "read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) and `transitionDuration` are configurable"
                 },
                 {
                     "name": "Avatar",
-                    "description": "user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar"
+                    "description": "user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar, `textColor` recolors the text on a custom `color`"
                 },
-                { "name": "AvatarGroup", "since": "1.16", "description": "overlapping avatar stack with a `+N` overflow popover" },
+                {
+                    "name": "AvatarGroup",
+                    "since": "1.16",
+                    "description": "overlapping avatar stack with a `+N` overflow popover; a member is named in it by its `label`, `alt` or `initials`"
+                },
                 { "name": "ImageViewer", "description": "image with a fullscreen viewer" },
                 {
                     "name": "Calendar",

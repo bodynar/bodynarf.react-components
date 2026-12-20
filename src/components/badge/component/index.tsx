@@ -16,6 +16,7 @@ const Badge: FC<BadgeProps> = ({
     value,
     dot = false,
     max = 99,
+    showZero = true,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Danger,
     style,
@@ -32,11 +33,13 @@ const Badge: FC<BadgeProps> = ({
     const badgeClassName = getClassName([
         "bbr-badge__indicator",
         getElementColorClassName(style ?? color),
-        dot ? "bbr-badge__indicator--dot" : "",
-        hidden ? "bbr-badge__indicator--hidden" : ""
+        dot ? "bbr-badge__indicator--dot" : ""
     ]);
 
     const displayValue = isNullish(value) ? undefined : value > max ? `${max}+` : String(value);
+
+    // The indicator needs something to show: the value or the dot
+    const hasIndicator = !hidden && (dot || (!isNullish(value) && (showZero || value !== 0)));
 
     return (
         <div
@@ -46,9 +49,13 @@ const Badge: FC<BadgeProps> = ({
             className={wrapperClassName}
         >
             {children}
-            {!hidden && <span className={badgeClassName}>{!dot && displayValue}</span>}
+            {hasIndicator ? <span className={badgeClassName}>{dot ? null : displayValue}</span> : null}
         </div>
     );
 };
 
 export default Badge;
+
+// TODO: the indicator of a dot badge has no text, so a screen reader does not announce it: the component needs
+// a `label` prop that becomes `aria-label` of the indicator.
+// Left out by the decision of the owner and waits for the next release

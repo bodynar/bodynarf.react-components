@@ -91,6 +91,14 @@
         fill: var(--bbr-grey);
         font-size: 9px;
     }
+
+    // The user asked the system for less motion: the arc jumps to a new value
+    @media (prefers-reduced-motion: reduce) {
+        &__arc,
+        &__section {
+            transition: none;
+        }
+    }
 }
 
 // TODO: the variables `--bbr-meter-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

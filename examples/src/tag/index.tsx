@@ -173,6 +173,12 @@ const TagExamples: FC = () => {
                     </div>
                     {tags.length === 0 && <p className="help">All tags removed. Refresh to reset.</p>}
 
+                    <p className="help mt-4">
+                        The tag and its × button are wrapped in one inline container, <code>span.bbr-tag__group</code>, so a removable tag
+                        stands in a line of text: <Tag content="inline" style={ElementColor.Success} onRemove={() => alert("Removed")} />{" "}
+                        like this one, with no margins of its own.
+                    </p>
+
                     <div className="field mt-4">
                         <label className="label">
                             Delete button label (<code>removeLabel</code>)

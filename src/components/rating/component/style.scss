@@ -59,4 +59,11 @@
             }
         }
     }
+
+    // The user asked the system for less motion: a star changes its color at once and does not grow under the pointer
+    @media (prefers-reduced-motion: reduce) {
+        &__star {
+            transition: none;
+        }
+    }
 }

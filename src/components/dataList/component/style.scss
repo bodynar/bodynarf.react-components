@@ -3,6 +3,9 @@
     flex-direction: column;
     gap: var(--bbr-data-list-gap);
 
+    // Space between the label and the value in the horizontal orientation, with `reverse` and without it
+    --bbr-data-list-label-gap: 2em;
+
     &__item {
         display: flex;
         align-items: baseline;
@@ -13,13 +16,22 @@
         color: var(--bbr-grey);
     }
 
+    // The same indent Bulma gives the `dd` of its `content`; the own rule sets it through the variable of the gap
+    & .bbr-data-list__value {
+        margin-left: var(--bbr-data-list-label-gap);
+    }
+
     &--vertical {
+        // The label stands on a row of its own: the minimal width would push it out of a narrow container
+        .bbr-data-list__label {
+            min-width: 0;
+        }
+
         .bbr-data-list__item {
             flex-direction: column;
             align-items: stretch;
         }
 
-        // Cancels the `dd` indent of the Bulma `content`
         .bbr-data-list__value {
             margin-left: 0;
         }
@@ -27,8 +39,7 @@
 
     &--reverse {
         .bbr-data-list__item {
-            // The `dd` indent of the Bulma `content` stays on the left of the value
-            column-gap: 2em;
+            column-gap: var(--bbr-data-list-label-gap);
         }
 
         .bbr-data-list__label {

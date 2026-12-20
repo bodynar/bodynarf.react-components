@@ -58,6 +58,23 @@ button.bbr-tag__delete {
     }
 }
 
+// A tag with its delete (×) control stands in one row with it. The wrapper is an inline container of its own:
+// the Bulma `tags.has-addons` used before is a block that brings its own margins and cannot stand in a line of text.
+// The control is as tall as its tag, so both stretch to one height
+.bbr-tag__group {
+    display: inline-flex;
+
+    > .bbr-tag:not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    > .bbr-tag__delete {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+}
+
 // Icon margins must beat Bulma's `.tag:not(body) .icon:first-child(:not/:last-child)`
 // rules (0,5,0) — hence the full match plus the `span` element (0,5,1)
 .tag.bbr-tag:not(body) {

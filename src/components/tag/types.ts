@@ -62,7 +62,10 @@ export type TagProps = BaseElementProps &
         /** Is element has light color. Synonym of `lightColor` */
         light?: boolean;
 
-        /** Manual color scheme */
+        /**
+         * Manual color scheme: the text and the background colors.
+         * When set, `style`, `light`, `lightColor` and `outlined` have no effect
+         */
         customColor?: {
             /** Text color */
             color: string;
@@ -80,7 +83,7 @@ export type TagProps = BaseElementProps &
 
         /**
          * Called without arguments when the delete (×) button is clicked.
-         * When provided, a delete button is rendered alongside the tag.
+         * When provided, the tag and the delete button are rendered in one inline group — `span.bbr-tag__group`
          */
         onRemove?: () => void;
     } & (TagTextProps | TagIconProps);

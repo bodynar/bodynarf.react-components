@@ -7,7 +7,8 @@
         cursor: pointer;
     }
 
-    .bbr-chip__delete {
+    // The chip is a Bulma `tag`, whose rule for the delete button inside is more specific than `.bbr-chip .bbr-chip__delete`
+    &.tag .bbr-chip__delete {
         margin-left: 0.25em;
         margin-right: -0.35em;
     }

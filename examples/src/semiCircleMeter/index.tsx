@@ -46,6 +46,12 @@ const STEPS: Array<{ label: string; value: number | undefined }> = [
     { label: "0.01", value: 0.01 }
 ];
 
+const TRANSITION_DURATIONS: Array<{ label: string; value: number | undefined }> = [
+    { label: "400 (default)", value: undefined },
+    { label: "0", value: 0 },
+    { label: "1500", value: 1500 }
+];
+
 const labels = (items: Array<{ label: string }>): Array<string> => items.map((item) => item.label);
 
 /** A row of toggle buttons: one setting of the meter */
@@ -79,6 +85,7 @@ const SemiCircleMeterExamples: FC = () => {
     const [colorIndex, setColorIndex] = useState(0);
     const [sizeIndex, setSizeIndex] = useState(0);
     const [strokeWidthIndex, setStrokeWidthIndex] = useState(1);
+    const [transitionIndex, setTransitionIndex] = useState(0);
     const [customTrack, setCustomTrack] = useState(false);
     const [label, setLabel] = useState("Storage used");
     const [valueTemplate, setValueTemplate] = useState("{value}%");
@@ -217,6 +224,17 @@ const SemiCircleMeterExamples: FC = () => {
                             </div>
 
                             <div className="field">
+                                <label className="label">
+                                    Transition duration (<code>transitionDuration</code>), ms
+                                </label>
+                                <Choices items={labels(TRANSITION_DURATIONS)} active={transitionIndex} onSelect={setTransitionIndex} />
+                                <p className="help">
+                                    How long the arc takes to reach a new value. <code>0</code> switches the transition off. With the system
+                                    setting &quot;reduce motion&quot; the arc changes at once whatever is chosen here.
+                                </p>
+                            </div>
+
+                            <div className="field">
                                 <label className="checkbox">
                                     <input type="checkbox" checked={customTrack} onChange={(e) => setCustomTrack(e.target.checked)} /> Track
                                     color (<code>trackColor</code>): <code>var(--bbr-grey)</code>
@@ -316,6 +334,7 @@ const SemiCircleMeterExamples: FC = () => {
                                     style={COLORS[colorIndex].value}
                                     trackColor={customTrack ? "var(--bbr-grey)" : undefined}
                                     strokeWidth={STROKE_WIDTHS[strokeWidthIndex].value}
+                                    transitionDuration={TRANSITION_DURATIONS[transitionIndex].value}
                                     label={label}
                                     valueTemplate={valueTemplate}
                                     title={title}
@@ -325,9 +344,9 @@ const SemiCircleMeterExamples: FC = () => {
                             </div>
 
                             <p className="help">
-                                Hover the meter to see the <code>title</code>. The arc grows with the 0.4 s transition of the ring. The root
-                                carries <code>role=&quot;progressbar&quot;</code> with <code>aria-valuenow</code>,{" "}
-                                <code>aria-valuemin</code> and <code>aria-valuemax</code>.
+                                Hover the meter to see the <code>title</code>. The arc grows with the transition of{" "}
+                                <code>transitionDuration</code>. The carries <code>role=&quot;progressbar&quot;</code> with{" "}
+                                <code>aria-valuenow</code>, <code>aria-valuemin</code> and <code>aria-valuemax</code>.
                             </p>
                         </div>
                     </div>

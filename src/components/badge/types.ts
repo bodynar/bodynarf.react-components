@@ -10,22 +10,31 @@ export type BadgeProps = BaseElementProps &
 
         /**
          * Numeric value to display.
-         * Mutually exclusive with `dot`. Without either of them an empty pill is rendered
+         * Ignored with `dot`; without `value` and `dot` the indicator is not rendered
          */
         value?: number;
 
         /**
          * When true, renders a small dot badge (no value displayed).
-         * Mutually exclusive with `value`.
+         * Wins over `value`.
          * @default false
          */
         dot?: boolean;
 
         /**
          * Maximum value. When `value` exceeds this, displays `{max}+`.
+         * Works only with `value`
          * @default 99
          */
         max?: number;
+
+        /**
+         * Whether the value `0` is shown.
+         * Works only with `value`: with `false` the badge with `value={0}` is not rendered.
+         * A dot is rendered whatever the value is
+         * @default true
+         */
+        showZero?: boolean;
 
         /**
          * Color variant of the badge.
@@ -35,7 +44,7 @@ export type BadgeProps = BaseElementProps &
         color?: ElementColor;
 
         /**
-         * Hide the badge entirely.
+         * Hide the badge entirely: the indicator is not rendered.
          * Useful for toggling visibility without unmounting.
          * @default false
          */

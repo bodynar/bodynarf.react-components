@@ -19,9 +19,7 @@
             flex: 1;
         }
     }
-
-    &--disabled {
-        opacity: 0.55;
-        pointer-events: none;
-    }
 }
+
+// A disabled control is dimmed by its disabled buttons alone (Bulma). `bbr-segmented-control--disabled` sets no rule:
+// it stays a hook for the styles of the application

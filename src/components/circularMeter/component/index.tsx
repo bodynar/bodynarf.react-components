@@ -14,7 +14,8 @@ import {
     RADIUS,
     clamp,
     formatMeterValue,
-    getMeterRatio
+    getMeterRatio,
+    snapMeterValue
 } from "../arc";
 
 import "../../../styles/tokens.scss";
@@ -76,16 +77,16 @@ const CircularMeter: FC<CircularMeterProps> = ({
 
             const ratio = angle / 360;
             const range = max - min;
-            const snapped = Math.round((min + ratio * range) / step) * step;
 
-            onChange(clamp(snapped, min, max));
+            onChange(snapMeterValue(min + ratio * range, min, max, step));
         },
         [onChange, min, max, step]
     );
 
     const onPointerDown = useCallback(
         (event: PointerEvent<SVGSVGElement>) => {
-            if (readonly || isNullish(onChange)) {
+            // The drag is the left button alone
+            if (readonly || isNullish(onChange) || event.button !== 0) {
                 return;
             }
 
@@ -117,18 +118,25 @@ const CircularMeter: FC<CircularMeterProps> = ({
                 return;
             }
 
+            // The edges of the range are reported as they are: the step grid may not reach `max`
+            const isEdge = event.key === "Home" || event.key === "End";
+
             let next = value;
 
             if (event.key === "ArrowUp" || event.key === "ArrowRight") {
                 next = value + step;
             } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
                 next = value - step;
+            } else if (event.key === "Home") {
+                next = min;
+            } else if (event.key === "End") {
+                next = max;
             } else {
                 return;
             }
 
             event.preventDefault();
-            onChange(clamp(next, min, max));
+            onChange(isEdge ? next : snapMeterValue(next, min, max, step));
         },
         [readonly, onChange, value, step, min, max]
     );
@@ -170,9 +178,11 @@ const CircularMeter: FC<CircularMeterProps> = ({
             aria-valuenow={shown}
             onKeyDown={onKeyDown}
             onPointerUp={stopDrag}
+            onPointerCancel={stopDrag}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             className={containerClassName}
+            onLostPointerCapture={stopDrag}
             tabIndex={interactive ? 0 : undefined}
             aria-labelledby={label ? labelId : undefined}
         >

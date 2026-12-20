@@ -65,10 +65,19 @@ export type AvatarProps = BaseElementProps &
         /**
          * Background color for initials / icon mode.
          * Accepts any valid CSS color value. The text on it is white, so the value must be
-         * mid or dark enough to read; without the prop the text is dark on the light grey
+         * mid or dark enough to read; without the prop the text is dark on the light grey.
+         * Works only while the image is not shown: with `src` that loads, or until it fails
          * @example "#4a90e2"
          */
         color?: string;
+
+        /**
+         * Color of the initials / the icon on the background of `color`.
+         * Accepts any valid CSS color value. White by default.
+         * Works only with `color`: without it the text stays dark on the light grey
+         * @example "#0a0a0a"
+         */
+        textColor?: string;
 
         /**
          * Accessible name of a clickable avatar.

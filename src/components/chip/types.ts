@@ -27,7 +27,10 @@ export type ChipProps = BaseElementProps &
         /** Is element has light color */
         light?: boolean;
 
-        /** Manual color scheme */
+        /**
+         * Manual color scheme: the text and the background colors.
+         * When set, `style`, `light` and `lightColor` have no effect
+         */
         customColor?: {
             /** Text color */
             color: string;

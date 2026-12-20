@@ -1,4 +1,5 @@
-import { type FC, type KeyboardEvent, useCallback } from "react";
+/* eslint-disable custom/functional-component-definition */ // Rule disabled: Generic component required
+import { type KeyboardEvent, type ReactElement, useCallback } from "react";
 
 import { getClassName, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -10,16 +11,17 @@ import Icon from "@bbr/components/icon";
 import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import type { SegmentedControlProps } from "../types";
+import { type SegmentedControlProps, type SegmentedOption } from "../types";
 
 /** Selector of a segment: the element the roving tabindex lives on */
 const SEGMENT_SELECTOR = ".bbr-segmented-control__btn";
 
 /**
  * Pill-style option selector — a compact alternative to radio buttons or tabs.
- * The segments form a single Tab stop: the arrows move the focus and select the focused segment
+ * The segments form a single Tab stop: the arrows move the focus and select the focused segment.
+ * `T` is the type of the option values: it is taken from `options` and `value`, and `onChange` receives it
  */
-const SegmentedControl: FC<SegmentedControlProps> = ({
+const SegmentedControl = <T extends string = string>({
     options,
     value,
     onChange,
@@ -34,7 +36,7 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
     className,
     title,
     data
-}) => {
+}: SegmentedControlProps<T>): ReactElement => {
     const containerRef = useElementRef<HTMLDivElement>();
 
     // The focus reaches a segment only by the arrows, so the focused segment is selected at once
@@ -129,10 +131,14 @@ const SegmentedControl: FC<SegmentedControlProps> = ({
 
 export default SegmentedControl;
 
+// TODO: an option with the icon alone is named by its `value`: a screen reader reads the technical value ("card"),
+// not the words of the option. `SegmentedOption` needs a field for its own name (`title`).
+// Left out by the decision of the owner and waits for the next release
+
 /** Props for a single option within the segmented control */
-type SegmentedControlOptionProps = Pick<SegmentedControlProps, "value" | "onChange" | "color" | "style" | "size"> & {
+type SegmentedControlOptionProps<T extends string> = Pick<SegmentedControlProps<T>, "value" | "onChange" | "size"> & {
     /** The option data for this segment */
-    option: SegmentedControlProps["options"][number];
+    option: SegmentedOption<T>;
 
     /** Position of the segment, from `0` */
     index: number;
@@ -140,12 +146,20 @@ type SegmentedControlOptionProps = Pick<SegmentedControlProps, "value" | "onChan
     /** Position of the segment that stays in the Tab order */
     tabStopIndex: number;
 
+    /** Accent colour of the active segment
+     * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+     */
+    color?: ElementColor;
+
     /** Whether the option is disabled */
     disabled?: boolean;
+
+    /** Accent colour of the active segment; wins over `color` */
+    style?: ElementColor;
 };
 
 /** A single option within the segmented control */
-const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
+const SegmentedControlOption = <T extends string>({
     option,
     value,
     onChange,
@@ -156,7 +170,7 @@ const SegmentedControlOption: FC<SegmentedControlOptionProps> = ({
     color = ElementColor.Primary,
     style,
     size = ElementSize.Normal
-}) => {
+}: SegmentedControlOptionProps<T>): ReactElement => {
     const isActive = option.value === value;
     const isDisabled = disabled || option.disabled;
 

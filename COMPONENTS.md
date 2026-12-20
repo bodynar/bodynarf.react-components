@@ -100,9 +100,9 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
 
  - **Icon** — Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`
  - **Tag** — tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`
- - **TagGroup** — group of tags
+ - **TagGroup** — editable group of tags: a tag is confirmed by Enter or a comma, a pasted comma-separated list is split, Backspace removes the last tag; `label`, `id` and `name` turn it into a form field, `onReject` reports a tag that was not added
  - **Chip** — compact tag with an inner delete button named by `removeLabel`
- - **Badge** — small count/label badge
+ - **Badge** — small count/label badge over its content; it is drawn with a `value` above zero, with `showZero` or with a `dot`
  - **Alert** — inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`
  - **Progress** — progress bar with percentage and indeterminate state
  - **Spinner** — loading indicator
@@ -112,11 +112,11 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **DataList** *(new in v1.17)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
  - **List** *(new in v1.17)* — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
  - **Rating** — star rating (half stars, clearable, readonly)
- - **SegmentedControl** — segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`
+ - **SegmentedControl** — segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`; the option values keep their type in `onChange`
  - **CircularMeter** *(new in v1.16)* — SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips
- - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) are configurable
- - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar
- - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover
+ - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) and `transitionDuration` are configurable
+ - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar, `textColor` recolors the text on a custom `color`
+ - **AvatarGroup** *(new in v1.16)* — overlapping avatar stack with a `+N` overflow popover; a member is named in it by its `label`, `alt` or `initials`
  - **ImageViewer** — image with a fullscreen viewer
  - **Calendar** — standalone month calendar with footer buttons; `allowSameDaySelect` lets the selected day be picked again, `firstDayOfWeek` sets the first column
 

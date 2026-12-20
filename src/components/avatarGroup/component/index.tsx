@@ -1,6 +1,6 @@
 import { type FC, useMemo } from "react";
 
-import { generateGuid, getClassName } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { mapDataAttributes } from "@bbr/utils";
@@ -24,9 +24,15 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
     title,
     data
 }) => {
-    // AvatarProps has no id field — generate a stable unique key per item,
-    // recomputed when the items array identity changes
-    const itemsWithKeys = useMemo(() => items.map((item) => ({ item, key: generateGuid() })), [items]);
+    // The key tells one avatar from another and stays the same while the array holds the same avatars:
+    // an array written inline in JSX does not remount the avatars on every render of the parent.
+    // Equal keys of different items would confuse React, so such a list is keyed by position
+    const itemsWithKeys = useMemo(() => {
+        const sources = items.map((item) => item.src ?? item.icon ?? item.initials ?? "");
+        const isUnique = new Set(sources).size === sources.length;
+
+        return items.map((item, index) => ({ item, key: isUnique ? sources[index] : index }));
+    }, [items]);
 
     const visibleItems = itemsWithKeys.slice(0, maxVisible);
     const overflowItems = itemsWithKeys.slice(maxVisible);
@@ -80,7 +86,7 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
                                         size={size}
                                         shape={item.shape ?? shape}
                                     />
-                                    <span>{item.alt ?? item.initials ?? ""}</span>
+                                    <span>{item.label ?? item.alt ?? item.initials ?? ""}</span>
                                 </div>
                             ))}
                         </div>

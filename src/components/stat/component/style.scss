@@ -104,6 +104,26 @@
         font-size: var(--bbr-stat-trend-size);
         font-weight: 600;
         margin-top: 0.3rem;
+
+        // The color of a direction comes from a token. The Bulma helper of the same color stays on the element
+        // for the styles of the application; Bulma sets its color with `!important`, and two rules of one specificity
+        // would be decided by the order of the style files. The doubled selector wins whatever the order is
+        &.bbr-stat__trend {
+            // stylelint-disable-next-line declaration-no-important -- the Bulma helper kept on the element sets its color with !important too
+            color: var(--bbr-stat-trend-color) !important;
+        }
+
+        &--up {
+            --bbr-stat-trend-color: var(--bbr-success);
+        }
+
+        &--down {
+            --bbr-stat-trend-color: var(--bbr-danger);
+        }
+
+        &--neutral {
+            --bbr-stat-trend-color: var(--bbr-grey);
+        }
     }
 
     &__icon {

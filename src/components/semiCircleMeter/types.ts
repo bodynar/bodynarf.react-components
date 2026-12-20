@@ -74,4 +74,10 @@ export type SemiCircleMeterProps = BaseElementProps &
          * @default "{value}"
          */
         valueTemplate?: string;
+
+        /**
+         * How long the arc takes to grow or shrink to a new value, in milliseconds. `0` changes it at once
+         * @default 400
+         */
+        transitionDuration?: number;
     };

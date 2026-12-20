@@ -26,9 +26,9 @@
         user-select: none;
     }
 
-    &__input-control {
-        flex: 1;
-        min-width: 80px;
+    // Own row over the tags
+    &__label {
+        flex-basis: 100%;
     }
 
     &__input {
@@ -43,6 +43,24 @@
 
         &::placeholder {
             color: var(--bbr-grey-light);
+        }
+    }
+
+    &__input-control {
+        flex: 1;
+        min-width: 80px;
+
+        // The list is full: the field takes no room and catches no pointer, it only keeps the focus
+        &--full {
+            flex: 0 1 0;
+            min-width: 0;
+
+            .bbr-tag-group__input {
+                width: 0;
+                min-width: 0;
+                caret-color: transparent;
+                pointer-events: none;
+            }
         }
     }
 }

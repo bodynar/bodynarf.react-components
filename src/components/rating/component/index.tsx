@@ -27,7 +27,7 @@ const Rating: FC<RatingProps> = ({
     title,
     data
 }) => {
-    // Without `onChange` the value cannot change: the rating is shown as is and is not focusable
+    // Without `onChange` the value cannot change: the rating is shown as is, with no hover and no focus
     const isInteractive = !readonly && !isNullish(onChange);
 
     const [hovered, setHovered] = useState<number | undefined>(undefined);
@@ -37,6 +37,10 @@ const Rating: FC<RatingProps> = ({
             if (!isInteractive) {
                 return;
             }
+
+            // The stars show the value from now on: a pointer that sends no `mouseleave` (a finger)
+            // would keep the clicked stars lit
+            setHovered(undefined);
 
             if (clearable && starValue === value) {
                 onChange!(0);
@@ -85,11 +89,11 @@ const Rating: FC<RatingProps> = ({
 
     const handleMouseEnter = useCallback(
         (starValue: number) => {
-            if (!readonly) {
+            if (isInteractive) {
                 setHovered(starValue);
             }
         },
-        [readonly]
+        [isInteractive]
     );
 
     const handleMouseLeave = useCallback(() => {
@@ -100,7 +104,7 @@ const Rating: FC<RatingProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const wrapperClassName = getClassName(["bbr-rating", getSizeClassName(size), readonly ? "bbr-rating--readonly" : "", className]);
+    const wrapperClassName = getClassName(["bbr-rating", getSizeClassName(size), isInteractive ? "" : "bbr-rating--readonly", className]);
 
     const stars = Array.from({ length: max }, (_, i) => {
         const starNumber = i + 1;
@@ -158,6 +162,7 @@ const Rating: FC<RatingProps> = ({
             aria-valuetext={`${value} / ${max}`}
             tabIndex={isInteractive ? 0 : undefined}
             onKeyDown={isInteractive ? handleKeyDown : undefined}
+            onPointerLeave={isInteractive ? handleMouseLeave : undefined}
         >
             {stars}
         </div>

@@ -153,7 +153,8 @@ const DataListExamples: FC = () => {
                             </div>
                             <p className="help">
                                 Empty — the default value. A number is a pixel value, a string is used as is:
-                                <code>gap=&quot;1.5em&quot;</code> in the variants below.
+                                <code>gap=&quot;1.5em&quot;</code> in the variants below. <code>labelWidth</code> is the minimal width of
+                                the label in the horizontal orientation; in the vertical one the label has no minimal width.
                             </p>
 
                             <div className="field">
@@ -226,6 +227,34 @@ const DataListExamples: FC = () => {
                             <DataList orientation="vertical" size={ElementSize.Small} withDivider>
                                 <Rows items={ACCOUNT} />
                             </DataList>
+                        </div>
+                    </div>
+
+                    <div className="columns">
+                        <div className="column">
+                            <p className="help mb-1">
+                                orientation=&quot;vertical&quot;, labelWidth=&quot;12rem&quot;, in a container of 9rem
+                            </p>
+                            <div style={{ width: "9rem" }}>
+                                <DataList orientation="vertical" labelWidth="12rem">
+                                    <Rows items={ACTIVITY} />
+                                </DataList>
+                            </div>
+                            <p className="help">The label wider than the container does not push the list out of it.</p>
+                        </div>
+
+                        <div className="column">
+                            <p className="help mb-1">
+                                The space between the label and the value (<code>--bbr-data-list-label-gap</code>): <code>4em</code>
+                            </p>
+                            <DataList className="bbr-demo-label-gap">
+                                <Rows items={ACTIVITY} />
+                            </DataList>
+                            <p className="help">
+                                The space between the label and the value is two sizes of the text by default, the same with{" "}
+                                <code>reverse</code>. A class that sets <code>--bbr-data-list-label-gap</code> changes it in both layouts;
+                                here it is <code>4em</code>. A number in <code>gap</code> is the distance between the rows, not this one.
+                            </p>
                         </div>
                     </div>
 
