@@ -130,27 +130,14 @@ const StepperExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Panel Variant</p>
                     <p className="help mb-3">
-                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>).
+                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>).{" "}
+                        <code>vertical</code> is not supported with this variant: the steps stand in a row
                     </p>
-                    <div className="columns">
-                        <div className="column">
-                            <p className="help mb-1">In a row the flags point to the right</p>
-
-                            <div className="mb-4">
-                                <Stepper steps={STEPS} currentStep={current1} variant="panel" color={ElementColor.Primary} />
-                            </div>
-
-                            <Stepper steps={STEPS} currentStep="3" variant="panel" color={ElementColor.Success} />
-                        </div>
-
-                        <div className="column is-4">
-                            <p className="help mb-1">
-                                With <code>vertical</code> the flags are stacked and point down
-                            </p>
-
-                            <Stepper steps={STEPS} currentStep={current1} variant="panel" vertical color={ElementColor.Primary} />
-                        </div>
+                    <div className="mb-4">
+                        <Stepper steps={STEPS} currentStep={current1} variant="panel" color={ElementColor.Primary} />
                     </div>
+
+                    <Stepper steps={STEPS} currentStep="3" variant="panel" color={ElementColor.Success} />
 
                     <Stepper steps={STEPS_WITH_ICONS} currentStep="2" variant="panel" color={ElementColor.Info} showNumbers={false} />
                 </div>

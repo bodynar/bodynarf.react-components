@@ -76,6 +76,13 @@
                     "breakingDescription": "`TableHeading` is a union: a column that can be sorted must have a `name` — the current sort is stored by it.\nBEFORE: `{ caption: \"Name\", sortable: true }`\nAFTER: `{ name: \"name\", caption: \"Name\", sortable: true }`; a column without `name` accepts `sortable={false}` only."
                 },
                 {
+                    "component": "Stepper",
+                    "type": "update",
+                    "description": "`vertical` is supported by the `default` variant alone: `StepperProps` is a union — the `panel` variant has no `vertical`, its steps stand in a row. When `variant` is chosen at runtime, `vertical` is not allowed either: it belongs to one of the variants only. To migrate: a stepper with a dynamic `variant` needs a branch per variant to stay vertical, or it does without `vertical`; a column of flag steps has no look of its own and is not supported in this version. Before, the props allowed `variant=\"panel\"` together with `vertical`, and the panel was drawn as a column of flags with every flag after the first shifted to the left.",
+                    "breaking": true,
+                    "breakingDescription": "`vertical` cannot be combined with `variant=\"panel\"`, and is not allowed when the type of `variant` is the union: the steps of the panel stand in a row.\nBEFORE: `<Stepper variant=\"panel\" vertical />` compiled.\nAFTER: `<Stepper variant=\"panel\" />` — a row of flags; `<Stepper vertical />` — a column of steps."
+                },
+                {
                     "component": "Icon",
                     "type": "update",
                     "description": "`Icon` with `onClick` is a `<button type=\"button\">` (was an `<i>` with a click handler): it is reached by `Tab`, activated by Enter / Space and needs an accessible name — `ariaLabel` or `title` (without both the component warns in development). An icon without `onClick` is hidden from assistive technology unless it has `ariaLabel` (then it is `role=\"img\"`).",
@@ -1237,12 +1244,6 @@
                     "component": "Button / ToggleButton",
                     "type": "update",
                     "description": "The padding of an icon-only button grows with its size, so the button is as tall as a text button of the same size: `small` `0.375rem`, normal `0.5rem`, `medium` `0.625rem`, `large` `0.75rem`. Before, every size had `0.55rem`: a `small` icon-only button is a bit narrower now.",
-                    "breaking": false
-                },
-                {
-                    "component": "Stepper",
-                    "type": "add",
-                    "description": "`vertical` works with `variant=\"panel\"`: a column of full-width flags with the point turned down. Before, the panel kept the look of a row and was shifted to the left.",
                     "breaking": false
                 },
                 {

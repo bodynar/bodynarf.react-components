@@ -27,8 +27,8 @@ export interface StepItem {
 /** Step status */
 export type StepStatus = "completed" | "current" | "upcoming";
 
-/** Stepper component props */
-export type StepperProps = BaseElementProps &
+/** Props that work in both variants */
+type StepperBaseProps = BaseElementProps &
     SizableElement &
     StylableElement & {
         /** Array of steps to display */
@@ -42,13 +42,6 @@ export type StepperProps = BaseElementProps &
          * @deprecated [Will be removed in v1.18] Use `style` prop instead.
          */
         color?: ElementColor;
-
-        /**
-         * Display stepper vertically: a column of steps with the connectors going down.
-         * Works with every `variant`: with `panel` the flags are stacked and point down
-         * @default false
-         */
-        vertical?: boolean;
 
         /**
          * Show step numbers in the markers.
@@ -86,17 +79,62 @@ export type StepperProps = BaseElementProps &
         showArrows?: boolean;
 
         /**
-         * Display variant.
-         * - `default` — circles connected by lines.
-         * - `panel` — attached chevron/flag steps: in a row the flags point to the right, with `vertical` they are stacked and point down
-         * @default "default"
-         */
-        variant?: "default" | "panel";
-
-        /**
          * Step activation handler.
          * Receives the activated step and its index: by a click or by Enter / Space on the focused step.
          * Called only with `clickable` enabled
          */
         onStepClick?: (step: StepItem, index: number) => void;
     };
+
+/** Props of the stepper of the `default` variant */
+export type StepperDefaultProps = StepperBaseProps & {
+    /**
+     * Display variant.
+     * - `default` — circles connected by lines.
+     * - `panel` — attached chevron/flag steps pointing to the right, in a row
+     * @default "default"
+     */
+    variant?: "default";
+
+    /**
+     * Display stepper vertically: a column of steps with the connectors going down.
+     * Is not supported together with `variant="panel"` in this version: the steps of the panel stand in a row
+     * @default false
+     */
+    vertical?: boolean;
+};
+
+/** Props of the stepper of the `panel` variant */
+export type StepperPanelProps = StepperBaseProps & {
+    /**
+     * Display variant: attached chevron/flag steps pointing to the right.
+     * The steps stand in a row: `vertical` is not supported with this variant in this version
+     */
+    variant: "panel";
+
+    /** Always `undefined`: the steps of the panel stand in a row */
+    vertical?: never;
+};
+
+/**
+ * Props of the stepper whose `variant` is chosen at runtime:
+ * `vertical` is not allowed here, it is supported by the `default` variant alone
+ */
+export type StepperAnyVariantProps = StepperBaseProps & {
+    /**
+     * Display variant.
+     * - `default` — circles connected by lines.
+     * - `panel` — attached chevron/flag steps pointing to the right, in a row
+     * @default "default"
+     */
+    variant: "default" | "panel";
+
+    /** Always `undefined`: the steps of the panel stand in a row */
+    vertical?: never;
+};
+
+/**
+ * Stepper component props.
+ * `vertical` is not supported together with `variant="panel"` in this version: the steps of the panel stand in a row
+ */
+export type StepperProps = StepperDefaultProps | StepperPanelProps | StepperAnyVariantProps;

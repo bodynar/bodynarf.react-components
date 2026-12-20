@@ -555,34 +555,5 @@ $panel-colors: (
                 }
             }
         }
-
-        // Vertical panel: a column of flags with the point turned down. The point of a flag goes
-        // into the notch of the next one, as the side point does in a row
-        &.is-vertical {
-            .bbr-stepper-step {
-                width: 100%;
-                margin-top: -0.5rem;
-                margin-left: 0;
-                padding: 1rem 1.5rem 1rem 1rem;
-                clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% calc(100% - 0.9rem), 50% 100%, 0 calc(100% - 0.9rem), 0 0.9rem);
-
-                &:first-child {
-                    margin-top: 0;
-                    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.9rem), 50% 100%, 0 calc(100% - 0.9rem));
-                }
-
-                &:last-child {
-                    clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% 100%, 0 100%, 0 0.9rem);
-                }
-
-                &:only-child {
-                    clip-path: none;
-                }
-            }
-
-            .bbr-stepper-content {
-                margin-left: 0;
-            }
-        }
     }
 }

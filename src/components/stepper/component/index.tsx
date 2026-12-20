@@ -151,3 +151,5 @@ const Stepper: FC<StepperProps> = ({
 };
 
 export default Stepper;
+
+// TODO: a column of flag steps (`vertical` with `variant="panel"`) is not supported in this version: the panel has no look of its own in a column, and the props forbid the combination. Left out by the decision of the owner
