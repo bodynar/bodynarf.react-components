@@ -87,14 +87,6 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
     }
 }
 
-.sidebar__content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    padding: 0 12px 0 14px;
-}
-
 .main {
     max-width: 1660px;
     margin: auto;
@@ -129,6 +121,8 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
 
     &:focus {
         top: 8px;
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
     }
 }
 

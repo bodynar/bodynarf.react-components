@@ -1,0 +1,150 @@
+.dialog {
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    background-color: var(--bbr-surface);
+    color: var(--bbr-text);
+    box-shadow: var(--bbr-shadow-lg);
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::backdrop {
+        background-color: var(--bbr-overlay);
+    }
+}
+
+.dialog--drawer {
+    width: min(540px, 100vw);
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0 0 0 auto;
+    border-radius: 0;
+}
+
+.dialog--modal {
+    // The height of the box with eight results: header 77, padding 44, field 38, gap 12, list 334.
+    // With it the top edge below lies where a centred box would
+    --full-height: 505px;
+
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
+    // A lower cap makes the list scroll for a pixel or two in a window that has the room for all eight results
+    max-height: calc(100dvh - 8px);
+    // The box hangs from its top edge and shrinks downwards: centred, it would move the field by half of the height
+    // that a shorter list takes away, with every letter typed
+    margin: max(calc((100dvh - var(--full-height)) / 2), 4px) auto auto;
+    border-radius: 16px;
+}
+
+.dialog__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+}
+
+.dialog--modal .dialog__header {
+    border-bottom: 1px solid var(--bbr-border-soft);
+}
+
+.dialog__title {
+    margin: 0;
+    color: var(--bbr-text);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dialog__close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bbr-soft);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--bbr-surface-3);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.dialog__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 22px 24px;
+    overflow: hidden;
+}
+
+.dialog--modal .dialog__body {
+    overflow: auto;
+}
+
+@media (max-width: 680px) {
+    .dialog__header,
+    .dialog__body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+// A window hardly taller than the chrome of the dialog: the padding gives way to the content
+@media (max-height: 520px) {
+    .dialog__header {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .dialog__body {
+        padding-top: 6px;
+        padding-bottom: 8px;
+    }
+
+    // Four pixels above the button: an outer ring would be cut by the edge and by the corner of the dialog
+    .dialog__close:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .dialog--modal {
+        // The same with the compact padding: header 45, padding 14, field 38, gap 12, list 334
+        --full-height: 443px;
+    }
+}
+
+@media (max-height: 300px) {
+    // Six stay above: the focus ring of the first element reaches five pixels up, and the body cuts what sticks out
+    .dialog__body {
+        padding-bottom: 4px;
+    }
+}
+
+// The high contrast scheme takes the shadow and the backdrop away: the edge of the dialog is drawn by a line
+@media (forced-colors: active) {
+    .dialog {
+        border: 1px solid CanvasText;
+    }
+
+    // A hover is a line inside the button: the tint of the normal scheme is not painted here
+    .dialog__close:hover:not(:focus-visible) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+}
