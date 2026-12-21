@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 
 import { dependencies, devDependencies } from "package.json";
 
-import routeList, { findRouteItem, isRootMenuItem, MenuItem, RouteMenuItem } from "@app/pages/routing";
+import { findRouteItem, FlatRoute, groups, MenuItem, rootPages, RouteMenuItem } from "@app/pages/routing";
 
 import { ignoreRepeatClick, isFirstClick } from "../../shared/utils";
 
@@ -32,10 +32,6 @@ const packageVersionShort = packageVersion.split(".").slice(0, 2).join(".");
 /** bulma css lib version */
 const bulmaVersion = devDependencies.bulma.replace(/^\D+/, "");
 
-const rootPages = routeList.filter((item): item is RouteMenuItem => !isRootMenuItem(item));
-
-const groups = routeList.filter(isRootMenuItem);
-
 const rootPageIcons: Record<string, string> = {
     "/home": "bi-house",
     "/changelog": "bi-clock-history",
@@ -57,7 +53,7 @@ const versionLabel = ({ createVersion, updateVersion }: RouteMenuItem): "new" | 
     return updateVersion === packageVersionShort ? "updated" : undefined;
 };
 
-const RootPageLink: FC<{ page: RouteMenuItem; isActive: boolean }> = ({ page, isActive }) => {
+const RootPageLink: FC<{ page: FlatRoute; isActive: boolean }> = ({ page, isActive }) => {
     const className = `${styles["nav-link"]}${isActive ? ` ${styles["nav-link--active"]}` : ""}`;
 
     return (

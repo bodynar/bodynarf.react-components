@@ -85,6 +85,7 @@
 }
 
 .result__name {
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     font-size: 13px;
@@ -93,18 +94,16 @@
     white-space: nowrap;
 }
 
-.result__meta {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-}
-
-.result__group {
+// The description takes the rest of the row; only a window narrower than the dialog cuts it, with an ellipsis
+.result__description {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
     color: var(--bbr-muted);
     font-size: 12px;
     font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .result__arrow {

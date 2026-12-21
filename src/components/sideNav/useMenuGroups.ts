@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import routeList, { findRouteItem, isRootMenuItem } from "@app/pages/routing";
-
-const groups = routeList.filter(isRootMenuItem);
+import { findRouteItem, groups } from "@app/pages/routing";
 
 const storageKey = (name: string): string => `bbr-menu-collapsed-${name}`;
 

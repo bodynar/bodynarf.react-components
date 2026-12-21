@@ -3,7 +3,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 
-import { flattenRoutes, FlatRoute } from "@app/pages/routing";
+import { searchRoutes, wordsOf } from "@app/pages/routing";
 
 import { isMac } from "../../shared/utils";
 
@@ -29,25 +29,6 @@ const textInputSelector = [
     '[role="combobox"]',
 ].join(",");
 
-type SearchResults = {
-    /** Matches to show: never more than `maxResults` */
-    pages: Array<FlatRoute>;
-
-    /** Number of all matches */
-    total: number;
-};
-
-/** Pages of the registry by their caption or by the caption of their group */
-const searchPages = (query: string): SearchResults => {
-    const needle = query.trim().toLowerCase();
-    // Home and Changelog sit on top of the menu, the hints show what takes longer to find
-    const pages = flattenRoutes().filter(({ caption, group }) =>
-        needle === "" ? group != null
-            : caption.toLowerCase().includes(needle) || (group?.caption.toLowerCase().includes(needle) ?? false));
-
-    return { pages: pages.slice(0, maxResults), total: pages.length };
-};
-
 type QuickSearchProps = {
     open: boolean;
 
@@ -66,7 +47,12 @@ const QuickSearch: FC<QuickSearchProps> = ({ open, onOpen, onClose, returnFocusR
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLUListElement>(null);
     const [query, setQuery] = useState("");
-    const { pages: results, total } = useMemo(() => searchPages(query), [query]);
+    // The count is of all matches, the list shows the first of them
+    const { pages: results, total } = useMemo(() => {
+        const matches = searchRoutes(query);
+
+        return { pages: matches.slice(0, maxResults), total: matches.length };
+    }, [query]);
 
     // The field is empty at every opening
     useEffect(() => {
@@ -172,10 +158,12 @@ const QuickSearch: FC<QuickSearchProps> = ({ open, onOpen, onClose, returnFocusR
         }
     };
 
-    // The count is read out on every change, so it names all matches and not only the ones on screen
+    // The count is read out on every change, so it names all matches and not only the ones on screen.
+    // A query without words, spaces or punctuation only, is empty for the search and announces the hints
     const count = total === 1 ? "1 result" : `${total} results`;
     const shown = total > maxResults ? `${count}, first ${maxResults} shown` : count;
-    const announcement = query.trim() === "" ? "Suggestions" : `“${query.trim()}”: ${shown}`;
+    const hasWords = wordsOf(query).length > 0;
+    const announcement = hasWords ? `“${query.trim()}”: ${shown}` : "Suggestions";
 
     return (
         <Dialog
@@ -199,27 +187,23 @@ const QuickSearch: FC<QuickSearchProps> = ({ open, onOpen, onClose, returnFocusR
                         className={styles["field__input"]}
                         aria-label="Search pages"
                         aria-controls={resultsId}
-                        placeholder="Page name"
+                        placeholder="Name or description"
                         value={query}
                         onChange={event => setQuery(event.target.value)}
                     />
                 </div>
                 <ul id={resultsId} ref={listRef} className={styles.results} role="list">
-                    {results.map(({ path, caption, group }) =>
+                    {results.map(({ path, caption, description }) =>
                         <li key={path}>
                             <Link to={path} className={styles.result}>
                                 <span className={styles["result__name"]}>{caption}</span>
-                                <span className={styles["result__meta"]}>
-                                    {group != null ? (
-                                        <span className={styles["result__group"]}>{group.caption}</span>
-                                    ) : null}
-                                    <i className={`bi bi-arrow-up-right ${styles["result__arrow"]}`} aria-hidden="true" />
-                                </span>
+                                <span className={styles["result__description"]}>{description}</span>
+                                <i className={`bi bi-arrow-up-right ${styles["result__arrow"]}`} aria-hidden="true" />
                             </Link>
                         </li>
                     )}
                 </ul>
-                {query.trim() !== "" && total === 0 ? (
+                {hasWords && total === 0 ? (
                     <p className={styles.empty}>
                         No matches for “{query.trim()}”
                     </p>

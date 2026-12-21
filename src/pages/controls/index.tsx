@@ -17,16 +17,24 @@ import TimePicker from "./timePicker";
 const controls: MenuItem = {
     name: "control-group",
     caption: "Controls",
+    path: "/controls",
+    icon: "bi-sliders",
+    description: "Fields of a form: text, number, date, time, color, check box, slider",
+    keywords: ["form field"],
     children: [
         {
             path: "/controls/color",
             caption: "Color picker",
+            description: "RGB color picker with a preview button on the left or right, sizes",
+            keywords: ["colorpicker", "colour", "swatch"],
             component: <ColorPicker />,
             createVersion: "1.7",
         },
         {
             path: "/controls/checkbox",
             caption: "Check box",
+            description: "Boolean flag input with an indeterminate dash, Bulma colors and sizes",
+            keywords: ["checkbox"],
             component: <Checkbox />,
             createVersion: "1.3",
             updateVersion: "1.14",
@@ -34,6 +42,8 @@ const controls: MenuItem = {
         {
             path: "/controls/text",
             caption: "Text",
+            description: "Single-line text input with addons, loading state and Bulma colors",
+            keywords: ["textbox", "textfield", "text field", "input"],
             component: <Text />,
             createVersion: "0.1",
             updateVersion: "1.16",
@@ -41,6 +51,8 @@ const controls: MenuItem = {
         {
             path: "/controls/multiline",
             caption: "Multiline",
+            description: "Textarea for multi-line text with row count, resize lock and addons",
+            keywords: ["input", "fixed"],
             component: <Multiline />,
             createVersion: "0.1",
             updateVersion: "1.16",
@@ -48,6 +60,8 @@ const controls: MenuItem = {
         {
             path: "/controls/number",
             caption: "Number",
+            description: "Numeric input with a stepper, optional reset to default on blur, addons",
+            keywords: ["integer", "input"],
             component: <Number />,
             createVersion: "1.4",
             updateVersion: "1.16",
@@ -55,6 +69,8 @@ const controls: MenuItem = {
         {
             path: "/controls/password",
             caption: "Password",
+            description: "Masked password input with a show or hide toggle and addons",
+            keywords: ["input"],
             component: <Password />,
             createVersion: "1.4",
             updateVersion: "1.16",
@@ -62,12 +78,14 @@ const controls: MenuItem = {
         {
             path: "/controls/switch",
             caption: "Switch",
+            description: "On and off toggle with rounded, outlined, thin and RTL styles",
             component: <Switch />,
             createVersion: "1.14",
         },
         {
             path: "/controls/slider",
             caption: "Slider",
+            description: "Range slider with min, max and step, value tooltip, vertical mode",
             component: <Slider />,
             createVersion: "1.14",
             updateVersion: "1.15",
@@ -75,6 +93,8 @@ const controls: MenuItem = {
         {
             path: "/controls/radioGroup",
             caption: "Radio Group",
+            description: "Single choice from a list of items, horizontal or vertical, Bulma colors",
+            keywords: ["radiogroup"],
             component: <RadioGroup />,
             createVersion: "1.14",
             updateVersion: "1.15",
@@ -82,6 +102,8 @@ const controls: MenuItem = {
         {
             path: "/controls/timePicker",
             caption: "Time Picker",
+            description: "Time input masked as hh:mm or a picker popover, with seconds and AM/PM",
+            keywords: ["timepicker", "clock"],
             component: <TimePicker />,
             createVersion: "1.14",
             updateVersion: "1.16",
@@ -89,6 +111,8 @@ const controls: MenuItem = {
         {
             path: "/controls/autoComplete",
             caption: "Auto Complete",
+            description: "Text input with dropdown suggestions, local items or async onSearch",
+            keywords: ["autocomplete", "combobox", "typeahead", "input"],
             component: <AutoComplete />,
             createVersion: "1.15",
             updateVersion: "1.16",
@@ -96,6 +120,8 @@ const controls: MenuItem = {
         {
             path: "/controls/dateInput",
             caption: "Date Input",
+            description: "Masked date input with Calendar popover, configurable format and locale",
+            keywords: ["dateinput", "datepicker"],
             component: <DateInput />,
             createVersion: "1.15",
             updateVersion: "1.16",
@@ -103,6 +129,8 @@ const controls: MenuItem = {
         {
             path: "/controls/otpInput",
             caption: "OTP Input",
+            description: "One-time password or PIN as single-character cells, custom length and masking",
+            keywords: ["otpinput"],
             component: <OtpInput />,
             createVersion: "1.15",
             updateVersion: "1.16",

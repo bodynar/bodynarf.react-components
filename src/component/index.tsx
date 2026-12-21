@@ -3,7 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import Customization from "@app/pages/customization";
 
-import routeList, { isRootMenuItem } from "@app/pages/routing";
+import routeList, { findRouteItem, isRootMenuItem } from "@app/pages/routing";
 
 import styles from "./style.module.scss";
 
@@ -15,6 +15,8 @@ import { useMenuGroups } from "../components/sideNav/useMenuGroups";
 import TopBar from "../components/topBar";
 import SuspenseWrapper from "src/components/suspense/pageWithSmartSuspense";
 import { SuspenseReadyProvider } from "src/components/suspense/readyProvider";
+
+const siteName = "BBR.Components";
 
 const routes = routeList.flatMap(x => isRootMenuItem(x) ? x.children : [x]);
 
@@ -45,6 +47,13 @@ const App: FC = () => {
 
         setMenuOpen(false);
         setSearchOpen(false);
+    }, [pathname]);
+
+    // The name of the tab follows the page; an address without a page shows the name of the site alone
+    useEffect(() => {
+        const page = findRouteItem(pathname);
+
+        document.title = page != null ? `${page.caption} · ${siteName}` : siteName;
     }, [pathname]);
 
     // The column takes the menu back when the window grows wide.

@@ -31,7 +31,8 @@
     // With it the top edge below lies where a centred box would
     --full-height: 505px;
 
-    width: min(480px, calc(100vw - 32px));
+    // The widest line of the quick search, a name of 145 px and a description of 409 px, needs 605 px with its frame
+    width: min(720px, calc(100vw - 32px));
     max-width: none;
     // A lower cap makes the list scroll for a pixel or two in a window that has the room for all eight results
     max-height: calc(100dvh - 8px);
