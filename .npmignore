@@ -18,6 +18,12 @@ stylelint.config.*
 # Local settings of Claude Code
 .claude/
 
+# Release plans and idea lists
+docs/
+
+# OpenSpec changes and specifications
+openspec/
+
 # Build artifacts
 *.tsbuildinfo
 

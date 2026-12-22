@@ -1,0 +1,35 @@
+schema: spec-driven
+
+context: |
+    Language: ru
+    All artifacts must be written in ru.
+    Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+    Project: @bodynarf/react.components (BBR.Components), a React 18 + TypeScript component library on top of Bulma.
+    The rules of the code are in CONTRIBUTING.md at the root of the repository: read it before writing design.md and tasks.md.
+    One change is one idea from docs/ideas/new.md. The folder of a change is named <NNNN>-<slug>, where NNNN is the number of the idea: IDEA-0012 goes to openspec/changes/0012-<slug>.
+    A task that changes the public API names the record it adds to changelog.json: component, type (add / update / remove / fix), description in English; a breaking change also has `breaking: true` and `breakingDescription`.
+    A new component or hook is also a record in COMPONENTS.json with `since` equal to the release line of package.json, and a page in examples.
+    Behaviour is verified by the vitest tests of src, not by one-off scripts. Colour values in styles go only through `var(--bbr-*)` tokens.
+    A decision that belongs to the owner is marked «Требует подтверждения» in design.md.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
