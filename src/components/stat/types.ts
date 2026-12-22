@@ -39,7 +39,7 @@ export type StatProps = BaseElementProps &
 
         /**
          * Accent colour applied to the icon badge.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Primary
          */
         color?: ElementColor;

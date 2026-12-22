@@ -67,23 +67,23 @@ const ProgressExamples: FC = () => {
                     </div>
                     <div className="mb-2">
                         <p className="help">Primary</p>
-                        <Progress value={60} color={ElementColor.Primary} />
+                        <Progress value={60} style={ElementColor.Primary} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Info</p>
-                        <Progress value={60} color={ElementColor.Info} />
+                        <Progress value={60} style={ElementColor.Info} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Success</p>
-                        <Progress value={60} color={ElementColor.Success} />
+                        <Progress value={60} style={ElementColor.Success} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Warning</p>
-                        <Progress value={60} color={ElementColor.Warning} />
+                        <Progress value={60} style={ElementColor.Warning} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Danger</p>
-                        <Progress value={60} color={ElementColor.Danger} />
+                        <Progress value={60} style={ElementColor.Danger} />
                     </div>
                 </div>
 
@@ -92,19 +92,19 @@ const ProgressExamples: FC = () => {
                     <p className="subtitle is-5">Sizes</p>
                     <div className="mb-2">
                         <p className="help">Small</p>
-                        <Progress value={55} size={ElementSize.Small} color={ElementColor.Primary} />
+                        <Progress value={55} size={ElementSize.Small} style={ElementColor.Primary} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Normal</p>
-                        <Progress value={55} size={ElementSize.Normal} color={ElementColor.Primary} />
+                        <Progress value={55} size={ElementSize.Normal} style={ElementColor.Primary} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Medium</p>
-                        <Progress value={55} size={ElementSize.Medium} color={ElementColor.Primary} />
+                        <Progress value={55} size={ElementSize.Medium} style={ElementColor.Primary} />
                     </div>
                     <div className="mb-2">
                         <p className="help">Large</p>
-                        <Progress value={55} size={ElementSize.Large} color={ElementColor.Primary} />
+                        <Progress value={55} size={ElementSize.Large} style={ElementColor.Primary} />
                     </div>
                 </div>
 
@@ -112,22 +112,22 @@ const ProgressExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Indeterminate</p>
                     <p className="help mb-2">No value provided - shows animated progress bar</p>
-                    <Progress indeterminate color={ElementColor.Primary} />
+                    <Progress indeterminate style={ElementColor.Primary} />
                     <div className="mt-2">
-                        <Progress indeterminate color={ElementColor.Success} />
+                        <Progress indeterminate style={ElementColor.Success} />
                     </div>
                 </div>
 
                 {/* Animated */}
                 <div className="box">
                     <p className="subtitle is-5">Animated (striped)</p>
-                    <Progress value={60} animated color={ElementColor.Info} />
+                    <Progress value={60} animated style={ElementColor.Info} />
                 </div>
 
                 {/* Loading text */}
                 <div className="box">
                     <p className="subtitle is-5">Loading Text</p>
-                    <Progress indeterminate loadingText="Loading data..." color={ElementColor.Warning} />
+                    <Progress indeterminate loadingText="Loading data..." style={ElementColor.Warning} />
                     <p className="help mt-2">
                         <code>loadingText</code> also names the bar for assistive technology.
                     </p>
@@ -136,7 +136,7 @@ const ProgressExamples: FC = () => {
                 {/* Interactive */}
                 <div className="box">
                     <p className="subtitle is-5">Interactive</p>
-                    <Progress value={value} showValue color={ElementColor.Primary} />
+                    <Progress value={value} showValue style={ElementColor.Primary} />
                     <div className="mt-3">
                         <input
                             type="range"

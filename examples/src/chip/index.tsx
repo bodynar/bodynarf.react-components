@@ -32,22 +32,12 @@ const ChipExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Light Color Variants</p>
                     <div className="tags">
-                        <Chip content="Default light" lightColor />
-                        <Chip content="Info light" lightColor style={ElementColor.Info} />
-                        <Chip content="Success light" lightColor style={ElementColor.Success} />
-                        <Chip content="Warning light" lightColor style={ElementColor.Warning} />
-                        <Chip content="Danger light" lightColor style={ElementColor.Danger} />
-                        <Chip content="Primary light" lightColor style={ElementColor.Primary} />
-                    </div>
-                    <p className="help mt-3">
-                        <code>light</code> is a synonym of <code>lightColor</code> — both add the <code>is-light</code> modifier.
-                        <code>lightColor</code> is deprecated and will be removed in v1.18.
-                    </p>
-                    <div className="tags">
                         <Chip content="Default light" light />
                         <Chip content="Info light" light style={ElementColor.Info} />
                         <Chip content="Success light" light style={ElementColor.Success} />
+                        <Chip content="Warning light" light style={ElementColor.Warning} />
                         <Chip content="Danger light" light style={ElementColor.Danger} />
+                        <Chip content="Primary light" light style={ElementColor.Primary} />
                     </div>
                 </div>
 
@@ -109,10 +99,10 @@ const ChipExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Removable + Light</p>
                     <div className="tags">
-                        <Chip content="Info" lightColor style={ElementColor.Info} onRemove={() => alert("Remove Info")} />
-                        <Chip content="Success" lightColor style={ElementColor.Success} onRemove={() => alert("Remove Success")} />
-                        <Chip content="Warning" lightColor style={ElementColor.Warning} onRemove={() => alert("Remove Warning")} />
-                        <Chip content="Danger" lightColor style={ElementColor.Danger} onRemove={() => alert("Remove Danger")} />
+                        <Chip content="Info" light style={ElementColor.Info} onRemove={() => alert("Remove Info")} />
+                        <Chip content="Success" light style={ElementColor.Success} onRemove={() => alert("Remove Success")} />
+                        <Chip content="Warning" light style={ElementColor.Warning} onRemove={() => alert("Remove Warning")} />
+                        <Chip content="Danger" light style={ElementColor.Danger} onRemove={() => alert("Remove Danger")} />
                     </div>
                 </div>
 

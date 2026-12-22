@@ -20,15 +20,38 @@ Small library with react components based on Bulma CSS framework&nbsp; <a href="
   in the older versions the beam does not move
 - [@bodynarf/utils](https://www.npmjs.com/package/@bodynarf/utils): the components use its helpers, so it is a peer dependency of the package.
   Install it together with the package
-
-*(Optional)* To use **Icon** component - install [Bootstrap Icons](https://icons.getbootstrap.com/) and make sure you imported these styles in parent container
+- [Bootstrap Icons](https://icons.getbootstrap.com/): the glyphs of `Icon` and of every component that draws an icon come
+  from this font — a button with `icon`, the close button of a panel, `Dropdown`, `TreeView` and about forty components
+  in all. It is a peer dependency of the package (1.11.3 or newer): install it together with the package and import its
+  stylesheet (see «Quick start») — without the font the icons are empty
 
 ## Installation
 ```bash
-npm install @bodynarf/react.components @bodynarf/utils
+npm install @bodynarf/react.components @bodynarf/utils bulma bootstrap-icons
+npm install --save-dev sass
 ```
 
 The package is published as compiled JavaScript, TypeScript declarations and `.scss` sources; there is no prebuilt CSS bundle.
+
+## Quick start
+
+In the entry module of the application Bulma comes before the components, and the icons need their font. Every component
+brings its own styles, nothing else is imported by hand (see «Styles»).
+
+```tsx
+import "bulma/css/bulma.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
+import { createRoot } from "react-dom/client";
+import { Button, Text } from "@bodynarf/react.components";
+
+createRoot(document.getElementById("root")!).render(
+    <form>
+        <Text label={{ caption: "Email" }} name="email" />
+        <Button caption="Sign in" type="submit" />
+    </form>
+);
+```
 
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
@@ -40,29 +63,18 @@ The changes of every version are listed in [changelog.md](./changelog.md), which
 ## Description
 Mostly all components have root css class with `bbr-` prefix. BBR - Bodynarf Bulma React
 
-## Import recommendations
+## Imports
 
-Prefer importing components directly from their folder rather than from the package barrel file.
-Direct imports avoid pulling the entire library into the bundle and give bundlers (Vite, webpack, etc.) a clear tree-shaking boundary.
-The package has an `exports` map: every folder with an `index` module is a public entry.
+A component is imported from the root of the package or from its folder. The production bundle is the same in both cases:
+the package has no side effects outside the style files, so the bundler keeps the modules of the used components alone.
 
-**Bad** — barrel import:
 ```ts
-import { AutoComplete } from "@bodynarf/react.components";
-```
-
-**Good** — direct import:
-```ts
+import { AutoComplete, Button } from "@bodynarf/react.components";
 import AutoComplete from "@bodynarf/react.components/components/primitives/autoComplete";
 ```
 
 The other public entries are `@bodynarf/react.components/types`, `@bodynarf/react.components/hooks` and `@bodynarf/react.components/utils`.
 A file inside a folder (`…/components/button/component`) is internal: such an import works today, but no version guarantees it.
-
-For **types only**, barrel imports are acceptable since they are erased at compile time and have no runtime cost:
-```ts
-import type { AutoCompleteItem, AutoCompleteProps } from "@bodynarf/react.components";
-```
 
 ## Styles
 
@@ -78,6 +90,61 @@ and can be overridden on `:root` or on any wrapper element:
     --bbr-primary: #7950f2;
 }
 ```
+
+The global tokens are listed below. The table is generated from `src/styles/tokens.scss` by
+`scripts/generate-readme-tokens.mjs`, which `npm run dryrun` runs. A token follows the Bulma variable of the same name;
+Bulma 0.9.4 sets its colors as Sass variables and has no CSS variables, so the default value is applied until the
+application defines the variable — Bulma 1 does it by itself. «—» marks a token of the library itself.
+
+<!-- tokens:start — generated from src/styles/tokens.scss by scripts/generate-readme-tokens.mjs, do not edit by hand -->
+| № | Token | Bulma variable | Default value |
+|---|---|---|---|
+| 1 | `--bbr-black` | `--bulma-black` | `#0a0a0a` |
+| 2 | `--bbr-white` | `--bulma-white` | `#fff` |
+| 3 | `--bbr-white-bis` | `--bulma-white-bis` | `#fafafa` |
+| 4 | `--bbr-white-ter` | `--bulma-white-ter` | `#f5f5f5` |
+| 5 | `--bbr-background` | `--bulma-background` | `#f5f5f5` |
+| 6 | `--bbr-grey-darker` | `--bulma-grey-darker` | `#363636` |
+| 7 | `--bbr-grey-dark` | `--bulma-grey-dark` | `#4a4a4a` |
+| 8 | `--bbr-grey` | `--bulma-grey` | `#7a7a7a` |
+| 9 | `--bbr-grey-light` | `--bulma-grey-light` | `#b5b5b5` |
+| 10 | `--bbr-grey-lighter` | `--bulma-grey-lighter` | `#dbdbdb` |
+| 11 | `--bbr-text` | `--bulma-text` | `#4a4a4a` |
+| 12 | `--bbr-text-strong` | `--bulma-text-strong` | `#363636` |
+| 13 | `--bbr-primary` | `--bulma-primary` | `#00d1b2` |
+| 14 | `--bbr-primary-light` | `--bulma-primary-light` | `#ebfffc` |
+| 15 | `--bbr-primary-dark` | `--bulma-primary-dark` | `#00947e` |
+| 16 | `--bbr-link` | `--bulma-link` | `#485fc7` |
+| 17 | `--bbr-link-light` | `--bulma-link-light` | `#eff1fa` |
+| 18 | `--bbr-link-dark` | `--bulma-link-dark` | `#3850b7` |
+| 19 | `--bbr-info` | `--bulma-info` | `#3e8ed0` |
+| 20 | `--bbr-info-light` | `--bulma-info-light` | `#eff5fb` |
+| 21 | `--bbr-info-dark` | `--bulma-info-dark` | `#296fa8` |
+| 22 | `--bbr-success` | `--bulma-success` | `#48c78e` |
+| 23 | `--bbr-success-light` | `--bulma-success-light` | `#effaf5` |
+| 24 | `--bbr-success-dark` | `--bulma-success-dark` | `#257953` |
+| 25 | `--bbr-warning` | `--bulma-warning` | `#ffe08a` |
+| 26 | `--bbr-warning-light` | `--bulma-warning-light` | `#fffaeb` |
+| 27 | `--bbr-warning-dark` | `--bulma-warning-dark` | `#946c00` |
+| 28 | `--bbr-danger` | `--bulma-danger` | `#f14668` |
+| 29 | `--bbr-danger-light` | `--bulma-danger-light` | `#feecf0` |
+| 30 | `--bbr-danger-dark` | `--bulma-danger-dark` | `#cc0f35` |
+| 31 | `--bbr-primary-invert` | — | `color-mix(in srgb, var(--bbr-black) 70%, transparent)` |
+| 32 | `--bbr-link-invert` | — | `var(--bbr-white)` |
+| 33 | `--bbr-info-invert` | — | `var(--bbr-white)` |
+| 34 | `--bbr-success-invert` | — | `color-mix(in srgb, var(--bbr-black) 70%, transparent)` |
+| 35 | `--bbr-warning-invert` | — | `color-mix(in srgb, var(--bbr-black) 70%, transparent)` |
+| 36 | `--bbr-danger-invert` | — | `var(--bbr-white)` |
+| 37 | `--bbr-rating-star` | — | `#f5a623` |
+| 38 | `--bbr-focus-ring` | `--bulma-link` | `#485fc7` |
+| 39 | `--bbr-radius` | — | `4px` |
+| 40 | `--bbr-radius-pill` | — | `9999px` |
+<!-- tokens:end -->
+
+The `*-invert` tokens are the text color on a solid fill of the color. `--bbr-focus-ring` is the focus ring of the elements
+that have no native one, `--bbr-rating-star` the color of the `Rating` star, `--bbr-radius` the corner radius of the controls
+and the panels, `--bbr-radius-pill` the radius of the pill shapes and of the round buttons. The variables of a single
+component (`--bbr-toolbar-gap`, `--bbr-calendar-*`, …) are not listed here.
 
 The animation classes (`.bbr-pulse`, `.bbr-fade-in` and the other `.bbr-*` ones, `.bbr-border-beam`) are a separate file
 that no component imports. Include it when they are used:
@@ -96,13 +163,16 @@ Released under the [MIT License](./LICENSE).
 
 ## Development
 
+The setup of the repository, the checks and the rules of a change are described in `CONTRIBUTING.md` of the repository.
+
 ```bash
 npm run test     # the tests, once
 npm run build    # checks the package: ESLint, stylelint and a Sass compile of every style file, the tests; then builds
                  # into `dist/` the content of the published package: JavaScript, declarations, the styles, `package.json`
-                 # with the generated `exports` map, `readme.md` and `changelog.md`; the previous build is removed first
+                 # with the generated `exports` map, `readme.md`, `COMPONENTS.md` and `changelog.md`; the previous build is removed first
 npm run dev      # the build, then the `examples` application
-npm run dryrun   # updates `COMPONENTS.md` and `changelog.md`, runs the build and packs `dist/` into an archive
+npm run dryrun   # updates `COMPONENTS.md`, `changelog.md` and the token table of this readme, runs the build and
+                 # packs `dist/` into an archive
 npm run release  # the same, then a confirmation and `npm publish`
 npm run format        # Prettier formats the JavaScript, TypeScript and JSON files of the repository
 npm run format:check  # the same without writing: lists the files that are not formatted

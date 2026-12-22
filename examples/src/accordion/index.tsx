@@ -26,22 +26,28 @@ const AccordionExamples: FC = () => {
                 {/* Colors */}
                 <div className="box">
                     <p className="subtitle is-5">Colors</p>
-                    <Accordion caption="Default (no color)">
+                    <Accordion>
+                        <Accordion.Header>Default (no color)</Accordion.Header>
                         <p>This is the default accordion panel without any color modifier.</p>
                     </Accordion>
-                    <Accordion caption="Primary" style={ElementColor.Primary}>
+                    <Accordion style={ElementColor.Primary}>
+                        <Accordion.Header>Primary</Accordion.Header>
                         <p>Primary colored accordion.</p>
                     </Accordion>
-                    <Accordion caption="Info" style={ElementColor.Info}>
+                    <Accordion style={ElementColor.Info}>
+                        <Accordion.Header>Info</Accordion.Header>
                         <p>Info colored accordion.</p>
                     </Accordion>
-                    <Accordion caption="Success" style={ElementColor.Success}>
+                    <Accordion style={ElementColor.Success}>
+                        <Accordion.Header>Success</Accordion.Header>
                         <p>Success colored accordion.</p>
                     </Accordion>
-                    <Accordion caption="Warning" style={ElementColor.Warning}>
+                    <Accordion style={ElementColor.Warning}>
+                        <Accordion.Header>Warning</Accordion.Header>
                         <p>Warning colored accordion.</p>
                     </Accordion>
-                    <Accordion caption="Danger" style={ElementColor.Danger}>
+                    <Accordion style={ElementColor.Danger}>
+                        <Accordion.Header>Danger</Accordion.Header>
                         <p>Danger colored accordion.</p>
                     </Accordion>
                 </div>
@@ -49,16 +55,20 @@ const AccordionExamples: FC = () => {
                 {/* Sizes */}
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
-                    <Accordion caption="Small" size={ElementSize.Small} style={ElementColor.Primary}>
+                    <Accordion size={ElementSize.Small} style={ElementColor.Primary}>
+                        <Accordion.Header>Small</Accordion.Header>
                         <p>Small size accordion.</p>
                     </Accordion>
-                    <Accordion caption="Normal (default)" size={ElementSize.Normal} style={ElementColor.Primary}>
+                    <Accordion size={ElementSize.Normal} style={ElementColor.Primary}>
+                        <Accordion.Header>Normal (default)</Accordion.Header>
                         <p>Normal size accordion.</p>
                     </Accordion>
-                    <Accordion caption="Medium" size={ElementSize.Medium} style={ElementColor.Primary}>
+                    <Accordion size={ElementSize.Medium} style={ElementColor.Primary}>
+                        <Accordion.Header>Medium</Accordion.Header>
                         <p>Medium size accordion.</p>
                     </Accordion>
-                    <Accordion caption="Large" size={ElementSize.Large} style={ElementColor.Primary}>
+                    <Accordion size={ElementSize.Large} style={ElementColor.Primary}>
+                        <Accordion.Header>Large</Accordion.Header>
                         <p>Large size accordion.</p>
                     </Accordion>
                 </div>
@@ -66,10 +76,12 @@ const AccordionExamples: FC = () => {
                 {/* Default expanded */}
                 <div className="box">
                     <p className="subtitle is-5">Default Expanded</p>
-                    <Accordion caption="Collapsed by default">
+                    <Accordion>
+                        <Accordion.Header>Collapsed by default</Accordion.Header>
                         <p>This panel starts collapsed (default behavior).</p>
                     </Accordion>
-                    <Accordion caption="Expanded by default" defaultExpanded style={ElementColor.Info}>
+                    <Accordion defaultExpanded style={ElementColor.Info}>
+                        <Accordion.Header>Expanded by default</Accordion.Header>
                         <p>
                             This panel starts expanded thanks to <code>defaultExpanded</code> prop.
                         </p>
@@ -83,11 +95,8 @@ const AccordionExamples: FC = () => {
                         The handler is called only when the user toggles the panel, never on the mount. It receives <code>true</code> when
                         the panel has just collapsed.
                     </p>
-                    <Accordion
-                        caption="Toggle me"
-                        style={ElementColor.Warning}
-                        onToggle={(collapsed) => console.log("Accordion collapsed:", collapsed)}
-                    >
+                    <Accordion style={ElementColor.Warning} onToggle={(collapsed) => console.log("Accordion collapsed:", collapsed)}>
+                        <Accordion.Header>Toggle me</Accordion.Header>
                         <p>Open the browser console and toggle this accordion to see the callback fired.</p>
                     </Accordion>
                 </div>
@@ -104,7 +113,8 @@ const AccordionExamples: FC = () => {
                             {followExpanded ? "Set defaultExpanded to false" : "Set defaultExpanded to true"}
                         </button>
                     </div>
-                    <Accordion caption="Follows defaultExpanded" defaultExpanded={followExpanded} style={ElementColor.Success}>
+                    <Accordion defaultExpanded={followExpanded} style={ElementColor.Success}>
+                        <Accordion.Header>Follows defaultExpanded</Accordion.Header>
                         <p>
                             <code>defaultExpanded</code> is <code>{String(followExpanded)}</code> now.
                         </p>
@@ -138,7 +148,8 @@ const AccordionExamples: FC = () => {
                             Collapse
                         </button>
                     </div>
-                    <Accordion caption="Controlled panel" expanded={expanded} onToggle={(collapsed) => setExpanded(!collapsed)}>
+                    <Accordion expanded={expanded} onToggle={(collapsed) => setExpanded(!collapsed)}>
+                        <Accordion.Header>Controlled panel</Accordion.Header>
                         <p>
                             <code>expanded</code> is <code>{String(expanded)}</code>. Click the header: the panel is toggled by the prop,
                             not by the component.
@@ -149,7 +160,8 @@ const AccordionExamples: FC = () => {
                 {/* Rich content */}
                 <div className="box">
                     <p className="subtitle is-5">Rich Content</p>
-                    <Accordion caption="System Information" style={ElementColor.Link}>
+                    <Accordion style={ElementColor.Link}>
+                        <Accordion.Header>System Information</Accordion.Header>
                         <table className="table is-narrow is-fullwidth">
                             <tbody>
                                 <tr>
@@ -173,7 +185,8 @@ const AccordionExamples: FC = () => {
                             </tbody>
                         </table>
                     </Accordion>
-                    <Accordion caption="Release Notes v2.0" style={ElementColor.Success}>
+                    <Accordion style={ElementColor.Success}>
+                        <Accordion.Header>Release Notes v2.0</Accordion.Header>
                         <ul>
                             <li>New accordion component</li>
                             <li>Improved color system</li>
@@ -186,8 +199,7 @@ const AccordionExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Custom Header (Accordion.Header)</p>
                     <p className="help mb-2">
-                        The <code>Accordion.Header</code> slot renders arbitrary content in the header and takes precedence over the{" "}
-                        <code>caption</code> string.
+                        The <code>Accordion.Header</code> slot renders arbitrary content in the header: a plain text or any markup.
                     </p>
                     <p className="help mb-2">
                         Headers are keyboard-operable: Tab to a header, then press Enter or Space to toggle the panel. A control inside the
@@ -200,17 +212,11 @@ const AccordionExamples: FC = () => {
                             </span>
                             <span>Settings</span>
                         </Accordion.Header>
-                        <p>
-                            Header rendered from custom content (icon + text). No <code>caption</code> prop is used.
-                        </p>
+                        <p>Header rendered from custom content (icon + text).</p>
                     </Accordion>
-                    <Accordion caption="This caption is ignored" style={ElementColor.Info}>
-                        <Accordion.Header>
-                            <strong>Header wins over caption</strong>
-                        </Accordion.Header>
-                        <p>
-                            When both <code>caption</code> and <code>Accordion.Header</code> are provided, the header content is shown.
-                        </p>
+                    <Accordion style={ElementColor.Info}>
+                        <Accordion.Header>Plain text in the slot</Accordion.Header>
+                        <p>The slot takes a plain text as well as markup.</p>
                     </Accordion>
                     <Accordion style={ElementColor.Success}>
                         <>

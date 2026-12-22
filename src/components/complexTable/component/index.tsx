@@ -112,15 +112,16 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     ]);
 
     // The paginator has nothing to call without the handler: it is not rendered then
-    const paginator = isNotNullish(pagesCount) && pagesCount > 1 && isNotNullish(onPageChange) ? (
-        <Paginator
-            {...paginatorConfig}
+    const paginator =
+        isNotNullish(pagesCount) && pagesCount > 1 && isNotNullish(onPageChange) ? (
+            <Paginator
+                {...paginatorConfig}
 
-            count={pagesCount}
-            onPageChange={onPageChange}
-            currentPage={currentPage ?? 1}
-        />
-    ) : null;
+                count={pagesCount}
+                onPageChange={onPageChange}
+                currentPage={currentPage ?? 1}
+            />
+        ) : null;
 
     const spinner = (
         <Spinner
@@ -137,7 +138,12 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
         return (
             <div ref={containerRef} className={wrapperClassName}>
                 {/* While a page is loading the empty table can be searched already: the items on the way may answer another query */}
-                <ComplexTableToolbar loading={loading} onSearch={onSearch} disabled={!hasActiveSearch && !loading} searchConfig={searchConfig} />
+                <ComplexTableToolbar
+                    loading={loading}
+                    onSearch={onSearch}
+                    searchConfig={searchConfig}
+                    disabled={!hasActiveSearch && !loading}
+                />
 
                 <EmptyComplexTable
                     headings={headingColumns}

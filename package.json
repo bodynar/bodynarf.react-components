@@ -34,7 +34,7 @@
         "test": "vitest run",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "dryrun": "node scripts/generate-components-md.mjs && node scripts/generate-changelog-md.mjs && npm run build && cd dist && npm pack",
+        "dryrun": "node scripts/generate-components-md.mjs && node scripts/generate-changelog-md.mjs && node scripts/generate-readme-tokens.mjs && npm run build && cd dist && npm pack",
         "release": "npm run dryrun && cd dist && node ../scripts/confirm-publish.mjs && npm publish --access=public"
     },
     "devDependencies": {
@@ -67,6 +67,7 @@
     },
     "peerDependencies": {
         "@bodynarf/utils": "latest",
+        "bootstrap-icons": ">=1.11.3",
         "bulma": ">=0.9.4",
         "react": ">=18.1.0",
         "react-dom": ">=18.1.0",

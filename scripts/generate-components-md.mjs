@@ -5,23 +5,32 @@ import { fileURLToPath } from "node:url";
 // Fills COMPONENTS.md from COMPONENTS.json, the catalog the documentation site reads.
 // A block starts at its marker line (`<!-- COMPONENTS.json:<group id> -->`) and ends at
 // the next marker or heading, so a hand-written subsection keeps its place after a group.
+// The mark «new in» is printed for the release line of the package alone, and the
+// deprecated props of a component are listed under it.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const { groups } = JSON.parse(readFileSync(join(root, "COMPONENTS.json"), "utf8"));
 const markdown = readFileSync(join(root, "COMPONENTS.md"), "utf8");
+
+// A component stays «new» while its release line is the current one: the mark goes away by itself
+// when the package moves on to the next version
+const release = version.split(".").slice(0, 2).join(".");
 
 const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
 const marker = /^<!-- COMPONENTS\.json:([a-z0-9-]+) -->$/;
 const heading = /^#{1,6} /;
 
+const renderItem = ({ name, since, exportName, description, deprecated }) => [
+    ` - **${name}**${since === release ? ` *(new in v${since})*` : ""}${exportName ? ` (\`${exportName}\`)` : ""} — ${description}`,
+    ...(deprecated ?? []).map(({ prop, use, removedIn }) => `   - deprecated: \`${prop}\` — use \`${use}\` (removed in v${removedIn})`)
+];
+
 const renderGroup = ({ title, description, items }) => [
     `## ${title}`,
     "",
     ...(description ? [description, ""] : []),
-    ...items.map(
-        ({ name, since, exportName, description: text }) =>
-            ` - **${name}**${since ? ` *(new in v${since})*` : ""}${exportName ? ` (\`${exportName}\`)` : ""} — ${text}`
-    ),
+    ...items.flatMap(renderItem),
     ""
 ];
 

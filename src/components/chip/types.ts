@@ -20,7 +20,7 @@ export type ChipProps = BaseElementProps &
 
         /**
          * Is element has light color.
-         * @deprecated [Will be removed in v1.18] Use `light` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.17 — use `light` prop instead.
          */
         lightColor?: boolean;
 

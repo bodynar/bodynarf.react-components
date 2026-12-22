@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FocusEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, type FocusEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -19,11 +19,15 @@ import "./style.scss";
 
 import type { RadioGroupProps } from "../types";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
  * RadioGroup component for selecting one option from multiple.
  * `ref` points at the `<input>` of the selected option, or at the first enabled one when nothing is selected
  */
-const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
+const RadioGroup: ForwardRefExoticComponent<RadioGroupProps & RefAttributes<HTMLInputElement>> = forwardRef<
+    HTMLInputElement,
+    RadioGroupProps
+>(
     (
         {
             items,

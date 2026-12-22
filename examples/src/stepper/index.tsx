@@ -69,27 +69,27 @@ const StepperExamples: FC = () => {
                     <p className="subtitle is-5">Colors</p>
                     <div className="mb-3">
                         <p className="help mb-1">Primary</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Primary} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Primary} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Link</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Link} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Link} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Info</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Info} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Info} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Success</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Success} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Success} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Warning</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Warning} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Warning} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Danger</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Danger} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Danger} />
                     </div>
                 </div>
 
@@ -107,7 +107,7 @@ const StepperExamples: FC = () => {
                 {/* Animated */}
                 <div className="box">
                     <p className="subtitle is-5">Animated</p>
-                    <Stepper steps={STEPS} currentStep={current1} animated color={ElementColor.Primary} />
+                    <Stepper steps={STEPS} currentStep={current1} animated style={ElementColor.Primary} />
                 </div>
 
                 {/* Clickable */}
@@ -130,16 +130,16 @@ const StepperExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Panel Variant</p>
                     <p className="help mb-3">
-                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>).{" "}
-                        <code>vertical</code> is not supported with this variant: the steps stand in a row
+                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>). <code>vertical</code> is not supported
+                        with this variant: the steps stand in a row
                     </p>
                     <div className="mb-4">
-                        <Stepper steps={STEPS} currentStep={current1} variant="panel" color={ElementColor.Primary} />
+                        <Stepper steps={STEPS} currentStep={current1} variant="panel" style={ElementColor.Primary} />
                     </div>
 
-                    <Stepper steps={STEPS} currentStep="3" variant="panel" color={ElementColor.Success} />
+                    <Stepper steps={STEPS} currentStep="3" variant="panel" style={ElementColor.Success} />
 
-                    <Stepper steps={STEPS_WITH_ICONS} currentStep="2" variant="panel" color={ElementColor.Info} showNumbers={false} />
+                    <Stepper steps={STEPS_WITH_ICONS} currentStep="2" variant="panel" style={ElementColor.Info} showNumbers={false} />
                 </div>
             </div>
         </section>

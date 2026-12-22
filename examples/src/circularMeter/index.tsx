@@ -51,19 +51,19 @@ const CircularMeterExamples: FC = () => {
                     <p className="subtitle is-5">Values &amp; colors</p>
                     <div className="is-flex is-flex-wrap-wrap is-align-items-center" style={{ gap: "1.5rem" }}>
                         <div className="has-text-centered">
-                            <CircularMeter value={25} color={ElementColor.Primary} valueTemplate="{value}%" label="primary" />
+                            <CircularMeter value={25} style={ElementColor.Primary} valueTemplate="{value}%" label="primary" />
                         </div>
                         <div className="has-text-centered">
-                            <CircularMeter value={60} color={ElementColor.Info} valueTemplate="{value}%" label="info" />
+                            <CircularMeter value={60} style={ElementColor.Info} valueTemplate="{value}%" label="info" />
                         </div>
                         <div className="has-text-centered">
-                            <CircularMeter value={85} color={ElementColor.Success} valueTemplate="{value}%" label="success" />
+                            <CircularMeter value={85} style={ElementColor.Success} valueTemplate="{value}%" label="success" />
                         </div>
                         <div className="has-text-centered">
-                            <CircularMeter value={42} color={ElementColor.Warning} valueTemplate="{value}%" label="warning" />
+                            <CircularMeter value={42} style={ElementColor.Warning} valueTemplate="{value}%" label="warning" />
                         </div>
                         <div className="has-text-centered">
-                            <CircularMeter value={12} color={ElementColor.Danger} valueTemplate="{value}%" label="danger" />
+                            <CircularMeter value={12} style={ElementColor.Danger} valueTemplate="{value}%" label="danger" />
                         </div>
                     </div>
                 </div>
@@ -77,7 +77,7 @@ const CircularMeterExamples: FC = () => {
                                 <CircularMeter
                                     value={20 + i * 20}
                                     size={sz}
-                                    color={ElementColor.Link}
+                                    style={ElementColor.Link}
                                     valueTemplate="{value}%"
                                     label={sz}
                                 />
@@ -95,7 +95,7 @@ const CircularMeterExamples: FC = () => {
                         min={0}
                         max={250}
                         step={5}
-                        color={ElementColor.Primary}
+                        style={ElementColor.Primary}
                         trackColor="#e8e8e8"
                         valueTemplate="{value} / 250"
                         label="points"
@@ -147,7 +147,7 @@ const CircularMeterExamples: FC = () => {
                                 value={battery}
                                 readonly={false}
                                 step={1}
-                                color={ElementColor.Success}
+                                style={ElementColor.Success}
                                 valueTemplate="{value}%"
                                 onChange={setBattery}
                                 size={ElementSize.Medium}
@@ -159,7 +159,7 @@ const CircularMeterExamples: FC = () => {
                                 value={volume}
                                 readonly={false}
                                 step={5}
-                                color={ElementColor.Info}
+                                style={ElementColor.Info}
                                 valueTemplate="{value}"
                                 label="vol"
                                 onChange={setVolume}
@@ -270,7 +270,7 @@ const CircularMeterExamples: FC = () => {
                                 <CircularMeter
                                     value={40}
                                     startAngle={angle}
-                                    color={ElementColor.Link}
+                                    style={ElementColor.Link}
                                     valueTemplate="{value}%"
                                     label={`${angle}°`}
                                 />
@@ -292,7 +292,7 @@ const CircularMeterExamples: FC = () => {
                                 <CircularMeter
                                     value={transitionValue}
                                     transitionDuration={duration}
-                                    color={ElementColor.Primary}
+                                    style={ElementColor.Primary}
                                     valueTemplate="{value}%"
                                 />
                                 <p className="help">

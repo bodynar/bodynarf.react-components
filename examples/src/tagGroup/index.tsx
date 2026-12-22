@@ -117,7 +117,7 @@ const TagGroupExamples: FC = () => {
                                 <span className="has-text-grey is-size-7" style={{ width: 64 }}>
                                     {label}
                                 </span>
-                                <TagGroup value={colorGroup} onChange={setColorGroup} color={c} />
+                                <TagGroup value={colorGroup} onChange={setColorGroup} style={c} />
                             </div>
                         ))}
                     </div>

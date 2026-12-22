@@ -1,4 +1,12 @@
-import { type ChangeEvent, type FocusEvent, forwardRef, useCallback, useMemo } from "react";
+import {
+    type ChangeEvent,
+    type FocusEvent,
+    forwardRef,
+    type ForwardRefExoticComponent,
+    type RefAttributes,
+    useCallback,
+    useMemo
+} from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -20,11 +28,15 @@ import "./style.scss";
 
 import type { RadioCardGroupProps } from "../types";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
  * RadioCardGroup — single selection from a set of card-like options.
  * `ref` points at the `<input>` of the selected card, or at the first enabled one when nothing is selected
  */
-const RadioCardGroup = forwardRef<HTMLInputElement, RadioCardGroupProps>(
+const RadioCardGroup: ForwardRefExoticComponent<RadioCardGroupProps & RefAttributes<HTMLInputElement>> = forwardRef<
+    HTMLInputElement,
+    RadioCardGroupProps
+>(
     (
         {
             items,

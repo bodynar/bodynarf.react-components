@@ -11,70 +11,70 @@ const ITEMS: Array<TimelineItem> = [
         title: "Project kickoff",
         content: "Initial meeting with all stakeholders. Requirements gathered.",
         timestamp: "Jan 10, 2026",
-        color: ElementColor.Primary
+        style: ElementColor.Primary
     },
     {
         id: "2",
         title: "Design phase complete",
         content: "Wireframes and mockups approved by the client.",
         timestamp: "Feb 3, 2026",
-        color: ElementColor.Info
+        style: ElementColor.Info
     },
     {
         id: "3",
         title: "Development started",
         content: "Sprint 1 started. Backend API and frontend scaffolding.",
         timestamp: "Feb 17, 2026",
-        color: ElementColor.Link
+        style: ElementColor.Link
     },
     {
         id: "4",
         title: "Beta release",
         content: "Internal beta released for QA testing.",
         timestamp: "Mar 30, 2026",
-        color: ElementColor.Warning
+        style: ElementColor.Warning
     },
     {
         id: "5",
         title: "Production release",
         content: "v1.0.0 shipped to production.",
         timestamp: "Apr 21, 2026",
-        color: ElementColor.Success
+        style: ElementColor.Success
     },
     {
         id: "6",
         title: "Project kickoff",
         content: "Initial meeting with all stakeholders. Requirements gathered.",
         timestamp: "Jan 10, 2026",
-        color: ElementColor.Primary
+        style: ElementColor.Primary
     },
     {
         id: "7",
         title: "Design phase complete",
         content: "Wireframes and mockups approved by the client.",
         timestamp: "Feb 3, 2026",
-        color: ElementColor.Info
+        style: ElementColor.Info
     },
     {
         id: "8",
         title: "Development started",
         content: "Sprint 1 started. Backend API and frontend scaffolding.",
         timestamp: "Feb 17, 2026",
-        color: ElementColor.Link
+        style: ElementColor.Link
     },
     {
         id: "9",
         title: "Beta release",
         content: "Internal beta released for QA testing.",
         timestamp: "Mar 30, 2026",
-        color: ElementColor.Warning
+        style: ElementColor.Warning
     },
     {
         id: "10",
         title: "Production release",
         content: "v1.0.0 shipped to production.",
         timestamp: "Apr 21, 2026",
-        color: ElementColor.Success
+        style: ElementColor.Success
     }
 ];
 
@@ -87,10 +87,10 @@ const MINIMAL: Array<TimelineItem> = [
 
 /** Items with bootstrap icon names (bi- prefix omitted) */
 const ICON_ITEMS: Array<TimelineItem> = [
-    { id: "i1", title: "Scheduled", timestamp: "09:00", icon: "calendar-event", color: ElementColor.Info },
-    { id: "i2", title: "In Progress", timestamp: "11:30", icon: "gear", color: ElementColor.Warning },
-    { id: "i3", title: "Review", timestamp: "14:00", icon: "eye", color: ElementColor.Link },
-    { id: "i4", title: "Done", timestamp: "16:45", icon: "check-circle", color: ElementColor.Success }
+    { id: "i1", title: "Scheduled", timestamp: "09:00", icon: "calendar-event", style: ElementColor.Info },
+    { id: "i2", title: "In Progress", timestamp: "11:30", icon: "gear", style: ElementColor.Warning },
+    { id: "i3", title: "Review", timestamp: "14:00", icon: "eye", style: ElementColor.Link },
+    { id: "i4", title: "Done", timestamp: "16:45", icon: "check-circle", style: ElementColor.Success }
 ];
 
 /** Items with custom text markers */
@@ -203,7 +203,7 @@ const TimelineExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Global Color (Danger)</p>
                     <p className="help mb-2">Default color for items that have no per-item color override</p>
-                    <Timeline items={MINIMAL.map((i) => ({ ...i, timestamp: "Today" }))} color={ElementColor.Danger} />
+                    <Timeline items={MINIMAL.map((i) => ({ ...i, timestamp: "Today" }))} style={ElementColor.Danger} />
                 </div>
 
                 {/* Sizes */}

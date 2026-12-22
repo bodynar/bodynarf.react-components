@@ -2,7 +2,9 @@ import {
     type ChangeEvent,
     type ClipboardEvent,
     type FocusEvent,
+    type ForwardRefExoticComponent,
     type KeyboardEvent,
+    type RefAttributes,
     forwardRef,
     useCallback,
     useEffect,
@@ -31,11 +33,12 @@ import type { OtpInputProps } from "../types";
 /** Default accessible name of a cell */
 const getDefaultCellLabel = (index: number, length: number): string => `Character ${index + 1} of ${length}`;
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
  * One-time password / PIN input — a row of single-character cells.
  * `ref` points at the `<input>` element of the first cell
  */
-const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
+const OtpInput: ForwardRefExoticComponent<OtpInputProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, OtpInputProps>(
     (
         {
             length = 6,

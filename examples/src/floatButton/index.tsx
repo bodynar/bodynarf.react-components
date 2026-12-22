@@ -110,7 +110,8 @@ const FloatButtonExamples: FC = () => {
                                 <input type="checkbox" checked={withIcon} onChange={(e) => setWithIcon(e.target.checked)} /> With icon
                             </label>{" "}
                             <label className="checkbox">
-                                <input type="checkbox" checked={withCaption} onChange={(e) => setWithCaption(e.target.checked)} /> With caption
+                                <input type="checkbox" checked={withCaption} onChange={(e) => setWithCaption(e.target.checked)} /> With
+                                caption
                             </label>
                         </div>
                         <p className="help">

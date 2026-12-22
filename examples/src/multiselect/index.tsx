@@ -154,7 +154,7 @@ const MultiselectExamples: FC = () => {
                             position: "label",
                             style: ElementColor.Info,
                             rounded: true,
-                            lightColor: true
+                            light: true
                         }}
                     />
                     <p className="help mt-2">
@@ -192,7 +192,7 @@ const MultiselectExamples: FC = () => {
                             position: "belowLabel",
                             style: ElementColor.Warning,
                             rounded: true,
-                            lightColor: true
+                            light: true
                         }}
                     />
                 </div>

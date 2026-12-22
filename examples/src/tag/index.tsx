@@ -28,26 +28,9 @@ const TagExamples: FC = () => {
                     </div>
                 </div>
 
-                {/* Colors */}
-                <div className="box">
-                    <p className="subtitle is-5">Light Color Variants</p>
-                    <div className="tags">
-                        <Tag content="Default light" lightColor />
-                        <Tag content="Info light" lightColor style={ElementColor.Info} />
-                        <Tag content="Success light" lightColor style={ElementColor.Success} />
-                        <Tag content="Warning light" lightColor style={ElementColor.Warning} />
-                        <Tag content="Danger light" lightColor style={ElementColor.Danger} />
-                        <Tag content="Primary light" lightColor style={ElementColor.Primary} />
-                    </div>
-                </div>
-
                 {/* Light */}
                 <div className="box">
                     <p className="subtitle is-5">Light variants</p>
-                    <p className="help mb-4">
-                        <code>light</code> is a synonym of <code>lightColor</code> — both add the <code>is-light</code> modifier.
-                        <code>lightColor</code> is deprecated and will be removed in v1.18.
-                    </p>
                     <div className="tags">
                         <Tag content="Default light" light />
                         <Tag content="Info light" light style={ElementColor.Info} />

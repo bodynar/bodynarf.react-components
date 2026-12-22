@@ -1,9 +1,8 @@
-import { FC, FormEvent, ReactNode, useRef, useState } from "react";
+import { FC, ReactNode, useState } from "react";
 
 import Stat, { StatProps, StatWrapper } from "@bodynarf/react.components/components/stat";
 import Icon from "@bodynarf/react.components/components/icon";
-import OtpInput from "@bodynarf/react.components/components/otpInput";
-import { ElementColor, ElementSize, StatTrendDirection, ValidationState, ValidationStatus } from "@bodynarf/react.components";
+import { ElementColor, ElementSize, StatTrendDirection } from "@bodynarf/react.components";
 
 /** Kind of the icon of the result stat */
 type IconKind = "none" | "name" | "node";
@@ -53,10 +52,6 @@ const BADGE_COLORS: Array<{ label: string; value: ElementColor }> = [
 
 const RESULT_TREND = { label: "+12% vs last month", direction: StatTrendDirection.Up };
 
-const VALID_CODE: ValidationState = { status: ValidationStatus.Valid, messages: ["Confirmed"] };
-
-const INVALID_CODE: ValidationState = { status: ValidationStatus.Invalid, messages: ["The code has expired, request a new one"] };
-
 /** A dashed frame that shows the bounds of a stat without a wrapper */
 const Frame: FC<{ children: ReactNode }> = ({ children }) => <div style={{ border: "1px dashed #dbdbdb", padding: "4px" }}>{children}</div>;
 
@@ -95,8 +90,7 @@ const Choice = <T,>({ label, options, value, children, disabled, onChange }: Cho
     </div>
 );
 
-/** Stat + OtpInput examples */
-const StatAndOtpInputExamples: FC = () => {
+const StatExamples: FC = () => {
     const [wrapper, setWrapper] = useState<StatWrapper | undefined>(undefined);
     const [size, setSize] = useState<ElementSize | undefined>(undefined);
     const [valueColor, setValueColor] = useState<ElementColor | undefined>(undefined);
@@ -108,24 +102,9 @@ const StatAndOtpInputExamples: FC = () => {
     const [loading, setLoading] = useState(false);
     const [demoLoading, setDemoLoading] = useState(false);
 
-    const [otp6, setOtp6] = useState("");
-    const [otp4, setOtp4] = useState("");
-    const [otpPwd, setOtpPwd] = useState("");
-    const [otpAlph, setOtpAlph] = useState("");
-    const [otpDis, setOtpDis] = useState("123456");
-    const [otpForm, setOtpForm] = useState("");
-    const [submittedCode, setSubmittedCode] = useState("");
-    const otpRef = useRef<HTMLInputElement>(null);
-
-    const onCodeSubmit = (event: FormEvent<HTMLFormElement>): void => {
-        event.preventDefault();
-        setSubmittedCode(String(new FormData(event.currentTarget).get("code") ?? ""));
-    };
-
     return (
         <section className="section">
             <div className="container">
-                {/* ── Stat ─────────────────────────────────────────────── */}
                 <h1 className="title is-3">Stat</h1>
 
                 {/* Basic */}
@@ -133,16 +112,16 @@ const StatAndOtpInputExamples: FC = () => {
                     <p className="subtitle is-5">Basic stats grid</p>
                     <div className="columns is-multiline">
                         <div className="column is-3">
-                            <Stat value="1,284" label="Total Users" icon="people" color={ElementColor.Primary} />
+                            <Stat value="1,284" label="Total Users" icon="people" style={ElementColor.Primary} />
                         </div>
                         <div className="column is-3">
-                            <Stat value="$48,900" label="Revenue" icon="currency-dollar" color={ElementColor.Success} />
+                            <Stat value="$48,900" label="Revenue" icon="currency-dollar" style={ElementColor.Success} />
                         </div>
                         <div className="column is-3">
-                            <Stat value="93%" label="Uptime" icon="shield-check" color={ElementColor.Info} />
+                            <Stat value="93%" label="Uptime" icon="shield-check" style={ElementColor.Info} />
                         </div>
                         <div className="column is-3">
-                            <Stat value="14" label="Open Issues" icon="exclamation-triangle" color={ElementColor.Warning} />
+                            <Stat value="14" label="Open Issues" icon="exclamation-triangle" style={ElementColor.Warning} />
                         </div>
                     </div>
                 </div>
@@ -156,7 +135,7 @@ const StatAndOtpInputExamples: FC = () => {
                                 value="2,540"
                                 label="Monthly Signups"
                                 icon="person-plus"
-                                color={ElementColor.Primary}
+                                style={ElementColor.Primary}
                                 trend={{ label: "+12% vs last month", direction: StatTrendDirection.Up }}
                             />
                         </div>
@@ -165,7 +144,7 @@ const StatAndOtpInputExamples: FC = () => {
                                 value="$12,340"
                                 label="Expenses"
                                 icon="cart"
-                                color={ElementColor.Danger}
+                                style={ElementColor.Danger}
                                 trend={{ label: "+3% vs last month", direction: StatTrendDirection.Down }}
                             />
                         </div>
@@ -174,7 +153,7 @@ const StatAndOtpInputExamples: FC = () => {
                                 value="99.2%"
                                 label="Availability"
                                 icon="activity"
-                                color={ElementColor.Success}
+                                style={ElementColor.Success}
                                 trend={{ label: "No change", direction: StatTrendDirection.Neutral }}
                             />
                         </div>
@@ -208,10 +187,10 @@ const StatAndOtpInputExamples: FC = () => {
                     <p className="subtitle is-5">Without icon</p>
                     <div className="columns">
                         <div className="column is-4">
-                            <Stat value="500 ms" label="P95 Latency" color={ElementColor.Warning} />
+                            <Stat value="500 ms" label="P95 Latency" style={ElementColor.Warning} />
                         </div>
                         <div className="column is-4">
-                            <Stat value="0" label="Critical Alerts" color={ElementColor.Danger} />
+                            <Stat value="0" label="Critical Alerts" style={ElementColor.Danger} />
                         </div>
                     </div>
                 </div>
@@ -477,7 +456,7 @@ const StatAndOtpInputExamples: FC = () => {
 
                     <p className="help">
                         <code>valueColor</code> colors the value, the prefix and the suffix. The icon badge is colored by <code>style</code>{" "}
-                        / <code>color</code> — here it is the default one.
+                        — here it is the default one.
                     </p>
                 </div>
 
@@ -552,183 +531,9 @@ const StatAndOtpInputExamples: FC = () => {
                         same, its size comes from <code>size</code>.
                     </p>
                 </div>
-
-                {/* ── OtpInput ─────────────────────────────────────────── */}
-                <h1 className="title is-3 mt-6">OtpInput</h1>
-
-                {/* Default 6-digit */}
-                <div className="box">
-                    <p className="subtitle is-5">Default (6 digits)</p>
-                    <OtpInput value={otp6} onChange={setOtp6} autoFocus />
-                    <p className="help mt-2">
-                        Value: <code>{otp6 || "—"}</code>
-                    </p>
-                </div>
-
-                {/* 4-digit */}
-                <div className="box">
-                    <p className="subtitle is-5">4-digit PIN</p>
-                    <OtpInput value={otp4} onChange={setOtp4} length={4} />
-                    <p className="help mt-2">
-                        Value: <code>{otp4 || "—"}</code>
-                    </p>
-                </div>
-
-                {/* Password */}
-                <div className="box">
-                    <p className="subtitle is-5">Password type</p>
-                    <OtpInput value={otpPwd} onChange={setOtpPwd} type="password" />
-                    <p className="help mt-2">
-                        Value: <code>{otpPwd || "—"}</code>
-                    </p>
-                </div>
-
-                {/* Alphanumeric */}
-                <div className="box">
-                    <p className="subtitle is-5">Alphanumeric (numbersOnly=false)</p>
-                    <p className="help mb-2">
-                        Any character goes, one per cell. Pasting <code>AB-CD</code> or <code>AB CD</code> fills the cells with the letters
-                        only; a typed character lands at the caret, even in front of an occupied cell.
-                    </p>
-                    <OtpInput value={otpAlph} onChange={setOtpAlph} numbersOnly={false} />
-                    <p className="help mt-2">
-                        Value: <code>{otpAlph || "—"}</code>
-                    </p>
-                </div>
-
-                {/* Disabled */}
-                <div className="box">
-                    <p className="subtitle is-5">Disabled</p>
-                    <OtpInput value={otpDis} onChange={setOtpDis} disabled />
-                </div>
-
-                {/* Label, uncontrolled value and form name */}
-                <div className="box">
-                    <p className="subtitle is-5">Label, uncontrolled value and form name</p>
-                    <OtpInput
-                        ref={otpRef}
-                        id="signup-code"
-                        label="Confirmation code"
-                        name="code"
-                        defaultValue="1234"
-                        onChange={setOtpForm}
-                        getCellLabel={(index, length) => `Code digit ${index + 1} of ${length}`}
-                    />
-                    <div className="buttons mt-2">
-                        <button type="button" className="button is-small" onClick={() => otpRef.current?.focus()}>
-                            Focus the first cell
-                        </button>
-                    </div>
-                    <p className="help">
-                        Value: <code>{otpForm || "—"}</code>
-                    </p>
-                    <p className="help">
-                        <code>label</code> names the group and is bound to the first cell, <code>ref</code> points at it. <code>name</code>{" "}
-                        adds a hidden input with the whole value, so a native form submits the field. Every cell takes its accessible name
-                        from <code>getCellLabel</code>
-                    </p>
-                </div>
-
-                {/* Required, hint and validation */}
-                <div className="box">
-                    <p className="subtitle is-5">Required, hint and validation</p>
-
-                    <form onSubmit={onCodeSubmit}>
-                        <OtpInput
-                            id="demo-code"
-                            label="Verification code"
-                            name="code"
-                            length={4}
-                            required
-                            hint={{ content: "Four digits from the message" }}
-                        />
-                        <button type="submit" className="button is-small is-primary">
-                            Submit
-                        </button>
-                    </form>
-                    <p className="help mt-1">
-                        Submitted <code>code</code>: <strong>{submittedCode || "(not submitted)"}</strong>
-                    </p>
-                    <p className="help">
-                        <code>required</code> goes to every cell: the browser blocks the submit until all four are filled in. The hidden
-                        input of <code>name</code> carries the whole value; the hint is linked to the group with{" "}
-                        <code>aria-describedby</code>
-                    </p>
-
-                    <hr />
-                    <p className="help mb-2">Validation states — the cells take the state color:</p>
-                    <div className="columns">
-                        <div className="column is-6">
-                            <OtpInput label="Email code" defaultValue="482913" validationState={VALID_CODE} />
-                        </div>
-                        <div className="column is-6">
-                            <OtpInput label="SMS code" defaultValue="4829" validationState={INVALID_CODE} />
-                        </div>
-                    </div>
-                    <p className="help">
-                        An invalid state is reported through <code>aria-invalid</code>. The message stands under the cells, as in the other
-                        fields
-                    </p>
-
-                    <hr />
-                    <p className="help mb-2">
-                        Without a visible label: <code>ariaLabel</code> names the group of cells
-                    </p>
-                    <OtpInput ariaLabel="One-time password" length={4} />
-                    <p className="help">
-                        Every cell keeps its own name from <code>getCellLabel</code>. With <code>label</code> set the visible label names
-                        the group and <code>ariaLabel</code> has no effect
-                    </p>
-                </div>
-
-                {/* Colors */}
-                <div className="box">
-                    <p className="subtitle is-5">Color variants</p>
-                    <div className="is-flex" style={{ flexDirection: "column", gap: "1rem" }}>
-                        {(
-                            [
-                                [ElementColor.Default, "Default"],
-                                [ElementColor.Primary, "Primary"],
-                                [ElementColor.Success, "Success"],
-                                [ElementColor.Warning, "Warning"],
-                                [ElementColor.Danger, "Danger"],
-                                [ElementColor.Info, "Info"]
-                            ] as const
-                        ).map(([c, label]) => (
-                            <div key={c} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>
-                                    {label}
-                                </span>
-                                <OtpInput value="" onChange={() => {}} color={c} />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Sizes */}
-                <div className="box">
-                    <p className="subtitle is-5">Sizes</p>
-                    <div className="is-flex" style={{ flexDirection: "column", gap: "1rem" }}>
-                        {(
-                            [
-                                [ElementSize.Small, "Small"],
-                                [ElementSize.Normal, "Normal"],
-                                [ElementSize.Medium, "Medium"],
-                                [ElementSize.Large, "Large"]
-                            ] as const
-                        ).map(([s, label]) => (
-                            <div key={s} className="is-flex is-align-items-center" style={{ gap: "1rem" }}>
-                                <span className="has-text-grey is-size-7" style={{ width: 60 }}>
-                                    {label}
-                                </span>
-                                <OtpInput value="" onChange={() => {}} size={s} />
-                            </div>
-                        ))}
-                    </div>
-                </div>
             </div>
         </section>
     );
 };
 
-export default StatAndOtpInputExamples;
+export default StatExamples;

@@ -114,8 +114,8 @@ const CalendarExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Date field inside a flex row</p>
                     <p className="help mb-4">
-                        The panel of a field opens under its own field wherever the field stands. Here the date and the time fields
-                        are the second and the third items of a flex row, at its end; the panel is centered on the field.
+                        The panel of a field opens under its own field wherever the field stands. Here the date and the time fields are the
+                        second and the third items of a flex row, at its end; the panel is centered on the field.
                     </p>
                     <FieldsInFlexRow />
                 </div>
@@ -125,8 +125,8 @@ const CalendarExamples: FC = () => {
                     <p className="subtitle is-5">Select the selected day again</p>
                     <p className="help mb-4">
                         A click on the selected day is ignored by default, and its circle stays as it is under the pointer. With{" "}
-                        <code>allowSameDaySelect</code> a click calls <code>onChange</code> again, and the circle fades a little under
-                        the pointer.
+                        <code>allowSameDaySelect</code> a click calls <code>onChange</code> again, and the circle fades a little under the
+                        pointer.
                     </p>
                     <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
                         <div>

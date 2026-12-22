@@ -1494,9 +1494,54 @@
                     "description": "a tag with `onRemove` and its delete button are wrapped in an inline container of the library, `span.bbr-tag__group`, instead of the Bulma `div.tags.has-addons`. The group is an inline flex row without margins of its own, the corners of the tag and the button stay glued as before, so a removable tag can stand in a line of text and takes no 1rem below it. Without `onRemove` the markup is not changed.",
                     "breaking": true,
                     "breakingDescription": "The wrapper of a removable tag is not a Bulma `tags` container anymore: the styles written for `.tags` or `.has-addons` of that wrapper do not match it.\nBEFORE: `<div class=\"tags has-addons\">` with the tag and the `tag is-delete` button inside; a block with the margins of the Bulma `tags` container.\nAFTER: `<span class=\"bbr-tag__group\">` with the same two elements inside; the styles for the group are written for `.bbr-tag__group`."
+                },
+                {
+                    "component": "Package",
+                    "type": "add",
+                    "description": "`COMPONENTS.md`, the catalog of the components, is shipped in the package next to `readme.md` and `changelog.md`: the link of the readme to it works inside `node_modules` as well."
+                },
+                {
+                    "component": "COMPONENTS.md",
+                    "type": "update",
+                    "description": "the mark «new in v1.x» is printed for the release line of the package alone (v1.17 today): a component loses it when the next version is prepared, and the marks of v1.16 are gone. The deprecated props of 19 components are listed under the component with the replacement and the version of the removal: `color` → `style`, `lightColor` → `light`, `cancellable` → `dismissible`, `caption` of `Accordion` → `Accordion.Header`, `onSelect` of `TreeView` → `onSelectionChange`."
+                },
+                {
+                    "component": "Readme",
+                    "type": "update",
+                    "description": "Bootstrap Icons is a requirement, not an option: `Icon` and about forty components draw their glyphs from this font, so `bootstrap-icons` is in the installation command and its stylesheet is imported in the new «Quick start». The recommendation to import a component from its folder is dropped: an import from the root of the package and one from the folder give the same production bundle. The «Styles» section has the table of the 40 global tokens `--bbr-*` with the Bulma variable a token follows and its default value. The table is generated from `src/styles/tokens.scss` by `scripts/generate-readme-tokens.mjs`, which `npm run dryrun` runs."
+                },
+                {
+                    "component": "CONTRIBUTING.md",
+                    "type": "add",
+                    "description": "the rules of a contribution: the setup of the repository, the checks before a pull request, the rules of the code, of the changelog and of the catalog, and how to add a component, a hook or a util. A deprecated prop carries the replacement, the version it was deprecated in and the version of the removal; a wrong combination of props throws an exception. The bug report template asks for the version of the package and of React, the browser and the system."
+                },
+                {
+                    "component": "Deprecated props",
+                    "type": "update",
+                    "description": "every `@deprecated` tag of the package names the version the deprecation appeared in next to the version of the removal: `@deprecated [Will be removed in v1.18] Since v1.16 — use \\`style\\` instead.` 20 tags got the version: `color` → `style` (16 declarations, v1.16), `lightColor` → `light`, `cancellable` → `dismissible` and `ElementFloatPosition` → `HorizontalPosition` (v1.17). The tag is removed together with the prop."
+                },
+                {
+                    "component": "Calendar, Paginator, Table",
+                    "type": "update",
+                    "description": "the report about an invalid input goes through `warnInDevelopment`: it is written to the console in development only. Before, it came from the console call directly, in production as well: `console.error` for a `value` of `Calendar` outside `minDate` and `maxDate` and for a `currentPage` of `Paginator` less than 1 or greater than `count`, `console.warn` for a row of a selectable `Table` without a `key`. What the component does next is not changed: `Calendar` clears the value through `onChange(undefined)`, `Paginator` renders nothing, `Table` leaves the row without the checkbox and out of the selection.",
+                    "breaking": false
+                },
+                {
+                    "component": "Declarations of the components",
+                    "type": "fix",
+                    "description": "the JSDoc of the props reaches the consumer. The declarations of 18 components expanded the type of their props instead of naming it — `OtpInput`, `Table`, `Dropzone`, `Search`, `RadioCardGroup`, `RadioGroup` and the fields `Text`, `Password`, `Number`, `Multiline`, `DateInput`, `TimePicker`, `MaskInput`, `CheckBox`, `Switch`, `Slider`, `AutoComplete`, `Multiselect` — so the description of a prop, its `@default` and a deprecation tag were not shown in the editor. The type of the component constant is written out in the source, and the declaration refers to the props type by name. What the components accept is not changed.",
+                    "breaking": false
+                },
+                {
+                    "component": "Examples",
+                    "type": "update",
+                    "description": "the demo application has a page per component: the seven combined pages are split into 22 pages, and the menu follows the groups and the order of the catalog (the hooks make a group of their own). The pages are loaded on demand (`React.lazy`) and each one stands inside an error boundary, so an error in one page does not bring the application down. In the demo of `Toast` the counter of the notifications lives in a ref and a toast with `autoClose` is shown once; the demo of `OtpInput` has no field that can not be changed. `vite-tsconfig-paths` is removed from the config of the application: the alias of the config does its work. The pages do not pass deprecated props any more: `color` gives way to `style`, `lightColor` to `light` (`Chip`, `Tag` and the chips of `Multiselect`), `caption` of `Accordion` to the `Accordion.Header` slot. `AvatarGroup` gets a page of its own: its block leaves the page of `Avatar`."
+                },
+                {
+                    "component": "Package",
+                    "type": "update",
+                    "description": "`bootstrap-icons` is declared in `peerDependencies` (`>=1.11.3`): the font of the icons is installed together with the package. Its stylesheet is still imported in the application (see «Quick start» of the readme)."
                 }
-
-
             ]
         },
         {

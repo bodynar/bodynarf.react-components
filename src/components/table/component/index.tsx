@@ -1,8 +1,17 @@
-import { Children, cloneElement, forwardRef, isValidElement, useCallback, useMemo } from "react";
+import {
+    Children,
+    cloneElement,
+    forwardRef,
+    type ForwardRefExoticComponent,
+    isValidElement,
+    type RefAttributes,
+    useCallback,
+    useMemo
+} from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { mapDataAttributes } from "@bbr/utils";
+import { mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import CheckBox from "@bbr/components/primitives/checkbox";
 
 import type { TableProps } from "../types";
@@ -11,10 +20,11 @@ import "./style.scss";
 
 import TableHeader from "../components/heading";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
  * Tiny table component
  */
-const Table = forwardRef<HTMLTableElement, TableProps>(
+const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableElement>> = forwardRef<HTMLTableElement, TableProps>(
     (
         {
             headings,
@@ -67,7 +77,7 @@ const Table = forwardRef<HTMLTableElement, TableProps>(
                         return null;
                     }
                     if (child.key === null) {
-                        console.warn("[Table] A selectable row is missing a `key` prop and will be excluded from selection.");
+                        warnInDevelopment("[Table] A selectable row is missing a `key` prop and will be excluded from selection.");
 
                         return null;
                     }

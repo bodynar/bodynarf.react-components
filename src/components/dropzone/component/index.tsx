@@ -3,9 +3,11 @@ import {
     Children,
     type DragEvent,
     forwardRef,
+    type ForwardRefExoticComponent,
     isValidElement,
     type MouseEvent,
     type ReactNode,
+    type RefAttributes,
     useRef,
     useState
 } from "react";
@@ -80,224 +82,227 @@ const splitByAccept = (fileList: FileList, tokens: string[]): { accepted: File[]
     return { accepted, rejected };
 };
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
  * Dropzone component for collecting files via drag-and-drop or click.
  * The zone is a button for the keyboard and assistive technology: Enter and Space open the file dialog
  */
-const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(function Dropzone(props, ref) {
-    const {
-        children,
-        accept,
-        id,
-        disabled = false,
-        size,
-        style,
-        name,
-        multiple = false,
-        text,
-        description,
-        onValueChange = emptyFn,
-        onReject = emptyFn,
+const Dropzone: ForwardRefExoticComponent<DropzoneProps & RefAttributes<HTMLDivElement>> = forwardRef<HTMLDivElement, DropzoneProps>(
+    function Dropzone(props, ref) {
+        const {
+            children,
+            accept,
+            id,
+            disabled = false,
+            size,
+            style,
+            name,
+            multiple = false,
+            text,
+            description,
+            onValueChange = emptyFn,
+            onReject = emptyFn,
 
-        validationState,
+            validationState,
 
-        className,
-        title,
-        data,
-        hint
-    } = props;
+            className,
+            title,
+            data,
+            hint
+        } = props;
 
-    const [dragState, setDragState] = useState<DropzoneDragState>("idle");
-    const dragCounterRef = useRef(0);
-    const inputRef = useElementRef<HTMLInputElement>();
-    const elementId = useStableId(id);
+        const [dragState, setDragState] = useState<DropzoneDragState>("idle");
+        const dragCounterRef = useRef(0);
+        const inputRef = useElementRef<HTMLInputElement>();
+        const elementId = useStableId(id);
 
-    const tokens = tokenizeFileAccept(accept);
-    const inputName = name ?? elementId;
-    // The hidden input has an id of its own: the same one would duplicate the id of the zone
-    const inputId = `${elementId}-input`;
-    const dataAttributes = mapDataAttributes(data);
-    const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
+        const tokens = tokenizeFileAccept(accept);
+        const inputName = name ?? elementId;
+        // The hidden input has an id of its own: the same one would duplicate the id of the zone
+        const inputId = `${elementId}-input`;
+        const dataAttributes = mapDataAttributes(data);
+        const fieldAriaAttributes = getFieldAriaAttributes(elementId, { hint, validationState });
 
-    // `role="button"`, a place in the Tab order and the Enter / Space activation through a click on the zone
-    const { role, tabIndex, onKeyDown, "aria-disabled": ariaDisabled } = getClickableElementProps<HTMLDivElement>({ disabled });
+        // `role="button"`, a place in the Tab order and the Enter / Space activation through a click on the zone
+        const { role, tabIndex, onKeyDown, "aria-disabled": ariaDisabled } = getClickableElementProps<HTMLDivElement>({ disabled });
 
-    const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const fileList = event.target.files;
+        const onInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+            const fileList = event.target.files;
 
-        if (isNullish(fileList) || fileList.length === 0) {
-            return;
-        }
+            if (isNullish(fileList) || fileList.length === 0) {
+                return;
+            }
 
-        const { accepted, rejected } = splitByAccept(fileList, tokens);
+            const { accepted, rejected } = splitByAccept(fileList, tokens);
 
-        // Files beyond the first one are refused as well when only one can be taken
-        const value = multiple ? accepted : accepted.slice(0, 1);
+            // Files beyond the first one are refused as well when only one can be taken
+            const value = multiple ? accepted : accepted.slice(0, 1);
 
-        onReject([...rejected, ...accepted.slice(value.length)]);
+            onReject([...rejected, ...accepted.slice(value.length)]);
 
-        if (value.length === 0) {
-            return;
-        }
+            if (value.length === 0) {
+                return;
+            }
 
-        onValueChange(value);
+            onValueChange(value);
 
-        event.target.value = "";
-    };
+            event.target.value = "";
+        };
 
-    const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
+        const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
+            event.preventDefault();
 
-        if (disabled) {
-            return;
-        }
+            if (disabled) {
+                return;
+            }
 
-        dragCounterRef.current += 1;
+            dragCounterRef.current += 1;
 
-        setDragState(resolveDragState(event.dataTransfer, tokens));
-    };
+            setDragState(resolveDragState(event.dataTransfer, tokens));
+        };
 
-    const onDragOver = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
+        const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+            event.preventDefault();
 
-        if (disabled) {
-            return;
-        }
+            if (disabled) {
+                return;
+            }
 
-        setDragState(resolveDragState(event.dataTransfer, tokens));
-    };
+            setDragState(resolveDragState(event.dataTransfer, tokens));
+        };
 
-    const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
+        const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
+            event.preventDefault();
 
-        dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+            dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
 
-        if (dragCounterRef.current === 0) {
+            if (dragCounterRef.current === 0) {
+                setDragState("idle");
+            }
+        };
+
+        const onDrop = (event: DragEvent<HTMLDivElement>) => {
+            event.preventDefault();
+
+            dragCounterRef.current = 0;
             setDragState("idle");
-        }
-    };
 
-    const onDrop = (event: DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
+            if (disabled) {
+                return;
+            }
 
-        dragCounterRef.current = 0;
-        setDragState("idle");
+            const fileList = event.dataTransfer?.files;
 
-        if (disabled) {
-            return;
-        }
+            if (isNullish(fileList) || fileList.length === 0) {
+                return;
+            }
 
-        const fileList = event.dataTransfer?.files;
+            const { accepted, rejected } = splitByAccept(fileList, tokens);
 
-        if (isNullish(fileList) || fileList.length === 0) {
-            return;
-        }
+            // Files beyond the first one are refused as well when only one can be taken
+            const value = multiple ? accepted : accepted.slice(0, 1);
 
-        const { accepted, rejected } = splitByAccept(fileList, tokens);
+            onReject([...rejected, ...accepted.slice(value.length)]);
 
-        // Files beyond the first one are refused as well when only one can be taken
-        const value = multiple ? accepted : accepted.slice(0, 1);
+            if (value.length === 0) {
+                return;
+            }
 
-        onReject([...rejected, ...accepted.slice(value.length)]);
+            onValueChange(value);
+        };
 
-        if (value.length === 0) {
-            return;
-        }
+        const onContainerClick = (event: MouseEvent<HTMLDivElement>) => {
+            // ignore the bubbled click of the hidden input itself —
+            // otherwise input.click() re-enters this handler in a loop
+            // and the browser swallows the file dialog
+            if (disabled || event.target === inputRef.current) {
+                return;
+            }
 
-        onValueChange(value);
-    };
+            inputRef.current?.click();
+        };
 
-    const onContainerClick = (event: MouseEvent<HTMLDivElement>) => {
-        // ignore the bubbled click of the hidden input itself —
-        // otherwise input.click() re-enters this handler in a loop
-        // and the browser swallows the file dialog
-        if (disabled || event.target === inputRef.current) {
-            return;
-        }
+        const containerClassName = getClassName([
+            "bbr-dropzone",
+            dragState === "accept" ? "is-drag-accept" : "",
+            dragState === "reject" ? "is-drag-reject" : "",
+            getSizeClassName(size),
+            getStyleClassName(style, validationState),
+            disabled ? "is-disabled" : "",
+            className
+        ]);
 
-        inputRef.current?.click();
-    };
+        let idleContent: ReactNode = null;
+        let acceptContent: ReactNode = null;
+        let rejectContent: ReactNode = null;
 
-    const containerClassName = getClassName([
-        "bbr-dropzone",
-        dragState === "accept" ? "is-drag-accept" : "",
-        dragState === "reject" ? "is-drag-reject" : "",
-        getSizeClassName(size),
-        getStyleClassName(style, validationState),
-        disabled ? "is-disabled" : "",
-        className
-    ]);
+        Children.forEach(children, (child) => {
+            if (!isValidElement(child)) {
+                return;
+            }
 
-    let idleContent: ReactNode = null;
-    let acceptContent: ReactNode = null;
-    let rejectContent: ReactNode = null;
+            if (child.type === DropzoneIdle) {
+                idleContent = (child.props as DropzoneIdleProps).children;
+            } else if (child.type === DropzoneAccept) {
+                acceptContent = (child.props as DropzoneAcceptProps).children;
+            } else if (child.type === DropzoneReject) {
+                rejectContent = (child.props as DropzoneRejectProps).children;
+            }
+        });
 
-    Children.forEach(children, (child) => {
-        if (!isValidElement(child)) {
-            return;
-        }
+        const defaultContent = (
+            <>
+                <Icon size={size} name={DEFAULT_ICON_NAME} />
+                <span className="bbr-dropzone__text">{text ?? DEFAULT_TEXT}</span>
+                {isNotNullish(description) ? <span className="bbr-dropzone__description">{description}</span> : null}
+            </>
+        );
 
-        if (child.type === DropzoneIdle) {
-            idleContent = (child.props as DropzoneIdleProps).children;
-        } else if (child.type === DropzoneAccept) {
-            acceptContent = (child.props as DropzoneAcceptProps).children;
-        } else if (child.type === DropzoneReject) {
-            rejectContent = (child.props as DropzoneRejectProps).children;
-        }
-    });
+        const content =
+            dragState === "accept"
+                ? (acceptContent ?? defaultContent)
+                : dragState === "reject"
+                  ? (rejectContent ?? defaultContent)
+                  : (idleContent ?? defaultContent);
 
-    const defaultContent = (
-        <>
-            <Icon size={size} name={DEFAULT_ICON_NAME} />
-            <span className="bbr-dropzone__text">{text ?? DEFAULT_TEXT}</span>
-            {isNotNullish(description) ? <span className="bbr-dropzone__description">{description}</span> : null}
-        </>
-    );
+        return (
+            <>
+                <div
+                    {...dataAttributes}
+                    {...fieldAriaAttributes}
 
-    const content =
-        dragState === "accept"
-            ? (acceptContent ?? defaultContent)
-            : dragState === "reject"
-              ? (rejectContent ?? defaultContent)
-              : (idleContent ?? defaultContent);
+                    ref={ref}
+                    role={role}
+                    title={title}
+                    id={elementId}
+                    onDrop={onDrop}
+                    tabIndex={tabIndex}
+                    onKeyDown={onKeyDown}
+                    onDragOver={onDragOver}
+                    onDragEnter={onDragEnter}
+                    onDragLeave={onDragLeave}
+                    onClick={onContainerClick}
+                    aria-disabled={ariaDisabled}
+                    className={containerClassName}
+                >
+                    {content}
+                    <input
+                        type="file"
 
-    return (
-        <>
-            <div
-                {...dataAttributes}
-                {...fieldAriaAttributes}
-
-                ref={ref}
-                role={role}
-                title={title}
-                id={elementId}
-                onDrop={onDrop}
-                tabIndex={tabIndex}
-                onKeyDown={onKeyDown}
-                onDragOver={onDragOver}
-                onDragEnter={onDragEnter}
-                onDragLeave={onDragLeave}
-                onClick={onContainerClick}
-                aria-disabled={ariaDisabled}
-                className={containerClassName}
-            >
-                {content}
-                <input
-                    type="file"
-
-                    id={inputId}
-                    ref={inputRef}
-                    accept={accept}
-                    name={inputName}
-                    disabled={disabled}
-                    multiple={multiple}
-                    onChange={onInputChange}
-                    className="bbr-dropzone__input"
-                />
-            </div>
-            <InternalHint hint={hint} id={getFieldHintId(elementId)} validationState={validationState} />
-        </>
-    );
-});
+                        id={inputId}
+                        ref={inputRef}
+                        accept={accept}
+                        name={inputName}
+                        disabled={disabled}
+                        multiple={multiple}
+                        onChange={onInputChange}
+                        className="bbr-dropzone__input"
+                    />
+                </div>
+                <InternalHint hint={hint} id={getFieldHintId(elementId)} validationState={validationState} />
+            </>
+        );
+    }
+);
 
 export default Dropzone;

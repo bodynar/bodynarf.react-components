@@ -100,8 +100,16 @@
                     "name": "Tabs",
                     "description": "tabbed content switching (with optional icons); keyboard navigation (arrows, `Home` / `End`)"
                 },
-                { "name": "Stepper", "description": "step indicator, horizontal or vertical; `panel` variant renders attached flag steps" },
-                { "name": "Timeline", "description": "vertical chronological timeline" },
+                {
+                    "name": "Stepper",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "step indicator, horizontal or vertical; `panel` variant renders attached flag steps"
+                },
+                {
+                    "name": "Timeline",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "vertical chronological timeline"
+                },
                 { "name": "TableOfContents", "since": "1.16", "description": "scrollspy contents list with smooth scrolling" },
                 { "name": "Dropdown", "description": "select-like dropdown based on div elements & css *(requires icon)*" }
             ]
@@ -118,6 +126,7 @@
                 },
                 {
                     "name": "ConfirmDialog",
+                    "deprecated": [{ "prop": "cancellable", "use": "dismissible", "removedIn": "1.18" }],
                     "description": "confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `dismissible` is `true` and `isLoading` is `false`"
                 },
                 { "name": "SidePanel", "description": "sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`" },
@@ -145,10 +154,12 @@
                 },
                 {
                     "name": "Notification",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region"
                 },
                 {
                     "name": "Toast",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button"
                 }
             ]
@@ -184,7 +195,11 @@
                     "since": "1.17",
                     "description": "generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)"
                 },
-                { "name": "Accordion", "description": "collapsible panel with the `Accordion.Header` slot; keyboard-operable header" },
+                {
+                    "name": "Accordion",
+                    "deprecated": [{ "prop": "caption", "use": "Accordion.Header", "removedIn": "2.0" }],
+                    "description": "collapsible panel with the `Accordion.Header` slot; keyboard-operable header"
+                },
                 { "name": "Carousel", "description": "sliding carousel of arbitrary content" },
                 { "name": "Menu", "description": "vertical Bulma menu" }
             ]
@@ -199,27 +214,48 @@
                 },
                 {
                     "name": "Tag",
+                    "deprecated": [{ "prop": "lightColor", "use": "light", "removedIn": "1.18" }],
                     "description": "tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`"
                 },
                 {
                     "name": "TagGroup",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "editable group of tags: a tag is confirmed by Enter or a comma, a pasted comma-separated list is split, Backspace removes the last tag; `label`, `id` and `name` turn it into a form field, `onReject` reports a tag that was not added"
                 },
-                { "name": "Chip", "description": "compact tag with an inner delete button named by `removeLabel`" },
+                {
+                    "name": "Chip",
+                    "deprecated": [{ "prop": "lightColor", "use": "light", "removedIn": "1.18" }],
+                    "description": "compact tag with an inner delete button named by `removeLabel`"
+                },
                 {
                     "name": "Badge",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "small count/label badge over its content; it is drawn with a `value` above zero, with `showZero` or with a `dot`"
                 },
                 {
                     "name": "Alert",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`"
                 },
-                { "name": "Progress", "description": "progress bar with percentage and indeterminate state" },
-                { "name": "Spinner", "description": "loading indicator" },
+                {
+                    "name": "Progress",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "progress bar with percentage and indeterminate state"
+                },
+                {
+                    "name": "Spinner",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "loading indicator"
+                },
                 { "name": "Skeleton", "description": "loading placeholder" },
-                { "name": "EmptyState", "description": "placeholder for empty lists/results" },
+                {
+                    "name": "EmptyState",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "placeholder for empty lists/results"
+                },
                 {
                     "name": "Stat",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node"
                 },
                 {
@@ -235,11 +271,13 @@
                 { "name": "Rating", "description": "star rating (half stars, clearable, readonly)" },
                 {
                     "name": "SegmentedControl",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`; the option values keep their type in `onChange`"
                 },
                 {
                     "name": "CircularMeter",
                     "since": "1.16",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
                     "description": "SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips"
                 },
                 {
@@ -272,7 +310,11 @@
                     "name": "ComplexTable",
                     "description": "table with built-in pagination, search and sorting; `rowActionsLabel` names the group with the actions of a row"
                 },
-                { "name": "TreeView", "description": "hierarchical tree with checkboxes and keyboard navigation" },
+                {
+                    "name": "TreeView",
+                    "deprecated": [{ "prop": "onSelect", "use": "onSelectionChange", "removedIn": "2.0" }],
+                    "description": "hierarchical tree with checkboxes and keyboard navigation"
+                },
                 { "name": "DndList", "since": "1.16", "description": "reorderable list via native drag-and-drop" },
                 { "name": "Search", "description": "search bar with an optional search button; `clearTitle` names the clear button" },
                 {
@@ -285,7 +327,11 @@
                     "since": "1.16",
                     "description": "drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`"
                 },
-                { "name": "OtpInput", "description": "one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell" }
+                {
+                    "name": "OtpInput",
+                    "deprecated": [{ "prop": "color", "use": "style", "removedIn": "1.18" }],
+                    "description": "one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell"
+                }
             ]
         }
     ]

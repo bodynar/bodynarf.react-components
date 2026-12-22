@@ -8,14 +8,18 @@ const NODES: TreeNode[] = [
     {
         id: "folder",
         label: "Folder",
-        children: [{ id: "file", label: "File" }, { id: "locked", label: "Locked", disabled: true }]
+        children: [
+            { id: "file", label: "File" },
+            { id: "locked", label: "Locked", disabled: true }
+        ]
     },
     { id: "loose", label: "Loose" }
 ];
 
 const EXPANDED = new Set(["folder"]);
 
-const getCheckboxAttributes = (html: string): Array<string> => Array.from(html.matchAll(/<input[^>]*type="checkbox"[^>]*>/g), ([input]) => input);
+const getCheckboxAttributes = (html: string): Array<string> =>
+    Array.from(html.matchAll(/<input[^>]*type="checkbox"[^>]*>/g), ([input]) => input);
 
 describe("TreeView (server render)", () => {
     describe("checkboxes", () => {

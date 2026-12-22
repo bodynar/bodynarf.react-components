@@ -89,14 +89,14 @@ const BadgeExamples: FC = () => {
                                 </span>
                             </button>
                         </Badge>
-                        <Badge dot color={ElementColor.Success}>
+                        <Badge dot style={ElementColor.Success}>
                             <button type="button" className="button is-light">
                                 <span className="icon">
                                     <i className="bi bi-chat" />
                                 </span>
                             </button>
                         </Badge>
-                        <Badge dot color={ElementColor.Warning}>
+                        <Badge dot style={ElementColor.Warning}>
                             <button type="button" className="button is-light">
                                 <span className="icon">
                                     <i className="bi bi-envelope" />
@@ -124,7 +124,7 @@ const BadgeExamples: FC = () => {
                                 [ElementColor.Danger, "Danger"]
                             ] as const
                         ).map(([color, label]) => (
-                            <Badge key={color} value={7} color={color}>
+                            <Badge key={color} value={7} style={color}>
                                 <button type="button" className="button is-light">
                                     {label}
                                 </button>

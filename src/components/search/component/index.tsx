@@ -1,4 +1,4 @@
-import { type ChangeEvent, type KeyboardEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, type KeyboardEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes, useCallback } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -12,8 +12,9 @@ import "../../../styles/tokens.scss";
 import "./style.scss";
 import type { SearchProps } from "../types";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /** Search component. `ref` points at the `<input>` element */
-const Search = forwardRef<HTMLInputElement, SearchProps>(
+const Search: ForwardRefExoticComponent<SearchProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, SearchProps>(
     (
         {
             searchType,

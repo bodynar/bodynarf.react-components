@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { PaginatorProps } from "../types";
 import Paginator from "./index";
@@ -40,5 +40,17 @@ describe("Paginator (server render)", () => {
 
     it("reports the current page", () => {
         expect(render({ currentPage: 50 })).toMatch(/<button[^>]*data-page="50"[^>]*aria-current="page"/);
+    });
+
+    it.each([
+        [0, "[Paginator] currentPage (0) must be >= 1"],
+        [101, "[Paginator] currentPage (101) is greater than count (100)"]
+    ] as const)("warns in development and renders nothing with the current page %i", (currentPage, message) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+        expect(render({ currentPage })).toBe("");
+        expect(warn).toHaveBeenCalledWith(message);
+
+        warn.mockRestore();
     });
 });

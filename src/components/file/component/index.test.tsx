@@ -116,11 +116,15 @@ describe("FileUpload styles", () => {
         // The label clips everything beyond its edges, so a ring on the button inside it is not seen
         expect(css).not.toContain(".file-input:focus-visible");
 
-        expect(css).toMatch(/\.bbr-file:has\(\.file-input:focus\) \{[^}]*outline: 2px solid var\(--bbr-focus-ring\);[^}]*outline-offset: 2px;/);
+        expect(css).toMatch(
+            /\.bbr-file:has\(\.file-input:focus\) \{[^}]*outline: 2px solid var\(--bbr-focus-ring\);[^}]*outline-offset: 2px;/
+        );
     });
 
     it("in the boxed style stack the button and the row of the name with the cross in one column", () => {
-        expect(css).toMatch(/\.bbr-file\.has-name\.is-boxed \{[^}]*display: grid;[^}]*width: fit-content;[^}]*grid-template-columns: minmax\(0, max-content\);/);
+        expect(css).toMatch(
+            /\.bbr-file\.has-name\.is-boxed \{[^}]*display: grid;[^}]*width: fit-content;[^}]*grid-template-columns: minmax\(0, max-content\);/
+        );
         expect(css).toMatch(/\.bbr-file\.has-name\.is-boxed \.bbr-file__name-group \{[^}]*display: flex;[^}]*min-width: 100%;/);
 
         // The cross is a part of the row stretched to its height, not a neighbor pinned to the corner of the name box

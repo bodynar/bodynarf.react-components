@@ -41,7 +41,7 @@ export type CircularMeterProps = BaseElementProps &
 
         /**
          * Color of the value arc.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
          */
         color?: ElementColor;
 

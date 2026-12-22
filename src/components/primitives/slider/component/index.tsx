@@ -1,4 +1,4 @@
-import { type ChangeEvent, forwardRef, useCallback, useMemo } from "react";
+import { type ChangeEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes, useCallback, useMemo } from "react";
 
 import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -28,8 +28,9 @@ const getThumbSize = (size: ElementSize): number => {
     }
 };
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /** Slider/Range input component. `ref` points at the `<input>` element */
-const Slider = forwardRef<HTMLInputElement, SliderProps>(
+const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, SliderProps>(
     (
         {
             onValueChange = emptyFn,

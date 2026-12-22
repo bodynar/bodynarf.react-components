@@ -1,4 +1,4 @@
-import { type PointerEvent as ReactPointerEvent, forwardRef } from "react";
+import { type PointerEvent as ReactPointerEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
@@ -19,8 +19,9 @@ import "./style.scss";
 /** Keeps the focus in the field when the clear button is pressed */
 const keepFocus = (event: ReactPointerEvent<HTMLButtonElement>): void => event.preventDefault();
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /** Text input that keeps the entered characters within a mask. `ref` points at the `<input>` element */
-const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(
+const MaskInput: ForwardRefExoticComponent<MaskInputProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, MaskInputProps>(
     (
         {
             defaultValue,

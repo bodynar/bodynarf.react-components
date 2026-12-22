@@ -3,7 +3,7 @@ import { type FC, useCallback, useEffect, useMemo, useRef, useState } from "reac
 import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday, toISODateString } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getElementColorClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import { useElementRef, useStableId } from "@bbr/hooks";
 
 import "../../../styles/tokens.scss";
@@ -260,7 +260,7 @@ const Calendar: FC<CalendarProps> = ({
         const max = isNotNullish(maxDate) ? startOfDay(maxDate) : null;
 
         if ((min !== null && value < min) || (max !== null && value > max)) {
-            console.error(
+            warnInDevelopment(
                 `[Calendar] Pre-selected value ${value.toISOString()} is outside the allowed range ` +
                     `[${min?.toISOString() ?? "\u2212\u221e"}, ${max?.toISOString() ?? "+\u221e"}]. It will be cleared.`
             );

@@ -1,4 +1,4 @@
-import { type ChangeEvent, forwardRef, useCallback } from "react";
+import { type ChangeEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes, useCallback } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -13,8 +13,9 @@ import "./style.scss";
 
 import type { SwitchProps } from "../types";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /** Switch/Toggle input component. `ref` points at the `<input>` element */
-const Switch = forwardRef<HTMLInputElement, SwitchProps>(
+const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, SwitchProps>(
     (
         {
             onValueChange = emptyFn,

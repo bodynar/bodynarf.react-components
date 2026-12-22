@@ -147,7 +147,7 @@ type SegmentedControlOptionProps<T extends string> = Pick<SegmentedControlProps<
     tabStopIndex: number;
 
     /** Accent colour of the active segment
-     * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+     * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
      */
     color?: ElementColor;
 

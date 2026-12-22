@@ -39,7 +39,7 @@ type StepperBaseProps = BaseElementProps &
 
         /**
          * Component color for completed/active steps
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
          */
         color?: ElementColor;
 

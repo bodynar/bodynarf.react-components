@@ -21,7 +21,9 @@ describe("FloatButton styles", () => {
 
     it("give every shape its radius; the round shape stays a pill with a caption", () => {
         expect(css).toMatch(/button\.bbr-float-button\.button\.bbr-float-button--circle \{[^}]*border-radius: 50%;/);
-        expect(css).toMatch(/button\.bbr-float-button\.button\.bbr-float-button--circle\.has-caption \{[^}]*border-radius: var\(--bbr-radius-pill\);/);
+        expect(css).toMatch(
+            /button\.bbr-float-button\.button\.bbr-float-button--circle\.has-caption \{[^}]*border-radius: var\(--bbr-radius-pill\);/
+        );
         expect(css).toMatch(/button\.bbr-float-button\.button\.bbr-float-button--rounded \{[^}]*border-radius: var\(--bbr-radius\);/);
         expect(css).toMatch(/button\.bbr-float-button\.button\.bbr-float-button--square \{[^}]*border-radius: 0;/);
 

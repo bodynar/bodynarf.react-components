@@ -1,7 +1,6 @@
 import { FC, useState } from "react";
 
 import Avatar from "@bodynarf/react.components/components/avatar";
-import AvatarGroup from "@bodynarf/react.components/components/avatarGroup";
 import { AvatarShape, AvatarStatus, ElementSize } from "@bodynarf/react.components";
 
 /** All Avatar component variations */
@@ -181,45 +180,6 @@ const AvatarExamples: FC = () => {
                             size={ElementSize.Normal}
                             status={AvatarStatus.Offline}
                             shape={AvatarShape.Square}
-                        />
-                    </div>
-                </div>
-
-                {/* Avatar group */}
-                <div className="box">
-                    <p className="subtitle is-5">Avatar group</p>
-                    <p className="help mb-4">
-                        Avatars beyond <code>maxVisible</code> collapse into a <code>+N</code> avatar — click it to open the popover with
-                        the hidden members. The popover is rendered at the end of <code>&lt;body&gt;</code>, flips up when there is no room
-                        below and closes on Escape or a click outside. A member in the popover is named by <code>label</code>, then by{" "}
-                        <code>alt</code>, then by <code>initials</code>.
-                    </p>
-                    <div className="is-flex is-flex-direction-column" style={{ gap: "1.5rem" }}>
-                        <AvatarGroup
-                            items={[
-                                { src: "https://i.pravatar.cc/80?img=12", alt: "Alice" },
-                                { src: "https://i.pravatar.cc/80?img=13", alt: "Bob" },
-                                { src: "https://i.pravatar.cc/80?img=14", alt: "Carol" },
-                                { src: "https://i.pravatar.cc/80?img=15", alt: "Dan" },
-                                { initials: "EW", color: "#7c4dff", alt: "Ethan" },
-                                { initials: "FL", color: "#00897b", alt: "Fiona" },
-                                { initials: "GM", color: "#e65100", alt: "Grace" }
-                            ]}
-                            maxVisible={4}
-                        />
-                        <AvatarGroup
-                            items={[
-                                { initials: "HP", color: "#1565c0", alt: "Helen" },
-                                { initials: "IV", color: "#b71c1c", alt: "Ivan" },
-                                { initials: "JW", color: "#2e7d32", alt: "Jack" },
-                                { initials: "KX", color: "#e65100", alt: "Karen" },
-                                { src: "https://i.pravatar.cc/80?img=20", alt: "Leo", shape: AvatarShape.Circle },
-                                { initials: "MZ", color: "#6a1b9a", label: "Mia (on leave)" }
-                            ]}
-                            maxVisible={3}
-                            size={ElementSize.Medium}
-                            shape={AvatarShape.RoundedSquare}
-                            overflowPopoverTitle="Team members"
                         />
                     </div>
                 </div>

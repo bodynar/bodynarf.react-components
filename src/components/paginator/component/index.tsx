@@ -2,7 +2,7 @@ import { useCallback, useMemo, type MouseEvent, type FC } from "react";
 
 import { getClassName, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getPositionClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import { ElementPosition, ElementSize } from "@bbr/types";
 
 import type { PaginatorProps } from "../types";
@@ -67,13 +67,13 @@ const Paginator: FC<PaginatorProps> = ({
     );
 
     if (currentPage <= 0) {
-        console.error(`[Paginator] currentPage (${currentPage}) must be >= 1`);
+        warnInDevelopment(`[Paginator] currentPage (${currentPage}) must be >= 1`);
         return null;
     }
 
     if (currentPage > count) {
         if (count > 0) {
-            console.error(`[Paginator] currentPage (${currentPage}) is greater than count (${count})`);
+            warnInDevelopment(`[Paginator] currentPage (${currentPage}) is greater than count (${count})`);
         }
 
         return null;

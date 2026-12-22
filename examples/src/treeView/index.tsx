@@ -122,8 +122,8 @@ const TreeViewExamples: FC = () => {
                     <kbd>Up</kbd> / <kbd>Down</kbd> move between the visible nodes,
                     <kbd>Home</kbd> / <kbd>End</kbd> go to the first and the last one, <kbd>Right</kbd> expands a node or enters its
                     children, <kbd>Left</kbd> collapses it or returns to the parent,
-                    <kbd>Enter</kbd> / <kbd>Space</kbd> select the node. Disabled nodes are skipped. Every change of the selection comes
-                    to <code>onSelectionChange</code> as the whole new set of ids, in one call.
+                    <kbd>Enter</kbd> / <kbd>Space</kbd> select the node. Disabled nodes are skipped. Every change of the selection comes to{" "}
+                    <code>onSelectionChange</code> as the whole new set of ids, in one call.
                 </p>
 
                 {/* Single select */}

@@ -135,8 +135,8 @@ const DropdownExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Compact Mode</p>
                     <p className="help mb-2">
-                        The trigger shrinks to the width of its content instead of the full width of the container; the list is as wide
-                        as its longest item on one line.
+                        The trigger shrinks to the width of its content instead of the full width of the container; the list is as wide as
+                        its longest item on one line.
                     </p>
                     <div style={{ display: "flex", gap: "3rem", flexWrap: "wrap" }}>
                         <div>

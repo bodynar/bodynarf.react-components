@@ -1,4 +1,4 @@
-import { type ChangeEvent, forwardRef, useCallback, useEffect } from "react";
+import { type ChangeEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes, useCallback, useEffect } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
@@ -13,8 +13,9 @@ import "./style.scss";
 
 import type { CheckBoxProps } from "../types";
 
+// The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /** Boolean input component. `ref` points at the `<input>` element */
-const CheckBox = forwardRef<HTMLInputElement, CheckBoxProps>(
+const CheckBox: ForwardRefExoticComponent<CheckBoxProps & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, CheckBoxProps>(
     (
         {
             onValueChange = emptyFn,

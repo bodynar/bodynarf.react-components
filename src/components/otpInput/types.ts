@@ -93,7 +93,7 @@ export type OtpInputProps = BaseElementProps &
 
         /**
          * Border colour applied to all cells.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Default
          */
         color?: ElementColor;

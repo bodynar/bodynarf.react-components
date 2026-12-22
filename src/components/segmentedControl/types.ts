@@ -33,7 +33,7 @@ export type SegmentedControlProps<T extends string = string> = BaseElementProps 
 
         /**
          * Accent colour applied to the active segment.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Primary
          */
         color?: ElementColor;

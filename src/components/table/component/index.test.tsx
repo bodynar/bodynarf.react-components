@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { TableHeading, TableProps, TableSelectionCellProps } from "../types";
 import Table from "./index";
@@ -21,7 +21,8 @@ const render = (props: Partial<TableProps>): string =>
         </Table>
     );
 
-const getCheckboxAttributes = (html: string): Array<string> => Array.from(html.matchAll(/<input[^>]*type="checkbox"[^>]*>/g), ([input]) => input);
+const getCheckboxAttributes = (html: string): Array<string> =>
+    Array.from(html.matchAll(/<input[^>]*type="checkbox"[^>]*>/g), ([input]) => input);
 
 describe("Table (server render)", () => {
     describe("checkboxes of the selection column", () => {
@@ -54,6 +55,23 @@ describe("Table (server render)", () => {
 
         it("are not rendered without the selection", () => {
             expect(getCheckboxAttributes(render({}))).toEqual([]);
+        });
+
+        it("warns in development about a row without a key and leaves it without the checkbox", () => {
+            const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+            // The row is valid for the type system: the table sees the missing key at runtime only
+            const html = renderToString(
+                <Table headings={HEADINGS} selectable>
+                    <Row />
+                </Table>
+            );
+
+            expect(warn).toHaveBeenCalledWith("[Table] A selectable row is missing a `key` prop and will be excluded from selection.");
+            expect(html).toContain("<td>One</td>");
+            expect(getCheckboxAttributes(html)).toHaveLength(1);
+
+            warn.mockRestore();
         });
     });
 });

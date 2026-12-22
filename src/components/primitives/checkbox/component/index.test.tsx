@@ -36,7 +36,9 @@ describe("CheckBox (server render)", () => {
     it("with a form label and a hint: the hint stays under the box, next to the label of the field", () => {
         const html = renderToString(<CheckBox isFormLabel label={{ caption: "On" }} hint={{ content: "It can be withdrawn" }} />);
 
-        expect(html).toMatch(/<label [^>]*class="label"[^>]*>On<\/label><input [^>]*><label [^>]*><\/label><p id="[^"]*" class="bbr-hint help">It can be withdrawn<\/p><\/div>$/);
+        expect(html).toMatch(
+            /<label [^>]*class="label"[^>]*>On<\/label><input [^>]*><label [^>]*><\/label><p id="[^"]*" class="bbr-hint help">It can be withdrawn<\/p><\/div>$/
+        );
     });
 });
 
@@ -94,7 +96,9 @@ describe("CheckBox styles", () => {
 
     it("give the left of the box a unit: a bare zero is not a length inside `calc()`", () => {
         // Without it the left of the checkmark turns into `auto`, and the checkmark leaves the box
-        const offsets = rules.flatMap(({ declarations }) => [...declarations.matchAll(/--bbr-checkbox-offset: ([^;]+);/g)].map(([, value]) => value));
+        const offsets = rules.flatMap(({ declarations }) =>
+            [...declarations.matchAll(/--bbr-checkbox-offset: ([^;]+);/g)].map(([, value]) => value)
+        );
 
         expect(offsets).toContain("0px");
         for (const offset of offsets) {

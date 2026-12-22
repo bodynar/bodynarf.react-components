@@ -57,8 +57,10 @@ const DndListExamples: FC = () => {
                 {/* With drag handle */}
                 <div className="box">
                     <p className="subtitle is-5">With drag handle</p>
-                    <p className="help mb-2">The item is dragged by the handle only; the rest of the row is plain text and can be selected. From the keyboard the whole item
-                        is lifted.</p>
+                    <p className="help mb-2">
+                        The item is dragged by the handle only; the rest of the row is plain text and can be selected. From the keyboard the
+                        whole item is lifted.
+                    </p>
                     <DndList withHandle items={handled} onReorder={setHandled}>
                         {(task, index) => (
                             <span>
