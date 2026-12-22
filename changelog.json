@@ -1503,7 +1503,7 @@
                 {
                     "component": "COMPONENTS.md",
                     "type": "update",
-                    "description": "the mark «new in v1.x» is printed for the release line of the package alone (v1.17 today): a component loses it when the next version is prepared, and the marks of v1.16 are gone. The deprecated props of 19 components are listed under the component with the replacement and the version of the removal: `color` → `style`, `lightColor` → `light`, `cancellable` → `dismissible`, `caption` of `Accordion` → `Accordion.Header`, `onSelect` of `TreeView` → `onSelectionChange`."
+                    "description": "the mark «new in v1.x» is printed for the release line of the package alone (v1.17 today): a component loses it when the next version is prepared, and the marks of v1.16 are gone. The deprecated props of 19 components are listed under the component with the replacement, the version the deprecation appeared in and the version of the removal: `color` → `style`, `lightColor` → `light`, `cancellable` → `dismissible`, `caption` of `Accordion` → `Accordion.Header`, `onSelect` of `TreeView` → `onSelectionChange`."
                 },
                 {
                     "component": "Readme",
@@ -1513,7 +1513,7 @@
                 {
                     "component": "CONTRIBUTING.md",
                     "type": "add",
-                    "description": "the rules of a contribution: the setup of the repository, the checks before a pull request, the rules of the code, of the changelog and of the catalog, and how to add a component, a hook or a util. A deprecated prop carries the replacement, the version it was deprecated in and the version of the removal; a wrong combination of props throws an exception. The bug report template asks for the version of the package and of React, the browser and the system."
+                    "description": "the rules of a contribution: the setup of the repository, the checks before a pull request, the rules of the code, of the changelog and of the catalog, and how to add a component, a hook or a util. A deprecated prop carries the replacement, the version it was deprecated in and the version of the removal; a wrong combination of props is reported by `warnInDevelopment`, and an exception is thrown only by a part or a hook used outside its provider. The constant of a component is written with its type when its props are an intersection: without it the declaration of the package expands them and loses their JSDoc. The bug report template asks for the version of the package and of React, the browser and the system."
                 },
                 {
                     "component": "Deprecated props",

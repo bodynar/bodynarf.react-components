@@ -117,7 +117,7 @@ export type TreeViewProps = BaseElementProps & {
      * Selection handler.
      * Receives the id of the node and its new state: `true` when it is selected.
      * Called for every affected node: a click with `multiSelect` affects the descendants, Shift+Click — the range
-     * @deprecated [Will be removed in the next major version] Since v1.17 — use `onSelectionChange`: it reports
+     * @deprecated [Will be removed in v2.0] Since v1.17 — use `onSelectionChange`: it reports
      * the whole selection in one call, while this handler is called once per node
      */
     onSelect?: (id: string, selected: boolean) => void;

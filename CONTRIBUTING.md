@@ -39,10 +39,18 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
   render, a state is not set from an effect, the props and the state are not mutated.
 - **Comments.** A comment in the code says why it is written this way. The JSDoc of a prop says what the prop does and in
   which configuration it works, with `@default`.
+- **Declaration.** When the props of a component are an intersection (`export type TableProps = BaseElementProps & …`),
+  the constant of the component is written with its type:
+  `const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableElement>> =
+  forwardRef<HTMLTableElement, TableProps>(…)`. The same for a field made by `createFieldRouter`. Without the annotation
+  the declaration of the package expands the intersection, and the editor does not show the JSDoc of the props.
 - **Styles.** A color is a `var(--bbr-*)` token or a `color-mix()` of tokens: stylelint rejects a hex value and a color
   name outside `src/styles/tokens.scss` and `src/animations.scss`. No `!important` — a rule that has to win gets a more
   precise selector.
-- **Errors.** A wrong combination of props throws an exception: it does not fall back to one of the props silently.
+- **Errors.** A wrong combination of props is reported by `warnInDevelopment`: the message starts with the name of the
+  component (`[Button] No content provided: set caption or icon`) and is written in development only. An exception is
+  thrown only by a part or a hook that is used outside its provider, for example `FloatingWindow.Header` outside
+  `<FloatingWindow />`.
 - **Deprecation.** A prop is not removed inside a major version: it gets `@deprecated` in its JSDoc with the replacement,
   the version in which the deprecation appeared and the version of the removal, for example
   `@deprecated [Will be removed in v1.18] Since v1.16 — use \`style\` instead.` The tag is removed together with the prop.
@@ -62,7 +70,8 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
 - A component gets a record in `COMPONENTS.json`: the group, `name` equal to the export of the package root,
   `description`, `since` with the release line (`"1.17"`) — the mark «new in» is printed while that release is the current
   one — and `exportName` when the export is named differently (`Modal` is exported as `ModalWrapper`). A deprecated prop
-  is listed in `deprecated`: `{ "prop", "use", "removedIn" }`.
+  is listed in `deprecated`: `{ "prop": "color", "use": "style", "since": "1.16", "removedIn": "1.18" }` — the replacement,
+  the version the deprecation appeared in and the version of the removal, the same two versions as the `@deprecated` tag.
 - Hooks and utils are listed in the hand-written sections «Hooks» and «Utils» of `COMPONENTS.md`.
 
 ## Adding a component

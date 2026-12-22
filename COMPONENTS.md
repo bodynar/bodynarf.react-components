@@ -45,9 +45,9 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **Paginator** — pagination with page-number windows and configurable prev/next buttons
  - **Tabs** — tabbed content switching (with optional icons); keyboard navigation (arrows, `Home` / `End`)
  - **Stepper** — step indicator, horizontal or vertical; `panel` variant renders attached flag steps
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Timeline** — vertical chronological timeline
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **TableOfContents** — scrollspy contents list with smooth scrolling
  - **Dropdown** — select-like dropdown based on div elements & css *(requires icon)*
 
@@ -58,7 +58,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
 
  - **Modal** (`ModalWrapper`) — modal window with header/body/actions; the focus stays inside and returns on close, Escape closes it (`closeOnEscape`); `closeLabel`, `maximizeLabel`, `restoreLabel` and `ariaLabel` name the controls and the window
  - **ConfirmDialog** — confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `dismissible` is `true` and `isLoading` is `false`
-   - deprecated: `cancellable` — use `dismissible` (removed in v1.18)
+   - deprecated: `cancellable` — use `dismissible` (since v1.17, removed in v1.18)
  - **SidePanel** — sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`
  - **FloatingWindow** *(new in v1.17)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay
  - **FloatingPanel** *(new in v1.17)* — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay
@@ -66,9 +66,9 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **Tooltip** — hint on hover and on keyboard focus with open / close delays (compound: `Tooltip.Hint` slot)
  - **ContextMenu** — context menu invoked by a trigger, by Shift+F10 or by the context menu key; `role="menu"` with the arrow-key navigation; `ariaLabel` names it
  - **Notification** — toast notifications via `NotificationContainer` + `useNotification`; the container is a polite live region
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Toast** — lightweight toast messages; every toast is a `status` live region, `closeLabel` names its close button
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
 
 <!-- COMPONENTS.json:layout -->
 ## Layout
@@ -81,7 +81,7 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **Group** *(new in v1.17)* — flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)
  - **Flexbox** *(new in v1.17)* — generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)
  - **Accordion** — collapsible panel with the `Accordion.Header` slot; keyboard-operable header
-   - deprecated: `caption` — use `Accordion.Header` (removed in v2.0)
+   - deprecated: `caption` — use `Accordion.Header` (since v1.16, removed in v2.0)
  - **Carousel** — sliding carousel of arbitrary content
  - **Menu** — vertical Bulma menu
 
@@ -106,31 +106,31 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
 
  - **Icon** — Bootstrap Icons glyph; with `onClick` it is a `<button>` named by `ariaLabel` or `title`, without it the icon is hidden from screen readers unless it has `ariaLabel`
  - **Tag** — tag with colors, icons (including icon-only), outlined/light variants and a delete button named by `removeLabel`; with `onClick` the tag is a `<button>`
-   - deprecated: `lightColor` — use `light` (removed in v1.18)
+   - deprecated: `lightColor` — use `light` (since v1.17, removed in v1.18)
  - **TagGroup** — editable group of tags: a tag is confirmed by Enter or a comma, a pasted comma-separated list is split, Backspace removes the last tag; `label`, `id` and `name` turn it into a form field, `onReject` reports a tag that was not added
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Chip** — compact tag with an inner delete button named by `removeLabel`
-   - deprecated: `lightColor` — use `light` (removed in v1.18)
+   - deprecated: `lightColor` — use `light` (since v1.17, removed in v1.18)
  - **Badge** — small count/label badge over its content; it is drawn with a `value` above zero, with `showZero` or with a `dot`
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Alert** — inline message block; the close (×) button of its header is rendered only with `onClose` and is named by `closeLabel`
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Progress** — progress bar with percentage and indeterminate state
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Spinner** — loading indicator
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Skeleton** — loading placeholder
  - **EmptyState** — placeholder for empty lists/results
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **Stat** — compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **DataList** *(new in v1.17)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
  - **List** *(new in v1.17)* — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
  - **Rating** — star rating (half stars, clearable, readonly)
  - **SegmentedControl** — segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`; the option values keep their type in `onChange`
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **CircularMeter** — SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
  - **SemiCircleMeter** *(new in v1.17)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) and `transitionDuration` are configurable
  - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar, `textColor` recolors the text on a custom `color`
  - **AvatarGroup** — overlapping avatar stack with a `+N` overflow popover; a member is named in it by its `label`, `alt` or `initials`
@@ -143,14 +143,14 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **Table** — table with sortable headers and multi-row selection
  - **ComplexTable** — table with built-in pagination, search and sorting; `rowActionsLabel` names the group with the actions of a row
  - **TreeView** — hierarchical tree with checkboxes and keyboard navigation
-   - deprecated: `onSelect` — use `onSelectionChange` (removed in v2.0)
+   - deprecated: `onSelect` — use `onSelectionChange` (since v1.17, removed in v2.0)
  - **DndList** — reorderable list via native drag-and-drop
  - **Search** — search bar with an optional search button; `clearTitle` names the clear button
  - **Multiselect** — dropdown with multiple selection (plain or chips result) and an optional search field; controlled (`value`) or uncontrolled
  - **File** — file upload with type filtering and a boxed variant
  - **Dropzone** — drag-and-drop file area with idle/accept/reject slots; `onReject` receives the files that do not match `accept`
  - **OtpInput** — one-time password input; `ariaLabel` names the group, `getCellLabel` names a cell
-   - deprecated: `color` — use `style` (removed in v1.18)
+   - deprecated: `color` — use `style` (since v1.16, removed in v1.18)
 
 ## CSS utilities
 

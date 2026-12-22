@@ -21,9 +21,12 @@ const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
 const marker = /^<!-- COMPONENTS\.json:([a-z0-9-]+) -->$/;
 const heading = /^#{1,6} /;
 
+const renderDeprecated = ({ prop, use, since, removedIn }) =>
+    `   - deprecated: \`${prop}\` — use \`${use}\` (since v${since}, removed in v${removedIn})`;
+
 const renderItem = ({ name, since, exportName, description, deprecated }) => [
     ` - **${name}**${since === release ? ` *(new in v${since})*` : ""}${exportName ? ` (\`${exportName}\`)` : ""} — ${description}`,
-    ...(deprecated ?? []).map(({ prop, use, removedIn }) => `   - deprecated: \`${prop}\` — use \`${use}\` (removed in v${removedIn})`)
+    ...(deprecated ?? []).map(renderDeprecated)
 ];
 
 const renderGroup = ({ title, description, items }) => [
