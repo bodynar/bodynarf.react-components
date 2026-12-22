@@ -1,7 +1,12 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
 import { useEventListener } from "../useEventListener";
 import { getWebStorage, readStoredValue, storeValue, type WebStorageKind } from "./storage";
+
+// Hydration must use the same value as the server. Ordinary client mounts read storage immediately.
+const subscribe = () => () => undefined;
+const onClient = () => true;
+const onServer = () => false;
 
 /**
  * State that is stored in the `local` or the `session` web storage: the base of `useLocalStorage` and `useSessionStorage`
@@ -14,11 +19,12 @@ import { getWebStorage, readStoredValue, storeValue, type WebStorageKind } from 
  * @param initial - Initial / fallback value
  */
 export const useWebStorage = <T>(kind: WebStorageKind, key: string, initial: T) => {
-    const [value, setValue] = useState<T>(() => readStoredValue(getWebStorage(kind), key, initial));
+    const client = useSyncExternalStore(subscribe, onClient, onServer);
+    const [entry, setEntry] = useState(() => ({ kind, key, value: readStoredValue(getWebStorage(kind), key, initial) }));
 
     const setStoredValue = useCallback(
         (newValue: T) => {
-            setValue(newValue);
+            setEntry((current) => (current.kind === kind && current.key === key ? { kind, key, value: newValue } : current));
             storeValue(getWebStorage(kind), key, newValue);
         },
         [kind, key]
@@ -27,12 +33,16 @@ export const useWebStorage = <T>(kind: WebStorageKind, key: string, initial: T) 
     useEventListener(
         "storage",
         (event) => {
-            if (event.key === key && event.storageArea === getWebStorage(kind)) {
-                setValue(readStoredValue(getWebStorage(kind), key, initial));
+            if ((event.key === key || event.key === null) && event.storageArea === getWebStorage(kind)) {
+                setEntry({ kind, key, value: readStoredValue(getWebStorage(kind), key, initial) });
             }
         },
         "window"
     );
 
-    return [value, setStoredValue] as const;
+    if (entry.key !== key || entry.kind !== kind) {
+        setEntry({ kind, key, value: readStoredValue(getWebStorage(kind), key, initial) });
+    }
+
+    return [client ? entry.value : initial, setStoredValue] as const;
 };

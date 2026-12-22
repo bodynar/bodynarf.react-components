@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +13,18 @@ const nextField = (): HTMLElement => screen.getByRole("textbox", { name: "Next" 
 afterEach(cleanup);
 
 describe("Button (interaction)", () => {
+    it.each([false, true])("forwards the ref to the focusable button and clears it on unmount (icon: %s)", (withIcon) => {
+        const ref = createRef<HTMLButtonElement>();
+        const { unmount } = render(<Button ref={ref} caption="Save" icon={withIcon ? { name: "floppy" } : undefined} />);
+
+        expect(ref.current).toBe(saveButton());
+        ref.current?.focus();
+        expect(document.activeElement).toBe(saveButton());
+
+        unmount();
+        expect(ref.current).toBeNull();
+    });
+
     it("takes the click, Enter and Space while it is available", async () => {
         const user = userEvent.setup();
         const onClick = vi.fn();

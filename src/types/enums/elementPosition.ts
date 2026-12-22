@@ -15,6 +15,6 @@ export type HorizontalPosition = ElementPosition.Left | ElementPosition.Right;
 
 /**
  * Element position on the horizontal axis.
- * @deprecated [Will be removed in v1.18] Since v1.17 — use `HorizontalPosition` instead.
+ * @deprecated [Will be removed in v3.0] Since v2.0 — use `HorizontalPosition` instead.
  */
 export type ElementFloatPosition = HorizontalPosition;

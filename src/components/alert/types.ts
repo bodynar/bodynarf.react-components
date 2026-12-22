@@ -12,7 +12,7 @@ export type AlertProps = BaseElementProps &
 
         /**
          * Color variant.
-         * @deprecated [Will be removed in v1.18] Since v1.16 — use `style` prop instead.
+         * @deprecated [Will be removed in v3.0] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Info
          */
         color?: ElementColor;

@@ -28,8 +28,6 @@ export type FileUploadFieldProps = Omit<FileUploadProps, "label"> & {
 
 /**
  * File upload field: the input, the upload button and the name of the selected file.
- * The boxed style cannot be combined with the right alignment: such props do not compile,
- * and an invalid combination at runtime renders nothing and warns in development
  */
 const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(function FileUploadField(props, ref) {
     const {
@@ -93,12 +91,6 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         onValueChange(undefined);
         setSelectedFileName(undefined);
     }, [onValueChange, inputRef]);
-
-    if (boxed && alignment === ElementPosition.Right) {
-        warnInDevelopment("[FileUpload] Boxed style cannot be used with the Right alignment");
-
-        return null;
-    }
 
     const elementName = name ?? id;
 

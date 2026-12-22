@@ -13,6 +13,7 @@ import {
 
 import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
+import { useControlledMode } from "../../../../../hooks/useControlledMode";
 import { ElementSize } from "@bbr/types";
 import { useElementRef, useKeyboardNavigation, useMergeRefs } from "@bbr/hooks";
 import { getFieldAriaAttributes, getFieldHintId, getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
@@ -349,6 +350,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 ) {
     const maskLength = getMaskLength(showSeconds);
     const sizeClassName = getSizeClassName(size, ElementSize.Normal);
+    const initialValue = value ?? defaultValue;
     const inputName = name ?? id;
 
     const {
@@ -378,15 +380,12 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         [showSeconds, use12Hours, hoursColumnLabel, minutesColumnLabel, secondsColumnLabel, periodColumnLabel]
     );
 
-    /** Sticky flag: the component stays controlled once a value has been provided. */
-    const [everControlled] = useState(() => isNotNullish(value));
+    const isControlled = useControlledMode(value);
 
     const [internalValue, setInternalValue] = useState<TimeValue | undefined>(defaultValue);
-    const [period, setPeriod] = useState<TimePeriod>(() => (isNullish(defaultValue) ? "AM" : to12h(defaultValue.hours).period));
-    const [text, setText] = useState<string>(() => formatMaskedValue(defaultValue, showSeconds, use12Hours));
+    const [period, setPeriod] = useState<TimePeriod>(() => (isNullish(initialValue) ? "AM" : to12h(initialValue.hours).period));
+    const [text, setText] = useState<string>(() => formatMaskedValue(initialValue, showSeconds, use12Hours));
     const [pickerVisible, setPickerVisible] = useState(false);
-
-    const isControlled = useMemo(() => everControlled || isNotNullish(value), [everControlled, value]);
 
     const currentValue = useMemo(() => (isControlled ? value : internalValue), [isControlled, value, internalValue]);
 
@@ -396,8 +395,15 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         [currentValue, period]
     );
 
-    const minSeconds = useMemo(() => boundToSeconds(min), [min]);
-    const maxSeconds = useMemo(() => boundToSeconds(max), [max]);
+    // At minute precision the bounds must describe complete, selectable minutes.
+    const minSeconds = useMemo(() => {
+        const lower = boundToSeconds(min) ?? 0;
+        return showSeconds ? lower : Math.ceil(lower / 60) * 60;
+    }, [min, showSeconds]);
+    const maxSeconds = useMemo(() => {
+        const upper = boundToSeconds(max) ?? 86399;
+        return showSeconds ? upper : Math.floor(upper / 60) * 60;
+    }, [max, showSeconds]);
 
     /** Seconds since midnight of a value */
     const toSeconds = useCallback(
@@ -410,15 +416,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         (candidate: TimeValue): boolean => {
             const seconds = candidate.hours * 3600 + candidate.minutes * 60 + (candidate.seconds ?? 0);
 
-            if (isNotNullish(minSeconds) && seconds < minSeconds) {
-                return false;
-            }
-
-            if (isNotNullish(maxSeconds) && seconds > maxSeconds) {
-                return false;
-            }
-
-            return true;
+            return seconds >= minSeconds && seconds <= maxSeconds;
         },
         [minSeconds, maxSeconds]
     );
@@ -434,15 +432,12 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         [isControlled, onValueChange]
     );
 
-    // Sync the internal mirror and the display with external value changes (controlled mode).
-    // The sticky controlled flag keeps currentValue consistent after the controlled
-    // value is cleared to undefined (e.g. by the clear button).
+    // Reflect external changes, including a reset to undefined.
     useEffect(() => {
         if (!isControlled) {
             return;
         }
 
-        setInternalValue(value);
         setText(formatMaskedValue(value, showSeconds, use12Hours));
 
         if (isNotNullish(value)) {
@@ -467,6 +462,12 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
      */
     const isCellDisabled = useCallback(
         (column: PickerColumn, cellValue: number | TimePeriod): boolean => {
+            if (isNullish(currentValue) && column === "period") {
+                const start = cellValue === "PM" ? 43200 : 0;
+
+                return minSeconds > maxSeconds || start + 43199 < minSeconds || start > maxSeconds;
+            }
+
             const base = currentValue ?? { hours: 0, minutes: 0, seconds: 0 };
             const candidate = buildCellCandidate(column, cellValue, base, displayPeriod, use12Hours, showSeconds);
 
@@ -484,7 +485,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
 
             const hourStart = candidate.hours * 3600;
 
-            return (isNotNullish(minSeconds) && hourStart + 3599 < minSeconds) || (isNotNullish(maxSeconds) && hourStart > maxSeconds);
+            return minSeconds > maxSeconds || hourStart + 3599 < minSeconds || hourStart > maxSeconds;
         },
         [currentValue, displayPeriod, use12Hours, showSeconds, isInRange, minSeconds, maxSeconds]
     );
@@ -767,14 +768,9 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
         (candidate: TimeValue): TimeValue => {
             const seconds = toSeconds(candidate);
 
-            const bound =
-                isNotNullish(minSeconds) && seconds < minSeconds
-                    ? minSeconds
-                    : isNotNullish(maxSeconds) && seconds > maxSeconds
-                      ? maxSeconds
-                      : undefined;
+            const bound = Math.min(maxSeconds, Math.max(minSeconds, seconds));
 
-            if (isNullish(bound)) {
+            if (bound === seconds) {
                 return candidate;
             }
 
@@ -814,7 +810,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                 );
 
                 // An enabled hour cell means its hour has minutes inside the range: the zero minutes are cut to the bound
-                if (isNotNullish(candidate) && (isInRange(candidate) || column === "hours")) {
+                if (isNotNullish(candidate) && !isCellDisabled(column, cellValue)) {
                     commit(isInRange(candidate) ? candidate : clampIntoRange(candidate));
                 }
 

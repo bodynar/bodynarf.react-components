@@ -127,7 +127,6 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
     const isInStack = !isNullish(onKeyDown) || trapFocus || returnFocus;
     const overlayRef = useElementRef<T>();
     const hostRef = useRef<HTMLDivElement>(null);
-    const layerRootRef = useRef<HTMLElement | null>(null);
     const returnFocusTargetRef = useRef<HTMLElement | null>(null);
     const onKeyDownRef = useRef(onKeyDown);
     const handledKeysRef = useRef(handledKeys);
@@ -166,8 +165,6 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
         const layerRoot = host ?? overlayRef.current ?? null;
         const layerZIndex = zIndex ?? getNextLayerZIndex();
 
-        layerRootRef.current = layerRoot;
-
         // The whole portal is the layer: a backdrop rendered in it is inside the trap as well
         const layer: OverlayLayer | undefined = isInStack
             ? {
@@ -201,8 +198,6 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
         }
 
         return () => {
-            layerRootRef.current = null;
-
             unregisterLayer?.();
 
             if (lockScroll) {
@@ -231,9 +226,12 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
     }, [open, isReady, focusTarget, overlayRef]);
 
     useEffect(() => {
-        if (!open || !returnFocus) {
+        if (!open || !isReady || !returnFocus) {
             return undefined;
         }
+
+        // A hidden panel may stay mounted and retain focus after the layer has left the stack.
+        const layerRoot = hostRef.current ?? overlayRef.current;
 
         return () => {
             const target = returnFocusTargetRef.current;
@@ -248,13 +246,13 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
             const isFocusLost =
                 !(activeElement instanceof HTMLElement) ||
                 activeElement === document.body ||
-                (!isNullish(layerRootRef.current) && layerRootRef.current.contains(activeElement));
+                (!isNullish(layerRoot) && layerRoot.contains(activeElement));
 
             if (isFocusLost) {
                 focusElement(target);
             }
         };
-    }, [open, returnFocus]);
+    }, [open, isReady, returnFocus, overlayRef]);
 
     const renderPortal = useCallback(
         (children: ReactNode): ReactNode => {

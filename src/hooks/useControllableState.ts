@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { isNullish } from "@bodynarf/utils";
+import { useControlledMode } from "./useControlledMode";
 
 /** Params of {@link useControllableState} */
 export type UseControllableStateParams<TValue> = {
@@ -49,9 +49,7 @@ export const useControllableState = <TValue>({
     const [innerValue, setInnerValue] = useState<TValue | undefined>(defaultValue);
     const onValueChangeRef = useRef(onValueChange);
 
-    /** Sticky flag: the component does not go back to the uncontrolled mode once it has been controlled. */
-    const [everControlled] = useState(() => !isNullish(value));
-    const isControlled = useMemo(() => everControlled || !isNullish(value), [everControlled, value]);
+    const isControlled = useControlledMode(value);
 
     useEffect(() => {
         onValueChangeRef.current = onValueChange;

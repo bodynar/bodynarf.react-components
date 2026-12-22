@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -237,4 +237,38 @@ describe("AutoComplete (interaction)", () => {
         expect(screen.getByRole("combobox").getAttribute("aria-expanded")).toBe("false");
         expect(onSelect).not.toHaveBeenCalled();
     });
+    for (const failure of ["throw", "reject"]) {
+        it(`drops options immediately and handles search failure (${failure})`, async () => {
+            useFakeTimers();
+            const select = vi.fn();
+            const search = (query: string) => {
+                if (query === "a") {
+                    return items.slice(0, 1);
+                }
+
+                if (failure === "throw") {
+                    throw new Error("offline");
+                }
+
+                return Promise.reject(new Error("offline"));
+            };
+
+            render(<AutoComplete onSearch={search} onSelect={select} debounce={1000} />);
+            const input = screen.getByRole("combobox");
+            fireEvent.change(input, { target: { value: "a" } });
+            await advance(1000);
+            const option = screen.getByRole("option");
+            fireEvent.change(input, { target: { value: "al" } });
+            expect(screen.queryByRole("option")).toBeNull();
+            fireEvent.click(option);
+            fireEvent.keyDown(input, { key: "ArrowDown" });
+            fireEvent.keyDown(input, { key: "Enter" });
+            expect(select).not.toHaveBeenCalled();
+            await advance(1000);
+            expect(screen.queryByRole("option")).toBeNull();
+            fireEvent.blur(input);
+            expect(select).not.toHaveBeenCalledWith(items[0]);
+            expect(fieldValue()).toBe("al");
+        });
+    }
 });

@@ -272,7 +272,7 @@ const DataListExamples: FC = () => {
                                 <DataList.Item>
                                     <DataList.Label>Version</DataList.Label>
                                     <DataList.Value>
-                                        <strong>v1.17.0</strong>
+                                        <strong>v2.0.0</strong>
                                     </DataList.Value>
                                 </DataList.Item>
 

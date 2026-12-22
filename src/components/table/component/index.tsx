@@ -87,7 +87,8 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
             [children]
         );
 
-        const selectedCurrentRowKeys = useMemo(() => rowKeys.filter((key) => selectedRows.includes(key)), [rowKeys, selectedRows]);
+        const selectedSet = useMemo(() => new Set(selectedRows), [selectedRows]);
+        const selectedCurrentRowKeys = useMemo(() => rowKeys.filter((key) => selectedSet.has(key)), [rowKeys, selectedSet]);
 
         const allSelected = useMemo(
             () => selectable && rowKeys.length > 0 && selectedCurrentRowKeys.length === rowKeys.length,
@@ -100,11 +101,13 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
             }
 
             if (allSelected) {
-                onSelectedRowsChange(selectedRows.filter((key) => !rowKeys.includes(key)));
+                const currentKeys = new Set(rowKeys);
+
+                onSelectedRowsChange(selectedRows.filter((key) => !currentKeys.has(key)));
             } else {
-                onSelectedRowsChange([...selectedRows, ...rowKeys.filter((key) => !selectedRows.includes(key))]);
+                onSelectedRowsChange([...selectedRows, ...rowKeys.filter((key) => !selectedSet.has(key))]);
             }
-        }, [allSelected, rowKeys, selectedRows, onSelectedRowsChange]);
+        }, [allSelected, rowKeys, selectedRows, selectedSet, onSelectedRowsChange]);
 
         const onRowSelectChange = useCallback(
             (key: string) => {
@@ -112,13 +115,13 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
                     return;
                 }
 
-                if (selectedRows.includes(key)) {
+                if (selectedSet.has(key)) {
                     onSelectedRowsChange(selectedRows.filter((k) => k !== key));
                 } else {
                     onSelectedRowsChange([...selectedRows, key]);
                 }
             },
-            [selectedRows, onSelectedRowsChange]
+            [selectedRows, selectedSet, onSelectedRowsChange]
         );
 
         const stopPropagation = useCallback((e: React.MouseEvent) => {
@@ -182,7 +185,7 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
                                       <CheckBox
                                           {...rowCheckBoxConfig}
 
-                                          checked={selectedRows.includes(key)}
+                                          checked={selectedSet.has(key)}
                                           onValueChange={() => onRowSelectChange(key)}
                                       />
                                   </td>
@@ -190,7 +193,7 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
 
                               return cloneElement(child, {
                                   selectionCell,
-                                  selected: selectedRows.includes(key)
+                                  selected: selectedSet.has(key)
                               } as Record<string, unknown>);
                           })
                         : children}

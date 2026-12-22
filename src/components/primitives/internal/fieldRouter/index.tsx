@@ -7,11 +7,8 @@ import {
     forwardRef
 } from "react";
 
-import { isNullish } from "@bodynarf/utils";
-
-import { ElementSize, type LabelConfiguration, type LabeledElement } from "@bbr/types";
+import { ElementSize, type LabelConfiguration } from "@bbr/types";
 import { useStableId } from "@bbr/hooks";
-import { createLabelRouter } from "@bbr/utils";
 
 import ComponentWithLabel from "../componentWithLabel";
 
@@ -61,16 +58,12 @@ export const createFieldRouter = <TProps extends RoutedProps, TElement extends H
     displayName: string,
     { wrapperClassName }: FieldRouterOptions = {}
 ): ForwardRefExoticComponent<PropsWithoutRef<TProps> & RefAttributes<TElement>> => {
-    const WithLabel = forwardRef<TElement, Omit<TProps, "label"> & LabeledElement>(function FieldWithLabel(
-        props: PropsWithoutRef<Omit<TProps, "label"> & LabeledElement>,
-        ref: ForwardedRef<TElement>
-    ) {
-        // TypeScript cannot look into the generic props to pick the keys out of them
-        const { id, label, ...rest } = props as unknown as Omit<TProps, "label"> & LabeledElement;
+    const RoutedField = forwardRef<TElement, TProps>(function RoutedField(props: PropsWithoutRef<TProps>, ref: ForwardedRef<TElement>) {
+        const { id, label, ...rest } = props;
         const elementId = useStableId(id);
 
         return (
-            <ComponentWithLabel label={label} id={elementId} size={getLabelSize(rest)}>
+            <ComponentWithLabel label={label} id={elementId} size={getLabelSize(rest)} wrapperClassName={wrapperClassName}>
                 <Field
                     {...(rest as unknown as Omit<TProps, "label">)}
 
@@ -81,28 +74,7 @@ export const createFieldRouter = <TProps extends RoutedProps, TElement extends H
         );
     });
 
-    const WithoutLabel = forwardRef<TElement, Omit<TProps, "label">>(function FieldWithoutLabel(
-        props: PropsWithoutRef<Omit<TProps, "label">>,
-        ref: ForwardedRef<TElement>
-    ) {
-        const { id, ...rest } = props as unknown as Omit<TProps, "label">;
-        const elementId = useStableId(id);
+    RoutedField.displayName = displayName;
 
-        const field = (
-            <Field
-                {...(rest as unknown as Omit<TProps, "label">)}
-
-                ref={ref}
-                id={elementId}
-            />
-        );
-
-        if (isNullish(wrapperClassName)) {
-            return field;
-        }
-
-        return <div className={wrapperClassName}>{field}</div>;
-    });
-
-    return createLabelRouter<TProps, TElement>(WithoutLabel, WithLabel, displayName);
+    return RoutedField;
 };

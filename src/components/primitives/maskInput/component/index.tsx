@@ -1,6 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, forwardRef, type ForwardRefExoticComponent, type RefAttributes } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import { useMergeRefs, useStableId } from "@bbr/hooks";
@@ -147,15 +147,11 @@ const MaskInput: ForwardRefExoticComponent<MaskInputProps & RefAttributes<HTMLIn
             </>
         );
 
-        if (isNotNullish(label)) {
-            return (
-                <ComponentWithLabel size={size} label={label} id={elementId}>
-                    {field}
-                </ComponentWithLabel>
-            );
-        }
-
-        return <div className="bbr-field field">{field}</div>;
+        return (
+            <ComponentWithLabel size={size} label={label} id={elementId} wrapperClassName="bbr-field field">
+                {field}
+            </ComponentWithLabel>
+        );
     }
 );
 

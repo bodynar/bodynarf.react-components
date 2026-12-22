@@ -105,6 +105,7 @@ describe("Accordion (server render)", () => {
                 </div>
                 <p>Body</p>
             </>,
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- verify the legacy caption fallback for a nested header
             { caption: "Caption" }
         );
 

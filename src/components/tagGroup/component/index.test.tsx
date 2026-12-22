@@ -47,7 +47,7 @@ describe("TagGroup (server render)", () => {
     it("keeps the field in the document when the list is full", () => {
         const [field] = fields(render({ maxTags: 2 }));
 
-        expect(field).toContain('readonly=""');
+        expect(field).toMatch(/\breadonly=""/i);
         expect(field).toContain('tabindex="-1"');
         expect(render()).not.toContain("bbr-tag-group__input-control--full");
     });

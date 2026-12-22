@@ -23,8 +23,78 @@
     ],
     "versions": [
         {
-            "version": "1.17.0",
+            "version": "2.0.0",
             "changes": [
+                {
+                    "component": "Button",
+                    "type": "fix",
+                    "description": "Object and callback refs reach the native button on React 18 and 19, with or without an icon."
+                },
+                {
+                    "component": "Storage hooks",
+                    "type": "fix",
+                    "description": "Changing a key reads its own value. A storage clear event restores the fallback. Hydration uses the server fallback first. A failed JSON write keeps the local edit."
+                },
+                {
+                    "component": "useMergeRefs / useClipboard",
+                    "type": "fix",
+                    "description": "Replacing refs updates only the changed recipients and runs callback cleanups. Copying handles blocked APIs and ignores stale completions after another copy, reset or unmount."
+                },
+                {
+                    "component": "usePagination / TimePicker",
+                    "type": "fix",
+                    "description": "Page numbers are bounded from the first render. TimePicker rounds partial minutes into the allowed interval and disables empty ranges."
+                },
+                {
+                    "component": "Tabs",
+                    "type": "fix",
+                    "description": "Recreating the same items or confirming a requested controlled tab on the next render no longer triggers another change event."
+                },
+                {
+                    "component": "SidePanel",
+                    "type": "fix",
+                    "description": "The default width is at least 22rem where space allows. The viewport limits the width. Closing a mounted overlay returns focus to its trigger."
+                },
+                {
+                    "component": "Table / Multiselect",
+                    "type": "update",
+                    "description": "Selection lookups use indexed keys for rows, open options and selected chips. Chip order and the first match for duplicate identifiers are preserved."
+                },
+                {
+                    "component": "Package",
+                    "type": "fix",
+                    "description": "Explicit JavaScript paths in the output support NodeNext type resolution. The release rehearsal checks an installed archive with TypeScript, Vite and React server rendering. Unattended publication requires explicit confirmation."
+                },
+                {
+                    "component": "Package",
+                    "type": "update",
+                    "description": "Refreshed the locked development and demo dependencies. The release moves to 2.0.0. See MIGRATION.md for the upgrade from 1.16.2."
+                },
+                {
+                    "component": "Calendar / DateRangePicker / Dropdown / Multiselect / OtpInput",
+                    "type": "fix",
+                    "description": "Disabled fields omit their values from form submission. Disabling a dropdown closes the list and prevents selection changes."
+                },
+                {
+                    "component": "Fields",
+                    "type": "fix",
+                    "description": "Taking control after mount and then clearing the value no longer restores a local edit. Routed fields and MaskInput keep their input and focus when the label changes. TimePicker renders the initial controlled time on the server."
+                },
+                {
+                    "component": "DateInput",
+                    "type": "fix",
+                    "description": "A rejected edit restores the controlled date. Changing the format keeps the accepted date, including local edits."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "Editing a query invalidates its suggestions immediately. A thrown or rejected search leaves no stale options."
+                },
+                {
+                    "component": "useComplexTable",
+                    "type": "fix",
+                    "description": "The spread props include the selection. Page loads validate counts and offsets, allow one corrective request and ignore cancellation on unmount. The example checks the signal before writing rows."
+                },
                 {
                     "component": "Package",
                     "type": "add",
@@ -163,7 +233,7 @@
                 {
                     "component": "Types / utils",
                     "type": "update",
-                    "description": "`createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and is typed by the props of the field. `getElementColorClassName` returns `\"\"` for an unset color (was `is-undefined`) and for `ElementColor.Default`, whose class no element needs (see «CSS classes» in «BREAKING CHANGES»). The color of a field is decided in one place: `getFieldColor(style, validationState)` gives the color to show and `getStyleClassName` gives its class. Before, three helpers treated `Default` each in their own way and the `is-<color>` string was put together by hand in the components. A button style is `getButtonStyleClassName(style)` — the one case where `Default` has a class of its own. The size class of a label and of a field always comes from `getSizeClassName`. `renderControlWithAddons` and `renderAddon` moved out of the utils, which imported `Button` and `Icon` for them: the barrel of the utils does not pull the components anymore. `shouldOpenUpward(element, list)` measures the height of the shown list instead of estimating it from the number of items. `ElementFloatPosition` is deprecated and will be removed in v1.18; `HorizontalPosition` (`ElementPosition.Left | ElementPosition.Right`) is the new name, and the props of `File`, `Color`, `SidePanel`, `Toast` and the icon of an element are typed with it. `ValidationState` is declared a `type`, like the other validation types. `onKeyDown` and `onKeyUp` of the fields are typed with `HTMLElement`, so `event.currentTarget` has a type in a handler. `label.horizontal` is optional: a label without it is placed above the field. `BaseInputElementProps` does not repeat the fields of the capability types anymore: it is built of `BaseElementProps`, `LabeledElement`, `RoundedElement`, `DisableableElement`, `SizableElement` and `StylableElement`. The JSDoc of the base props is corrected: the hint of a field is replaced by the validation messages only when `validationState` has a status other than `None` and a non-empty `messages`; `readonly` keeps the value selectable; `onValueChange` says that the field does not keep the value: it is stored outside and passed back through `value`; the `data` prop and the validation statuses are described without the broken phrases. The JSDoc of a prop states the configuration in which it works and the first sentence of a callback says what it receives; a prop without a visible effect in the current configuration says so (for example `animated` and `showArrows` of `Stepper` do not act with `variant=\"panel\"`, `labelWidth` of `DataList` works in the horizontal orientation only).",
+                    "description": "`createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and is typed by the props of the field. `getElementColorClassName` returns `\"\"` for an unset color (was `is-undefined`) and for `ElementColor.Default`, whose class no element needs (see «CSS classes» in «BREAKING CHANGES»). The color of a field is decided in one place: `getFieldColor(style, validationState)` gives the color to show and `getStyleClassName` gives its class. Before, three helpers treated `Default` each in their own way and the `is-<color>` string was put together by hand in the components. A button style is `getButtonStyleClassName(style)` — the one case where `Default` has a class of its own. The size class of a label and of a field always comes from `getSizeClassName`. `renderControlWithAddons` and `renderAddon` moved out of the utils, which imported `Button` and `Icon` for them: the barrel of the utils does not pull the components anymore. `shouldOpenUpward(element, list)` measures the height of the shown list instead of estimating it from the number of items. `ElementFloatPosition` is deprecated and will be removed in v3.0; `HorizontalPosition` (`ElementPosition.Left | ElementPosition.Right`) is the new name, and the props of `File`, `Color`, `SidePanel`, `Toast` and the icon of an element are typed with it. `ValidationState` is declared a `type`, like the other validation types. `onKeyDown` and `onKeyUp` of the fields are typed with `HTMLElement`, so `event.currentTarget` has a type in a handler. `label.horizontal` is optional: a label without it is placed above the field. `BaseInputElementProps` does not repeat the fields of the capability types anymore: it is built of `BaseElementProps`, `LabeledElement`, `RoundedElement`, `DisableableElement`, `SizableElement` and `StylableElement`. The JSDoc of the base props is corrected: the hint of a field is replaced by the validation messages only when `validationState` has a status other than `None` and a non-empty `messages`; `readonly` keeps the value selectable; `onValueChange` says that the field does not keep the value: it is stored outside and passed back through `value`; the `data` prop and the validation statuses are described without the broken phrases. The JSDoc of a prop states the configuration in which it works and the first sentence of a callback says what it receives; a prop without a visible effect in the current configuration says so (for example `animated` and `showArrows` of `Stepper` do not act with `variant=\"panel\"`, `labelWidth` of `DataList` works in the horizontal orientation only).",
                     "breaking": true,
                     "breakingDescription": "`createLabelRouter` returns a `ForwardRefExoticComponent` (was `FC<T>`) and the variant without a label does not receive `label` anymore. `getElementColorClassName` returns `\"\"` for an unset color (was `is-undefined`) and for `ElementColor.Default`. `renderControlWithAddons` and `renderAddon` are not exported from the utils anymore. `shouldOpenUpward(element, list)` takes the list element instead of the item count. `ElementFloatPosition` is deprecated: use `HorizontalPosition`.\nBEFORE: `import { renderControlWithAddons, renderAddon } from \"@bodynarf/react.components\";` and `shouldOpenUpward(element, items.length)`.\nAFTER: `import { renderControlWithAddons, renderAddon } from \"@bodynarf/react.components/components/primitives/internal/renderAddon\";` and `shouldOpenUpward(element, list)`."
                 },
@@ -636,7 +706,7 @@
                 {
                     "component": "Tag / Chip",
                     "type": "update",
-                    "description": "`lightColor` is marked `@deprecated` in the types, like `color` is: it will be removed in v1.18, use `light`.",
+                    "description": "`lightColor` is marked `@deprecated` in the types, like `color` is: it will be removed in v3.0, use `light`.",
                     "breaking": false
                 },
                 {
@@ -1525,7 +1595,7 @@
                 {
                     "component": "COMPONENTS.md",
                     "type": "update",
-                    "description": "the mark «new in v1.x» is printed for the release line of the package alone (v1.17 today): a component loses it when the next version is prepared, and the marks of v1.16 are gone. The deprecated props of 19 components are listed under the component with the replacement, the version the deprecation appeared in and the version of the removal: `color` → `style`, `lightColor` → `light`, `cancellable` → `dismissible`, `caption` of `Accordion` → `Accordion.Header`, `onSelect` of `TreeView` → `onSelectionChange`."
+                    "description": "the mark «new in vX.Y» is printed for the release line of the package alone (v2.0 today): a component loses it when the next version is prepared, and the marks of v1.16 are gone. The deprecated props of 19 components are listed under the component with the replacement, the version the deprecation appeared in and the version of the removal: `color` → `style`, `lightColor` → `light`, `cancellable` → `dismissible`, `caption` of `Accordion` → `Accordion.Header`, `onSelect` of `TreeView` → `onSelectionChange`."
                 },
                 {
                     "component": "Readme",
@@ -1540,7 +1610,7 @@
                 {
                     "component": "Deprecated props",
                     "type": "update",
-                    "description": "every `@deprecated` tag of the package names the version the deprecation appeared in next to the version of the removal: `@deprecated [Will be removed in v1.18] Since v1.16 — use \\`style\\` instead.` 20 tags got the version: `color` → `style` (16 declarations, v1.16), `lightColor` → `light`, `cancellable` → `dismissible` and `ElementFloatPosition` → `HorizontalPosition` (v1.17). The tag is removed together with the prop."
+                    "description": "every `@deprecated` tag of the package names the version the deprecation appeared in next to the version of the removal: `@deprecated [Will be removed in v3.0] Since v1.16 — use \\`style\\` instead.` 20 tags got the version: `color` → `style` (16 declarations, v1.16), `lightColor` → `light`, `cancellable` → `dismissible` and `ElementFloatPosition` → `HorizontalPosition` (v2.0). The tag is removed together with the prop."
                 },
                 {
                     "component": "Calendar, Paginator, Table",

@@ -84,4 +84,17 @@ describe("Multiselect (interaction)", () => {
         expect(trigger().getAttribute("aria-expanded")).toBe("false");
         expect(document.activeElement).toBe(trigger());
     });
+
+    it("keeps the selection order, skips missing chips and uses the first match for duplicate ids", () => {
+        const duplicate = { ...items[0]!, displayValue: "Duplicate" };
+        const { container } = render(
+            <Multiselect
+                onChange={vi.fn()}
+                items={[...items, duplicate]}
+                value={["2", "missing", "1"]}
+                resultDisplayConfig={{ position: "label" }}
+            />
+        );
+        expect(container.querySelector(".bbr-multiselect__chips-container")?.textContent).toBe("BetaAlpha");
+    });
 });

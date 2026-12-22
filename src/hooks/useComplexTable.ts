@@ -8,6 +8,13 @@ import type { ComplexTable, SortColumn } from "@bbr/components";
 /** Default page size */
 const DEFAULT_PAGE_SIZE = 30;
 
+/** At most one extra request if the requested page disappeared. */
+const MAX_PAGE_CORRECTIONS = 1;
+
+const validTotal = (count: number): boolean => Number.isSafeInteger(count) && count >= 0;
+
+const validPage = (page: number): boolean => Number.isSafeInteger(page) && page > 0;
+
 /** Paged request parameters */
 export type PagedRequest = {
     /** Offset from the beginning of the list */
@@ -53,7 +60,8 @@ export type UseComplexTableOptions = {
 
     /**
      * Function to load a page of items.
-     * `params.signal` is aborted when the request is superseded by a newer one: pass it to the request
+     * `params.signal` is aborted when the request is superseded by a newer one: pass it to the request.
+     * Check it again immediately before writing rows, including when the transport ignores cancellation.
      * @returns Total number of available items. When it leaves the requested page out of range, the last existing page is loaded
      */
     loadPage: (params: PagedRequest) => Promise<number>;
@@ -83,6 +91,7 @@ type UseComplexTableProps = Pick<
     | "onPageChange"
     | "onSearch"
     | "onSortChange"
+    | "selectedRows"
     | "onSelectionChange"
 >;
 
@@ -129,6 +138,7 @@ type ComplexTableFilter = {
  *     loadPage: async (params) => {
  *         // `params.signal` is aborted when a newer request replaces this one
  *         const result = await api.getItems(params);
+ *         params.signal?.throwIfAborted();
  *         dispatch(setItems(result.items));
  *         return result.total;
  *     },
@@ -152,6 +162,7 @@ export function useComplexTable({
 }: UseComplexTableOptions): UseComplexTableResult {
     const [total, setTotal] = useState(totalCount);
     const [seenTotalCount, setSeenTotalCount] = useState(totalCount);
+    const [seenPageSize, setSeenPageSize] = useState(pageSize);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<unknown>();
@@ -192,9 +203,19 @@ export function useComplexTable({
             try {
                 let page = requestedPage;
 
-                for (;;) {
+                if (!validTotal(totalCount) || !validPage(pageSize)) {
+                    throw new RangeError("Expected a non-negative integer totalCount and a positive integer pageSize.");
+                }
+
+                for (let correction = 0; correction <= MAX_PAGE_CORRECTIONS; correction++) {
+                    const offset = (page - 1) * pageSize;
+
+                    if (!validPage(page) || !Number.isSafeInteger(offset)) {
+                        throw new RangeError("Expected a positive integer page with a safe offset.");
+                    }
+
                     const newTotal = await loadPage({
-                        offset: (page - 1) * pageSize,
+                        offset,
                         limit: pageSize,
                         search,
                         sortBy: sort?.columnName,
@@ -202,8 +223,12 @@ export function useComplexTable({
                         signal: abortController.signal
                     });
 
-                    if (requestId !== requestIdRef.current) {
+                    if (abortController.signal.aborted || requestId !== requestIdRef.current) {
                         return;
+                    }
+
+                    if (!validTotal(newTotal)) {
+                        throw new RangeError("loadPage must return a non-negative safe integer total.");
                     }
 
                     const lastPage = Math.max(1, Math.ceil(newTotal / pageSize));
@@ -218,20 +243,22 @@ export function useComplexTable({
 
                     page = lastPage;
                 }
+
+                throw new RangeError("The last page changed again during the corrective request.");
             } catch (reason) {
-                if (requestId !== requestIdRef.current) {
+                if (abortController.signal.aborted || requestId !== requestIdRef.current) {
                     return;
                 }
 
                 setError(reason);
                 onErrorRef.current?.(reason);
             } finally {
-                if (requestId === requestIdRef.current) {
+                if (!abortController.signal.aborted && requestId === requestIdRef.current) {
                     setLoading(false);
                 }
             }
         },
-        [loadPage, pageSize, scrollToTop]
+        [loadPage, pageSize, scrollToTop, totalCount]
     );
 
     const loadRef = useRef(load);
@@ -283,27 +310,34 @@ export function useComplexTable({
         setSelectedIds([]);
     }, []);
 
-    // The owner has reported a new total: it replaces the one of the last loaded page,
-    // and a page that has fallen out of range is replaced with the last existing one
-    if (totalCount !== seenTotalCount) {
+    // Clamp the page for a change in either input, preserving a total received from loadPage.
+    const totalChanged = !Object.is(totalCount, seenTotalCount);
+    const sizeChanged = !Object.is(pageSize, seenPageSize);
+    const effectiveTotal = totalChanged ? totalCount : total;
+    const validOptions = validPage(pageSize) && validTotal(effectiveTotal);
+    const pagesCount = validOptions ? Math.ceil(effectiveTotal / pageSize) : 0;
+
+    if (totalChanged || sizeChanged) {
         setSeenTotalCount(totalCount);
-        setTotal(totalCount);
+        setSeenPageSize(pageSize);
+        setTotal(effectiveTotal);
 
-        const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
+        if (validOptions) {
+            const page = Math.min(currentPage, Math.max(1, pagesCount));
 
-        if (currentPage > lastPage) {
-            setCurrentPage(lastPage);
-            setOutOfRangePage({ page: lastPage, search, sort });
+            if (sizeChanged || currentPage !== page) {
+                setCurrentPage(page);
+                setOutOfRangePage({ page, search, sort });
+            }
         }
     }
-
-    const pagesCount = Math.ceil(total / pageSize);
 
     return {
         selectedRows: selectedIds,
         clearSelection,
         error,
         tableProps: {
+            selectedRows: selectedIds,
             containerRef: tableContainerRef,
             pagesCount,
             currentPage,

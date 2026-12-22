@@ -1,7 +1,7 @@
 import { FC, useState, useCallback, useEffect, useRef } from "react";
 
 import ComplexTable from "@bodynarf/react.components/components/complexTable";
-import { ComplexTableItem, ComplexTableItemProps, TableHeading, useComplexTable } from "@bodynarf/react.components";
+import { ComplexTableItem, ComplexTableItemProps, TableHeading, type PagedRequest, useComplexTable } from "@bodynarf/react.components";
 
 // ---------- Data types ----------
 
@@ -42,10 +42,8 @@ const SEARCH_DEBOUNCE_MS = 400;
 
 // ---------- Mock server query ----------
 
-type QueryParams = { offset: number; limit: number; search?: string; sortBy?: string; sortOrder?: "asc" | "desc" };
-
 // Simulates a server-side filtering, sorting and pagination
-const queryEmployees = async (params: QueryParams, source: Array<Employee> = ALL_EMPLOYEES) => {
+const queryEmployees = async (params: PagedRequest, source: Array<Employee> = ALL_EMPLOYEES) => {
     let data = [...source];
 
     if (params.search) {
@@ -100,23 +98,26 @@ const ComplexTableExamples: FC = () => {
     const [shrinkingPool, setShrinkingPool] = useState<Array<Employee>>(ALL_EMPLOYEES);
     const [shrinkingItems, setShrinkingItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
 
-    const loadPage = useCallback(async (params: QueryParams) => {
+    const loadPage = useCallback(async (params: PagedRequest) => {
         const { page, total } = await queryEmployees(params);
+        params.signal?.throwIfAborted();
 
         setItems(page);
         return total;
     }, []);
 
-    const loadRestoredPage = useCallback(async (params: QueryParams) => {
+    const loadRestoredPage = useCallback(async (params: PagedRequest) => {
         const { page, total } = await queryEmployees(params);
+        params.signal?.throwIfAborted();
 
         setRestoredItems(page);
         setLastQuery(params.search ?? "(empty)");
         return total;
     }, []);
 
-    const loadButtonPage = useCallback(async (params: QueryParams) => {
+    const loadButtonPage = useCallback(async (params: PagedRequest) => {
         const { page, total } = await queryEmployees(params);
+        params.signal?.throwIfAborted();
 
         setButtonItems(page);
         setButtonQuery(params.search ?? "(empty)");
@@ -125,8 +126,9 @@ const ComplexTableExamples: FC = () => {
     }, []);
 
     const loadShrinkingPage = useCallback(
-        async (params: QueryParams) => {
+        async (params: PagedRequest) => {
             const { page, total } = await queryEmployees(params, shrinkingPool);
+            params.signal?.throwIfAborted();
 
             setShrinkingItems(page);
             return total;
@@ -181,8 +183,9 @@ const ComplexTableExamples: FC = () => {
     const [actionItems, setActionItems] = useState<Array<Employee>>(ACTION_POOL.slice(0, ACTION_PAGE_SIZE));
     const [lastAction, setLastAction] = useState("(none)");
 
-    const loadActionPage = useCallback(async (params: QueryParams) => {
+    const loadActionPage = useCallback(async (params: PagedRequest) => {
         const { page, total } = await queryEmployees(params, ACTION_POOL);
+        params.signal?.throwIfAborted();
 
         setActionItems(page);
         return total;

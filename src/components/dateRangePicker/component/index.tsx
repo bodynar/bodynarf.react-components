@@ -142,8 +142,18 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
 
     const nameInputs = isNotNullish(name) ? (
         <>
-            <input type="hidden" name={`${name}-start`} value={isNotNullish(selectedStart) ? toISODateString(selectedStart) : ""} />
-            <input type="hidden" name={`${name}-end`} value={isNotNullish(selectedEnd) ? toISODateString(selectedEnd) : ""} />
+            <input
+                type="hidden"
+                disabled={disabled}
+                name={`${name}-start`}
+                value={isNotNullish(selectedStart) ? toISODateString(selectedStart) : ""}
+            />
+            <input
+                type="hidden"
+                disabled={disabled}
+                name={`${name}-end`}
+                value={isNotNullish(selectedEnd) ? toISODateString(selectedEnd) : ""}
+            />
         </>
     ) : null;
 

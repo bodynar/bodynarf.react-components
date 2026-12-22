@@ -42,6 +42,7 @@ export type TimePickerProps = BaseNullableInputElementProps<TimeValue> &
 
         /**
          * Minimum allowed time value (format: "HH:MM" or "HH:MM:SS").
+         * With seconds hidden, a partial minute rounds up to the next whole minute.
          * Typed and stepped values outside the bounds are rejected;
          * in the `picker` variant such cells are disabled
          */
@@ -49,6 +50,7 @@ export type TimePickerProps = BaseNullableInputElementProps<TimeValue> &
 
         /**
          * Maximum allowed time value (format: "HH:MM" or "HH:MM:SS").
+         * With seconds hidden, a partial minute rounds down. An empty interval disables all picker cells.
          * Typed and stepped values outside the bounds are rejected;
          * in the `picker` variant such cells are disabled
          */

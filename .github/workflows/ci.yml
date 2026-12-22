@@ -46,3 +46,21 @@ jobs:
             - name: Pack
               run: npm pack --dry-run
               working-directory: dist
+
+            - name: Test the packed library in a consumer
+              run: |
+                  npm pack ./dist --pack-destination dist
+                  npm run check:package
+
+    react19:
+        name: React 19 runtime
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm install --no-save --ignore-scripts react@19.3.1 react-dom@19.3.1
+            - run: npm test

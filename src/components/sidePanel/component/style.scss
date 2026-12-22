@@ -3,7 +3,9 @@
     position: fixed;
     top: 0;
     bottom: 0;
-    width: 20vw;
+    box-sizing: border-box;
+    width: max(20vw, 22rem);
+    max-width: 100%;
     background-color: var(--bbr-white);
     box-shadow: none;
     display: flex;
@@ -42,6 +44,7 @@
         padding: 1rem 1.25rem;
         border-bottom: 1px solid var(--bbr-grey-lighter);
         flex-shrink: 0;
+        max-height: 45%;
         gap: 0.75rem;
     }
 
@@ -50,9 +53,9 @@
         font-weight: 600;
         flex: 1;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        max-height: 100%;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
     }
 
     &__close {
@@ -67,7 +70,8 @@
 
     &__body {
         flex: 1;
-        overflow-y: auto;
+        min-height: 0;
+        overflow: auto;
         padding: 1.25rem;
     }
 
@@ -94,5 +98,3 @@
         }
     }
 }
-
-// TODO: the width is `20vw` and has no layout for mobile devices: on a narrow screen the panel has to be reworked

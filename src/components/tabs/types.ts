@@ -70,10 +70,10 @@ export interface TabsProps extends BaseElementProps, SizableElement {
     fullWidth?: boolean;
 
     /**
-     * Called with the tab that became active: when another tab is clicked or reached with ← / →,
-     * Home or End, when `activeId` changes, when the first item arrives after the mount and when the active
-     * tab is removed from `items` (the first one becomes active).
-     * Not called on the mount, and not called again for `items` re-created with the same active tab
+     * In controlled mode a click or keyboard action requests a change. Reflecting the requested
+     * id in the next render does not send a second event. A rejected request may be repeated.
+     * Also reports independent changes of the active id, including the first item arriving after
+     * mount and the fallback after removal. Mount and unchanged active ids are silent.
      */
     onActiveItemChange?: (item: TabItem) => void;
 }

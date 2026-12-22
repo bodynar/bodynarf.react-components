@@ -128,8 +128,8 @@ export const useAutoComplete = ({
     defaultValue = "",
     loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
-    const [suggestions, setSuggestions] = useState<AutoCompleteItem[]>([]);
-    const [isOpen, setIsOpen] = useState(false);
+    const [results, setResults] = useState<{ query: string; items: AutoCompleteItem[] }>();
+    const [open, setIsOpen] = useState(false);
     const [isInternalSearching, setIsInternalSearching] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [selectedItem, setSelectedItem] = useState<AutoCompleteItem | undefined>(undefined);
@@ -172,7 +172,7 @@ export const useAutoComplete = ({
         const currentSearchNumber = ++searchNumber.current;
 
         if (isNullish(searchFn)) {
-            setSuggestions(filterStaticItems(items, query, max));
+            setResults({ query, items: filterStaticItems(items, query, max) });
             setIsOpen(true);
 
             return;
@@ -180,17 +180,22 @@ export const useAutoComplete = ({
 
         setIsInternalSearching(true);
 
-        Promise.resolve(searchFn(query))
+        Promise.resolve()
+            .then(() => searchFn(query))
             .then((results) => {
                 if (currentSearchNumber !== searchNumber.current || query !== wantedQueryRef.current) {
                     return;
                 }
 
-                setSuggestions(results.slice(0, max));
+                setResults({ query, items: results.slice(0, max) });
                 setIsOpen(true);
             })
             .catch(() => {
-                // A failed search shows no suggestions; the searching state is cleared below
+                if (currentSearchNumber === searchNumber.current) {
+                    setResults(undefined);
+                    setActiveIndex(-1);
+                    setIsOpen(false);
+                }
             })
             .finally(() => {
                 if (currentSearchNumber === searchNumber.current) {
@@ -201,21 +206,23 @@ export const useAutoComplete = ({
 
     const resetDropdown = useCallback(() => {
         cancelSearch();
-        setSuggestions([]);
+        setResults(undefined);
         setIsOpen(false);
         setActiveIndex(-1);
         setIsInvalid(false);
     }, [cancelSearch]);
 
     useEffect(() => {
-        if (isNullish(debouncedSearchRequest)) {
+        if (isNullish(debouncedSearchRequest) || debouncedSearchRequest !== searchRequest) {
             return;
         }
 
         search(debouncedSearchRequest.query);
-    }, [debouncedSearchRequest, search]);
+    }, [debouncedSearchRequest, searchRequest, search]);
 
     const inputValue = useMemo(() => shownValue ?? "", [shownValue]);
+    const isOpen = useMemo(() => open && results?.query === inputValue, [open, results, inputValue]);
+    const suggestions = useMemo(() => (results?.query === inputValue ? results.items : []), [results, inputValue]);
 
     /** A composition is in progress: the intermediate syllables are not searched for */
     const composingRef = useRef(false);
@@ -224,14 +231,11 @@ export const useAutoComplete = ({
 
     const applyQuery = useCallback(
         (query: string) => {
+            resetDropdown();
             setValue(query);
-
-            setActiveIndex(-1);
             setSelectedItem(undefined);
-            setIsInvalid(false);
 
             if (!isNotNullOrEmpty(query)) {
-                resetDropdown();
                 onSelect?.(undefined);
 
                 return;
@@ -264,7 +268,8 @@ export const useAutoComplete = ({
 
     const handleCompositionStart = useCallback(() => {
         composingRef.current = true;
-    }, []);
+        resetDropdown();
+    }, [resetDropdown]);
 
     const handleCompositionEnd = useCallback(
         (e: CompositionEvent<HTMLInputElement>) => {

@@ -130,4 +130,33 @@ describe("Tabs (interaction)", () => {
         expect(selection()).toEqual(["false", "false", "true"]);
         expect(onActiveItemChange).toHaveBeenCalledExactlyOnceWith(items[2]);
     });
+
+    it("reports a request once, allows a retry after rejection and ignores a confirmed request", async () => {
+        const user = userEvent.setup();
+        const change = vi.fn();
+        const { rerender } = render(<Tabs items={items} activeId="general" onActiveItemChange={change} />);
+        rerender(<Tabs items={[...items]} activeId="general" onActiveItemChange={change} />);
+        expect(change).not.toHaveBeenCalled();
+
+        await user.click(tab("Security"));
+        expect(selection()).toEqual(["true", "false", "false"]);
+        expect(change).toHaveBeenCalledTimes(1);
+        await user.click(tab("Security"));
+        rerender(<Tabs items={items} activeId="security" onActiveItemChange={change} />);
+        expect(change).toHaveBeenCalledTimes(2);
+        expect(selection()).toEqual(["false", "true", "false"]);
+        rerender(<Tabs items={items} activeId="billing" onActiveItemChange={change} />);
+        expect(change).toHaveBeenCalledTimes(3);
+        expect(change).toHaveBeenLastCalledWith(items[2]);
+    });
+
+    it("reports arrivals and a fallback after the active item is removed", () => {
+        const change = vi.fn();
+        const { rerender } = render(<Tabs items={[]} onActiveItemChange={change} />);
+        rerender(<Tabs items={items} onActiveItemChange={change} />);
+        expect(change).toHaveBeenCalledExactlyOnceWith(items[0]);
+        rerender(<Tabs items={items.slice(1)} onActiveItemChange={change} />);
+        expect(change).toHaveBeenLastCalledWith(items[1]);
+        expect(change).toHaveBeenCalledTimes(2);
+    });
 });

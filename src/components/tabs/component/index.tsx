@@ -3,7 +3,6 @@ import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useEffect, u
 import { getClassName, isNullOrEmpty, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementPosition, ElementSize } from "@bbr/types";
-import { useUpdateEffect } from "@bbr/hooks";
 import { getPositionClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 import "../../../styles/tokens.scss";
@@ -38,21 +37,25 @@ const Tabs: FC<TabsProps> = ({
     const isControlled = !isNullish(controlledActiveId);
     const [internalActiveId, setInternalActiveId] = useState<string | undefined>(defaultActive?.id);
     const onActiveItemChangeRef = useRef(onActiveItemChange);
-    // The `id` reported last: re-created `items` give the same tab as a new object, it is not reported again
-    const reportedIdRef = useRef<string | undefined>(undefined);
+    const previousId = useRef(getActiveTab(items, controlledActiveId ?? internalActiveId)?.id);
+    const requestedId = useRef<string | undefined>(undefined);
 
     useEffect(() => {
         onActiveItemChangeRef.current = onActiveItemChange;
     }, [onActiveItemChange]);
 
-    useUpdateEffect(() => {
+    useEffect(() => {
         const item = getActiveTab(items, controlledActiveId ?? internalActiveId);
+        const changed = previousId.current !== item?.id;
+        const confirmed = requestedId.current === item?.id;
 
-        if (isNotNullish(item) && reportedIdRef.current !== item.id) {
-            reportedIdRef.current = item.id;
+        previousId.current = item?.id;
+        requestedId.current = undefined;
+
+        if (changed && !confirmed && isNotNullish(item)) {
             onActiveItemChangeRef.current?.(item);
         }
-    }, [items, controlledActiveId, internalActiveId]);
+    });
 
     /** The user asks for another tab: it becomes active, or is reported to the parent that keeps the active tab */
     const requestActiveTab = useCallback(
@@ -61,6 +64,7 @@ const Tabs: FC<TabsProps> = ({
                 const item = items.find(({ id }) => id === itemId);
 
                 if (isNotNullish(item) && item.id !== controlledActiveId) {
+                    requestedId.current = item.id;
                     onActiveItemChangeRef.current?.(item);
                 }
 

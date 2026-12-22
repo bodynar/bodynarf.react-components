@@ -6,7 +6,8 @@
 
 - Номер идея получает один раз и не меняется. Новая идея получает номер на единицу больше последнего выданного — в этом списке и в [implemented.md](implemented.md).
 - Идея с пометкой «Выбрана в релиз X.Y.Z» уже входит в план этого релиза. В другом релизе её не предлагать.
-- **Ломающее** — идея меняет публичный API, релиз с ней выходит с блоком BREAKING CHANGES.
+- **Ломающее** — несовместимое изменение API. Включать только в мажорный релиз и описывать миграцию.
+- Исключённая идея `[~]` остаётся здесь без пометки выбора. Активная спека сохраняется. Повторно включить идею можно только при новом решении владельца.
 - Раздел «До мажорной версии» — ломающие изменения, которые выгоднее накопить и выпустить одним релизом.
 - Идея, не выбранная в релиз, остаётся в списке. Удалить идею можно только по решению владельца.
 - Новая идея вносится по согласию владельца — из `TODO` в коде, из разбора или по его просьбе. Формат записи:
@@ -51,7 +52,7 @@ _Источник: `TODO` в `src/components/primitives/slider/component/style.s
 
 ### IDEA-0005 — SidePanel на узком экране
 
-Ширина панели — `20vw`, раскладки для мобильных устройств нет. На узком экране панель нужно переработать: ширина, закрытие, жесты — определить в спеке.
+В 2.0.0 адаптированы ширина, длинный заголовок и возврат фокуса. Перед включением идеи уточнить оставшиеся требования к закрытию и жестам на мобильных устройствах.
 
 _Источник: `TODO` в `src/components/sidePanel/component/style.scss`._
 
@@ -67,9 +68,9 @@ _Источник: `TODO` в стилях Button, ToggleButton, Progress и Spin
 
 _Источник: решение по разделу 3.1.7 аудита._
 
-### IDEA-0008 — Убрать пропсы с меткой «Will be removed in v1.18»
+### IDEA-0008 — Убрать пропсы с меткой «Will be removed in v3.0»
 
-**Ломающее.** Убрать то, что объявлено устаревшим до 1.18:
+**Ломающее.** В 3.0 убрать свойства, объявленные устаревшими в 2.0.
 
 - `color` у Alert, Badge, CircularMeter, EmptyState, Notification, OtpInput, Progress, SegmentedControl, Spinner, Stat, Stepper, TagGroup, Timeline и Toast — вместо него `style`;
 - `lightColor` у Tag и Chip — вместо него `light`;
@@ -78,7 +79,7 @@ _Источник: решение по разделу 3.1.7 аудита._
 
 Вместе с ними снимаются строки `deprecated` в `COMPONENTS.json`, метки `@deprecated` в JSDoc и обработка пропсов в компонентах.
 
-_Источник: метки `@deprecated [Will be removed in v1.18]` в `src`._
+_Источник: метки `@deprecated [Will be removed in v3.0]` в `src`._
 
 ### IDEA-0009 — Убрать два барреля, до которых не добирается корневой
 
@@ -146,7 +147,7 @@ _Источник: остатки раздела 8 аудита; `examples/src/c
 
 ### IDEA-0022 — Сенсорный экран в DndList
 
-Перетаскивание построено на HTML5 Drag and Drop, на касания оно не реагирует. Клавиатурный режим добавлен в 1.17, сенсорного нет.
+Перетаскивание построено на HTML5 Drag and Drop, на касания оно не реагирует. Клавиатурный режим добавлен в 2.0, сенсорного нет.
 
 ### IDEA-0023 — Виртуализация списков
 
@@ -172,7 +173,7 @@ Dropdown, Multiselect, TreeView и ComplexTable рендерят все пунк
 
 Три хука на базе `useEventListener`:
 
-- `useReducedMotion` — отключать анимации в коде при системной настройке (в стилях она учтена с 1.17);
+- `useReducedMotion` — отключать анимации в коде при системной настройке (в стилях она учтена с 2.0);
 - `useMediaQuery` — состояние медиазапроса;
 - `useInViewport` — элемент появился в видимой области.
 
@@ -180,7 +181,7 @@ Dropdown, Multiselect, TreeView и ComplexTable рендерят все пунк
 
 ### IDEA-0028 — `ReactNode` в `icon`
 
-Разрешить в `icon` и `ElementIcon` передавать `ReactNode`, чтобы SVG-набор мог заменить Bootstrap Icons. С 1.17 шрифт Bootstrap Icons — обязательная peer-зависимость пакета.
+Разрешить в `icon` и `ElementIcon` передавать `ReactNode`, чтобы SVG-набор мог заменить Bootstrap Icons. С 2.0 шрифт Bootstrap Icons — обязательная peer-зависимость пакета.
 
 ### IDEA-0029 — `@layer`
 
@@ -214,7 +215,7 @@ Dropdown, Multiselect, TreeView и ComplexTable рендерят все пунк
 
 ### IDEA-0034 — Остальные правила ESLint с проверкой типов
 
-В 1.17 включены пять правил с проверкой типов. Не включались `no-confusing-void-expression`, `no-non-null-assertion`, `no-unnecessary-condition`, `prefer-nullish-coalescing`, `no-base-to-string`, `no-unsafe-assignment`. Включать по одному, начиная с тех, что ловят ошибки.
+В 2.0 включены пять правил с проверкой типов. Не включались `no-confusing-void-expression`, `no-non-null-assertion`, `no-unnecessary-condition`, `prefer-nullish-coalescing`, `no-base-to-string`, `no-unsafe-assignment`. Включать по одному, начиная с тех, что ловят ошибки.
 
 _Источник: остатки раздела 9 аудита._
 
@@ -248,9 +249,9 @@ _Источник: `TODO` в `src/components/primitives/radioGroup/types.ts` и 
 
 ### IDEA-0040 — Убрать `caption` у Accordion и `onSelect` у TreeView
 
-**Ломающее.** Устаревшие до 2.0: вместо `caption` — слот `Accordion.Header`, вместо `onSelect` — `onSelectionChange`.
+**Ломающее.** В 3.0 убрать свойства, объявленные устаревшими в 2.0. Вместо `caption` использовать слот `Accordion.Header`, вместо `onSelect` — `onSelectionChange`.
 
-_Источник: метки `@deprecated [Will be removed in v2.0]` в `src`._
+_Источник: метки `@deprecated [Will be removed in v3.0]` в `src`._
 
 ### IDEA-0041 — Имена токенов и классов по одной схеме
 
@@ -283,5 +284,3 @@ _Источник: `TODO` в `src/components/toast/component/style.scss`._
 `--bbr-surface`, `--bbr-border`, `--bbr-speed` и пресет `[data-theme="dark"]`. Сейчас токены — только цвета: компоненты читают `--bbr-white` и палитру напрямую. Набор токенов и объём работы — решение владельца.
 
 _Источник: `TODO` в `src/styles/tokens.scss`._
-
-Тег `v2.0` в git занят коммитом демо 2023 года: перед релизом 2.0 его придётся перенести.

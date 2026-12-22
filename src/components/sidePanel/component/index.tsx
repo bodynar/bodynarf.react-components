@@ -66,12 +66,7 @@ const SidePanel: FC<SidePanelProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    const panelStyle =
-        customWidth !== undefined
-            ? { width: customWidth, maxWidth: "none" }
-            : size !== undefined
-              ? { width: `${size}vw`, maxWidth: "none" }
-              : undefined;
+    const panelStyle = customWidth !== undefined ? { width: customWidth } : size !== undefined ? { width: `${size}vw` } : undefined;
 
     // The overlay closes the open panel, from the keyboard too
     const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLElement> = isOpen && closeOnOverlayClick ? getClickableElementProps() : {};

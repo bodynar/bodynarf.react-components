@@ -339,4 +339,33 @@ describe("TimePicker, variant: picker (interaction)", () => {
         expect(cell("AM or PM", "PM").getAttribute("aria-selected")).toBe("true");
         expect(cell("AM or PM", "AM").getAttribute("aria-selected")).toBe("false");
     });
+
+    it("rounds a partial minute up at the lower bound and down at the upper bound", async () => {
+        const user = userEvent.setup();
+        const change = vi.fn();
+        render(<TimePicker label={LABEL} variant="picker" min="09:30:45" max="10:10:50" onValueChange={change} />);
+        await user.click(field());
+        await user.click(cell("Hours", "09"));
+        expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ hours: 9, minutes: 31 }));
+        await user.click(cell("Hours", "10"));
+        expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ hours: 10, minutes: 10 }));
+    });
+
+    it("disables all cells when no whole minute is in range", async () => {
+        const user = userEvent.setup();
+        render(<TimePicker label={LABEL} variant="picker" min="09:30:45" max="09:30:59" />);
+        await user.click(field());
+        expect(cells().length).toBeGreaterThan(0);
+        expect(cells().every((option) => option.hasAttribute("disabled"))).toBe(true);
+    });
+
+    it("allows a PM-only range before a time is selected and preserves seconds", async () => {
+        const user = userEvent.setup();
+        const change = vi.fn();
+        render(<TimePicker label={LABEL} variant="picker" min="13:02:45" showSeconds use12Hours onValueChange={change} />);
+        await user.click(field());
+        await user.click(cell("AM or PM", "PM"));
+        await user.click(cell("Hours", "01"));
+        expect(change).toHaveBeenLastCalledWith({ hours: 13, minutes: 2, seconds: 45 });
+    });
 });

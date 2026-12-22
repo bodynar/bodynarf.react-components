@@ -25,6 +25,7 @@ export type UseClipboardResult = {
  */
 export const useClipboard = (resetDelay = 2000): UseClipboardResult => {
     const [copied, setCopied] = useState(false);
+    const request = useRef(0);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const clearTimer = useCallback(() => {
@@ -35,24 +36,46 @@ export const useClipboard = (resetDelay = 2000): UseClipboardResult => {
     }, []);
 
     const reset = useCallback(() => {
+        request.current += 1;
         clearTimer();
         setCopied(false);
     }, [clearTimer]);
 
-    useEffect(() => clearTimer, [clearTimer]);
+    useEffect(() => {
+        const generation = request;
+
+        return () => {
+            generation.current += 1;
+            clearTimer();
+        };
+    }, [clearTimer]);
 
     const copy = useCallback(
         (text: string): void => {
-            navigator.clipboard
-                .writeText(text)
-                .then(() => {
+            const id = ++request.current;
+
+            // Start the write inside the user gesture. Access to the API itself can throw.
+            const write = async (): Promise<void> => {
+                try {
+                    if (typeof navigator === "undefined" || typeof navigator.clipboard?.writeText !== "function") {
+                        return;
+                    }
+
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    return;
+                }
+
+                if (id === request.current) {
                     clearTimer();
                     setCopied(true);
-                    timerRef.current = setTimeout(reset, resetDelay);
-                })
-                .catch(() => reset());
+                    timerRef.current = setTimeout(() => setCopied(false), resetDelay);
+                }
+            };
+
+            void write();
         },
-        [clearTimer, reset, resetDelay]
+        [clearTimer, resetDelay]
     );
 
     return { copy, copied, reset };

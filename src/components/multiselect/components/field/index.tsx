@@ -73,6 +73,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         resultDisplayConfig = "default"
     } = props;
 
+    const isChipsMode = resultDisplayConfig !== "default";
     const isControlled = isNotNullish(value);
 
     const [isListVisible, setListVisible] = useState<boolean>(false);
@@ -91,6 +92,27 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     const effectiveSelection = useMemo(() => (isControlled ? value : selectedItems), [isControlled, value, selectedItems]);
 
+    const itemsById = useMemo(() => {
+        if (!isChipsMode) {
+            return undefined;
+        }
+
+        const index = new Map<string, MultiselectItemModel>();
+
+        // Keep the first match, as with Array.find, even for duplicate identifiers.
+        for (const item of items) {
+            if (!index.has(item.id)) {
+                index.set(item.id, item);
+            }
+        }
+
+        return index;
+    }, [isChipsMode, items]);
+    const selectedItemModels = useMemo(
+        () => (isNullish(itemsById) ? [] : effectiveSelection.map((id) => itemsById.get(id)).filter(isNotNullish)),
+        [effectiveSelection, itemsById]
+    );
+
     const setItemSelected = useCallback(
         (itemId: string, selected: boolean): void => {
             if (!isControlled) {
@@ -108,44 +130,40 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         orientation: "vertical"
     });
 
-    const onItemClick = useCallback(
-        (item: MultiselectItemModel) => {
-            setItemSelected(item.id, !effectiveSelection.includes(item.id));
-
-            onChange(item, !effectiveSelection.includes(item.id));
-        },
-        [onChange, effectiveSelection, setItemSelected]
-    );
-
     const onItemSelectChange = useCallback(
         (item: MultiselectItemModel, selected: boolean) => {
-            setItemSelected(item.id, selected);
+            if (disabled) {
+                return;
+            }
 
+            setItemSelected(item.id, selected);
             onChange(item, selected);
         },
-        [onChange, setItemSelected]
+        [disabled, onChange, setItemSelected]
     );
 
-    const onTagRemove = useCallback(
-        (item: MultiselectItemModel) => {
-            setItemSelected(item.id, false);
-
-            onChange(item, false);
-        },
-        [onChange, setItemSelected]
+    const onItemClick = useCallback(
+        (item: MultiselectItemModel) => onItemSelectChange(item, !effectiveSelection.includes(item.id)),
+        [effectiveSelection, onItemSelectChange]
     );
+
+    const onTagRemove = useCallback((item: MultiselectItemModel) => onItemSelectChange(item, false), [onItemSelectChange]);
 
     const closeList = useCallback((): void => setListVisible(false), []);
 
     const openList = useCallback((): void => setListVisible(true), []);
 
     const clearSelection = useCallback((): void => {
+        if (disabled) {
+            return;
+        }
+
         if (!isControlled) {
             setSelectedItems([]);
         }
 
         onClear?.();
-    }, [isControlled, onClear]);
+    }, [disabled, isControlled, onClear]);
 
     const onLabelClick = useCallback(
         (event: MouseEvent<HTMLElement>): void => {
@@ -267,6 +285,11 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     const listboxId = `${id}-listbox`;
 
+    if (disabled && isListVisible) {
+        setListVisible(false);
+        setFocusRequest(null);
+    }
+
     const classNames: string = getClassName([
         "bbr-multiselect",
         "bbr-dropdown",
@@ -288,10 +311,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     const deselectable = isNotNullish(onClear);
 
-    const isChipsMode = resultDisplayConfig !== "default";
     const chipConfig = isChipsMode ? (resultDisplayConfig as MultiselectResultAsChipDisplayConfig) : undefined;
-
-    const selectedItemModels = isChipsMode ? effectiveSelection.map((id) => items.find((item) => item.id === id)).filter(isNotNullish) : [];
 
     return (
         <>
@@ -361,6 +381,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                         type="hidden"
                         value={itemId}
                         name={name ?? id}
+                        disabled={disabled}
                     />
                 ))}
                 <div ref={menuRef} className="dropdown-menu">
@@ -454,10 +475,12 @@ const DropdownContent: FC<DropdownContentProps> = ({
         [items, search]
     );
 
+    const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
+
     /** Index of the item that stays in the Tab order */
     const tabStopIndex = useMemo(
-        () => getTabStopIndex(filteredItems.map((item) => ({ selected: selectedItems.includes(item.id) }))),
-        [filteredItems, selectedItems]
+        () => getTabStopIndex(filteredItems.map((item) => ({ selected: selectedSet.has(item.id) }))),
+        [filteredItems, selectedSet]
     );
 
     const searchElement = searchable ? (
@@ -493,7 +516,7 @@ const DropdownContent: FC<DropdownContentProps> = ({
                         onChange={onItemSelectChange}
                         checkboxConfig={checkboxConfig}
                         tabStop={index === tabStopIndex}
-                        selected={selectedItems.includes(item.id)}
+                        selected={selectedSet.has(item.id)}
                     />
                 ))}
             </ul>

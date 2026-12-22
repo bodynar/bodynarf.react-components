@@ -1,6 +1,6 @@
 {
     "name": "@bodynarf/react.components",
-    "version": "1.17.0",
+    "version": "2.0.0",
     "type": "module",
     "license": "MIT",
     "main": "./index.js",
@@ -34,7 +34,8 @@
         "test": "vitest run",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "dryrun": "node scripts/generate-components-md.mjs && node scripts/generate-changelog-md.mjs && node scripts/generate-readme-tokens.mjs && npm run build && cd dist && npm pack",
+        "check:package": "node scripts/check-package.mjs",
+        "dryrun": "node scripts/generate-components-md.mjs && node scripts/generate-changelog-md.mjs && node scripts/generate-readme-tokens.mjs && npm run build && npm pack ./dist --pack-destination dist && npm run check:package",
         "release": "npm run dryrun && cd dist && node ../scripts/confirm-publish.mjs && npm publish --access=public"
     },
     "devDependencies": {

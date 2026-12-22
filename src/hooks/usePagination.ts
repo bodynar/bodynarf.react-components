@@ -17,6 +17,9 @@ export interface PaginationState {
 /** Default page size */
 const defaultPageSize: number = 30;
 
+const clampPage = (page: number, count: number): number =>
+    Number.isSafeInteger(page) ? Math.min(Math.max(1, count), Math.max(1, page)) : 1;
+
 /**
  * Hook to pagination state, return hooked values and handler for pagination
  * When the data becomes shorter, the page that has become out of range is replaced with the last existing one
@@ -35,19 +38,19 @@ export const usePagination = <T = unknown>(
     initPage: number = 1,
     dependencies: DependencyList = []
 ): [PaginationState, (data: Array<T>) => Array<T>] => {
-    const [currentPage, setCurrentPage] = useState(initPage);
-    const count = useMemo(() => Math.ceil(length / size), [size, length]);
-    const [seenCount, setSeenCount] = useState(count);
-    const onChange = useCallback((page: number) => setCurrentPage(page), [setCurrentPage]);
+    const pageSize = Number.isSafeInteger(size) && size > 0 ? size : defaultPageSize;
+    const count = Number.isSafeInteger(length) && length > 0 ? Math.ceil(length / pageSize) : 0;
+    const [currentPage, setCurrentPage] = useState(() => clampPage(initPage, count));
+    const onChange = useCallback((page: number) => setCurrentPage(clampPage(page, count)), [count]);
 
     const paginate = useCallback(
         (data: Array<T>): Array<T> => {
-            const limit = size;
-            const offset = (currentPage - 1) * size;
+            const limit = pageSize;
+            const offset = (currentPage - 1) * pageSize;
 
             return data.slice(offset, offset + limit);
         },
-        [size, currentPage]
+        [pageSize, currentPage]
     );
 
     const state = useMemo(
@@ -64,10 +67,8 @@ export const usePagination = <T = unknown>(
     }, dependencies);
 
     // The data has become shorter: the page that has fallen out of range is replaced with the last existing one
-    if (count !== seenCount) {
-        setSeenCount(count);
-
-        setCurrentPage(Math.min(currentPage, Math.max(1, count)));
+    if (currentPage > Math.max(1, count)) {
+        setCurrentPage(Math.max(1, count));
     }
 
     return [state, paginate];

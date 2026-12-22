@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { type ReactElement, forwardRef } from "react";
 
 import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
@@ -73,16 +73,10 @@ const ButtonView = forwardRef<HTMLButtonElement, ButtonProps>(function ButtonVie
 /**
  * Button component
  *
- * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
+ * Props written inline in JSX must set `caption` or `icon`.
  * A props object without both renders nothing and warns in development.
  * `ref` gives the `<button>` element; `type="submit"` makes the button send the form
  */
-const Button = <TProps extends ButtonProps>({ ref, ...props }: TProps & ButtonContentRequirement<TProps>) => (
-    <ButtonView
-        {...props}
-
-        ref={ref}
-    />
-);
+const Button = ButtonView as <TProps extends ButtonProps>(props: TProps & ButtonContentRequirement<TProps>) => ReactElement | null;
 
 export default Button;

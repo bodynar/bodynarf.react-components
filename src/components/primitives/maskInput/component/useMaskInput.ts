@@ -1,8 +1,8 @@
 import { type ChangeEvent, type CompositionEvent, useCallback, useMemo, useRef, useState } from "react";
 
-import { emptyFn, isNotNullish, isNullish } from "@bodynarf/utils";
+import { isNotNullish, isNullish } from "@bodynarf/utils";
 
-import { useElementRef, useIsomorphicLayoutEffect } from "@bbr/hooks";
+import { useControllableState, useElementRef, useIsomorphicLayoutEffect } from "@bbr/hooks";
 import { applyMask, getMaskCaret, type MaskResult } from "@bbr/utils";
 
 import type { MaskInputProps } from "../types";
@@ -34,7 +34,7 @@ export const useMaskInput = ({
     tokens,
     transform,
     modify,
-    onValueChange = emptyFn,
+    onValueChange,
     onRawValueChange
 }: MaskInputStateProps) => {
     const inputRef = useElementRef<HTMLInputElement>();
@@ -42,14 +42,9 @@ export const useMaskInput = ({
     /** Text of the last finished composition: the `input` event that follows `compositionend` in some browsers repeats it */
     const composedValueRef = useRef<string | undefined>(undefined);
     const pendingCaretRef = useRef<number | undefined>(undefined);
-    const [internalValue, setInternalValue] = useState<string>(defaultValue ?? "");
-    const [everControlled] = useState(() => isNotNullish(value));
+    const [shownValue, setValue] = useControllableState({ value, defaultValue, onValueChange });
     const [composingValue, setComposingValue] = useState<string | undefined>(undefined);
     const [editId, setEditId] = useState(0);
-
-    /** Sticky flag: the component stays controlled once a value has been provided. */
-    const isControlled = useMemo(() => everControlled || isNotNullish(value), [everControlled, value]);
-    const committed = useMemo(() => (isControlled ? (value ?? "") : internalValue), [isControlled, value, internalValue]);
 
     /** Formats a text with the mask, or with the one `modify` returns for it */
     const maskValue = useCallback(
@@ -62,21 +57,17 @@ export const useMaskInput = ({
         [mask, modify, tokens, transform]
     );
 
-    const current = useMemo(() => maskValue(committed), [committed, maskValue]);
+    const current = useMemo(() => maskValue(shownValue ?? ""), [shownValue, maskValue]);
 
     /** While a composition is in progress the field shows the text being composed */
     const text = useMemo(() => composingValue ?? current.value, [composingValue, current]);
 
     const commit = useCallback(
         (next: string, rawValue: string) => {
-            if (!isControlled) {
-                setInternalValue(next);
-            }
-
-            onValueChange(next);
+            setValue(next);
             onRawValueChange?.(rawValue);
         },
-        [isControlled, onRawValueChange, onValueChange]
+        [setValue, onRawValueChange]
     );
 
     const applyEdit = useCallback(

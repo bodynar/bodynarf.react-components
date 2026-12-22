@@ -284,6 +284,12 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
 
     const listboxId = `${id}-listbox`;
 
+    if (disabled && isListVisible) {
+        setListVisible(false);
+        setPendingFocus(null);
+        setSearchValue("");
+    }
+
     const classNames: string = getClassName([
         "bbr-dropdown",
         className,
@@ -316,7 +322,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
             >
                 {searchable ? null : (
                     /* The trigger is a button: it submits nothing, the value goes with this field */
-                    <input type="hidden" name={name ?? id} value={selected?.value ?? ""} />
+                    <input type="hidden" disabled={disabled} name={name ?? id} value={selected?.value ?? ""} />
                 )}
                 <DropdownLabel
                     id={id}

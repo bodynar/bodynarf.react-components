@@ -96,9 +96,9 @@ export interface DropdownProps
     noDataText?: string;
 
     /**
-     * Replace the trigger with a text field that filters the items by their text and carries the `name`
-     * of the field. Without it the trigger is a button and the value of the selected item
-     * is submitted by a hidden input under the same name
+     * With search, the form submits the visible text (query or selected displayValue).
+     * Without search, the form submits the selected item's value under the same name.
+     * A disabled dropdown is omitted in both modes. Keep the item from onSelect if a code is required.
      */
     searchable?: boolean;
 

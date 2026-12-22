@@ -155,8 +155,8 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
                             key={item.id}
 
                             item={item}
-                            onRemove={onRemove}
                             chipProps={chipProps}
+                            onRemove={disabled ? undefined : onRemove}
                         />
                     ))}
                 </span>
@@ -218,8 +218,8 @@ const ChipsBelowLabel = forwardRef<HTMLElement, ChipsBelowLabelProps>(function C
                             key={item.id}
 
                             item={item}
-                            onRemove={onRemove}
                             chipProps={chipProps}
+                            onRemove={labelProps.disabled ? undefined : onRemove}
                         />
                     ))}
                 </div>
@@ -240,18 +240,18 @@ type ChipItemProps = {
      * Handler of removing chip (deselecting item)
      * @param item Item to deselect
      */
-    onRemove: (item: MultiselectItem) => void;
+    onRemove?: (item: MultiselectItem) => void;
 };
 
 const ChipItem: FC<ChipItemProps> = ({ item, chipProps, onRemove }) => {
-    const handleRemove = useCallback(() => onRemove(item), [item, onRemove]);
+    const handleRemove = useCallback(() => onRemove?.(item), [item, onRemove]);
 
     return (
         <Chip
             {...chipProps}
 
-            onRemove={handleRemove}
             content={item.displayValue}
+            onRemove={onRemove ? handleRemove : undefined}
         />
     );
 };

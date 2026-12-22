@@ -28,6 +28,10 @@ looking at a change in it.
 
 GitHub Actions runs these commands on Linux on every push and pull request, with the types of the tests
 (`npx tsc --noEmit -p tsconfig.test.json`) and `npm pack --dry-run` in `dist/` (`.github/workflows/ci.yml`).
+The main job tests the React 18 runtime from the lockfile. A separate job runs the same suite with React 19.
+Run `npm run dryrun` to build the archive and check its public imports, declarations, client styles and Vite SSR.
+The consumer uses the workspace peer dependencies. An unattended release requires an explicit
+`BBR_CONFIRM_PUBLISH=yes` in the publishing job. Keep it unset during verification.
 
 A pull request passes these checks, has tests for the behaviour it adds or fixes, and has an entry in `changelog.json`.
 The details of the checks — the React 19 types, the groups of the ESLint rules, the own rules — are in the readme,
@@ -59,7 +63,7 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
   `<FloatingWindow />`.
 - **Deprecation.** A prop is not removed inside a major version: it gets `@deprecated` in its JSDoc with the replacement,
   the version in which the deprecation appeared and the version of the removal, for example
-  `@deprecated [Will be removed in v1.18] Since v1.16 — use \`style\` instead.` The tag is removed together with the prop.
+  `@deprecated [Will be removed in v3.0] Since v1.16 — use \`style\` instead.` The tag is removed together with the prop.
   A component that still reads its own deprecated prop carries
   `// eslint-disable-next-line @typescript-eslint/no-deprecated -- <reason>` until then.
 
@@ -77,9 +81,9 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
   breaking change also has `breaking: true` and `breakingDescription`: the reason on the first line, then a `BEFORE:`
   line and an `AFTER:` line.
 - A component gets a record in `COMPONENTS.json`: the group, `name` equal to the export of the package root,
-  `description`, `since` with the release line (`"1.17"`) — the mark «new in» is printed while that release is the current
+  `description`, `since` with the release line (`"2.0"`) — the mark «new in» is printed while that release is the current
   one — and `exportName` when the export is named differently (`Modal` is exported as `ModalWrapper`). A deprecated prop
-  is listed in `deprecated`: `{ "prop": "color", "use": "style", "since": "1.16", "removedIn": "1.18" }` — the replacement,
+  is listed in `deprecated`: `{ "prop": "color", "use": "style", "since": "1.16", "removedIn": "3.0" }` — the replacement,
   the version the deprecation appeared in and the version of the removal, the same two versions as the `@deprecated` tag.
 - Hooks and utils are listed in the hand-written sections «Hooks» and «Utils» of `COMPONENTS.md`.
 

@@ -61,9 +61,9 @@ export const storeValue = <T>(storage: Storage | undefined, key: string, value: 
         return;
     }
 
-    const record = JSON.stringify(value);
-
     try {
+        const record = JSON.stringify(value);
+
         if (isUndefined(record)) {
             storage.removeItem(key);
         } else {
@@ -71,6 +71,6 @@ export const storeValue = <T>(storage: Storage | undefined, key: string, value: 
         }
     } catch {
         // The storage is full or blocked for the page: the value stays in the state of the component only
-        warnInDevelopment(`[Storage] The record "${key}" is not saved: the storage is full or blocked`);
+        warnInDevelopment(`[Storage] The record "${key}" is not saved: check JSON compatibility, storage access and quota`);
     }
 };

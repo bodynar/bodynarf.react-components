@@ -29,6 +29,27 @@ const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: strin
 afterEach(cleanup);
 
 describe("Dropdown (interaction)", () => {
+    it("submits one field with the selected code or the visible search text", async () => {
+        const user = userEvent.setup();
+        const form = (searchable: boolean, disabled = false) => (
+            <form>
+                <Dropdown name="language" label={LABEL} items={items} value={items[1]} searchable={searchable} disabled={disabled} />
+            </form>
+        );
+        const { container, rerender } = render(form(false));
+        const submitted = () => new FormData(container.querySelector("form")!).getAll("language");
+
+        expect(submitted()).toEqual(["beta"]);
+        rerender(form(true));
+        expect(submitted()).toEqual(["Beta"]);
+        await openAndType(user, "Ga");
+        expect(submitted()).toEqual(["Ga"]);
+        await user.keyboard("{Escape}");
+        expect(submitted()).toEqual(["Beta"]);
+        rerender(form(true, true));
+        expect(submitted()).toEqual([]);
+    });
+
     it("keeps the selected item while the user types, and the list follows the text", async () => {
         const user = userEvent.setup();
         const onSelect = vi.fn();

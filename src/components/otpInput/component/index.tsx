@@ -247,7 +247,7 @@ const OtpInput: ForwardRefExoticComponent<OtpInputProps & RefAttributes<HTMLInpu
             >
                 {name ? (
                     // The field value as a whole, for a native form; the cells share no common value
-                    <input readOnly name={name} type="hidden" value={shownValue ?? ""} />
+                    <input readOnly name={name} type="hidden" disabled={disabled} value={shownValue ?? ""} />
                 ) : null}
                 {chars.map((char, index) => (
                     <input

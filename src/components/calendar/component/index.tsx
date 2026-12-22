@@ -295,7 +295,9 @@ const Calendar: FC<CalendarProps> = ({
             onBlur={onBlur}
             className={calendarClassName}
         >
-            {isNotNullish(name) ? <input name={name} type="hidden" value={isNullish(value) ? "" : toISODateString(value)} /> : null}
+            {isNotNullish(name) ? (
+                <input name={name} type="hidden" disabled={disabled} value={isNullish(value) ? "" : toISODateString(value)} />
+            ) : null}
 
             <CalendarHeader
                 view={view}

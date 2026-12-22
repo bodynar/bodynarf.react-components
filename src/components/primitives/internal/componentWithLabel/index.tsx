@@ -7,9 +7,6 @@ import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
 
 /** Form input component with label props */
 export type ComponentWithLabelProps = {
-    /** Label configuration */
-    label: LabelConfiguration;
-
     /** Component size */
     size: ElementSize;
 
@@ -18,56 +15,56 @@ export type ComponentWithLabelProps = {
 
     /** Node element with input element */
     children: React.ReactNode;
+
+    /** Label configuration */
+    label?: LabelConfiguration;
+
+    /** Container used when the field has no label */
+    wrapperClassName?: string;
 };
 
 /** Form input component with describing label */
-const ComponentWithLabel: FC<ComponentWithLabelProps> = ({ label, id, size, children }) => {
-    const elSizeClassName = getSizeClassName(size ?? ElementSize.Normal);
+const ComponentWithLabel: FC<ComponentWithLabelProps> = ({ label, id, size, children, wrapperClassName }) => {
+    const horizontal = label?.horizontal === true;
+    const container = isNullish(label) ? wrapperClassName : getClassName(["bbr-field bbr-input field", horizontal ? "is-horizontal" : ""]);
+    const labelClassName = getClassName(["label", horizontal ? "" : getSizeClassName(size, ElementSize.Normal), label?.className]);
+    const dataAttributes = isNullish(label?.data) ? undefined : mapDataAttributes(label.data);
+    const caption = isNullish(label) ? null : (
+        <label
+            {...dataAttributes}
 
-    // The label above the field has the normal size on its own; the one beside it (horizontal)
-    // needs the class to line up with the field
-    const labelClassName = getClassName(["label", !label.horizontal ? getSizeClassName(size, ElementSize.Normal) : "", label.className]);
+            htmlFor={id}
+            title={label.title}
+            className={labelClassName}
+        >
+            {label.caption}
+        </label>
+    );
 
-    const dataAttributes = isNullish(label.data) ? undefined : mapDataAttributes(label.data);
-
-    if (label.horizontal) {
-        const labelContainerClassName = getClassName(["field-label", elSizeClassName, label.horizontalContainerClassName]);
-
-        const fieldContainerClassName = getClassName(["field-body", label.horizontalFieldContainerClassName]);
-
+    // Standalone labels (Checkbox, Switch and Slider) expect their controls as direct children.
+    if (!horizontal && isNullish(wrapperClassName) && !isNullish(label)) {
         return (
-            <div className="bbr-field bbr-input field is-horizontal">
-                <div className={labelContainerClassName}>
-                    <label
-                        {...dataAttributes}
-
-                        htmlFor={id}
-                        title={label.title}
-                        className={labelClassName}
-                    >
-                        {label.caption}
-                    </label>
-                </div>
-                <div className={fieldContainerClassName}>
-                    <div className="field">{children}</div>
-                </div>
+            <div className={container}>
+                {caption}
+                {children}
             </div>
         );
     }
 
+    const labelContainer = getClassName(["field-label", getSizeClassName(size), label?.horizontalContainerClassName]);
+    const body = getClassName(["field-body", label?.horizontalFieldContainerClassName]);
+
+    // Preserve the field's parent chain and focus even when switching to the horizontal layout.
+    const transparent = { display: "contents" };
+
     return (
-        <div className="bbr-field bbr-input field">
-            <label
-                {...dataAttributes}
-
-                htmlFor={id}
-                title={label.title}
-                className={labelClassName}
-            >
-                {label.caption}
-            </label>
-
-            {children}
+        <div className={container} style={isNullish(container) ? transparent : undefined}>
+            {horizontal ? <div className={labelContainer}>{caption}</div> : caption}
+            <div className={horizontal ? body : undefined} style={horizontal ? undefined : transparent}>
+                <div className={horizontal ? "field" : undefined} style={horizontal ? undefined : transparent}>
+                    {children}
+                </div>
+            </div>
         </div>
     );
 };

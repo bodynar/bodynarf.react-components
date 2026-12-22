@@ -35,13 +35,13 @@ const run = (tool, args) => {
 };
 
 run("typescript/bin/tsc", ["-p", "tsconfig.json"]);
-run("tsc-alias/dist/bin/index.js", ["-p", "tsconfig.json"]);
+run("tsc-alias/dist/bin/index.js", ["-p", "tsconfig.json", "--resolve-full-paths"]);
 
 for (const file of listFiles(src).filter((file) => file.endsWith(".scss"))) {
     copy(file, join(dist, relative(src, file)));
 }
 
-for (const file of ["readme.md", "COMPONENTS.md", "changelog.md", "LICENSE", ".npmignore"]) {
+for (const file of ["readme.md", "MIGRATION.md", "COMPONENTS.md", "changelog.md", "LICENSE", ".npmignore"]) {
     copy(join(root, file), join(dist, file));
 }
 

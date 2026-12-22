@@ -39,8 +39,8 @@ export type SidePanelProps = BaseElementProps & {
 
     /**
      * Panel width as a preset size (in vw).
-     * Overrides the default width of `20vw`; `customWidth` overrides it.
-     * Without it the width is `20vw`.
+     * The default is the larger of 20vw and 22rem. Every width is capped at the viewport.
+     * An explicit customWidth overrides the preset.
      */
     size?: SidePanelSize;
 

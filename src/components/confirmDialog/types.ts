@@ -65,7 +65,7 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * The opposite of `dismissible`: `true` keeps the dialog from being closed by the backdrop and by Escape.
-     * @deprecated [Will be removed in v1.18] Since v1.17 — use `dismissible` instead.
+     * @deprecated [Will be removed in v3.0] Since v2.0 — use `dismissible` instead.
      * @default false
      */
     cancellable?: boolean;

@@ -11,7 +11,7 @@ export type AccordionProps = BaseElementProps &
          * Collapsible panel caption.
          * Optional when the `Accordion.Header` slot is used to render custom header content;
          * the slot content takes precedence over this string.
-         * @deprecated [Will be removed in v2.0] Since v1.16 — use the {@link Accordion.Header} slot instead.
+         * @deprecated [Will be removed in v3.0] Since v1.16 — use the {@link Accordion.Header} slot instead.
          */
         caption?: string;
 

@@ -7,6 +7,8 @@ Small library with react components based on Bulma CSS framework&nbsp; <a href="
     	height="24"/>
 </a>
 
+Upgrading from 1.x? Follow the [2.0 migration guide](MIGRATION.md) before updating.
+
 ## Requirements
 
 - [React](https://reactjs.org/) 18.1 or newer; React 19 works as well
@@ -52,6 +54,24 @@ createRoot(document.getElementById("root")!).render(
     </form>
 );
 ```
+
+## Dropdown form values
+
+For a selected city with `value="MSK"`, `displayValue="Moscow"` and field name `city`, the current submission rules are:
+
+| State | `FormData.get("city")` |
+|---|---|
+| Button trigger | `"MSK"` |
+| Searchable, showing the selection | `"Moscow"` |
+| Searchable, while typing | The current query |
+| Empty selection and empty query | `""` |
+| Disabled | `null` (field omitted) |
+
+If a server needs the selected code, keep the selected item in state via `onSelect`.
+Use `value={city}` and `onSelect={setCity}`. In the submit handler, reject an empty selection and replace the text with
+`data.set("city", city.value)` before sending. Typing can leave the previous selection in place. If the query must
+match the selection, also check that the displayed text equals `city.displayValue`. The `required` flag on a search
+field checks for non-empty text. On a button trigger it communicates the requirement to assistive technology only.
 
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
@@ -153,6 +173,15 @@ import "@bodynarf/react.components/animations.scss";
 ```
 
 ## Server-side rendering
+
+For Vite SSR, compile the styles from dependencies. Install Sass in the build environment and merge this setting
+into the Vite config. Direct Node ESM execution needs a loader for SCSS. See the [migration guide](MIGRATION.md#1-install-and-build).
+
+```ts
+export default {
+    ssr: { noExternal: ["@bodynarf/react.components"] }
+};
+```
 
 The components render on the server. An overlay (Modal, ConfirmDialog, SidePanel, ImageViewer, Popover, Tooltip,
 ContextMenu, FloatingPanel, FloatingWindow) renders nothing in the server markup and appears in the page after the mount.
