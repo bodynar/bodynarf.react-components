@@ -24,7 +24,7 @@ const tagWithClass = (html: string, className: string): string => {
 const rootClasses = (html: string): string[] => {
     const root = tagWithClass(html, "bbr-file");
 
-    return /class="([^"]*)"/.exec(root)?.[1].split(" ") ?? [];
+    return /class="([^"]*)"/.exec(root)?.[1]?.split(" ") ?? [];
 };
 
 describe("FileUpload (server render)", () => {
@@ -133,7 +133,7 @@ describe("FileUpload styles", () => {
     });
 
     it("keep the rules of the cross in the row layouts away from the boxed style", () => {
-        const rowRules = Array.from(css.matchAll(/^([^{]*\.file-clear) \{/gm), ([, selector]) => selector.trim()).filter(
+        const rowRules = Array.from(css.matchAll(/^([^{]*\.file-clear) \{/gm), ([, selector]) => selector?.trim() ?? "").filter(
             (selector) => selector.includes(".has-name") && !selector.includes(".is-boxed .file-clear")
         );
 

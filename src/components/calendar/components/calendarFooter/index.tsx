@@ -9,14 +9,14 @@ import { ElementSize } from "@bbr/types";
 
 /** Props for the CalendarFooter subcomponent */
 export type CalendarFooterProps = Pick<CalendarProps, "todayButtonConfig" | "clearButtonConfig" | "size"> & {
-    /** Whether the whole calendar is disabled */
-    disabled?: boolean;
-
     /** Whether a date is currently selected; gates visibility of the Clear button */
     hasValue: boolean;
 
     /** Whether the currently selected date is today; disables the Today button when true */
     isTodaySelected: boolean;
+
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
 
     /** Called when the user clicks the Today button */
     onTodayClick: () => void;

@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { isNullish } from "@bodynarf/utils";
@@ -149,7 +149,7 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
     }, [onKeyDown, handledKeys]);
 
     // Only a trap takes the focus without an explicit target: an overlay must not pull it away for nothing
-    const focusTarget = initialFocus ?? (trapFocus ? "container" : undefined);
+    const focusTarget = useMemo(() => initialFocus ?? (trapFocus ? "container" : undefined), [initialFocus, trapFocus]);
 
     useIsomorphicLayoutEffect(() => {
         setIsReady(true);

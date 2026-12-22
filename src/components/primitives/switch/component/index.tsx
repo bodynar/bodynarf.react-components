@@ -45,11 +45,12 @@ const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLInputEle
         ref
     ) => {
         const elementId = useStableId(id);
-        const inputName = name ?? elementId;
 
         const [shownChecked, setChecked] = useControllableState<boolean>({ value: checked, defaultValue, onValueChange });
 
         const onToggle = useCallback((event: ChangeEvent<HTMLInputElement>) => setChecked(event.target.checked), [setChecked]);
+
+        const inputName = name ?? elementId;
 
         // A validation state colors the switch red or green instead of the `style` color
         const elClassName = getClassName([

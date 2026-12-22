@@ -188,6 +188,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
     ]);
 
     return (
+        // `onFocus` bubbles: a row reports the focus of its own `li` alone, not of a row nested in it
         <li
             role="treeitem"
             aria-level={depth + 1}
@@ -195,11 +196,16 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
             aria-selected={isSelected}
             aria-setsize={siblingsCount}
             className="bbr-tree-view__item"
-            onFocus={() => onFocusNode(node.id)}
             id={getTreeNodeDomId(idPrefix, node.id)}
             tabIndex={node.id === tabStopId ? 0 : -1}
             aria-disabled={node.disabled || undefined}
             aria-expanded={hasChildren ? isExpanded : undefined}
+
+            onFocus={(event) => {
+                if (event.target === event.currentTarget) {
+                    onFocusNode(node.id);
+                }
+            }}
         >
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a mouse target only: Enter and Space act on the focused tree item around it */}
             <div className={rowClassName} onClick={handleRowClick} style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}>

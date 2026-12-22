@@ -9,22 +9,19 @@ import "./style.scss";
 
 import type { NotificationContainerProps } from "../types";
 
-import { NotificationContext } from "./context";
+import { NotificationContext, type NotificationContextValue } from "./context";
 import { NotificationProvider } from "./provider";
 
 import NotificationEntry from "../components/entry";
 
+/** Props of the stack of the entries: the props of the container and the context its provider has given */
+type NotificationStackProps = NotificationContainerProps & {
+    /** Value of the provider the container has found */
+    ctx: NotificationContextValue;
+};
+
 /** Renders the stacked notification list at a fixed position on screen */
-// eslint-disable-next-line custom/functional-component-definition
-const NotificationContainer: FC<NotificationContainerProps> & {
-    Provider: typeof NotificationProvider;
-} = ({ position = ElementPosition.Right, maxVisible = 5 }) => {
-    const ctx = useContext(NotificationContext);
-
-    if (ctx === null) {
-        throw new Error("[NotificationContainer] No provider found: nothing is shown. Wrap the tree in <NotificationContainer.Provider>");
-    }
-
+const NotificationStack: FC<NotificationStackProps> = ({ position = ElementPosition.Right, maxVisible = 5, ctx }) => {
     const { items, remove } = ctx;
     const isOverflowing = items.length > maxVisible;
 
@@ -61,6 +58,20 @@ const NotificationContainer: FC<NotificationContainerProps> & {
             ))}
         </div>
     );
+};
+
+/** The container of the notification list: the entries come from the provider, so without one there is nothing to show */
+// eslint-disable-next-line custom/functional-component-definition
+const NotificationContainer: FC<NotificationContainerProps> & {
+    Provider: typeof NotificationProvider;
+} = (props) => {
+    const ctx = useContext(NotificationContext);
+
+    if (ctx === null) {
+        throw new Error("[NotificationContainer] No provider found: nothing is shown. Wrap the tree in <NotificationContainer.Provider>");
+    }
+
+    return <NotificationStack {...props} ctx={ctx} />;
 };
 
 NotificationContainer.Provider = NotificationProvider;

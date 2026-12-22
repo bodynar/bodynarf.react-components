@@ -48,8 +48,8 @@ export const useMaskInput = ({
     const [editId, setEditId] = useState(0);
 
     /** Sticky flag: the component stays controlled once a value has been provided. */
-    const isControlled = everControlled || isNotNullish(value);
-    const committed = isControlled ? (value ?? "") : internalValue;
+    const isControlled = useMemo(() => everControlled || isNotNullish(value), [everControlled, value]);
+    const committed = useMemo(() => (isControlled ? (value ?? "") : internalValue), [isControlled, value, internalValue]);
 
     /** Formats a text with the mask, or with the one `modify` returns for it */
     const maskValue = useCallback(
@@ -65,7 +65,7 @@ export const useMaskInput = ({
     const current = useMemo(() => maskValue(committed), [committed, maskValue]);
 
     /** While a composition is in progress the field shows the text being composed */
-    const text = composingValue ?? current.value;
+    const text = useMemo(() => composingValue ?? current.value, [composingValue, current]);
 
     const commit = useCallback(
         (next: string, rawValue: string) => {

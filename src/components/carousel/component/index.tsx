@@ -1,4 +1,4 @@
-import { type FC, type FocusEvent, type TransitionEvent, useCallback, useRef, useState } from "react";
+import { type FC, type FocusEvent, type TransitionEvent, useCallback, useMemo, useRef, useState } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
@@ -217,7 +217,12 @@ const Carousel: FC<CarouselProps> = ({
 
     const onPlaybackClick = useCallback(() => setIsPausedByButton((paused) => !paused), []);
 
-    const isAutoPlayPaused = (pauseOnHover && isHovered) || (pauseOnFocus && isFocused) || isPausedByButton;
+    const isAutoPlayPaused = useMemo(
+        () => (pauseOnHover && isHovered) || (pauseOnFocus && isFocused) || isPausedByButton,
+        [pauseOnHover, isHovered, pauseOnFocus, isFocused, isPausedByButton]
+    );
+
+    useInterval(next, autoPlay && count > 1 && !isAutoPlayPaused ? interval : null);
 
     // A controlled index change moves the track to the new slide
     if (isSlideLoop && isControlled && controlledIndex !== prevControlledIndex) {
@@ -238,8 +243,6 @@ const Carousel: FC<CarouselProps> = ({
             setTrackIndex(curr + 1);
         }
     }
-
-    useInterval(next, autoPlay && count > 1 && !isAutoPlayPaused ? interval : null);
 
     const currentIndex = isControlled ? controlledIndex! : internalIndex;
 
@@ -264,12 +267,15 @@ const Carousel: FC<CarouselProps> = ({
         return null;
     }
 
-    // Extended slide list for slide+loop: [cloneLast, ...items, cloneFirst]
+    // Extended slide list for slide+loop: [cloneLast, ...items, cloneFirst]. The list is not empty here: an empty one renders nothing
+    const firstItem = items[0]!;
+    const lastItem = items[count - 1]!;
+
     const slideItems = isSlideLoop
         ? [
-              { key: `${items[count - 1].key}--clone-end`, children: items[count - 1].children },
+              { key: `${lastItem.key}--clone-end`, children: lastItem.children },
               ...items,
-              { key: `${items[0].key}--clone-start`, children: items[0].children }
+              { key: `${firstItem.key}--clone-start`, children: firstItem.children }
           ]
         : items;
     // position of the slide on the screen in that list: in slide+loop it is the track position, clones included

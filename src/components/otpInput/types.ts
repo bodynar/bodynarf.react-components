@@ -17,6 +17,8 @@ export type OtpInputProps = BaseElementProps &
     StylableElement & {
         /**
          * Current OTP string value (length <= `length`).
+         * The cells show it from the first one, so a character typed or pasted into a cell with empty cells before it
+         * goes to the first empty one.
          * When set, the component is controlled: the cells change only when it changes.
          *
          * When omitted or `undefined` — uncontrolled mode, the value is kept from `defaultValue`.

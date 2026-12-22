@@ -9,24 +9,27 @@ import { fileURLToPath } from "node:url";
 // a `BEFORE:` line with the call before the change and an `AFTER:` one.
 // The `date` of a version is the day its branch was merged into master; the newest version has
 // no date until it is merged.
+// The reference of the types of a change is the `types` of changelog.json: the types a change can
+// have, the title of the section each of them makes and the sentence of the legend the file opens with.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "changelog.md");
-const { versions } = JSON.parse(readFileSync(join(root, "changelog.json"), "utf8"));
-
-const sections = [
-    ["add", "Added"],
-    ["update", "Updated"],
-    ["remove", "Removed"],
-    ["fix", "Fixed"]
-];
-const sectionTitles = new Map(sections);
+const { types, versions } = JSON.parse(readFileSync(join(root, "changelog.json"), "utf8"));
 
 const check = (condition, message) => {
     if (!condition) {
         throw new Error(`changelog.json: ${message}`);
     }
 };
+
+types.forEach(({ type, title, description }) => {
+    check(typeof type === "string" && /^\w+$/.test(type), `the reference of the types: "${type}" is not a name`);
+    check(typeof title === "string" && title.trim() !== "", `the type "${type}" of the reference has no title`);
+    check(typeof description === "string" && description.trim() !== "", `the type "${type}" of the reference has no description`);
+});
+check(new Set(types.map(({ type }) => type)).size === types.length, "the reference of the types names one type twice");
+
+const sectionTitles = new Map(types.map(({ type, title }) => [type, title]));
 
 const checkChange = ({ component, tag, type, description, breaking, breakingDescription }) => {
     check(typeof component === "string" && component.trim() !== "", `a change without a name: ${description}`);
@@ -87,7 +90,7 @@ const renderVersion = ({ version, date, changes }, index) => {
         lines.push("");
     }
 
-    for (const [type, title] of sections) {
+    for (const { type, title } of types) {
         const items = changes.filter((change) => change.type === type);
 
         if (items.length === 0) {
@@ -135,10 +138,17 @@ for (let index = 1; index < versions.length; index++) {
 
 const current = existsSync(target) ? readFileSync(target, "utf8") : "";
 const eol = current.includes("\r\n") ? "\r\n" : "\n";
+const sentence = ({ title, description }) => `**${title}** — ${description[0].toLowerCase()}${description.slice(1)}`;
+const legend = `A change has one of ${types.length} types. ` + types.map(sentence).join(" ");
 const markdown =
-    ["# Change log", "All changes will be published here in reverse chronological order", "", ...versions.flatMap(renderVersion)].join(
-        eol
-    ) + eol;
+    [
+        "# Change log",
+        "All changes will be published here in reverse chronological order",
+        "",
+        legend,
+        "",
+        ...versions.flatMap(renderVersion)
+    ].join(eol) + eol;
 
 if (markdown !== current) {
     writeFileSync(target, markdown);

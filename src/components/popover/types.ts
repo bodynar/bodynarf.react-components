@@ -46,18 +46,18 @@ export type PopoverTriggerRender = (triggerAttributes: PopoverTriggerAttributes)
 /** Popover.Trigger slot props */
 export type PopoverTriggerProps = {
     /**
-     * The element that toggles the popover.
-     * A focusable HTML element (`button`, `a` with `href` and so on) gets the trigger attributes on itself;
-     * a function gets them as its argument
-     */
-    children: ReactNode | PopoverTriggerRender;
-
-    /**
      * Role of the panel the trigger opens, for assistive technologies.
      * The attribute lands on the trigger element itself when it is a focusable HTML element
      * (a `button`, an `a` with `href` and so on) and on the trigger wrapper otherwise
      */
     popupRole?: PopoverPopupRole;
+
+    /**
+     * The element that toggles the popover.
+     * A focusable HTML element (`button`, `a` with `href` and so on) gets the trigger attributes on itself;
+     * a function gets them as its argument
+     */
+    children: ReactNode | PopoverTriggerRender;
 
     /**
      * Keydown handler of the trigger: receives the keys pressed while the focus is on the trigger

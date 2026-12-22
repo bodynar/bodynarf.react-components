@@ -44,7 +44,7 @@ const parseMask = (mask: MaskPattern, tokens?: MaskTokens): Array<MaskElement> =
     let optional = false;
 
     for (let index = 0; index < mask.length; index++) {
-        const char = mask[index];
+        const char = mask.charAt(index);
 
         if (char === "\\") {
             elements.push(createLiteral(mask[++index] ?? "\\", optional));
@@ -85,7 +85,7 @@ export const applyMask = (mask: MaskPattern, input: string, tokens?: MaskTokens,
         }
 
         while (inputIndex < input.length) {
-            const char = input[inputIndex];
+            const char = input.charAt(inputIndex);
 
             inputIndex++;
 
@@ -138,22 +138,27 @@ export const getMaskCaret = (
 ): number => {
     let kept = 0;
 
-    while (kept < sourceIndexes.length && sourceIndexes[kept] < caret) {
+    for (const sourceIndex of sourceIndexes) {
+        if (sourceIndex >= caret) {
+            break;
+        }
+
         kept++;
     }
 
-    if (kept === charIndexes.length) {
+    const next = charIndexes[kept];
+
+    // The caret stands after every accepted character
+    if (isNullish(next)) {
         return value.length;
     }
 
-    if (deletion === "forward") {
-        return charIndexes[kept];
+    if (deletion === "forward" || kept === 0) {
+        return next;
     }
 
-    if (kept === 0) {
-        return charIndexes[kept];
-    }
+    const previous = charIndexes[kept - 1];
 
     // The character before the caret was not taken (a literal or a rejected one): the caret stays in front of the next
-    return sourceIndexes[kept - 1] === caret - 1 ? charIndexes[kept - 1] + 1 : charIndexes[kept];
+    return sourceIndexes[kept - 1] === caret - 1 && isNotNullish(previous) ? previous + 1 : next;
 };

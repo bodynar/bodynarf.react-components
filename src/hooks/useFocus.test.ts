@@ -5,7 +5,7 @@ import { useFocus } from "./useFocus";
 type Setup = () => void | (() => void);
 type Effect = { setup: Setup; cleanup?: () => void };
 
-// The project has no DOM renderer, so the hook runs on a copy of the order React calls its parts in:
+// The copy of the hook order stays for the tests without a DOM: the hook runs on it here,
 // a render moves a cursor over the cells of the component, the ref and the effects are called from the tests
 const react = vi.hoisted(() => {
     const createRuntime = () => {
@@ -21,10 +21,10 @@ const react = vi.hoisted(() => {
             const current = cells[index];
 
             if (current === undefined || deps.length !== current.deps.length || deps.some((dep, i) => !Object.is(dep, current.deps[i]))) {
-                cells[index] = { value: createValue(), deps };
+                return (cells[index] = { value: createValue(), deps }).value;
             }
 
-            return cells[index].value;
+            return current.value;
         };
 
         return {

@@ -391,7 +391,10 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
     const currentValue = useMemo(() => (isControlled ? value : internalValue), [isControlled, value, internalValue]);
 
     /** Period shown in the picker: derived from the committed value, or the remembered one. */
-    const displayPeriod: TimePeriod = isNotNullish(currentValue) ? to12h(currentValue.hours).period : period;
+    const displayPeriod: TimePeriod = useMemo(
+        () => (isNotNullish(currentValue) ? to12h(currentValue.hours).period : period),
+        [currentValue, period]
+    );
 
     const minSeconds = useMemo(() => boundToSeconds(min), [min]);
     const maxSeconds = useMemo(() => boundToSeconds(max), [max]);
@@ -573,7 +576,7 @@ const TimePickerField = forwardRef<HTMLInputElement, TimePickerFieldProps>(funct
                     continue;
                 }
 
-                const char = raw[srcIdx];
+                const char = raw.charAt(srcIdx);
 
                 // Auto-prefix "0" when the typed digit exceeds the segment first digit cap
                 // (e.g. "9" in hours becomes "09")

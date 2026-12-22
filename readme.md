@@ -178,6 +178,10 @@ npm run format        # Prettier formats the JavaScript, TypeScript and JSON fil
 npm run format:check  # the same without writing: lists the files that are not formatted
 ```
 
+The tests are of two kinds. The server markup of a component and the pure logic run in `node`; what goes on after the
+render — the keys, the focus, the clicks, the calls of the handlers — runs in jsdom through Testing Library, in a file
+that starts with `// @vitest-environment jsdom`.
+
 `examples` is a Vite application that shows every component. It imports the library from `dist`,
 so `npm run dev` at the root of the repository builds the library first.
 
@@ -187,6 +191,9 @@ The code is formatted by Prettier (`.prettierrc.json`: 140 columns, four spaces,
 editor to format a file on save; ESLint checks nothing that Prettier answers for (`eslint-config-prettier` turns
 those rules off). The styles are checked by stylelint only and markdown is not formatted: both are listed in
 `.prettierignore`.
+
+`.editorconfig` sets the encoding, four spaces, the final newline and 140 columns for the editor. `.gitattributes`
+keeps LF in the repository and leaves the line endings of the working tree to `core.autocrlf` of the machine.
 
 The styles may not contain a color of their own: stylelint rejects a hex value and a color name outside of
 `src/styles/tokens.scss` and `src/animations.scss`. Use a `--bbr-*` token.
@@ -214,6 +221,8 @@ compiler does not see:
   props and the state is calculated in the render; what has to happen after a change goes to an event handler or to an
   effect that depends on that change.
 - `@typescript-eslint/no-floating-promises`, `no-misused-promises` and `no-deprecated` read the types of the package.
+  So do `restrict-template-expressions`, `restrict-plus-operands`, `no-unsafe-argument`, `require-await` and
+  `no-implied-eval`, which gave no message when they were enabled.
   A promise that nobody has to wait for is marked with `void`. A component that still reads its own deprecated prop
   carries `// eslint-disable-next-line @typescript-eslint/no-deprecated -- <reason>` until the prop is removed.
 - `import/no-cycle` and `import/export` keep the imports free of cycles. ESLint does not resolve the `@bbr/*` aliases,
@@ -228,3 +237,7 @@ The rules of `eslint-rules/` are checked with tests:
 ```bash
 node --test "eslint-rules/tests/*.test.js"
 ```
+
+A warning does not pass the build: `npm run build` runs ESLint with `--max-warnings 0`. The own rules leave no warning
+in the sources — for example, the hooks of a component or of a hook stand in one block (`custom/hooks-grouped`), and
+the members of a type stand in the order «the required, the optional, the functions» (`custom/optional-props-last`).

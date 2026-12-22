@@ -1,6 +1,6 @@
 import { type FC, type FocusEvent, type KeyboardEvent, useCallback, useId, useMemo, useState } from "react";
 
-import { getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
@@ -275,12 +275,12 @@ const TreeView: FC<TreeViewProps> = ({
             }
 
             const idx = focusedId === undefined ? -1 : flatVisible.findIndex((n) => n.id === focusedId);
+            const current = flatVisible[idx];
 
-            if (idx < 0) {
+            // Nothing is focused, or the focused row is not visible anymore
+            if (isNullish(current)) {
                 return;
             }
-
-            const current = flatVisible[idx];
 
             switch (e.key) {
                 case "ArrowRight": {
@@ -347,7 +347,7 @@ const TreeView: FC<TreeViewProps> = ({
 
         const defaultIndex = getTabStopIndex(flatVisible.map((n) => ({ disabled: n.disabled, selected: selectedIds.has(n.id) })));
 
-        return defaultIndex === -1 ? undefined : flatVisible[defaultIndex].id;
+        return defaultIndex === -1 ? undefined : flatVisible[defaultIndex]?.id;
     }, [focusedId, flatVisible, selectedIds]);
 
     // ─────────────────────────────────────────────────────────────────────────────

@@ -20,7 +20,7 @@ type RenderProps = Without<Props, "steps" | "currentStep">;
 const render = (props: RenderProps) => renderToString(<Stepper {...props} steps={steps} currentStep="second" />);
 
 /** Classes of the root element */
-const rootClasses = (html: string): string[] => html.match(/^<div[^>]*class="([^"]*)"/)?.[1].split(" ") ?? [];
+const rootClasses = (html: string): string[] => html.match(/^<div[^>]*class="([^"]*)"/)?.[1]?.split(" ") ?? [];
 
 describe("Stepper (server render)", () => {
     it("marks the steps before the current one as completed and the rest as upcoming", () => {

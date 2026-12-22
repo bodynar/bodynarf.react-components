@@ -55,6 +55,13 @@ const Calendar: FC<CalendarProps> = ({
     title,
     data
 }) => {
+    // Taken at every render: all the parts of the calendar compare against the same day,
+    // and a page left open over midnight marks the new day
+    const today = getToday();
+
+    // The month of `value`: the calendar shows it when the value is set from outside
+    const valueMonth = isNotNullish(value) ? value.getFullYear() * 12 + value.getMonth() : undefined;
+
     const [displayDate, setDisplayDate] = useState<Date>(() => {
         const base = value ?? getToday();
         return new Date(base.getFullYear(), base.getMonth(), 1);
@@ -82,12 +89,6 @@ const Calendar: FC<CalendarProps> = ({
 
     const baseId = useStableId();
 
-    // Taken at every render: all the parts of the calendar compare against the same day,
-    // and a page left open over midnight marks the new day
-    const today = getToday();
-
-    // The month of `value`: the calendar shows it when the value is set from outside
-    const valueMonth = isNotNullish(value) ? value.getFullYear() * 12 + value.getMonth() : undefined;
     const shownValueMonth = useRef(valueMonth);
 
     useEffect(() => {

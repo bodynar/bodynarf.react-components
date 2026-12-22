@@ -53,7 +53,7 @@ type Rule = {
 /** Rules of the styles in the order of the file */
 const rules: Array<Rule> = Array.from(
     compile(fileURLToPath(new URL("./style.scss", import.meta.url)), { style: "expanded" }).css.matchAll(/([^{}]+)\{([^{}]*)\}/g),
-    ([, selector, declarations]) => ({ selector: selector.trim(), declarations })
+    ([, selector = "", declarations = ""]) => ({ selector: selector.trim(), declarations })
 );
 
 const root = ".m-check-radio[type=checkbox]";
@@ -113,9 +113,10 @@ describe("CheckBox styles", () => {
         const value = (property: string): string => declarations.match(new RegExp(`\\n\\s*${property}: ([^;]+);`))?.[1] ?? "";
         const factors = (declaration: string): Array<number> => declaration.match(/[\d.]+/g)?.map(Number) ?? [];
 
-        const [left] = factors(value("left"));
-        const [width] = factors(value("width"));
-        const [, liftOfSize, liftOfBorder] = factors(value("top"));
+        // A number that is not found counts as zero and fails the comparisons below
+        const [left = 0] = factors(value("left"));
+        const [width = 0] = factors(value("width"));
+        const [, liftOfSize = 0, liftOfBorder = 0] = factors(value("top"));
 
         expect(left + width / 2).toBeCloseTo(0.5, 10);
         expect(liftOfSize).toBeCloseTo(0.354 * width, 3);

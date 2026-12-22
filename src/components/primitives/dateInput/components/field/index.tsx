@@ -135,11 +135,11 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
         }
     }, []);
 
-    const currentValue = isControlled ? value : innerValue;
+    const currentValue = useMemo(() => (isControlled ? value : innerValue), [isControlled, value, innerValue]);
 
     // The parent changed the value: it becomes the accepted one, the typed text included.
     // Dates are compared by time, so an equal new object does not reset the typed text
-    const currentValueTime = currentValue?.getTime();
+    const currentValueTime = useMemo(() => currentValue?.getTime(), [currentValue]);
 
     useEffect(() => {
         if (currentValueTime === acceptedValue.current?.getTime()) {
@@ -150,7 +150,7 @@ const DateInputField = forwardRef<HTMLInputElement, DateInputFieldProps>(functio
     }, [currentValueTime, showValue]);
 
     // External `defaultValue` changes reset the field that keeps its value itself
-    const defaultValueTime = defaultValue?.getTime();
+    const defaultValueTime = useMemo(() => defaultValue?.getTime(), [defaultValue]);
 
     useEffect(() => {
         if (isControlled || defaultValueTime === acceptedValue.current?.getTime()) {

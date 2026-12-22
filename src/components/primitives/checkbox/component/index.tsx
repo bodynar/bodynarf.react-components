@@ -48,7 +48,6 @@ const CheckBox: ForwardRefExoticComponent<CheckBoxProps & RefAttributes<HTMLInpu
         ref
     ) => {
         const elementId = useStableId(id);
-        const inputName = name ?? elementId;
 
         const inputRef = useElementRef<HTMLInputElement>();
         const mergedRef = useMergeRefs([ref, inputRef]);
@@ -60,6 +59,8 @@ const CheckBox: ForwardRefExoticComponent<CheckBoxProps & RefAttributes<HTMLInpu
                 inputRef.current.indeterminate = indeterminate;
             }
         }, [indeterminate, inputRef]);
+
+        const inputName = name ?? elementId;
 
         const isControlled = checked !== undefined;
 

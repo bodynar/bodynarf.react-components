@@ -50,13 +50,6 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
     selectedRows?: Array<string>;
 
     /**
-     * Component for rendering a table item.
-     * It receives `selected`, `selectionCell` (when row selection is enabled), the row `actions`
-     * and `onRowClick`: a custom row renders them itself, the default row makes the whole row clickable
-     */
-    itemComponent?: FC<ComplexTableItemProps<TItem>>;
-
-    /**
      * Configuration for the inner table.
      * `fullWidth` (the default of the table is `true`), `className` of the table and `onHeaderClick` work here too:
      * the handler of the configuration is called before the sorting of the column it belongs to
@@ -108,6 +101,13 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
 
     /** Ref for the inner table element */
     tableRef?: Ref<HTMLTableElement>;
+
+    /**
+     * Component for rendering a table item.
+     * It receives `selected`, `selectionCell` (when row selection is enabled), the row `actions`
+     * and `onRowClick`: a custom row renders them itself, the default row makes the whole row clickable
+     */
+    itemComponent?: FC<ComplexTableItemProps<TItem>>;
 
     /**
      * Page change handler.

@@ -43,37 +43,20 @@ let isListening = false;
 let layerSequence = 0;
 
 /** The topmost layer that traps the focus and contains the `element` */
-const findTrappingLayerAround = (element: Element | null): OverlayLayer | undefined => {
-    for (let index = layers.length - 1; index >= 0; index--) {
-        const layer = layers[index];
-        const root = layer.rootRef.current;
-
-        if (layer.trapFocus && !isNullish(root) && root.contains(element)) {
-            return layer;
-        }
-    }
-
-    return undefined;
-};
+const findTrappingLayerAround = (element: Element | null): OverlayLayer | undefined =>
+    layers.findLast((layer) => layer.trapFocus && !isNullish(layer.rootRef.current) && layer.rootRef.current.contains(element));
 
 /** The topmost layer whose root contains the `element` */
-const findLayerAround = (element: Element | null): OverlayLayer | undefined => {
-    for (let index = layers.length - 1; index >= 0; index--) {
-        const layer = layers[index];
-
-        if (!isNullish(layer.rootRef.current) && layer.rootRef.current.contains(element)) {
-            return layer;
-        }
-    }
-
-    return undefined;
-};
+const findLayerAround = (element: Element | null): OverlayLayer | undefined =>
+    layers.findLast((layer) => !isNullish(layer.rootRef.current) && layer.rootRef.current.contains(element));
 
 /** The nearest layer below the `layer` that keeps the focus inside */
 const findTrappingLayerBelow = (layer: OverlayLayer): OverlayLayer | undefined => {
     for (let index = layers.indexOf(layer) - 1; index >= 0; index--) {
-        if (layers[index].trapFocus) {
-            return layers[index];
+        const lowerLayer = layers[index];
+
+        if (lowerLayer?.trapFocus) {
+            return lowerLayer;
         }
     }
 
@@ -213,7 +196,7 @@ export const getFocusTargetBelow = (layer: OverlayLayer): HTMLElement | undefine
     for (let index = layers.indexOf(layer) - 1; index >= 0; index--) {
         const lowerLayer = layers[index];
 
-        if (lowerLayer.trapFocus) {
+        if (lowerLayer?.trapFocus) {
             return lowerLayer.contentRef?.current ?? lowerLayer.rootRef.current ?? undefined;
         }
     }

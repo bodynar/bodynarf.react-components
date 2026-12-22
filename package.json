@@ -30,7 +30,7 @@
     ],
     "scripts": {
         "dev": "npm run build && cd examples && npm run dev",
-        "build": "npx eslint src/**/*.ts src/**/*.tsx eslint.config.js eslint-rules scripts && npx stylelint \"src/**/*.scss\" && npx sass --load-path=node_modules src/:dist/ --no-source-map && npm run test && node scripts/build-package.mjs",
+        "build": "npx eslint src eslint.config.js eslint-rules scripts --max-warnings 0 && npx stylelint \"src/**/*.scss\" && npx sass --load-path=node_modules src/:dist/ --no-source-map && npm run test && node scripts/build-package.mjs",
         "test": "vitest run",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -39,6 +39,9 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.30.1",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/react": "^16.3.3",
+        "@testing-library/user-event": "^14.6.15",
         "@types/node": "^22.20.8",
         "@types/react": "^18.3.28",
         "@types/react-dom": "^18.3.7",
@@ -52,6 +55,7 @@
         "eslint-plugin-react-refresh": "^0.4.20",
         "globals": "^14.0.0",
         "html-tags": "^5.1.0",
+        "jsdom": "^29.1.1",
         "prettier": "^3.10.3",
         "react": ">=18.1.0",
         "react19-types": "file:react19-types",

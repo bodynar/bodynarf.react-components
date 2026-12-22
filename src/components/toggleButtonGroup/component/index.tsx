@@ -109,10 +109,15 @@ const ToggleButtonGroup: FC<ToggleButtonGroupProps> = (props) => {
 
         const nextIndex = enabledIndexes[nextPosition];
 
+        // Every button is disabled: there is nothing to move to
+        if (isNullish(nextIndex)) {
+            return;
+        }
+
         (buttons[nextIndex] as HTMLButtonElement | undefined)?.focus();
 
         if (mode === "single") {
-            onItemToggle(items[nextIndex], true);
+            onItemToggle(items[nextIndex]!, true);
         }
     };
 

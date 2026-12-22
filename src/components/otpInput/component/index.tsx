@@ -8,6 +8,7 @@ import {
     forwardRef,
     useCallback,
     useEffect,
+    useMemo,
     useRef
 } from "react";
 
@@ -32,6 +33,16 @@ import type { OtpInputProps } from "../types";
 
 /** Default accessible name of a cell */
 const getDefaultCellLabel = (index: number, length: number): string => `Character ${index + 1} of ${length}`;
+
+/**
+ * Index of the cell a typed or pasted character is written into: the focused one, or the first empty one when the cells
+ * before it are empty. The value is a plain string and the cells show it from the first one: the character lands there in the end anyway
+ */
+const getWriteStart = (chars: ReadonlyArray<string>, index: number): number => {
+    const firstEmpty = chars.indexOf("");
+
+    return firstEmpty === -1 || index < firstEmpty ? index : firstEmpty;
+};
 
 // The type of the constant is written out on purpose: without it the declaration of the package expands the props and loses their JSDoc
 /**
@@ -82,7 +93,7 @@ const OtpInput: ForwardRefExoticComponent<OtpInputProps & RefAttributes<HTMLInpu
         const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange: onChange });
 
         // One cell holds one character, not one half of a character outside the basic multilingual plane
-        const chars = Array.from({ length }, (_, i) => Array.from(shownValue ?? "")[i] ?? "");
+        const chars = useMemo(() => Array.from({ length }, (_, i) => Array.from(shownValue ?? "")[i] ?? ""), [length, shownValue]);
 
         const focusCell = useCallback(
             (index: number) => {
@@ -123,12 +134,13 @@ const OtpInput: ForwardRefExoticComponent<OtpInputProps & RefAttributes<HTMLInpu
                 const charIndex = symbols.length <= 1 ? 0 : Array.from(target.value.slice(0, caret)).length - 1;
                 const char = symbols[Math.max(0, Math.min(charIndex, symbols.length - 1))] ?? "";
 
+                const start = getWriteStart(chars, index);
                 const next = [...chars];
-                next[index] = char;
+                next[start] = char;
                 updateValue(next);
 
-                if (char !== "" && index < length - 1) {
-                    focusCell(index + 1);
+                if (char !== "" && start < length - 1) {
+                    focusCell(start + 1);
                 }
             },
             [length, chars, numbersOnly, updateValue, focusCell]
@@ -161,22 +173,24 @@ const OtpInput: ForwardRefExoticComponent<OtpInputProps & RefAttributes<HTMLInpu
             (index: number, e: ClipboardEvent<HTMLInputElement>) => {
                 e.preventDefault();
                 const pasted = e.clipboardData.getData("text");
+                const start = getWriteStart(chars, index);
+
                 // Separators of a formatted code (`AB-CD`, `123 456`) are not characters of it
-                const filtered = Array.from(numbersOnly ? pasted.replace(/\D/g, "") : pasted.replace(/\s/g, "")).slice(0, length - index);
-                if (!filtered) {
+                const filtered = Array.from(numbersOnly ? pasted.replace(/\D/g, "") : pasted.replace(/\s/g, "")).slice(0, length - start);
+                if (filtered.length === 0) {
                     return;
                 }
 
                 const next = [...chars];
 
-                for (let i = 0; i < filtered.length; i++) {
-                    if (index + i < length) {
-                        next[index + i] = filtered[i];
+                for (const [i, char] of filtered.entries()) {
+                    if (start + i < length) {
+                        next[start + i] = char;
                     }
                 }
 
                 updateValue(next);
-                focusCell(Math.min(index + filtered.length, length - 1));
+                focusCell(Math.min(start + filtered.length, length - 1));
             },
             [length, chars, numbersOnly, updateValue, focusCell]
         );

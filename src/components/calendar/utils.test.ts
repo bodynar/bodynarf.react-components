@@ -15,23 +15,23 @@ describe("buildDayCells", () => {
         const cells = buildDayCells(displayDate, today);
 
         expect(cells).toHaveLength(35);
-        expect(cells[0].date).toEqual(new Date(2026, 3, 27));
-        expect(cells[cells.length - 1].date).toEqual(new Date(2026, 4, 31));
+        expect(cells[0]?.date).toEqual(new Date(2026, 3, 27));
+        expect(cells[cells.length - 1]?.date).toEqual(new Date(2026, 4, 31));
     });
 
     it("starts the week on Sunday with firstDayOfWeek 0", () => {
         const cells = buildDayCells(displayDate, today, undefined, undefined, undefined, 0);
 
         expect(cells).toHaveLength(42);
-        expect(cells[0].date).toEqual(new Date(2026, 3, 26));
-        expect(cells[cells.length - 1].date).toEqual(new Date(2026, 5, 6));
+        expect(cells[0]?.date).toEqual(new Date(2026, 3, 26));
+        expect(cells[cells.length - 1]?.date).toEqual(new Date(2026, 5, 6));
     });
 
     it("adds no leading days when the month starts on the first day of the week", () => {
         const february2027 = new Date(2027, 1, 1);
 
-        expect(buildDayCells(february2027, today)[0].date).toEqual(new Date(2027, 1, 1));
-        expect(buildDayCells(february2027, today, undefined, undefined, undefined, 0)[0].date).toEqual(new Date(2027, 0, 31));
+        expect(buildDayCells(february2027, today)[0]?.date).toEqual(new Date(2027, 1, 1));
+        expect(buildDayCells(february2027, today, undefined, undefined, undefined, 0)[0]?.date).toEqual(new Date(2027, 0, 31));
     });
 
     it.each([0, 1] as const)(
@@ -47,11 +47,11 @@ describe("buildDayCells", () => {
                     const cells = buildDayCells(firstOfMonth, today, undefined, undefined, undefined, firstDayOfWeek);
 
                     expect(cells).toHaveLength(leading + days + trailing);
-                    expect(cells[0].date).toEqual(new Date(year, month, 1 - leading));
-                    expect(cells[cells.length - 1].date).toEqual(new Date(year, month + 1, trailing));
+                    expect(cells[0]?.date).toEqual(new Date(year, month, 1 - leading));
+                    expect(cells[cells.length - 1]?.date).toEqual(new Date(year, month + 1, trailing));
 
                     cells.slice(1).forEach((cell, index) => {
-                        expect(cell.date).toEqual(addOneDay(cells[index].date));
+                        expect(cell.date).toEqual(addOneDay(cells[index]!.date));
                     });
                 }
             }
@@ -62,8 +62,8 @@ describe("buildDayCells", () => {
         const firstOfMonth = new Date(2026, 4, 1);
 
         expect(firstOfMonth.getDay()).toBe(5);
-        expect(buildDayCells(firstOfMonth, today, undefined, undefined, undefined, 0)[0].date.getDay()).toBe(0);
-        expect(buildDayCells(firstOfMonth, today)[0].date.getDay()).toBe(1);
+        expect(buildDayCells(firstOfMonth, today, undefined, undefined, undefined, 0)[0]?.date.getDay()).toBe(0);
+        expect(buildDayCells(firstOfMonth, today)[0]?.date.getDay()).toBe(1);
     });
 
     it("marks the days of the displayed month and pads the grid with the adjacent months", () => {

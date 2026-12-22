@@ -1,0 +1,247 @@
+// @vitest-environment jsdom
+import { type FC, type ReactElement, useState } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import Rating from "../index";
+
+type ControlProps = {
+    /** Value at the mount */
+    value?: number;
+    max?: number;
+    allowHalf?: boolean;
+    onChange: (value: number) => void;
+};
+
+/** The rating with its value in the state of the owner, as it is used in a form */
+const Control: FC<ControlProps> = ({ value: initial = 0, max, allowHalf, onChange }) => {
+    const [value, setValue] = useState<number>(initial);
+
+    const handleChange = (next: number): void => {
+        setValue(next);
+        onChange(next);
+    };
+
+    return <Rating value={value} max={max} allowHalf={allowHalf} onChange={handleChange} />;
+};
+
+const slider = (): HTMLElement => screen.getByRole("slider") as HTMLElement;
+
+/** `aria-valuenow` of the rating: what the screen readers are told */
+const shownValue = (): string | null => slider().getAttribute("aria-valuenow");
+
+/** The star number `number` of the row: the stars are a mouse target only, hidden from the screen readers */
+const star = (root: HTMLElement, number: number): HTMLElement => root.querySelectorAll(".bbr-rating__star")[number - 1] as HTMLElement;
+
+const fullStars = (root: HTMLElement): number => root.querySelectorAll(".bbr-rating__star--full").length;
+
+/** The rating followed by a field: Tab must reach the field at once when the rating takes no focus */
+const renderBeforeField = (rating: ReactElement): ReturnType<typeof render> =>
+    render(
+        <>
+            {rating}
+            <input aria-label="After" />
+        </>
+    );
+
+afterEach(cleanup);
+
+describe("Rating (interaction)", () => {
+    it("takes the Tab stop while the value can change and names the value to the screen readers", async () => {
+        const user = userEvent.setup();
+
+        renderBeforeField(<Control value={2} onChange={vi.fn()} />);
+
+        expect(shownValue()).toBe("2");
+        expect(slider().getAttribute("aria-readonly")).toBe("false");
+        expect(slider().getAttribute("aria-valuemin")).toBe("0");
+        expect(slider().getAttribute("aria-valuemax")).toBe("5");
+        expect(slider().getAttribute("aria-valuetext")).toBe("2 / 5");
+
+        await user.tab();
+
+        expect(document.activeElement).toBe(slider());
+    });
+
+    it("raises the value on ArrowUp and on ArrowRight, reports it, and aria-valuenow follows", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={2} onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{ArrowUp}");
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(3);
+        expect(shownValue()).toBe("3");
+
+        await user.keyboard("{ArrowRight}");
+
+        expect(onChange).toHaveBeenLastCalledWith(4);
+        expect(shownValue()).toBe("4");
+    });
+
+    it("lowers the value on ArrowDown and on ArrowLeft, reports it, and aria-valuenow follows", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={3} onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{ArrowDown}");
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(2);
+        expect(shownValue()).toBe("2");
+
+        await user.keyboard("{ArrowLeft}");
+
+        expect(onChange).toHaveBeenLastCalledWith(1);
+        expect(shownValue()).toBe("1");
+    });
+
+    it("sets the maximum on End and the minimum on Home", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={3} onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{End}");
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(5);
+        expect(shownValue()).toBe(slider().getAttribute("aria-valuemax"));
+
+        await user.keyboard("{Home}");
+
+        expect(onChange).toHaveBeenLastCalledWith(0);
+        expect(shownValue()).toBe(slider().getAttribute("aria-valuemin"));
+    });
+
+    it("moves by half a star with allowHalf", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={2} allowHalf onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(2.5);
+        expect(shownValue()).toBe("2.5");
+
+        await user.keyboard("{ArrowUp}");
+
+        expect(onChange).toHaveBeenLastCalledWith(3);
+    });
+
+    it("keeps the maximum on ArrowUp, on ArrowRight and on End, and reports nothing", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={5} onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{ArrowUp}{ArrowRight}{End}");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(shownValue()).toBe("5");
+    });
+
+    it("keeps zero on ArrowDown, on ArrowLeft and on Home, and reports nothing", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        render(<Control value={0} onChange={onChange} />);
+
+        await user.tab();
+        await user.keyboard("{ArrowDown}{ArrowLeft}{Home}");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(shownValue()).toBe("0");
+    });
+
+    it("leaves the Tab order and keeps the value on the arrows and on a click without onChange", async () => {
+        const user = userEvent.setup();
+
+        const { container } = renderBeforeField(<Rating value={3} />);
+
+        expect(slider().getAttribute("aria-readonly")).toBe("true");
+        expect(slider().hasAttribute("tabindex")).toBe(false);
+
+        await user.tab();
+
+        expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "After" }));
+
+        // The element takes no focus, so the keys are sent to it directly
+        fireEvent.keyDown(slider(), { key: "ArrowUp" });
+        fireEvent.keyDown(slider(), { key: "End" });
+
+        await user.click(star(container, 4));
+
+        expect(shownValue()).toBe("3");
+    });
+
+    it("leaves the Tab order and keeps the value on the arrows and on a click with readonly, reporting nothing", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        const { container } = renderBeforeField(<Rating value={3} onChange={onChange} readonly />);
+
+        expect(slider().getAttribute("aria-readonly")).toBe("true");
+        expect(slider().hasAttribute("tabindex")).toBe(false);
+
+        await user.tab();
+
+        expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "After" }));
+
+        fireEvent.keyDown(slider(), { key: "ArrowUp" });
+        await user.click(star(container, 4));
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(shownValue()).toBe("3");
+    });
+
+    it("calls onChange with the clicked star, and aria-valuenow follows", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        const { container } = render(<Control value={0} onChange={onChange} />);
+
+        await user.click(star(container, 4));
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
+        expect(shownValue()).toBe("4");
+        expect(fullStars(container)).toBe(4);
+    });
+
+    it("clears the value on a click on the star of the current value", async () => {
+        const onChange = vi.fn<(value: number) => void>();
+        const user = userEvent.setup();
+
+        const { container } = render(<Control value={3} onChange={onChange} />);
+
+        await user.click(star(container, 3));
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(0);
+        expect(shownValue()).toBe("0");
+        expect(fullStars(container)).toBe(0);
+    });
+
+    it("lights the stars up to the one under the cursor and returns to the value when the cursor leaves", async () => {
+        const user = userEvent.setup();
+
+        const { container } = render(<Control value={2} onChange={vi.fn()} />);
+
+        expect(fullStars(container)).toBe(2);
+
+        await user.hover(star(container, 4));
+
+        expect(fullStars(container)).toBe(4);
+        expect(shownValue()).toBe("2");
+
+        await user.unhover(star(container, 4));
+
+        expect(fullStars(container)).toBe(2);
+    });
+});

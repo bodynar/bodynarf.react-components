@@ -65,7 +65,6 @@ const MaskInput: ForwardRefExoticComponent<MaskInputProps & RefAttributes<HTMLIn
         ref
     ) => {
         const elementId = useStableId(id);
-        const inputName = name ?? elementId;
 
         const { inputRef, text, onChange, onClear, onCompositionStart, onCompositionEnd } = useMaskInput({
             defaultValue,
@@ -79,6 +78,8 @@ const MaskInput: ForwardRefExoticComponent<MaskInputProps & RefAttributes<HTMLIn
         });
 
         const mergedRef = useMergeRefs([ref, inputRef]);
+
+        const inputName = name ?? elementId;
 
         const sizeClassName = getSizeClassName(size, ElementSize.Normal);
         const showClear = clearable && text !== "" && !disabled && !readonly && !loading;

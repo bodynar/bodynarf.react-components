@@ -35,7 +35,8 @@ export type HoverFocusHandlers = Required<Pick<HTMLAttributes<HTMLElement>, "onM
 export const useHoverFocus = ({ isInside, isHovered, onEnter, onLeave, onFocusLeave = onLeave }: HoverFocusParams): HoverFocusHandlers => {
     const onMouseLeave = useCallback(
         (event: ReactMouseEvent<HTMLElement>) => {
-            const isPointerInside = isInside(event.relatedTarget);
+            // React names the window as the place the cursor went to when it leaves every React root, and the window is not a node
+            const isPointerInside = event.relatedTarget instanceof Node && isInside(event.relatedTarget);
             const isFocusInside = isInside(document.activeElement);
 
             if (!isPointerInside && !isFocusInside) {

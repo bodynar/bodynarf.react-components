@@ -105,13 +105,6 @@ const ColorPickerControl = forwardRef<HTMLInputElement, ColorPickerControlProps>
 
         const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => setHex(event.target.value), [setHex]);
 
-        const hexValue = shownHex ?? whiteHex;
-        const hasPreview = isNotNullish(preview);
-        const isPreviewRight = preview?.position === ElementPosition.Right;
-
-        const dataAttributes = mapDataAttributes(data);
-        const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
-
         // The focus moving between the input and the swatch stays inside the field, so it is not a blur of it
         const onFieldBlur = useCallback(
             (event: FocusEvent<HTMLElement>) => {
@@ -121,6 +114,13 @@ const ColorPickerControl = forwardRef<HTMLInputElement, ColorPickerControlProps>
             },
             [onBlur]
         );
+
+        const hexValue = shownHex ?? whiteHex;
+        const hasPreview = isNotNullish(preview);
+        const isPreviewRight = preview?.position === ElementPosition.Right;
+
+        const dataAttributes = mapDataAttributes(data);
+        const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
         // The control keeps a gap with the swatch
         let controlMarginClassName = "";

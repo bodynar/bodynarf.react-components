@@ -89,8 +89,10 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
 
         const selectedCurrentRowKeys = useMemo(() => rowKeys.filter((key) => selectedRows.includes(key)), [rowKeys, selectedRows]);
 
-        const allSelected = selectable && rowKeys.length > 0 && selectedCurrentRowKeys.length === rowKeys.length;
-        const someSelected = selectable && selectedCurrentRowKeys.length > 0 && !allSelected;
+        const allSelected = useMemo(
+            () => selectable && rowKeys.length > 0 && selectedCurrentRowKeys.length === rowKeys.length,
+            [selectable, rowKeys, selectedCurrentRowKeys]
+        );
 
         const onSelectAllChange = useCallback(() => {
             if (!onSelectedRowsChange) {
@@ -126,6 +128,8 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
                 e.stopPropagation();
             }
         }, []);
+
+        const someSelected = selectable && selectedCurrentRowKeys.length > 0 && !allSelected;
 
         return (
             <table

@@ -33,11 +33,11 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     title,
     data
 }) => {
-    const [draft, setDraft] = useState<Optional<Date>>();
-    const [hoverDate, setHoverDate] = useState<Optional<Date>>();
-
     const selectedStart = value?.start;
     const selectedEnd = value?.end;
+
+    const [draft, setDraft] = useState<Optional<Date>>();
+    const [hoverDate, setHoverDate] = useState<Optional<Date>>();
 
     // The range cleared from outside ends the pick that is in progress: the next click starts a new range.
     // A range kept by the component alone (`value` is not passed) has no start that can be cleared

@@ -59,16 +59,16 @@ export const usePagination = <T = unknown>(
         [currentPage, count, onChange]
     );
 
+    useUpdateEffect(() => {
+        setCurrentPage(1);
+    }, dependencies);
+
     // The data has become shorter: the page that has fallen out of range is replaced with the last existing one
     if (count !== seenCount) {
         setSeenCount(count);
 
         setCurrentPage(Math.min(currentPage, Math.max(1, count)));
     }
-
-    useUpdateEffect(() => {
-        setCurrentPage(1);
-    }, dependencies);
 
     return [state, paginate];
 };

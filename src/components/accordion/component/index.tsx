@@ -1,4 +1,4 @@
-import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
@@ -46,7 +46,7 @@ const Accordion: FC<AccordionProps> = ({
     const panelId = useStableId();
     const headerId = useStableId();
 
-    const isExpanded = controlledExpanded ?? internalExpanded;
+    const isExpanded = useMemo(() => controlledExpanded ?? internalExpanded, [controlledExpanded, internalExpanded]);
 
     // A layout effect, before the paint: the browser takes the new limit together with the old one, so the move starts from it
     useIsomorphicLayoutEffect(() => {

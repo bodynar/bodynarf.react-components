@@ -30,7 +30,7 @@ const arrayMove = <TItem,>(items: TItem[], from: number, to: number): TItem[] =>
     const next = items.slice();
     const [moved] = next.splice(from, 1);
 
-    next.splice(to, 0, moved);
+    next.splice(to, 0, moved!);
 
     return next;
 };
@@ -91,11 +91,6 @@ const DndList = <T extends DndListItem>({
         return () => window.removeEventListener("mouseup", disarm);
     }, [armedId]);
 
-    // The lifted item is gone from the list: there is nothing left to move
-    if (keyboardMove !== null && fromIndex === -1) {
-        setKeyboardMove(null);
-    }
-
     // The list is re-ordered after every arrow. Moving the element in the DOM can make the browser drop
     // the focus: the lifted item takes it back. A focus that went to another element is left there
     useIsomorphicLayoutEffect(() => {
@@ -105,6 +100,11 @@ const DndList = <T extends DndListItem>({
 
         focusElement(containerRef.current?.querySelector<HTMLElement>(".bbr-dnd-list__item.is-lifted"));
     }, [keyboardMove, fromIndex, containerRef]);
+
+    // The lifted item is gone from the list: there is nothing left to move
+    if (keyboardMove !== null && fromIndex === -1) {
+        setKeyboardMove(null);
+    }
 
     // The lifted item has lost the focus: the move is cancelled, the list returns to its order
     const onItemBlur = (id: T["id"]) => (event: FocusEvent<HTMLDivElement>) => {

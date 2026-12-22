@@ -21,9 +21,6 @@ export type CalendarMonthPickerProps = {
     /** Ref of the listbox */
     containerRef: ElementRef<HTMLDivElement>;
 
-    /** Whether the whole calendar is disabled */
-    disabled?: boolean;
-
     /** The current day: the month of its year is marked as the current one */
     today: Date;
 
@@ -32,6 +29,9 @@ export type CalendarMonthPickerProps = {
 
     /** BCP 47 locale tag forwarded to month-name formatting */
     locale: string;
+
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
 
     /** The currently selected date, used to highlight the matching month cell */
     selectedDate?: Date;

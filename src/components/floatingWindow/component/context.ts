@@ -11,11 +11,11 @@ export type FloatingWindowSlot =
 
 /** Internal context value shared between FloatingWindow and its sub-components */
 export type FloatingWindowContextValue = {
-    /** Close button click handler; `undefined` — the window has no close button */
-    onClose: ActionFn | undefined;
-
     /** Accessible label for the close button */
     closeLabel: string;
+
+    /** Close button click handler; `undefined` — the window has no close button */
+    onClose: ActionFn | undefined;
 
     /**
      * Tells the window that the slot is rendered inside it, even when it is nested into other elements:

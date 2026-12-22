@@ -1,6 +1,6 @@
-import { type FC, useMemo } from "react";
+import { type FC, useMemo, useState } from "react";
 
-import { getClassName, getWeekdayLabels, startOfDay } from "@bodynarf/utils";
+import { getClassName, getWeekdayLabels, isNullish, startOfDay } from "@bodynarf/utils";
 
 import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
 
@@ -14,6 +14,9 @@ export type CalendarDaysGridProps = {
     /** The current day, normalized to midnight: the day marked as today */
     today: Date;
 
+    /** BCP 47 locale tag forwarded to weekday label formatting */
+    locale: string;
+
     /** Whether the whole calendar is disabled: no day can be picked or focused */
     disabled?: boolean;
 
@@ -23,9 +26,6 @@ export type CalendarDaysGridProps = {
      * @default 1
      */
     firstDayOfWeek?: FirstDayOfWeek;
-
-    /** BCP 47 locale tag forwarded to weekday label formatting */
-    locale: string;
 
     /** The currently selected date, if any */
     selectedDate?: Date;
@@ -110,7 +110,9 @@ const chunkIntoRows = (cells: ReadonlyArray<DayCell>): Array<Array<DayCell>> => 
 
 /**
  * Calendar days grid: weekday headers + day cells laid out in a 7-column grid.
- * A WAI-ARIA grid with a single Tab stop: the arrow keys, Home and End move the focus between the days
+ * A WAI-ARIA grid with a single Tab stop: the arrow keys, Home and End move the focus between the days,
+ * and the stop stands on the day that has the focus while the focus is in the grid; once it leaves the grid,
+ * the stop returns to the selected day
  */
 const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
     displayDate,
@@ -143,13 +145,24 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
 
     const rows = useMemo(() => chunkIntoRows(days), [days]);
 
-    const isRangeMode = !!rangeStart;
-
-    /** Index of the day that stays in the Tab order: the selected one or the first enabled one */
-    const tabStopIndex = useMemo(
+    /** Index of the day that stands in the Tab order while no day of the grid keeps the focus: the selected one or the first enabled one */
+    const selectedTabIndex = useMemo(
         () => getTabStopIndex(days.map((cell) => ({ selected: cell.isSelected, disabled: cell.isDisabled }))),
         [days]
     );
+
+    /**
+     * Start of the day the focus stands on in the grid; `null` while the focus is outside of it and until it comes there.
+     * The day keeps the Tab order while it has the focus; when the month changes or the focus leaves the grid,
+     * the stop returns to the selected day
+     */
+    const [focusedDay, setFocusedDay] = useState<number | null>(null);
+
+    const tabStopIndex = useMemo(() => {
+        const focusedIndex = isNullish(focusedDay) ? -1 : days.findIndex((cell) => !cell.isDisabled && cell.date.getTime() === focusedDay);
+
+        return focusedIndex === -1 ? selectedTabIndex : focusedIndex;
+    }, [days, focusedDay, selectedTabIndex]);
 
     const { handleKeyDown } = useKeyboardNavigation({
         containerRef: gridRef,
@@ -157,6 +170,8 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
         groupSelector: rowSelector,
         orientation: "horizontal"
     });
+
+    const isRangeMode = !!rangeStart;
 
     return (
         <div className="bbr-calendar__body">
@@ -166,6 +181,14 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                 onKeyDown={handleKeyDown}
                 className="bbr-calendar__days"
                 onMouseLeave={() => onDayHover?.(undefined)}
+                onBlur={(event) => {
+                    // The stop stands on the day that has the focus alone: once the focus leaves the grid, it returns to the selected day
+                    const isFocusInside = event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget);
+
+                    if (!isFocusInside) {
+                        setFocusedDay(null);
+                    }
+                }}
             >
                 <div role="row" className="bbr-calendar__weekdays">
                     {weekdayLabels.map((label) => (
@@ -182,7 +205,7 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
 
                 {rows.map((row) => (
                     <div
-                        key={row[0].date.toISOString()}
+                        key={row[0]!.date.toISOString()}
 
                         role="row"
                         className="bbr-calendar__row"
@@ -221,6 +244,7 @@ const CalendarDaysGrid: FC<CalendarDaysGridProps> = ({
                                     onClick={() => onDayClick(cell.date)}
                                     onMouseEnter={() => onDayHover?.(cell.date)}
                                     aria-current={cell.isToday ? "date" : undefined}
+                                    onFocus={() => setFocusedDay(cell.date.getTime())}
                                     tabIndex={flatIndex === tabStopIndex && !isDisabled ? 0 : -1}
                                 >
                                     <span className="bbr-calendar__day-inner">{cell.date.getDate()}</span>

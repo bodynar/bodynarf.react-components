@@ -101,7 +101,9 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
                 return;
             }
 
-            (position === "last" ? items[items.length - 1] : items[0]).focus({ preventScroll: true });
+            const item = position === "last" ? items[items.length - 1] : items[0];
+
+            item?.focus({ preventScroll: true });
         },
         [menuRef]
     );
@@ -112,11 +114,6 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
             focusItem(openingItemRef.current);
         }
     }, [visible, focusItem]);
-
-    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
-    if (disabled && visible) {
-        setVisible(false);
-    }
 
     // ArrowDown on the trigger opens the menu and brings the focus to its first item, ArrowUp — to the last one
     const onTriggerKeyDown = useCallback(
@@ -139,6 +136,11 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         },
         [visible, focusItem, onPopoverToggle]
     );
+
+    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
+    if (disabled && visible) {
+        setVisible(false);
+    }
 
     const clickableItems = items.filter(isClickable);
     const clickableIndexes = new Map(clickableItems.map((item, index) => [item.key, index]));

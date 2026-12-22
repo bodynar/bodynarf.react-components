@@ -98,7 +98,7 @@ const TagGroup: FC<TagGroupProps> = ({
                 setInputValue("");
             }
         } else if (e.key === "Backspace" && inputValue === "" && value.length > 0) {
-            removeTag(value[value.length - 1]);
+            removeTag(value[value.length - 1]!);
         }
     };
 

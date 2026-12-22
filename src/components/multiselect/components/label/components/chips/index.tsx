@@ -19,6 +19,9 @@ type ChipsLabelProps = MultiselectLabelProps & {
     /** Chip display configuration */
     chipConfig: MultiselectResultAsChipDisplayConfig;
 
+    /** Accessible name of the (×) button that clears the selection */
+    clearLabel: string;
+
     /**
      * Handler of removing chip (deselecting item)
      * @param item Item to deselect
@@ -27,9 +30,6 @@ type ChipsLabelProps = MultiselectLabelProps & {
 
     /** Handler of clearing the whole selection: by the (×) button shown when `deselectable` is set */
     onClear: () => void;
-
-    /** Accessible name of the (×) button that clears the selection */
-    clearLabel: string;
 };
 
 /** Label component with chips rendered based on position config */
@@ -102,17 +102,6 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
     // The chips are not the element the ref belongs to: only the arrow button is
     const mergedRef = useMergeRefs<HTMLElement>([ref]);
 
-    const hasItems = selectedItems.length > 0;
-
-    const elClassName = getClassName([
-        "button",
-        "dropdown-trigger",
-        "bbr-dropdown__label",
-        "bbr-multiselect__chips-label",
-        className,
-        hasItems ? "" : "bbr-dropdown__label--default"
-    ]);
-
     const onToggleClick = useCallback(
         (event: MouseEvent<HTMLButtonElement>) => {
             // The trigger container handles its own click
@@ -132,6 +121,17 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
         },
         [onClear]
     );
+
+    const hasItems = selectedItems.length > 0;
+
+    const elClassName = getClassName([
+        "button",
+        "dropdown-trigger",
+        "bbr-dropdown__label",
+        "bbr-multiselect__chips-label",
+        className,
+        hasItems ? "" : "bbr-dropdown__label--default"
+    ]);
 
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard opens the list on the button inside, the click on the rest serves the mouse only

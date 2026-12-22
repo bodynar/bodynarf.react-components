@@ -32,13 +32,13 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
     className,
     data
 }) => {
-    const titleId = useStableId();
-    const messageId = useStableId();
-
     // `dismissible` wins over the deprecated `cancellable`, which means the opposite.
     // A dialog waiting for its action cannot be left either
     const isDismissible = isNotNullish(dismissible) ? dismissible : !cancellable;
     const canClose = isDismissible && !isLoading;
+
+    const titleId = useStableId();
+    const messageId = useStableId();
 
     // The key reaches the handler only while the dialog is the top layer;
     // a dialog that cannot be closed keeps it to itself: the layer below stays open

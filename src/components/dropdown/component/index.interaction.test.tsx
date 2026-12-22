@@ -1,0 +1,108 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { SelectableItem } from "../types";
+import Dropdown from "./index";
+
+const LABEL = { caption: "Language" };
+
+const items: Array<SelectableItem> = [
+    { id: "1", value: "alpha", displayValue: "Alpha" },
+    { id: "2", value: "beta", displayValue: "Beta" },
+    { id: "3", value: "gamma", displayValue: "Gamma" }
+];
+
+const field = (): HTMLInputElement => screen.getByRole("combobox", { name: "Language" }) as HTMLInputElement;
+
+const optionNames = (): Array<string | null> => screen.getAllByRole("option").map((option) => option.textContent);
+
+/** Opens the list and replaces the text of the field with the typed one, as a user does instead of appending */
+/** Opens the list and replaces the text of the field with the typed one in one edit, as a user does instead of appending */
+const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: string): Promise<void> => {
+    await user.click(field());
+    field().select();
+    await user.keyboard(text);
+};
+
+afterEach(cleanup);
+
+describe("Dropdown (interaction)", () => {
+    it("keeps the selected item while the user types, and the list follows the text", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<Dropdown searchable label={LABEL} items={items} defaultValue={items[1]} onSelect={onSelect} />);
+
+        expect(field().value).toBe("Beta");
+
+        await openAndType(user, "a");
+
+        expect(field().value).toBe("a");
+        expect(field().getAttribute("aria-expanded")).toBe("true");
+        expect(optionNames()).toEqual(["Alpha", "Beta", "Gamma"]);
+        expect(onSelect).not.toHaveBeenCalled();
+
+        await user.keyboard("m");
+
+        expect(field().value).toBe("am");
+        expect(optionNames()).toEqual(["Gamma"]);
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("shows the caption of the selected item again when the list closes without a choice", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<Dropdown searchable label={LABEL} items={items} defaultValue={items[1]} onSelect={onSelect} />);
+
+        await openAndType(user, "Ga");
+        expect(field().value).toBe("Ga");
+
+        await user.keyboard("{Escape}");
+
+        expect(field().getAttribute("aria-expanded")).toBe("false");
+        expect(field().value).toBe("Beta");
+        expect(document.activeElement).toBe(field());
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("drops the selection when the search is emptied", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<Dropdown searchable label={LABEL} items={items} defaultValue={items[1]} onSelect={onSelect} />);
+
+        await user.click(field());
+        await user.clear(field());
+
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(undefined);
+        expect(field().value).toBe("");
+        expect(optionNames()).toEqual(["Alpha", "Beta", "Gamma"]);
+    });
+
+    it("takes the first match with Enter while the list is open and closes it", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<Dropdown searchable label={LABEL} items={items} onSelect={onSelect} />);
+
+        await openAndType(user, "Ga");
+        await user.keyboard("{Enter}");
+
+        expect(onSelect).toHaveBeenLastCalledWith(items[2]);
+        expect(field().value).toBe("Gamma");
+        expect(field().getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(field());
+    });
+
+    it("opens the list with ArrowDown and moves the focus onto the selected item", async () => {
+        const user = userEvent.setup();
+        render(<Dropdown searchable label={LABEL} items={items} defaultValue={items[2]} />);
+
+        await user.tab();
+        expect(document.activeElement).toBe(field());
+
+        await user.keyboard("{ArrowDown}");
+
+        expect(field().getAttribute("aria-expanded")).toBe("true");
+        expect(document.activeElement).toBe(screen.getByRole("option", { name: "Gamma" }));
+    });
+});

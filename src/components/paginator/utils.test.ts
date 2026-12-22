@@ -41,6 +41,6 @@ describe("generatePageNumbers", () => {
 
         expect(windows.every((numbers) => numbers.length === 7)).toBe(true);
         expect(windows.every((numbers, index) => numbers.includes(index + 1))).toBe(true);
-        expect(windows.every((numbers) => numbers.every((page, index) => index === 0 || page > numbers[index - 1]))).toBe(true);
+        expect(windows.every((numbers) => numbers.every((page, index) => index === 0 || page > numbers[index - 1]!))).toBe(true);
     });
 });

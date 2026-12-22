@@ -116,7 +116,13 @@ export default tseslint.config([
         rules: {
             "@typescript-eslint/no-floating-promises": "error",
             "@typescript-eslint/no-misused-promises": "error",
-            "@typescript-eslint/no-deprecated": "error"
+            "@typescript-eslint/no-deprecated": "error",
+            // The five gave no message when they were enabled: they keep the sources as they are
+            "@typescript-eslint/restrict-template-expressions": "error",
+            "@typescript-eslint/restrict-plus-operands": "error",
+            "@typescript-eslint/no-unsafe-argument": "error",
+            "@typescript-eslint/require-await": "error",
+            "@typescript-eslint/no-implied-eval": "error"
         }
     },
     {

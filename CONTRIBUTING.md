@@ -20,11 +20,14 @@ looking at a change in it.
 
 | Command | What it checks |
 |---|---|
-| `npm run build` | ESLint (the sources, the configuration, the own rules, the scripts), stylelint, a Sass compile of every style file, the tests, and the build of the package into `dist/` |
+| `npm run build` | ESLint (the sources, the configuration, the own rules, the scripts; a warning does not pass the build — `--max-warnings 0`), stylelint, a Sass compile of every style file, the tests, and the build of the package into `dist/` |
 | `npm test` | the tests: `src/**/*.test.{ts,tsx}` |
 | `npm run format:check` | Prettier: 140 columns, four spaces, no trailing commas |
 | `npx tsc -p tsconfig.react19.json` | the sources with the types of React 19 |
 | `node --test "eslint-rules/tests/*.test.js"` | the own ESLint rules, when one of them is changed |
+
+GitHub Actions runs these commands on Linux on every push and pull request, with the types of the tests
+(`npx tsc --noEmit -p tsconfig.test.json`) and `npm pack --dry-run` in `dist/` (`.github/workflows/ci.yml`).
 
 A pull request passes these checks, has tests for the behaviour it adds or fixes, and has an entry in `changelog.json`.
 The details of the checks — the React 19 types, the groups of the ESLint rules, the own rules — are in the readme,
@@ -37,6 +40,9 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
   folder. Types alone are imported with `import type`. A cycle of imports does not pass the lint.
 - **Hooks.** The hook calls of a component make one block at the top of it. A ref is not read or written during the
   render, a state is not set from an effect, the props and the state are not mutated.
+- **Indexes.** The compiler takes an element read by an index as possibly `undefined` (`noUncheckedIndexedAccess`):
+  `items[index]` is checked, or the element is read through `find`, `at` or a loop. `!` stays only where a check right
+  above already proves that the list is not empty.
 - **Comments.** A comment in the code says why it is written this way. The JSDoc of a prop says what the prop does and in
   which configuration it works, with `@default`.
 - **Declaration.** When the props of a component are an intersection (`export type TableProps = BaseElementProps & …`),
@@ -64,9 +70,12 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
   `node scripts/generate-changelog-md.mjs`, `node scripts/generate-components-md.mjs`,
   `node scripts/generate-readme-tokens.mjs` — and are not edited inside the generated blocks. `npm run dryrun` runs the
   three generators before the build.
-- A change gets an entry in `changelog.json` under the version being prepared: `component`, `type` (`add`, `update`,
-  `remove`, `fix`) and `description`. A breaking change also has `breaking: true` and `breakingDescription`: the reason
-  on the first line, then a `BEFORE:` line and an `AFTER:` line.
+- A change gets an entry in `changelog.json` under the version being prepared: `component`, `type` and `description`.
+  The types are the `types` of the same file — the reference, printed as the legend of `changelog.md`: `add` is what did
+  not exist before, `update` is what existed and worked as intended and is changed on purpose, `remove` is what is gone,
+  `fix` is what did not do what it was meant to do. An entry with several changes takes the type of its main one. A
+  breaking change also has `breaking: true` and `breakingDescription`: the reason on the first line, then a `BEFORE:`
+  line and an `AFTER:` line.
 - A component gets a record in `COMPONENTS.json`: the group, `name` equal to the export of the package root,
   `description`, `since` with the release line (`"1.17"`) — the mark «new in» is printed while that release is the current
   one — and `exportName` when the export is named differently (`Modal` is exported as `ModalWrapper`). A deprecated prop
@@ -109,9 +118,11 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
 5. **Styles.** The root class is `bbr-<name>`, an element is `bbr-<name>__<element>`, a modifier is
    `bbr-<name>--<modifier>`. The component imports `../../../styles/tokens.scss` and its `style.scss`. A value that an
    application may change is a CSS variable `--bbr-<name>-*` with a fallback.
-6. **Tests.** The project has no DOM renderer, so a component is checked through its server markup (`renderToString`):
-   the attributes, the classes and the ARIA of the result for the props that matter. The logic that can be separated
-   goes to `utils.ts` with a test of its own.
+6. **Tests.** A component is checked on two levels. The server markup (`renderToString`, `component/index.test.tsx`)
+   shows the attributes, the classes and the ARIA of the result for the props that matter. What goes on after the
+   render — the keys, the focus, the clicks, the reports of the handlers — is locked by an interaction test,
+   `component/index.interaction.test.tsx`: it runs in jsdom with Testing Library and `userEvent`, and starts with the
+   line `// @vitest-environment jsdom`. The logic that can be separated goes to `utils.ts` with a test of its own.
 7. **Around the component.** A record in `COMPONENTS.json`, an entry in `changelog.json` and a page in the examples.
 
 ## Adding a hook
@@ -121,7 +132,10 @@ The details of the checks — the React 19 types, the groups of the ESLint rules
 - The JSDoc says what the hook returns, describes every parameter and ends with an `@example`.
 - The handlers the hook returns keep the same identity between renders (`useCallback`): a consumer puts them into the
   dependencies of its effects.
-- A hook has no DOM renderer either: it runs on a small copy of the hook order of React, as in `src/hooks/useFocus.test.ts`.
+- A hook is checked through `renderHook` in `src/hooks/<name>.interaction.test.ts`: jsdom and Testing Library, with
+  the environment line `// @vitest-environment jsdom` as in a component interaction test, as in
+  `src/hooks/useLocalStorage.interaction.test.ts`. A hook that needs no DOM at all may run on a small copy of the hook
+  order of React instead, as in `src/hooks/useFocus.test.ts`.
 - A line in the «Hooks» section of `COMPONENTS.md` and an entry in `changelog.json`.
 
 ## Adding a util or a type

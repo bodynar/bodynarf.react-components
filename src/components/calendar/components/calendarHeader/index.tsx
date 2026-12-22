@@ -90,7 +90,8 @@ const CalendarHeader: FC<CalendarHeaderProps> = ({
     const year = displayDate.getFullYear();
     const month = displayDate.getMonth();
 
-    const monthName = useMemo(() => getMonthNames(locale, "long")[month], [locale, month]);
+    // A month of the year always has a name
+    const monthName = useMemo(() => getMonthNames(locale, "long")[month]!, [locale, month]);
 
     return (
         <div className="bbr-calendar__header">

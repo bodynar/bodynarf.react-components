@@ -1,4 +1,14 @@
-import { type ChangeEvent, type CompositionEvent, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+    type ChangeEvent,
+    type CompositionEvent,
+    type KeyboardEvent,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 
 import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -130,8 +140,6 @@ export const useAutoComplete = ({
     const containerRef = useElementRef<HTMLDivElement>();
 
     const generatedId = useId();
-    const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;
-    const listboxId = `${inputId}-listbox`;
 
     // New object per keystroke: searching for the same text again must trigger the debounced effect
     const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
@@ -150,8 +158,6 @@ export const useAutoComplete = ({
 
     /** Number of the latest started search; a response to any other search is outdated */
     const searchNumber = useRef(0);
-
-    const isSearching = externalSearching || isInternalSearching;
 
     /** Cancels the search in flight and the request waiting for the debounce */
     const cancelSearch = useCallback(() => {
@@ -209,7 +215,7 @@ export const useAutoComplete = ({
         search(debouncedSearchRequest.query);
     }, [debouncedSearchRequest, search]);
 
-    const inputValue = shownValue ?? "";
+    const inputValue = useMemo(() => shownValue ?? "", [shownValue]);
 
     /** A composition is in progress: the intermediate syllables are not searched for */
     const composingRef = useRef(false);
@@ -320,7 +326,13 @@ export const useAutoComplete = ({
                 setActiveIndex(suggestions.length - 1);
             } else if (e.key === "Enter" && activeIndex >= 0 && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                selectItem(suggestions[activeIndex]);
+
+                // The suggestion may be gone: the list has changed since the index was set
+                const suggestion = suggestions[activeIndex];
+
+                if (isNotNullish(suggestion)) {
+                    selectItem(suggestion);
+                }
             } else if (e.key === "Escape") {
                 // The found suggestions stay, so the next focus opens the list without a new request
                 cancelSearch();
@@ -378,8 +390,10 @@ export const useAutoComplete = ({
             return;
         }
 
-        if (suggestions.length === 1 && suggestions[0].label.toLowerCase().startsWith(inputValue.toLowerCase())) {
-            selectItem(suggestions[0]);
+        const onlySuggestion = suggestions.length === 1 ? suggestions[0] : undefined;
+
+        if (isNotNullish(onlySuggestion) && onlySuggestion.label.toLowerCase().startsWith(inputValue.toLowerCase())) {
+            selectItem(onlySuggestion);
 
             return;
         }
@@ -405,6 +419,11 @@ export const useAutoComplete = ({
     );
 
     useEventListener("click", onDocumentClick, "document");
+
+    const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;
+    const listboxId = `${inputId}-listbox`;
+
+    const isSearching = externalSearching || isInternalSearching;
 
     const showClearButton = clearable && isNotNullish(selectedItem) && !isSearching && !loading;
 

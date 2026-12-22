@@ -73,6 +73,8 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         resultDisplayConfig = "default"
     } = props;
 
+    const isControlled = isNotNullish(value);
+
     const [isListVisible, setListVisible] = useState<boolean>(false);
     const [selectedItems, setSelectedItems] = useState<Array<string>>(
         () => defaultValue ?? items.filter(({ selected }) => selected).map(({ id }) => id)
@@ -87,8 +89,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const menuRef = useElementRef<HTMLDivElement>();
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
-    const isControlled = isNotNullish(value);
-    const effectiveSelection = isControlled ? value : selectedItems;
+    const effectiveSelection = useMemo(() => (isControlled ? value : selectedItems), [isControlled, value, selectedItems]);
 
     const setItemSelected = useCallback(
         (itemId: string, selected: boolean): void => {

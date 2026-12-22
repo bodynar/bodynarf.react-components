@@ -7,6 +7,8 @@ export default defineConfig({
         tsconfigPaths({ projects: ["./tsconfig.json", "./tsconfig.test.json"] })
     ],
     test: {
-        include: ["src/**/*.test.{ts,tsx}"]
+        include: ["src/**/*.test.{ts,tsx}"],
+        // The environment stays `node`: a file that needs the DOM asks for it with `// @vitest-environment jsdom`
+        setupFiles: ["vitest.setup.ts"]
     }
 });

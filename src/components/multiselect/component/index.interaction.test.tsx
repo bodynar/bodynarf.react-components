@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { MultiselectItem } from "../types";
+import Multiselect from "./index";
+
+const LABEL = { caption: "Languages" };
+
+const items: Array<MultiselectItem> = [
+    { id: "1", value: "alpha", displayValue: "Alpha", selected: false },
+    { id: "2", value: "beta", displayValue: "Beta", selected: false },
+    { id: "3", value: "gamma", displayValue: "Gamma", selected: false }
+];
+
+const trigger = (): HTMLElement => screen.getByRole("button", { name: "Languages" });
+
+const option = (name: string): HTMLElement => screen.getByRole("option", { name });
+
+const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox", { name }) as HTMLInputElement;
+
+afterEach(cleanup);
+
+describe("Multiselect (interaction)", () => {
+    it("keeps the focus on the checkbox that is toggled from the keyboard, and the list stays open", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn<(item: MultiselectItem, selected: boolean) => void>();
+        render(<Multiselect label={LABEL} items={items} onChange={onChange} />);
+
+        await user.click(trigger());
+        expect(trigger().getAttribute("aria-expanded")).toBe("true");
+
+        // The checkbox is clicked with the mouse and so takes the focus; the option around it is the Tab stop, not the checkbox
+        await user.click(checkbox("Beta"));
+
+        expect(document.activeElement).toBe(checkbox("Beta"));
+        expect(option("Beta").getAttribute("aria-selected")).toBe("true");
+        expect(onChange).toHaveBeenLastCalledWith(items[1], true);
+
+        await user.keyboard(" ");
+
+        expect(checkbox("Beta").checked).toBe(false);
+        expect(option("Beta").getAttribute("aria-selected")).toBe("false");
+        expect(document.activeElement).toBe(checkbox("Beta"));
+        expect(onChange).toHaveBeenLastCalledWith(items[1], false);
+
+        await user.keyboard(" ");
+
+        expect(checkbox("Beta").checked).toBe(true);
+        expect(document.activeElement).toBe(checkbox("Beta"));
+        expect(trigger().getAttribute("aria-expanded")).toBe("true");
+    });
+
+    it("toggles the focused option with Space and Enter; Escape closes the list and returns the focus to the trigger", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn<(item: MultiselectItem, selected: boolean) => void>();
+        render(<Multiselect label={LABEL} items={items} onChange={onChange} />);
+
+        await user.tab();
+        expect(document.activeElement).toBe(trigger());
+
+        // The option is the Tab stop of the keyboard: its checkbox is left out of the Tab order
+        await user.keyboard("{ArrowDown}");
+
+        expect(trigger().getAttribute("aria-expanded")).toBe("true");
+        expect(document.activeElement).toBe(option("Alpha"));
+        expect(checkbox("Alpha").tabIndex).toBe(-1);
+
+        await user.keyboard(" ");
+
+        expect(option("Alpha").getAttribute("aria-selected")).toBe("true");
+        expect(document.activeElement).toBe(option("Alpha"));
+
+        await user.keyboard("{ArrowDown}{Enter}");
+
+        expect(document.activeElement).toBe(option("Beta"));
+        expect(option("Beta").getAttribute("aria-selected")).toBe("true");
+        expect(onChange).toHaveBeenCalledTimes(2);
+        expect(trigger().getAttribute("aria-expanded")).toBe("true");
+
+        await user.keyboard("{Escape}");
+
+        expect(trigger().getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(trigger());
+    });
+});

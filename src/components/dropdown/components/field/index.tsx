@@ -77,7 +77,10 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const [isOpenUp, setIsOpenUp] = useState<boolean>(false);
     const [pendingFocus, setPendingFocus] = useState<PendingFocus | null>(null);
 
-    const selected: SelectableItem | undefined = isControlled ? props.value : innerValue;
+    const selected: SelectableItem | undefined = useMemo(
+        () => (isControlled ? props.value : innerValue),
+        [isControlled, props.value, innerValue]
+    );
 
     const containerRef = useElementRef<HTMLDivElement>();
     const triggerRef = useElementRef<HTMLElement>();
@@ -185,7 +188,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 // The list is open and the focus is in the search field: Enter takes the first match
                 event.preventDefault();
 
-                onItemClick(filteredItems[0]);
+                onItemClick(filteredItems[0]!);
             } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || (searchable && event.key === "Enter")) {
                 event.preventDefault();
 

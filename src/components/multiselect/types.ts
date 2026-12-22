@@ -61,6 +61,13 @@ export type MultiselectProps = Omit<DropdownProps, "items" | "onSelect" | "searc
     searchable?: boolean;
 
     /**
+     * Accessible name of the (×) control that clears the selection.
+     * Works only with chips inside the trigger (`resultDisplayConfig.position: "label"`), where it is a button of its own
+     * @default "Clear selection"
+     */
+    clearLabel?: string;
+
+    /**
      * Handler of changing select state of item. `items[].selected` is not changed by the component:
      * the flag of the item is the state before the change
      * @param item Item that triggered event
@@ -73,13 +80,6 @@ export type MultiselectProps = Omit<DropdownProps, "items" | "onSelect" | "searc
      * or by Delete / Backspace on the focused trigger. The (×) icon is shown only when the handler is set
      */
     onClear?: () => void;
-
-    /**
-     * Accessible name of the (×) control that clears the selection.
-     * Works only with chips inside the trigger (`resultDisplayConfig.position: "label"`), where it is a button of its own
-     * @default "Clear selection"
-     */
-    clearLabel?: string;
 };
 
 /** Configuration for result display mode when using chips */

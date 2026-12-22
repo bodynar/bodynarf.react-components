@@ -35,7 +35,8 @@ export const parseFormat = (format: string): DateFormatDescriptor => {
 
     let offset = 0;
     const parts: DateFormatPart[] = tokens.map((token) => {
-        const type = FORMAT_TOKENS[token];
+        // Every token is checked above
+        const type = FORMAT_TOKENS[token]!;
 
         const length = token.length;
         const start = offset;
@@ -201,7 +202,7 @@ export const applyMask = (raw: string, desc: DateFormatDescriptor): string => {
             continue;
         }
 
-        const char = raw[srcIdx];
+        const char = raw.charAt(srcIdx);
         const firstDigitCap = getFirstDigitCap(position, desc);
 
         if (char === desc.separator && isSingleDigitDayOrMonthEnd(position, validated, desc)) {
@@ -253,10 +254,8 @@ const isValidDate = (day: number, month: number, year: number): boolean => {
  */
 export const validateCharAtPosition = (char: string, position: number, currentText: string, desc: DateFormatDescriptor): string => {
     // Check if position falls on a separator
-    for (let i = 0; i < desc.parts.length - 1; i++) {
-        if (position === desc.parts[i].end) {
-            return char === desc.separator ? desc.separator : "";
-        }
+    if (desc.parts.slice(0, -1).some((part) => position === part.end)) {
+        return char === desc.separator ? desc.separator : "";
     }
 
     // Must be a digit

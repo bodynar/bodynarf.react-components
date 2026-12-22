@@ -82,7 +82,8 @@ const ImageViewer: FC<ImageViewerProps> = ({
     }
 
     const index = fitIndex(currentIndex, images.length);
-    const image = images[index];
+    // The list is not empty while the viewer is open
+    const image = images[index]!;
     const dataAttributes = mapDataAttributes(data);
 
     const hasMultiple = images.length > 1;

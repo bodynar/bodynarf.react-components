@@ -21,14 +21,14 @@ export type CalendarYearPickerProps = {
     /** Ref of the listbox */
     containerRef: ElementRef<HTMLDivElement>;
 
-    /** Whether the whole calendar is disabled */
-    disabled?: boolean;
-
     /** First year of the 12-year range to render */
     yearRangeStart: number;
 
     /** The actual current year, used to highlight "this year" */
     currentYear: number;
+
+    /** Whether the whole calendar is disabled */
+    disabled?: boolean;
 
     /** The year of the currently selected date, used to highlight the selected cell */
     selectedYear?: number;

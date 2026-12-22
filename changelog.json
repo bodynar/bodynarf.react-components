@@ -1,4 +1,26 @@
 {
+    "types": [
+        {
+            "type": "add",
+            "title": "Added",
+            "description": "What did not exist before: a component, a hook, a prop, a class or a token."
+        },
+        {
+            "type": "update",
+            "title": "Updated",
+            "description": "What existed and worked as intended, changed on purpose: behaviour, look, names, types, defaults, the documentation."
+        },
+        {
+            "type": "remove",
+            "title": "Removed",
+            "description": "What existed and is gone."
+        },
+        {
+            "type": "fix",
+            "title": "Fixed",
+            "description": "What existed but did not do what it was meant to do, and does now."
+        }
+    ],
     "versions": [
         {
             "version": "1.17.0",
@@ -163,7 +185,7 @@
                 },
                 {
                     "component": "Alert",
-                    "type": "update",
+                    "type": "fix",
                     "description": "the close (×) button of the header is rendered only when `onClose` is passed. Before, it was rendered whenever `closable` was `true` and did nothing without a handler.",
                     "breaking": true,
                     "breakingDescription": "The close (×) button of the header is rendered only when `onClose` is passed. Before, it was rendered whenever `closable` was `true` and did nothing without a handler.\nBEFORE: `<Alert closable />` rendered a close button that did nothing.\nAFTER: `<Alert closable onClose={hide} />`; without `onClose` there is no button."
@@ -219,7 +241,7 @@
                 },
                 {
                     "component": "Fields on `useControllableState`",
-                    "type": "update",
+                    "type": "fix",
                     "description": "the mode is decided once: a field rendered with `value` is controlled from then on, also when the prop later becomes `undefined`. Before, such a field became uncontrolled again on the next render and showed its `defaultValue`. A field mounted without `value` is uncontrolled and becomes controlled when a value arrives, as before. Concerns `Text`, `Multiline`, `Number`, `Password`, `Search`, `Slider`, `Switch`, `RadioCardGroup`, `AutoComplete`, `OtpInput` and `Color`. The signature of the hook is not changed.",
                     "breaking": true,
                     "breakingDescription": "A field that was rendered with `value` stays controlled when the prop becomes `undefined`: an empty value is shown, not `defaultValue`.\nBEFORE: `<Text value={maybeUndefined} />` became uncontrolled again and showed its `defaultValue`.\nAFTER: it stays controlled and shows an empty value; `defaultValue` is passed to a field that never receives `value`."
@@ -233,21 +255,21 @@
                 },
                 {
                     "component": "AutoComplete",
-                    "type": "update",
+                    "type": "remove",
                     "description": "The root does not get the `is-active` class while the list is open. The class had no style rule.",
                     "breaking": true,
                     "breakingDescription": "The class had no style rule and repeated the state of the list.\nBEFORE: the root of `AutoComplete` carried `is-active` while the list was open.\nAFTER: the root carries no state class while the list is open."
                 },
                 {
                     "component": "MaskInput",
-                    "type": "update",
+                    "type": "fix",
                     "description": "The clear (×) button is not rendered in a `readonly` field.",
                     "breaking": true,
                     "breakingDescription": "A read-only field cannot be changed, so its clear button is not rendered.\nBEFORE: `<MaskInput mask=\"+7 999 999-99-99\" clearable readonly />` rendered the clear (×) button.\nAFTER: the same props render no clear button."
                 },
                 {
                     "component": "`TimePicker`",
-                    "type": "update",
+                    "type": "fix",
                     "description": "`min` / `max` in the `picker` variant work for every cell: an hour or an AM/PM cell is disabled only when its whole hour is out of the range.",
                     "breaking": true,
                     "breakingDescription": "In the `picker` variant an hour or an AM/PM cell that lies inside `min` – `max` only partly stays enabled and gives the nearest allowed time. The AM/PM button of the `input` variant does nothing while the other period is out of the range. `onValueChange` is not called when the typed value did not change (Enter, blur). The picker closes when the focus leaves the field.\nBEFORE: `<TimePicker variant=\"picker\" min=\"09:30\" />` disabled the `09` cell, and the AM/PM button could give a value out of the range.\nAFTER: the `09` cell stays enabled and gives `09:30`; the AM/PM button does nothing while the other period is out of the range."
@@ -270,7 +292,7 @@
                 {
                     "component": "`Multiline`",
                     "tag": "CSS",
-                    "type": "update",
+                    "type": "fix",
                     "description": "the rule that stretches the addon controls of an attached-addons field to the height of a `Multiline` is scoped to the fields of the library: `.bbr-field .field.has-addons:has(.textarea)`. Before, the selector `.field.has-addons:has(.textarea)` matched any such field of the application that imported a `Multiline`.",
                     "breaking": true,
                     "breakingDescription": "The addon rule of `Multiline` reaches the fields of the library only.\nBEFORE: a `field.has-addons` with a `textarea` of the application got its buttons stretched to the height of the textarea as soon as a `Multiline` was on the page.\nAFTER: only the field inside `.bbr-field` is stretched; a field of the application keeps the Bulma layout."
@@ -583,7 +605,7 @@
                 },
                 {
                     "component": "Dropzone",
-                    "type": "update",
+                    "type": "fix",
                     "description": "`accept` with extensions (`.dwg,.log`) no longer rejects a suitable file while it is dragged. The name of a dragged file is not available to the page until the drop, so with extensions in `accept` the zone shows the accept state for any dragged file; the files that do not match are skipped after the drop and in the file dialog, where the names are known (`onValueChange` is not called when none of them matches). With MIME types only (`image/*`) the dragged files are checked by the type as before.",
                     "breaking": false
                 },
@@ -607,7 +629,7 @@
                 },
                 {
                     "component": "Hooks",
-                    "type": "update",
+                    "type": "fix",
                     "description": "`useComponentOutsideClick` listens to `pointerdown` in the capture phase: a handler on the way that calls `stopPropagation()` no longer keeps an overlay open (Tag, Chip, TreeView and the row actions of `ComplexTable` stop the click like that); a click made with the keyboard is caught with `click`. `useDelayedVisibility` returns a new `cancel` next to `show`, `hide` and `scheduleHide`. `useMount` ignores what the callback returns: a callback that returns a function no longer has it called as a cleanup on unmount (`useMountWithUnsubscribe` is for that).",
                     "breaking": false
                 },
@@ -619,7 +641,7 @@
                 },
                 {
                     "component": "ToggleButton",
-                    "type": "update",
+                    "type": "add",
                     "description": "gets `light`, `isLoading` and `static`, the props `Button` has.",
                     "breaking": false
                 },
@@ -669,7 +691,7 @@
                 {
                     "component": "Colors",
                     "tag": "CSS",
-                    "type": "fix",
+                    "type": "update",
                     "description": "translucent colors are written with `color-mix(in srgb, … N%, transparent)` instead of `rgba()`. It renders identically and needs a browser that supports `color-mix()` (Chrome 111, Firefox 113, Safari 16.2); with the `:has()` selectors used by a few components the library needs Firefox 121 — the same baseline as in the readme. Older browsers skip only those rings / shadows / overlays.",
                     "breaking": false
                 },
@@ -931,7 +953,7 @@
                 {
                     "component": "`useControllableState`",
                     "type": "fix",
-                    "description": "a controlled field no longer becomes uncontrolled when `value` is `undefined` on a later render (see «Fields on `useControllableState`» in «Updated»).",
+                    "description": "a controlled field no longer becomes uncontrolled when `value` is `undefined` on a later render (see «Fields on `useControllableState`» in «Fixed»).",
                     "breaking": false
                 },
                 {
@@ -1188,7 +1210,7 @@
                 },
                 {
                     "component": "TableOfContents",
-                    "type": "update",
+                    "type": "fix",
                     "description": "The active section is found by the scroll position, not by `IntersectionObserver` anymore: it works inside any scroll container, a target that was added or replaced is found again, and at the end of the scroll the last section is active. A click on an item respects the reduced motion setting, writes the `hash` with `history.replaceState` and moves the focus to the target.",
                     "breaking": false
                 },
@@ -1248,7 +1270,7 @@
                 },
                 {
                     "component": "Timeline",
-                    "type": "update",
+                    "type": "fix",
                     "description": "With `animated` the items that appeared since the previous render fade in one after another. Before, every item animated again on each re-render.",
                     "breaking": false
                 },
@@ -1278,7 +1300,7 @@
                 },
                 {
                     "component": "ComplexTable / useComplexTable",
-                    "type": "update",
+                    "type": "add",
                     "description": "`loadPage` receives `signal` (`AbortSignal`): it is aborted when a newer request replaces it and when the component is unmounted. A late answer can no longer overwrite the `items` written by the request that came after it.",
                     "breaking": false
                 },
@@ -1308,7 +1330,7 @@
                 },
                 {
                     "component": "TreeView",
-                    "type": "update",
+                    "type": "fix",
                     "description": "Every checkbox is named for assistive technology by the label of its node, and `checkboxConfig.name` sets the `name` of the checkboxes. Before, a new random `name` was generated on every render and the checkbox had no accessible name.",
                     "breaking": false
                 },
@@ -1326,7 +1348,7 @@
                 },
                 {
                     "component": "DndList",
-                    "type": "update",
+                    "type": "fix",
                     "description": "The dragged item puts its id into `dataTransfer` (Firefox needs it to start a drag) and does not select its text while it is dragged.",
                     "breaking": false
                 },
@@ -1401,13 +1423,13 @@
                 },
                 {
                     "component": "TagGroup",
-                    "type": "update",
+                    "type": "fix",
                     "description": "at `maxTags` the field stays mounted: it collapses to zero width and leaves the Tab order (`readonly`, `tabindex=\"-1\"`), but keeps the focus — Backspace removes the last tag and the field is back. Before, the field was unmounted and the focus went to `<body>`. Without the field at all (`addable={false}`, `disabled`) the tags are removed by their delete button, which is reached by Tab.",
                     "breaking": false
                 },
                 {
                     "component": "Rating",
-                    "type": "update",
+                    "type": "fix",
                     "description": "without `onChange` the rating behaves as with `readonly`: no pointer cursor, no hover, the shown value is always `value`. Before, it looked interactive: the click did nothing and the hovered value was shown while the pointer stayed on the stars. On a touch screen the hover does not stick after a tap.",
                     "breaking": false
                 },
@@ -1431,20 +1453,20 @@
                 },
                 {
                     "component": "SegmentedControl",
-                    "type": "update",
+                    "type": "fix",
                     "description": "the component is generic again: `options` take `SegmentedOption<T>[]` and `onChange` reports `T`. A state narrower than `string` — `useState<\"card\" | \"list\">` — passes the type check; without a narrower type the value is `string`, as before.",
                     "breaking": false
                 },
                 {
                     "component": "SegmentedControl",
                     "tag": "CSS",
-                    "type": "update",
+                    "type": "fix",
                     "description": "a disabled control is not darkened twice: the modifier `bbr-segmented-control--disabled` sets no `opacity` and no `pointer-events` anymore, the segments take the opacity of a Bulma `disabled` button — the same as a single disabled option. Before, the control was about twice as transparent and the `title` of the group did not show over it. The class stays on the root as a hook for the styles of the application.",
                     "breaking": false
                 },
                 {
                     "component": "AvatarGroup",
-                    "type": "update",
+                    "type": "add",
                     "description": "a member of the group takes `label` — its caption in the popover: the caption is `label`, then `alt`, then `initials`. The type of a member is `AvatarGroupItem` (`AvatarProps` with `label`). The avatars keep stable keys — the source, the icon or the initials of the member instead of a new GUID on every change of `items` — so an array written inline in JSX does not remount the avatars anymore. A list with equal keys is keyed by position.",
                     "breaking": false
                 },
@@ -1463,7 +1485,7 @@
                 },
                 {
                     "component": "Tag / Chip",
-                    "type": "fix",
+                    "type": "update",
                     "description": "the JSDoc of `customColor` says when the prop works: when it is set, `style`, `light` and `lightColor` (and `outlined` of `Tag`) have no effect.",
                     "breaking": false
                 },
@@ -1541,6 +1563,74 @@
                     "component": "Package",
                     "type": "update",
                     "description": "`bootstrap-icons` is declared in `peerDependencies` (`>=1.11.3`): the font of the icons is installed together with the package. Its stylesheet is still imported in the application (see «Quick start» of the readme)."
+                },
+                {
+                    "component": "ESLint",
+                    "type": "update",
+                    "description": "Five more rules read the types of the package next to `no-floating-promises`, `no-misused-promises` and `no-deprecated`: `restrict-template-expressions`, `restrict-plus-operands`, `no-unsafe-argument`, `require-await` and `no-implied-eval`. They gave no message when they were enabled.",
+                    "breaking": false
+                },
+                {
+                    "component": "TypeScript",
+                    "type": "update",
+                    "description": "The package is compiled with `noUncheckedIndexedAccess`: to the compiler an element read by an index, like `items[index]`, may be `undefined`. The sources and the tests check the element or read it another way. The declarations of the package are the same.",
+                    "breaking": false
+                },
+                {
+                    "component": "Package",
+                    "type": "add",
+                    "description": "GitHub Actions runs the checks on every push and pull request (`.github/workflows/ci.yml`): `npm run build`, the types of React 19, the types of the tests, the tests of the own ESLint rules and `npm run format:check`. `npm run build` gives ESLint the `src` folder instead of the globs `src/**/*.ts` and `src/**/*.tsx`: on Linux the shell expands an unquoted glob to the files of one nesting only, so most of the sources stayed out of the lint there.",
+                    "breaking": false
+                },
+                {
+                    "component": "Package",
+                    "type": "add",
+                    "description": "`.editorconfig` sets the encoding, four spaces, the final newline and 140 columns for the editor. `.gitattributes` marks every file as `text=auto`: Git keeps LF in the repository and converts the line endings of the working tree by the setting of the machine (`core.autocrlf`).",
+                    "breaking": false
+                },
+                {
+                    "component": "Tests",
+                    "type": "add",
+                    "description": "Interaction tests on jsdom and Testing Library: `jsdom`, `@testing-library/react`, `@testing-library/dom` and `@testing-library/user-event` are development dependencies, and a component is checked after the render — the keys, the focus, the clicks, the reports of the handlers — in `component/index.interaction.test.tsx` that starts with `// @vitest-environment jsdom`, while the other tests keep running in `node`. `vitest.setup.ts` is the `setupFiles` of `vitest.config.ts`: it stubs `scrollIntoView`, which jsdom lacks. A hook that needs a DOM is checked through `renderHook` in `src/hooks/<name>.interaction.test.ts`. `CONTRIBUTING.md` describes the two levels of a test.",
+                    "breaking": false
+                },
+                {
+                    "component": "ESLint",
+                    "type": "update",
+                    "description": "The hooks of every component and hook stand in one block, as `hooks-grouped` requires. A derived value that a hook reads is wrapped in `useMemo` with its exact dependencies; a value that no hook reads stands before the first hook or after the last one; a correction of the state during the render stands after the hooks. `NotificationContainer` is split into the container that checks the provider and an inner stack with the effect and the markup: the message about the missing provider is the same. The handlers of `OtpInput` (`handleChange`, `handleKeyDown`, `handlePaste`) keep their identity while the value and the length are the same — they were recreated on every render. The members of the types stand in the order of `optional-props-last`: the required, the optional, the functions. `npm run build` gives ESLint `--max-warnings 0`: a warning does not pass the build.",
+                    "breaking": false
+                },
+                {
+                    "component": "TreeView",
+                    "type": "fix",
+                    "description": "the keyboard acts on the row that has the focus when the row is nested. A nested row, or the checkbox in it, that takes the focus becomes the focused one: the Tab stop moves onto it, `Left` on a row with hidden children moves the focus to its parent, and `Enter` / `Space` select that row. Before, the report of the focus bubbled from the nested row to every row above it and the topmost one counted as focused: the Tab stop stayed on it, `Left` collapsed that row and the focus was lost, `Enter` toggled its selection.",
+                    "breaking": false
+                },
+                {
+                    "component": "Calendar",
+                    "type": "fix",
+                    "description": "the Tab stop of the grid of days follows the focus: a day that the arrows, `Home` or `End` land on, a click or a Tab as well, becomes the stop of the grid while the focus is in it. When the month changes or the focus leaves the grid, the stop returns to the selected day — to the first enabled one when the selected day is not in the grid — as it does in `TreeView`. Before, the stop always stood on the selected day.",
+                    "breaking": false
+                },
+                {
+                    "component": "Popover / Tooltip",
+                    "type": "fix",
+                    "description": "a panel opened by the cursor and a tooltip close when the cursor leaves them for outside the page — the browser chrome or another window. Before, the handler of the leaving crashed: React names the window as the place the cursor went to, and the layer stayed open until the cursor came back and left once more."
+                },
+                {
+                    "component": "OtpInput",
+                    "type": "fix",
+                    "description": "a character typed or pasted into a cell with empty cells before it is written from the first empty cell, and the focus comes to the cell after the last written one. Before, a pasted code was cut by the room after the focused cell — `123456` pasted into the fourth cell of an empty field gave `123` — and the focus went on from the focused cell while the characters stood in the first ones. A paste without characters reports nothing and keeps the focus."
+                },
+                {
+                    "component": "Rating",
+                    "type": "fix",
+                    "description": "an arrow beyond the edge, `Home` at `0` and `End` at `max` keep the value and do not call `onChange`. Before, the handler received the value that did not change."
+                },
+                {
+                    "component": "Changelog",
+                    "type": "update",
+                    "description": "the types of a change are defined once, in the `types` of `changelog.json`, and are printed as the legend at the top of `changelog.md`: `add` is what did not exist before, `update` is what existed and is changed on purpose, `remove` is what is gone, `fix` is what did not work and works now. The entries of the version are typed by the reference."
                 }
             ]
         },

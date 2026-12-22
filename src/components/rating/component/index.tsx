@@ -82,7 +82,10 @@ const Rating: FC<RatingProps> = ({
 
             event.preventDefault();
 
-            onChange!(nextValue);
+            // A key that keeps the value — an arrow beyond the edge, Home at zero, End at the maximum — reports nothing
+            if (nextValue !== value) {
+                onChange!(nextValue);
+            }
         },
         [isInteractive, onChange, allowHalf, max, value]
     );

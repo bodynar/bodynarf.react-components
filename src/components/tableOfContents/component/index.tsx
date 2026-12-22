@@ -93,6 +93,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
 
     useEffect(() => {
         const anchors: Array<string> = JSON.parse(anchorsKey);
+        const [firstAnchor] = anchors;
         const targets = new Map<string, HTMLElement>();
         const watcher = new MutationObserver(() => schedule());
 
@@ -126,7 +127,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
             hasMissing = isMissing;
 
             // Without `root` the container is looked up by the first section on every update: the layout may change
-            const container = resolveContainer(root, targets.get(anchors[0]));
+            const container = resolveContainer(root, isNullish(firstAnchor) ? undefined : targets.get(firstAnchor));
 
             const containerTop = container?.getBoundingClientRect().top ?? 0;
             const containerHeight = container?.clientHeight ?? window.innerHeight;

@@ -120,7 +120,8 @@ const findNextEnabledIndex = (
     }
 
     for (let visited = 0; visited < items.length; visited++) {
-        if (!isItemDisabled(items[index], index)) {
+        // `index` stays inside the list: it is wrapped above and below
+        if (!isItemDisabled(items[index]!, index)) {
             return index;
         }
 
@@ -149,12 +150,14 @@ const findClosestEnabledIndex = (
     for (let distance = 0; distance < items.length; distance++) {
         const forward = start + distance;
         const backward = start - distance;
+        const forwardItem = items[forward];
+        const backwardItem = items[backward];
 
-        if (forward < items.length && !isItemDisabled(items[forward], forward)) {
+        if (!isNullish(forwardItem) && !isItemDisabled(forwardItem, forward)) {
             return forward;
         }
 
-        if (backward >= 0 && !isItemDisabled(items[backward], backward)) {
+        if (!isNullish(backwardItem) && !isItemDisabled(backwardItem, backward)) {
             return backward;
         }
     }
@@ -181,17 +184,24 @@ const resolveNavigationTarget = (
     isItemDisabled: (element: HTMLElement, index: number) => boolean
 ): NavigationTarget | undefined => {
     const items = groups[groupIndex];
+
+    if (isNullish(items)) {
+        return undefined;
+    }
+
     const crossStep = navigationKey === "crossNext" ? 1 : navigationKey === "crossPrevious" ? -1 : 0;
 
     // The cross axis arrows move to the same place of the neighbouring group
     if (crossStep !== 0) {
         const nextGroupIndex = groupIndex + crossStep;
+        const nextItems = groups[nextGroupIndex];
 
-        if (nextGroupIndex < 0 || nextGroupIndex >= groups.length) {
+        // The edge of the groups is reached
+        if (isNullish(nextItems)) {
             return undefined;
         }
 
-        const nextItemIndex = findClosestEnabledIndex(groups[nextGroupIndex], itemIndex, isItemDisabled);
+        const nextItemIndex = findClosestEnabledIndex(nextItems, itemIndex, isItemDisabled);
 
         return nextItemIndex === -1 ? undefined : { groupIndex: nextGroupIndex, itemIndex: nextItemIndex };
     }
@@ -223,7 +233,7 @@ const resolveNavigationTarget = (
 export const getTabStopIndex = (items: ReadonlyArray<{ disabled?: boolean; selected?: boolean }>): number => {
     const enabledIndexes = items.map((item, index) => (item.disabled ? -1 : index)).filter((index) => index !== -1);
 
-    return enabledIndexes.find((index) => items[index].selected) ?? enabledIndexes[0] ?? -1;
+    return enabledIndexes.find((index) => items[index]?.selected) ?? enabledIndexes[0] ?? -1;
 };
 
 /**
@@ -273,16 +283,16 @@ export const useKeyboardNavigation = ({
             }
 
             const groups = getGroups(container, itemSelector, groupSelector);
-            const groupIndex = groups.findIndex((group) => group.includes(currentItem));
+            const currentGroup = groups.find((group) => group.includes(currentItem));
 
-            if (groupIndex === -1) {
+            if (isNullish(currentGroup)) {
                 return;
             }
 
             const target = resolveNavigationTarget(
                 groups,
-                groupIndex,
-                groups[groupIndex].indexOf(currentItem),
+                groups.indexOf(currentGroup),
+                currentGroup.indexOf(currentItem),
                 navigationKey,
                 loop,
                 isItemDisabled
@@ -292,7 +302,11 @@ export const useKeyboardNavigation = ({
                 return;
             }
 
-            const nextItem = groups[target.groupIndex][target.itemIndex];
+            const nextItem = groups[target.groupIndex]?.[target.itemIndex];
+
+            if (isNullish(nextItem)) {
+                return;
+            }
 
             const flatIndex = groups.slice(0, target.groupIndex).reduce((sum, group) => sum + group.length, 0) + target.itemIndex;
 

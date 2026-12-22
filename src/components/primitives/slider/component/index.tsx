@@ -75,7 +75,7 @@ const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLInputEle
             onValueChange
         });
 
-        const currentValue = shownValue ?? min;
+        const currentValue = useMemo(() => shownValue ?? min, [shownValue, min]);
 
         const thumbSize = useMemo(() => getThumbSize(size), [size]);
 
