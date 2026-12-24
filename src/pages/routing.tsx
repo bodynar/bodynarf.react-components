@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { matchPath } from "react-router";
 
 import Home from "./home";
+import Installation from "./installation";
 import Changelog from "./changelog";
 
 import componentsRoutes from "./components";
@@ -62,9 +63,16 @@ const routeList: Array<RouteMenuItem | MenuItem> = [
     {
         caption: "Home",
         path: "/home",
-        description: "Getting started: what the library is, how to install it and what is new",
-        keywords: ["overview", "about", "installation", "npm", "setup", "what's new", "whats new"],
+        description: "What the library is, how to install it and what is new",
+        keywords: ["overview", "about", "react", "bulma", "npm", "what's new", "whats new"],
         component: <Home />,
+    },
+    {
+        caption: "Installation",
+        path: "/installation",
+        description: "Requirements, the install command, styles, the first component and import advice",
+        keywords: ["setup", "gettingstarted", "dependencies", "imports", "bootstrap icons", "checkradio"],
+        component: <Installation />,
     },
     {
         caption: "Changelog",
@@ -122,6 +130,15 @@ const unlistedPages: Array<FlatRoute> = [
 /** Groups of the menu, in menu order */
 export const groups: Array<MenuItem> = routeList.filter(isRootMenuItem);
 
+/** Pages of the groups: each one shows the pages of its group as tiles */
+const sectionPages: Array<FlatRoute> = groups.map(group => ({
+    path: group.path,
+    caption: group.caption,
+    description: group.description,
+    keywords: group.keywords,
+    group,
+}));
+
 /** Pages of the root of the menu: they have no group */
 export const rootPages: Array<FlatRoute> = routeList.flatMap((item): Array<FlatRoute> =>
     isRootMenuItem(item) ? [] : [item]
@@ -151,7 +168,7 @@ const decodePath = (path: string) => {
 };
 
 /**
- * Find a page by its path.
+ * Find a page by its path: a page of the menu, a page without a menu entry or the page of a group.
  * The router decides what matches, so a path which it sends to another page has no page here either;
  * letter case, a trailing slash and percent escapes make no difference for both
  * @param path Path of the page
@@ -160,8 +177,11 @@ const decodePath = (path: string) => {
 export const findRouteItem = (path: string): FlatRoute | undefined => {
     const decoded = decodePath(path);
 
-    return flattenRoutes().find(item => matchPath(item.path, decoded) != null);
+    return [...flattenRoutes(), ...sectionPages].find(item => matchPath(item.path, decoded) != null);
 };
+
+/** Whether the page is the page of its group: it shows the pages of the group, not one of them */
+export const isSectionPage = (page: FlatRoute): boolean => page.group != null && page.path === page.group.path;
 
 const sum = (values: Array<number>) => values.reduce((total, value) => total + value, 0);
 

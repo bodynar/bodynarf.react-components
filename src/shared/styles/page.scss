@@ -1,0 +1,31 @@
+// Type scale of a page: the title with the lead under it, and the title of a part of the page
+
+@mixin title {
+    color: var(--bbr-text);
+    font-size: clamp(28px, 2.4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.047em;
+    line-height: 1.2;
+
+    @media (max-width: 930px) {
+        font-size: 27px;
+    }
+
+    @media (max-width: 680px) {
+        font-size: 26px;
+    }
+}
+
+@mixin lead {
+    color: var(--bbr-soft);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+@mixin section-title {
+    color: var(--bbr-text);
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}

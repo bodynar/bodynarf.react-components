@@ -238,7 +238,7 @@ const UseComplexTablePage: FC = () => {
                             "    // Total number of available items (known at initialization)",
                             "    totalCount: number;",
                             "",
-                            "    // Number of items per page. Default: 10",
+                            "    // Number of items per page. Default: 30",
                             "    pageSize?: number;",
                             "",
                             "    // Called on page change, search, and sort.",

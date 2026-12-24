@@ -34,6 +34,18 @@ const getKey = (code: string, lang: BundledLanguage) =>
     `${lang}:${code}`;
 
 /**
+ * Give a path in quotes the break points of its slashes, so that a line which wraps breaks there and not inside a word.
+ * `<wbr>` adds no text, so the code copies as it was
+ * @param html Highlighted code
+ * @returns Highlighted code with `<wbr>` after every slash inside quotes
+ */
+const addPathBreaks = (html: string): string =>
+    html.replace(
+        />([^<]+)</g,
+        (_match, text: string) => `>${text.replace(/&quot;[^<]*?&quot;|"[^"<]*"/g, quoted => quoted.replace(/\//g, "/<wbr>"))}<`
+    );
+
+/**
  * Get syntax-highlighted HTML for given code.
  * Uses Shiki with "one-light" theme. Throws a promise while pending (for use with React Suspense)
  * @param code Source code to highlight
@@ -61,7 +73,7 @@ export const getHighlightedCode = (
             (result) => {
                 record = {
                     status: "success",
-                    result,
+                    result: addPathBreaks(result),
                 };
 
                 cache.set(key, record);

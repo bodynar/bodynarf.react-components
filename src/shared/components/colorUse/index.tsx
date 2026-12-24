@@ -1,12 +1,11 @@
 import { FC, ReactNode } from "react";
 
 import { ElementColor } from "@bodynarf/react.components";
-import { useLocalStorage } from "@bodynarf/react.components/hooks";
 
-import { Colors, useColorSelection } from "../..";
+import { Colors, useColorSelection, useStoredState } from "../..";
 import AnchorHeading from "../anchorHeading";
 import ColorSelectorView from "../colorSelector";
-import { LS_KEYS, ViewMode } from "../../../pages/customization/constants";
+import { LS_KEYS, viewModes, ViewMode } from "../../../pages/customization/constants";
 
 /** Component color use case props type */
 type ComponentColorCaseProps = {
@@ -33,7 +32,7 @@ const ComponentColorCase: FC<ComponentColorCaseProps> = ({
     codeProvider, componentProvider,
 }) => {
     const colorHookValues = useColorSelection();
-    const [colorViewMode] = useLocalStorage(LS_KEYS.colors, "dropdown");
+    const [colorViewMode] = useStoredState<ViewMode>(LS_KEYS.colors, "dropdown", viewModes);
 
     return (
         <>
@@ -59,7 +58,7 @@ const ComponentColorCase: FC<ComponentColorCaseProps> = ({
                         </span>
 
                         <ColorSelectorView
-                            viewMode={colorViewMode as ViewMode}
+                            viewMode={colorViewMode}
                             value={colorHookValues.selectedValue}
                             onSelect={colorHookValues.handleOnSelect}
                         />

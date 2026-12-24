@@ -1,7 +1,7 @@
 import { FC, RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { findRouteItem } from "@app/pages/routing";
+import { findRouteItem, isSectionPage } from "@app/pages/routing";
 
 import { ignoreHeldEnter, ignoreRepeatClick, isMac } from "../../shared/utils";
 
@@ -62,6 +62,7 @@ const TopBar: FC<TopBarProps> = ({
                     aria-expanded={!isThin}
                     aria-controls="site-sidebar"
                     onClick={onToggleThin}
+                    onKeyDown={ignoreHeldEnter}
                 >
                     <i className={`bi bi-chevron-double-${isThin ? "right" : "left"}`} aria-hidden="true" />
                 </button>
@@ -80,11 +81,16 @@ const TopBar: FC<TopBarProps> = ({
                             <CrumbSeparator />
                         </>
                     )}
-                    {page?.group != null ? (
+                    {/* The page of a group is not repeated as its own crumb */}
+                    {page?.group != null && !isSectionPage(page) ? (
                         <>
-                            <span className={styles.crumb}>
+                            <Link
+                                to={page.group.path}
+                                className={`${styles.crumb} ${styles["crumb--link"]}`}
+                                onClick={ignoreRepeatClick}
+                            >
                                 {page.group.caption}
-                            </span>
+                            </Link>
                             <CrumbSeparator />
                         </>
                     ) : null}

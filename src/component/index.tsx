@@ -3,7 +3,9 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import Customization from "@app/pages/customization";
 
-import routeList, { findRouteItem, isRootMenuItem } from "@app/pages/routing";
+import routeList, { findRouteItem, groups, isRootMenuItem } from "@app/pages/routing";
+import SectionPage from "@app/pages/section";
+import ErrorBoundary from "@app/sharedComponents/errorBoundary";
 
 import styles from "./style.module.scss";
 
@@ -134,35 +136,50 @@ const App: FC = () => {
                 <SuspenseReadyProvider>
                     <ScrollToAnchor />
 
-                    <Routes>
-                        <Route
-                            path="*"
-                            element={
-                                <Navigate
-                                    to="/home"
-                                    replace
-                                />}
-                        />
-                        {routes.map(({ path, component }) =>
+                    {/* The key starts another route clean after a failure */}
+                    <ErrorBoundary key={pathname}>
+                        <Routes>
                             <Route
-                                key={path}
-                                path={path}
+                                path="*"
+                                element={
+                                    <Navigate
+                                        to="/home"
+                                        replace
+                                    />}
+                            />
+                            {routes.map(({ path, component }) =>
+                                <Route
+                                    key={path}
+                                    path={path}
+                                    element={
+                                        <SuspenseWrapper>
+                                            {component}
+                                        </SuspenseWrapper>
+                                    }
+                                />
+                            )}
+                            {groups.map(group =>
+                                <Route
+                                    key={group.path}
+                                    path={group.path}
+                                    element={
+                                        <SuspenseWrapper>
+                                            {/* Another group is another page: the filter of one does not follow to the other */}
+                                            <SectionPage key={group.path} group={group} />
+                                        </SuspenseWrapper>
+                                    }
+                                />
+                            )}
+                            <Route
+                                path="/customization"
                                 element={
                                     <SuspenseWrapper>
-                                        {component}
+                                        <Customization />
                                     </SuspenseWrapper>
                                 }
                             />
-                        )}
-                        <Route
-                            path="/customization"
-                            element={
-                                <SuspenseWrapper>
-                                    <Customization />
-                                </SuspenseWrapper>
-                            }
-                        />
-                    </Routes>
+                        </Routes>
+                    </ErrorBoundary>
                 </SuspenseReadyProvider>
             </main>
 

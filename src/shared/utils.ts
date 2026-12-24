@@ -17,9 +17,9 @@ export const ignoreRepeatClick = (event: MouseEvent<HTMLAnchorElement>): void =>
 };
 
 /**
- * Keeps a held Enter to one press on the button that opens or closes a dialog: the focus moves away after
- * the first press, and every next one would toggle the dialog again.
- * A canceled keydown sends no keypress, and a button activates on keypress.
+ * Keeps a held Enter to one press on a button that toggles something (a fold of the menu, the thin mode of the
+ * sidebar, a version of the changelog) or opens or closes a dialog: every repeat of the key would otherwise
+ * act as one more press. A canceled keydown sends no keypress, and a button activates on keypress.
  */
 export const ignoreHeldEnter = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.key === "Enter" && event.repeat) {

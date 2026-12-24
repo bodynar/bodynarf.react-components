@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { isNullish } from "@bodynarf/utils";
 
@@ -66,4 +66,29 @@ export const useGenericSelection = <TValue>(lookupValues: Array<SelectableItem>)
         value,
         handleOnSelect: onItemSelect
     };
+};
+
+const isOneOf = <T>(allowed: ReadonlyArray<T>, candidate: unknown): candidate is T => allowed.includes(candidate as T);
+
+/** State of the demo kept in `localStorage`; a stored value outside `allowed` gives way to `initial` */
+export const useStoredState = <T>(key: string, initial: T, allowed: ReadonlyArray<T>): [T, (value: T) => void] => {
+    const [value, setValue] = useState<T>(() => {
+        try {
+            const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+
+            return isOneOf(allowed, stored) ? stored : initial;
+        } catch {
+            return initial;
+        }
+    });
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+            // Storage is blocked or full: the value lives in this page alone
+        }
+    }, [key, value]);
+
+    return [value, setValue];
 };

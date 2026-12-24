@@ -1,0 +1,46 @@
+// Previews of the tiles of the Controls group; every one is drawn for the 300 x 170 px canvas of the section page
+
+// A labelled input of the library: the field takes the width of the tile and loses the margin of a form row
+@mixin field($width: 220px) {
+    width: $width;
+
+    :global(.field) {
+        margin-bottom: 0;
+    }
+}
+
+.autoComplete,
+.text,
+.number,
+.password,
+.multiline,
+.colorPicker,
+.dateInput,
+.timePicker {
+    @include field;
+}
+
+// The suggestion list in the flow of the preview: so the whole picture is centred, not the input alone
+.autoComplete__dropdown {
+    position: static;
+    margin-top: 2px;
+}
+
+.checkbox,
+.switch {
+    @include field;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.radioGroup {
+    width: 220px;
+}
+
+// The value bubble stands above the track: the padding keeps the whole picture in the middle of the canvas
+.slider {
+    width: 220px;
+    padding-top: 18px;
+}

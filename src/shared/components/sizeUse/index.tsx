@@ -1,13 +1,12 @@
 import { FC, ReactNode } from "react";
 
 import { ElementSize } from "@bodynarf/react.components";
-import { useLocalStorage } from "@bodynarf/react.components/hooks";
 
-import { Sizes, useSizeSelection } from "../..";
+import { Sizes, useSizeSelection, useStoredState } from "../..";
 import AnchorHeading from "../anchorHeading";
 import SizeSelectorView from "../sizeSelector";
 
-import { LS_KEYS, ViewMode } from "../../../pages/customization/constants";
+import { LS_KEYS, viewModes, ViewMode } from "../../../pages/customization/constants";
 
 /** Component size use case props type */
 type ComponentSizeCaseProps = {
@@ -34,7 +33,7 @@ const ComponentSizeCase: FC<ComponentSizeCaseProps> = ({
     codeProvider, componentProvider,
 }) => {
     const sizeHookValues = useSizeSelection();
-    const [sizeViewMode] = useLocalStorage(LS_KEYS.sizes, "dropdown");
+    const [sizeViewMode] = useStoredState<ViewMode>(LS_KEYS.sizes, "dropdown", viewModes);
 
     return (
         <>
@@ -58,7 +57,7 @@ const ComponentSizeCase: FC<ComponentSizeCaseProps> = ({
                         </span>
 
                         <SizeSelectorView
-                            viewMode={sizeViewMode as ViewMode}
+                            viewMode={sizeViewMode}
                             value={sizeHookValues.selectedValue}
                             onSelect={sizeHookValues.handleOnSelect}
                         />

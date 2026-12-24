@@ -93,12 +93,13 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
     padding: 36px var(--pad) 64px;
     outline: none;
 
+    // 72 px at the bottom: 60 px under the floating «Back to top» and 12 px of air above it
     @media (max-width: 930px) {
-        padding: 26px 22px 50px;
+        padding: 26px 22px 72px;
     }
 
     @media (max-width: 680px) {
-        padding: 23px 16px 50px;
+        padding: 23px 16px 72px;
     }
 }
 

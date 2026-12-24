@@ -13,6 +13,9 @@ export const LS_KEYS = {
 /** View mode options */
 export type ViewMode = "dropdown" | "buttons";
 
+/** Every view mode */
+export const viewModes: ReadonlyArray<ViewMode> = ["dropdown", "buttons"];
+
 /** Preview options for customization */
 export const previewOptions = [
     { value: "a", label: "Option A" },

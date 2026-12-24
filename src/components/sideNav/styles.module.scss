@@ -14,12 +14,16 @@
     line-height: 1.2;
     text-align: left;
     white-space: nowrap;
+}
 
+@mixin row-hover {
     &:hover {
         background-color: var(--bbr-surface-3);
         color: var(--bbr-soft);
     }
+}
 
+@mixin row-focus {
     &:focus-visible {
         outline: 2px solid var(--bbr-focus);
         outline-offset: 3px;
@@ -108,9 +112,10 @@
     scrollbar-width: thin;
 }
 
-.nav-link,
-.group__toggle {
+.nav-link {
     @include row;
+    @include row-hover;
+    @include row-focus;
 
     cursor: pointer;
 }
@@ -149,6 +154,55 @@
     margin-top: 6px;
 }
 
+// The caption is a link to the page of the group and the chevron is the button of the list; the row tints as one
+.group__head {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+
+    &:hover {
+        background-color: var(--bbr-surface-3);
+    }
+}
+
+.group__link,
+.group__toggle {
+    @include row;
+    @include row-focus;
+
+    cursor: pointer;
+}
+
+// The link takes the row up to the chevron
+.group__link {
+    flex: 1;
+    min-width: 0;
+    padding-right: 5px;
+}
+
+.group__toggle {
+    flex: none;
+    justify-content: center;
+    width: 30px;
+    padding: 0 5px 0 0;
+}
+
+// The page of the group itself is open: the whole row is marked, as a link of the root pages is
+.group--active .group__head,
+.group--active .group__head:hover {
+    background-color: var(--bbr-accent-bg);
+}
+
+.group--active .group__caption {
+    color: var(--bbr-accent-text);
+    font-weight: 750;
+}
+
+// A page of the group is open: its caption reads as text
+.group--current .group__caption {
+    color: var(--bbr-text);
+}
+
 .group__count {
     flex: none;
     margin-left: auto;
@@ -165,6 +219,11 @@
     font-size: 13px;
     line-height: 1;
     transition: transform 150ms ease;
+}
+
+.group--active .group__count,
+.group--active .group__chevron {
+    color: var(--bbr-accent-text);
 }
 
 .group--collapsed .group__chevron {
@@ -186,6 +245,8 @@
 
 .nav-item {
     @include row;
+    @include row-hover;
+    @include row-focus;
 
     min-height: 30px;
     font-weight: 550;
@@ -193,8 +254,9 @@
 
 // The browser stops a focused row this far from the edges of the list. Without it the row comes flush with the edge,
 // and the focus ring outside the row is cut; with a smaller value the ring sticks to the border lines of the brand
-// and of the footer
+// and of the footer. The browser measures the focused control itself, not its row: a group head holds two
 .nav-link,
+.group__link,
 .group__toggle,
 .nav-item {
     scroll-margin-block: 12px;
@@ -295,6 +357,7 @@
     }
 
     .nav-link,
+    .group__link,
     .group__toggle {
         min-height: 34px;
     }
@@ -317,10 +380,14 @@
     }
 
     .nav-link,
-    .group__toggle {
+    .group__link {
         min-height: 42px;
         gap: 12px;
         font-size: 14px;
+    }
+
+    .group__toggle {
+        min-height: 42px;
     }
 
     .group__items {
@@ -340,6 +407,7 @@
 @media (max-width: 680px) {
     .nav--drawer {
         .nav-link,
+        .group__link,
         .group__toggle {
             min-height: 37px;
         }
@@ -375,6 +443,7 @@
 @media (forced-colors: active) {
     .nav-link--active,
     .nav-item--active,
+    .group--active .group__head,
     .label,
     .brand__sign {
         position: relative;
@@ -390,7 +459,7 @@
 
     // A hover is a line inside the element: the tint of the normal scheme is not painted here
     .nav-link,
-    .group__toggle,
+    .group__head,
     .nav-item,
     .brand,
     .footer__link {

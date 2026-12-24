@@ -1,51 +1,67 @@
-import { FC } from "react";
+import { FC, ReactNode, useId } from "react";
 import { Link } from "react-router";
 
-import { useLocalStorage } from "@bodynarf/react.components/hooks";
+import PageHead from "@app/sharedComponents/pageHead";
+import { findRouteItem } from "@app/pages/routing";
+import { useStoredState } from "../../../shared/hooks";
 
-import { LS_KEYS, ViewMode } from "../constants";
+import { LS_KEYS, viewModes, ViewMode } from "../constants";
 import SizeOptionSelector from "../components/sizeOptionSelector";
 import ColorOptionSelector from "../components/colorOptionSelector";
 
+import styles from "../styles.module.scss";
+
+const lead = findRouteItem("/customization")?.description;
+
+/** One setting of the page: its title and what stands under it */
+const Part: FC<{ titleId: string; title: string; children: ReactNode }> = ({ titleId, title, children }) => (
+    <section className={styles.part} aria-labelledby={titleId}>
+        <h2 id={titleId} className={styles["part__title"]}>
+            {title}
+        </h2>
+        {children}
+    </section>
+);
+
 /** Display settings page */
 const Customization: FC = () => {
-    const [sizeViewMode, setSizeViewMode] = useLocalStorage(LS_KEYS.sizes, "dropdown");
-    const [colorViewMode, setColorViewMode] = useLocalStorage(LS_KEYS.colors, "dropdown");
+    const sizeTitleId = useId();
+    const colorTitleId = useId();
+    const [sizeViewMode, setSizeViewMode] = useStoredState<ViewMode>(LS_KEYS.sizes, "dropdown", viewModes);
+    const [colorViewMode, setColorViewMode] = useStoredState<ViewMode>(LS_KEYS.colors, "dropdown", viewModes);
 
     return (
-        <section>
-            <h1 className="title">Display Settings</h1>
-
-            <div className="block">
-                <p className="subtitle is-6 has-text-weight-semibold">
-                    Size Variations Display
-                </p>
-                <p className="has-text-grey is-size-7 mb-3">
-                    Controls how size prop variations are displayed — either a dropdown or small labeled buttons.
-                    Example component: <Link to="/components/segmentedControl">SegmentedControl</Link>.
+        <div>
+            <PageHead title="Display Settings" lead={lead} />
+            <Part titleId={sizeTitleId} title="Size Variations Display">
+                <p className={styles["part__text"]}>
+                    Controls how the <code className={styles["part__code"]}>size</code> prop variations are displayed
+                    {" "}— either a dropdown or small labeled buttons. Example component:{" "}
+                    <Link to="/components/segmentedControl" className={styles["part__link"]}>
+                        Segmented Control
+                    </Link>
+                    .
                 </p>
                 <SizeOptionSelector
-                    value={sizeViewMode as ViewMode}
+                    value={sizeViewMode}
                     onChange={setSizeViewMode}
                 />
-            </div>
-
-            <hr />
-
-            <div className="block">
-                <p className="subtitle is-6 has-text-weight-semibold">
-                    Color Variations Display
-                </p>
-                <p className="has-text-grey is-size-7 mb-3">
-                    Controls how color prop variations are displayed — either a dropdown or small colored buttons.
-                    Example component: <Link to="/components/segmentedControl">SegmentedControl</Link>.
+            </Part>
+            <Part titleId={colorTitleId} title="Color Variations Display">
+                <p className={styles["part__text"]}>
+                    Controls how the <code className={styles["part__code"]}>color</code> prop variations are displayed
+                    {" "}— either a dropdown or small colored buttons. Example component:{" "}
+                    <Link to="/components/segmentedControl" className={styles["part__link"]}>
+                        Segmented Control
+                    </Link>
+                    .
                 </p>
                 <ColorOptionSelector
-                    value={colorViewMode as ViewMode}
+                    value={colorViewMode}
                     onChange={setColorViewMode}
                 />
-            </div>
-        </section>
+            </Part>
+        </div>
     );
 };
 
