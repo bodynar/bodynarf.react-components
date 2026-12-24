@@ -531,7 +531,7 @@ const components: MenuItem = {
         },
         {
             path: "/components/tableOfContents",
-            caption: "Table Of Contents",
+            caption: "Table of Contents",
             description: "Scrollspy list of anchors: highlights the visible section, scrolls on click",
             keywords: ["toc", "tableofcontents"],
             component: <TableOfContents />,

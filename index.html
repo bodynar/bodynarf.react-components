@@ -9,6 +9,21 @@
 
 <body>
 	<div id="root"></div>
+	<script>
+		// Chrome with every cookie forbidden: a touch of the storage throws before any site code runs, and the library
+		// reads window.localStorage at import. Until the library guards the access itself, the page puts undefined in
+		// place of a storage the browser refuses: the library then sees no storage instead of an exception.
+		// TODO: the real fix belongs to the libraries: @bodynarf/utils reads window.localStorage at import, and its
+		// localStorage helper calls getItem and setItem without a try; useSessionStorage of @bodynarf/react.components
+		// reads and writes sessionStorage without a try. Drop this guard once releases with them are dependencies here.
+		for (const name of ["localStorage", "sessionStorage"]) {
+			try {
+				window[name];
+			} catch (error) {
+				Object.defineProperty(window, name, { configurable: true, get: () => undefined });
+			}
+		}
+	</script>
 	<script type="module" src="/src/main.tsx"></script>
 </body>
 

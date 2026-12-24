@@ -1,5 +1,5 @@
 import { FC, Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigationType } from "react-router";
+import { Link, useLocation, useNavigationType } from "react-router";
 
 import { MenuItem, RouteMenuItem, searchRoutes, wordsOf } from "@app/pages/routing";
 import componentPreviews from "@app/pages/components/previews";
@@ -45,6 +45,22 @@ const storeQuery = (key: string, query: string): void => {
     } catch {
         // Storage is blocked: the filter lives in this page alone
     }
+};
+
+/** The filter kept in the history entry of the page, when the entry carries one */
+const entryQuery = (state: unknown): string | undefined => {
+    const query = (state as { query?: unknown } | null | undefined)?.query;
+
+    return typeof query === "string" ? query : undefined;
+};
+
+// The filter is written into the history entry of the page itself (decision 20): Back to an earlier visit of the group
+// returns the filter of that visit even when the group was opened anew in between and its record was gone
+const storeEntryQuery = (query: string): void => {
+    const entry = (window.history.state ?? {}) as Record<string, unknown>;
+    const usr = typeof entry.usr === "object" && entry.usr !== null ? entry.usr : {};
+
+    window.history.replaceState({ ...entry, usr: { ...usr, query } }, "", window.location.href);
 };
 
 const noCuts: ReadonlyMap<string, string> = new Map();
@@ -163,15 +179,23 @@ const SectionPage: FC<{ group: MenuItem }> = ({ group }) => {
     const sampleRef = useRef<HTMLParagraphElement>(null);
     const measureRef = useRef<HTMLParagraphElement>(null);
     const navigationType = useNavigationType();
+    const { key: locationKey, state } = useLocation();
     const queryKey = queryStorageKey(group.name);
-    // Back returns the page with the scroll offset of the browser: the filter returns with it
-    const [query, setQuery] = useState(() => (navigationType === "POP" ? readQuery(queryKey) : ""));
+    // Back returns the page with the scroll offset of the browser: the filter returns with it, from the history entry.
+    // An entry without a state of its own (a new address in the same tab) takes the last filter of the group
+    const [query, setQuery] = useState(() => (navigationType === "POP" ? entryQuery(state) ?? readQuery(queryKey) : ""));
     const [view, setView] = useStoredState<View>(viewStorageKey, "grid", views);
     const [cuts, setCuts] = useState<ReadonlyMap<string, string>>(noCuts);
 
     useEffect(() => {
         storeQuery(queryKey, query);
     }, [queryKey, query]);
+
+    // The key of the location is a dependency too: a click on the heading of the open group replaces the entry,
+    // and the replacement carries no state until the filter is written into it again
+    useEffect(() => {
+        storeEntryQuery(query);
+    }, [query, locationKey]);
     const isList = view === "list";
     const hasQuery = wordsOf(query).length > 0;
 
