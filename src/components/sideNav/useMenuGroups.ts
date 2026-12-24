@@ -30,7 +30,9 @@ export const useMenuGroups = (pathname: string): MenuGroups => {
 
     const activeGroup = findRouteItem(pathname)?.group;
 
-    // The stored state is left alone: it only records what the user toggled
+    // The stored state is left alone: it only records what the user toggled.
+    // The effect runs on every address change too: a group folded by hand must open again
+    // as soon as one of its pages becomes the active one
     useEffect(() => {
         if (activeGroup == null) {
             return;
@@ -41,7 +43,7 @@ export const useMenuGroups = (pathname: string): MenuGroups => {
                 ? { ...current, [activeGroup.name]: false }
                 : current
         );
-    }, [activeGroup]);
+    }, [activeGroup, pathname]);
 
     const toggleGroup = useCallback((name: string) => {
         const next = !(collapsedGroups[name] ?? false);

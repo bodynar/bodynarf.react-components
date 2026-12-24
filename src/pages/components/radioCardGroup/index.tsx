@@ -22,7 +22,7 @@ const RadioCardGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="RadioCardGroup"
+                name="Radio Card Group"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Card-style single selection laid out in a grid. Card `value` falls back to its `label` when omitted."

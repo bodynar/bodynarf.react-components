@@ -48,7 +48,7 @@ const ConfirmDialog: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ConfirmDialog"
+                name="Confirm Dialog"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Focused confirmation modal for destructive or important actions. Supports async confirm with loading state."

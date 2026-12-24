@@ -22,7 +22,7 @@ const DateRangePicker: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DateRangePicker"
+                name="Date Range Picker"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Calendar-based date range selector for booking, reporting and filtering flows. First click sets start, second sets end; live hover preview between dates. Fully controlled."

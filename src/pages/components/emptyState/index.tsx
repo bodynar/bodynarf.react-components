@@ -20,7 +20,7 @@ const EmptyState: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="EmptyState"
+                name="Empty State"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Placeholder for empty lists, search results or pages with no data."

@@ -24,7 +24,7 @@ const controls: MenuItem = {
     children: [
         {
             path: "/controls/color",
-            caption: "Color picker",
+            caption: "Color Picker",
             description: "RGB color picker with a preview button on the left or right, sizes",
             keywords: ["colorpicker", "colour", "swatch"],
             component: <ColorPicker />,
@@ -32,9 +32,8 @@ const controls: MenuItem = {
         },
         {
             path: "/controls/checkbox",
-            caption: "Check box",
+            caption: "Checkbox",
             description: "Boolean flag input with an indeterminate dash, Bulma colors and sizes",
-            keywords: ["checkbox"],
             component: <Checkbox />,
             createVersion: "1.3",
             updateVersion: "1.14",

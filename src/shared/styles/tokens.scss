@@ -8,10 +8,11 @@
     --bbr-border: rgba(68, 83, 113, 0.2);
     --bbr-border-soft: rgba(68, 83, 113, 0.1);
     --bbr-border-hover: rgba(68, 83, 113, 0.35);
-    --bbr-accent: #00b288;
-    --bbr-accent-bg: rgba(0, 178, 136, 0.1);
-    --bbr-accent-text: #00674f;
-    --bbr-focus: #007d5f;
+    // The accent is the mix of the Bulma green #00d1b2 and the React blue #61dafb; text and focus ring are its darker shades
+    --bbr-accent: #42d6d7;
+    --bbr-accent-bg: rgba(66, 214, 215, 0.3);
+    --bbr-accent-text: #007678;
+    --bbr-focus: #009697;
     --bbr-primary: #000000;
     --bbr-on-primary: #ffffff;
     --bbr-overlay: rgba(14, 17, 23, 0.45);

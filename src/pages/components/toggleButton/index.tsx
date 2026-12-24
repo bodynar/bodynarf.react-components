@@ -41,7 +41,7 @@ const ToggleButton: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ToggleButton"
+                name="Toggle Button"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description={"Pressable button with an active (pressed) state.\n`ToggleButtonGroup` renders a set of toggle buttons with radio (`single`) or checkbox (`multiple`) selection behavior."}

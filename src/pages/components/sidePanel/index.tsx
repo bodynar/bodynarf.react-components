@@ -25,7 +25,7 @@ const SidePanel: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="SidePanel"
+                name="Side Panel"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Sliding side panel with backdrop overlay for detail views, settings and filters. Compound component: SidePanel.Title + SidePanel.Body. Closes on Escape and backdrop click."

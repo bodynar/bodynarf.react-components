@@ -31,7 +31,7 @@ const AvatarGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="AvatarGroup"
+                name="Avatar Group"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Overlapping stack of avatars. Avatars beyond `maxVisible` collapse into a `+N` indicator with a popover listing the rest. Group-level `size` is forced on every avatar to keep the row uniform."

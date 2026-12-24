@@ -25,7 +25,7 @@ const ValidationStateProp = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="Validation state"
+                name="Validation State"
                 description={
                     <>
                         Information about the validation state.

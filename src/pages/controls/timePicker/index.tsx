@@ -31,7 +31,7 @@ const TimePicker: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="TimePicker"
+                name="Time Picker"
                 version="1.14"
                 description={"Reworked in v1.16 into a masked time input: automatic separators, per-character validation, optional 12-hour AM/PM mode, clearable and keyboard-friendly (arrow keys step the focused segment).\nThe `variant: \"picker\"` mode opens a time-columns popover instead."}
             />

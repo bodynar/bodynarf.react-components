@@ -3,6 +3,7 @@ import { MenuItem } from "../routing";
 import UseDebounceHandler from "./useDebounceHandler";
 import UseDebounce from "./useDebounce";
 import UseMount from "./useMount";
+import UseMountWithUnsubscribe from "./useMountWithUnsubscribe";
 import UseUnmount from "./useUnmount";
 import UsePrevious from "./usePrevious";
 import UseTimeout from "./useTimeout";
@@ -42,6 +43,12 @@ const hooks: MenuItem = {
             description: "Callback that runs once when the component mounts, like useEffect with no deps",
             keywords: ["componentdidmount"],
             component: <UseMount />,
+        },
+        {
+            path: "/hooks/useMountWithUnsubscribe",
+            caption: "useMountWithUnsubscribe",
+            description: "Mount callback that may return a cleanup function to run on unmount",
+            component: <UseMountWithUnsubscribe />,
         },
         {
             path: "/hooks/useUnmount",

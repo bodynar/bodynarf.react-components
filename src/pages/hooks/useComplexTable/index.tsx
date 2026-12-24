@@ -196,7 +196,7 @@ const UseComplexTablePage: FC = () => {
                             "",
                             "    const { tableProps, selectedRows } = useComplexTable({",
                             "        totalCount: 100, // total count known at mount time",
-                            "        pageSize: 10,    // optional, default: 10",
+                            "        pageSize: 10,    // optional, default: 30",
                             "        loadPage,",
                             "    });",
                             "",
@@ -230,7 +230,7 @@ const UseComplexTablePage: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="UseComplexTableOptions"
-                description="Input options passed to the hook. totalCount initializes the paginator. pageSize controls how many items are requested per page (default: 10) -- this demo uses pageSize: 3 to make pagination clearly visible. loadPage is called on every page change, search, and sort."
+                description="Input options passed to the hook. totalCount initializes the paginator. pageSize controls how many items are requested per page (default: 30) -- this demo uses pageSize: 3 to make pagination clearly visible. loadPage is called on every page change, search, and sort."
                 code={
                     <CodeExample
                         code={[

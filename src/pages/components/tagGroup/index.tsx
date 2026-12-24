@@ -25,7 +25,7 @@ const TagGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="TagGroup"
+                name="Tag Group"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Editable tag list for label management, filtering and multi-value inputs. Supports add/remove, duplicate prevention, configurable confirm keys and max tag limit."

@@ -18,7 +18,7 @@ const ContextMenu: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ContextMenu"
+                name="Context Menu"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Right-click context menu for any element. Rendered via portal into body, auto-flips when near viewport edges. Closes on outside click, Escape or scroll."

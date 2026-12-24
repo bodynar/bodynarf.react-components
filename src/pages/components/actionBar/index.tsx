@@ -45,7 +45,7 @@ const ActionBar: FC = () => {
     return (
         <section style={playgroundStyle}>
             <DemoComponentTitleInfoMessage
-                name="ActionBar"
+                name="Action Bar"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Floating panel with actions for the selected items. Pinned to a screen edge — the centered `bottom` / `top` positions, or any FloatButton corner."

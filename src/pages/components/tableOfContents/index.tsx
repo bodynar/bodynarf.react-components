@@ -28,7 +28,7 @@ const TableOfContents: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="TableOfContents"
+                name="Table Of Contents"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Scrollspy navigation list: highlights the currently visible section (via IntersectionObserver) and smoothly scrolls to it on click. Nesting levels are configured with the `order` field."

@@ -22,7 +22,7 @@ const CircularMeter: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="CircularMeter"
+                name="Circular Meter"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="SVG circular progress meter with a value template. Read-only by default; can be made interactive (drag / arrow keys)."

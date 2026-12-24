@@ -156,7 +156,7 @@ const ComplexTablePage: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ComplexTable"
+                name="Complex Table"
                 version="1.15"
                 description={
                     <>

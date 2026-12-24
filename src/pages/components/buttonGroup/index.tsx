@@ -36,7 +36,7 @@ const ButtonGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ButtonGroup"
+                name="Button Group"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Group of attached buttons sharing a single style. Can be laid out horizontally or vertically."

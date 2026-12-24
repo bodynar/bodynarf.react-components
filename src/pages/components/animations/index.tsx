@@ -20,9 +20,15 @@ const Animations: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="animations.scss"
+                name="Animations"
                 version="1.15"
-                description="Standalone global animation stylesheet. Import once at the app entry point, then apply animations via className on any element."
+                description={
+                    <>
+                        Standalone global animation stylesheet{" "}
+                        <code>animations.scss</code>. Import once at the app entry point, then apply animations via
+                        className on any element.
+                    </>
+                }
             />
 
             <ComponentUseCase

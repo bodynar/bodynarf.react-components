@@ -42,7 +42,7 @@ const DropdownMenu: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DropdownMenu"
+                name="Dropdown Menu"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Popover menu rendered over any trigger element: items, separators, headers, icons, disabled entries. Keyboard-activatable."

@@ -37,7 +37,7 @@ const FloatButton: FC = () => {
     return (
         <section style={playgroundStyle}>
             <DemoComponentTitleInfoMessage
-                name="FloatButton"
+                name="Float Button"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Floating action button pinned to a screen corner. Icon-only round button, or a pill when a caption is provided."

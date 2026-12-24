@@ -20,7 +20,7 @@ const ModalWrapper: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ModalWrapper"
+                name="Modal Wrapper"
                 version="1.14"
                 baseTypeName="BaseElementProps"
                 description={

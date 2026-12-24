@@ -44,7 +44,7 @@ const AutoComplete: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="AutoComplete"
+                name="Auto Complete"
                 version="1.15"
                 baseTypeName="BaseInputElementProps"
                 description="Text input with dropdown suggestions for search and selection. Supports static items (local filter) and async onSearch for server-side lookup."

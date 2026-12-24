@@ -20,7 +20,7 @@ const ImageViewer: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ImageViewer"
+                name="Image Viewer"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Lightbox-style fullscreen overlay for viewing single images and galleries. Supports keyboard navigation and closes on Escape. Fully controlled (visible + onClose)."

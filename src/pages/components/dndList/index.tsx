@@ -38,7 +38,7 @@ const DndList: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DndList"
+                name="Drag & Drop List"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Reorderable list built on native HTML5 drag-and-drop (no external dependencies). Items are rendered through a render prop; the reordered array is reported via `onReorder`."

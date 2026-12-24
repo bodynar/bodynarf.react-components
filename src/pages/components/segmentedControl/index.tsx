@@ -40,7 +40,7 @@ const SegmentedControl: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="SegmentedControl"
+                name="Segmented Control"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Pill-style option selector (tab bar alternative) for switching between a small set of values. Fully controlled."

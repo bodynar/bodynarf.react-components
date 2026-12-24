@@ -35,7 +35,7 @@ const RadioGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="RadioGroup"
+                name="Radio Group"
                 version="1.14"
                 description={
                     <>

@@ -19,7 +19,7 @@ const OtpInput: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="OtpInput"
+                name="OTP Input"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="One-time password / PIN input rendered as a row of single-character cells. Supports paste, Backspace navigation and arrow keys between cells."

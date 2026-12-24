@@ -18,7 +18,7 @@ const ColorPicker: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="Color picker"
+                name="Color Picker"
                 version="1.7"
                 description="Control for selecting a color from the RGB palette"
             />

@@ -13,7 +13,7 @@ const BaseElementProps: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="BaseElementProps"
+                name="Base Element Props"
                 description="All props of the components implemented in this library inherit from the BaseElementProps type, which contains optional parameters for element markup"
             />
 
