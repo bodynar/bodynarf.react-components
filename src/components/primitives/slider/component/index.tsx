@@ -71,16 +71,16 @@ const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLInputEle
         // A default value outside the range or off the step grid would leave the thumb and the fill apart from the value
         const [shownValue, setValue] = useControllableState<number>({
             value,
-            defaultValue: normalizeSliderValue(defaultValue ?? min, min, max, step),
+            defaultValue: defaultValue ?? min,
             onValueChange
         });
 
-        const currentValue = useMemo(() => shownValue ?? min, [shownValue, min]);
+        const currentValue = useMemo(() => normalizeSliderValue(shownValue ?? min, min, max, step), [shownValue, min, max, step]);
 
         const thumbSize = useMemo(() => getThumbSize(size), [size]);
 
         const progressPercent = useMemo(() => {
-            if (max === min) {
+            if (max <= min) {
                 return 0;
             }
             return ((currentValue - min) / (max - min)) * 100;

@@ -58,9 +58,13 @@
         user-select: none;
 
         // By the decision of the owner a focused meter has no outline, on the keyboard focus too
-        &:focus,
-        &:focus-visible {
+        &:focus {
             outline: none;
+        }
+
+        &:focus-visible {
+            background-color: color-mix(in srgb, var(--bbr-focus-ring) 20%, transparent);
+            border-radius: 50%;
         }
     }
 

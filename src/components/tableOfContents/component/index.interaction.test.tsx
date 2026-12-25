@@ -481,3 +481,22 @@ describe("TableOfContents (interaction)", () => {
         expect(currentLink()).toBe("Usage");
     });
 });
+
+it("resolves literal fragment ids and ignores malformed selectors without breaking other links", async () => {
+    render(
+        <>
+            <h2 id="123:abc">Section</h2>
+            <TableOfContents
+                items={[
+                    { label: "Broken", anchor: "[" },
+                    { label: "Valid", anchor: "#123:abc" }
+                ]}
+            />
+        </>
+    );
+    await nextFrame();
+    fireEvent.click(link("Broken"));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    fireEvent.click(link("Valid"));
+    expect(document.activeElement).toBe(screen.getByText("Section"));
+});

@@ -38,7 +38,7 @@ button.bbr-tag {
     margin: 0;
     padding-top: 0;
     padding-bottom: 0;
-    font: inherit;
+    font-family: inherit;
 }
 
 // The delete control carries no `bbr-tag` class: its border is reset here, not by the rule above.

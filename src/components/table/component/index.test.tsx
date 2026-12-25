@@ -57,6 +57,20 @@ describe("Table (server render)", () => {
             expect(getCheckboxAttributes(render({}))).toEqual([]);
         });
 
+        it("does not warn about a single unkeyed row when selection is disabled", () => {
+            const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+            try {
+                renderToString(
+                    <Table headings={HEADINGS}>
+                        <Row />
+                    </Table>
+                );
+                expect(warn).not.toHaveBeenCalled();
+            } finally {
+                warn.mockRestore();
+            }
+        });
+
         it("warns in development about a row without a key and leaves it without the checkbox", () => {
             const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 

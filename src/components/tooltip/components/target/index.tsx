@@ -14,18 +14,15 @@ type TargetAttributes = Pick<AriaAttributes, "aria-describedby">;
 const TooltipTarget: FC<TooltipTargetProps> = ({ children }) => {
     const context = useContext(TooltipContext);
 
-    if (isNullish(context)) {
+    if (isNullish(context) || !context.visible || !isValidElement<TargetAttributes>(children) || typeof children.type !== "string") {
         return children as ReactElement;
     }
 
-    const attributes: TargetAttributes = {
-        "aria-describedby": context.visible ? context.contentId : undefined
-    };
+    const description = children.props["aria-describedby"];
 
-    // A host element carries the attribute itself; a component gets it on the wrapper of the tooltip
-    const hostChild = isValidElement(children) && typeof children.type === "string" ? children : undefined;
-
-    return hostChild ? cloneElement(hostChild as ReactElement<TargetAttributes>, attributes) : (children as ReactElement);
+    return cloneElement(children, {
+        "aria-describedby": description ? `${description} ${context.contentId}` : context.contentId
+    });
 };
 
 export default TooltipTarget;

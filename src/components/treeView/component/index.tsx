@@ -177,12 +177,12 @@ const TreeView: FC<TreeViewProps> = ({
                     setInternalSelected(next);
                 }
 
-                onSelectionChange?.(next);
+                onSelectionChange?.(new Set(next));
             };
 
             if (!multiSelect) {
                 // Single-select: toggle clicked node, clear others
-                const isNowSelected = !isNodeSelected(nodes, selectedIds, useCheckboxes, id);
+                const isNowSelected = !selectedIds.has(id);
 
                 applySelection(isNowSelected ? new Set([id]) : emptySet);
                 onSelect?.(id, isNowSelected);

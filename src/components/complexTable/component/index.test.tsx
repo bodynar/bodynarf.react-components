@@ -28,6 +28,10 @@ const getPageButtons = (html: string): Array<string> => Array.from(html.matchAll
 
 describe("ComplexTable (server render)", () => {
     describe("empty state", () => {
+        it("shows the empty caption for an external search without searchConfig", () => {
+            expect(empty({ hasActiveSearch: true })).toContain("No items");
+        });
+
         it("while loading: the spinner stands over the empty state and the search is enabled", () => {
             const html = empty({ loading: true, onSearch: () => {}, searchConfig: SEARCH });
 

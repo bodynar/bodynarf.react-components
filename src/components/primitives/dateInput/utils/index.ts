@@ -25,7 +25,7 @@ export const parseFormat = (format: string): DateFormatDescriptor => {
     const separator = separatorMatch ? separatorMatch[0] : ".";
     const tokens = format.split(separator);
 
-    if (tokens.some((token) => isNullish(FORMAT_TOKENS[token]))) {
+    if (tokens.length !== 3 || new Set(tokens).size !== 3 || tokens.some((token) => !Object.hasOwn(FORMAT_TOKENS, token))) {
         warnInDevelopment(
             `[DateInput] Unsupported date format "${format}": only the dd, MM and yyyy tokens are recognized. "${defaultDateFormat}" is used`
         );
@@ -110,7 +110,7 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
     for (const part of desc.parts) {
         const raw = text.substring(part.start, part.end);
 
-        if (!/^\d+$/.test(raw)) {
+        if ((part.start > 0 && text[part.start - 1] !== desc.separator) || !/^\d+$/.test(raw)) {
             return undefined;
         }
 
@@ -133,7 +133,9 @@ export const parseDate = (text: string, desc: DateFormatDescriptor): Date | unde
         return undefined;
     }
 
-    const date = new Date(year, month - 1, day);
+    // The multi-argument constructor maps years 0–99 into the twentieth century.
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(year, month - 1, day);
 
     // Verify the date didn't roll over (e.g. Feb 30 → Mar 2)
     if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {

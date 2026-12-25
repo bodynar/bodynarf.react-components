@@ -345,6 +345,13 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **ConfirmDialog / useOverlay** — Backdrop activation and Escape follow the same dismissal and loading rules. Changing scroll locking preserves layer order, changing focus options no longer restores focus early, and hidden or disabled radios no longer exclude their group from Tab navigation.
+- **Toolbar / ContextMenu / TreeView / Tooltip / TableOfContents** — Toolbars inside dialogs keep keyboard navigation. Context menus ignore reopen events from their own portal. Single selection toggles parent checkboxes independently and selection callbacks get a copy. Tooltips preserve existing descriptions. Invalid selectors no longer interrupt section tracking and literal fragment IDs work.
+- **AutoComplete / MaskInput / CheckBox / Dropzone / DateInput** — Editing back to the last composed text works. Checkboxes keep a requested mixed state after activation. Rejected files can be picked again. Date parsing checks tokens and separators and preserves years below 0100.
+- **CircularMeter / Progress / Slider** — Rounded meter values and progress and slider indicators stay within their ranges. Small decimal steps work in exponential notation and editable meters show keyboard focus.
+- **Accordion / Carousel / ButtonGroup / ToggleButtonGroup / Tag** — Expanded panels follow content height. Carousels respect controlled navigation, realign after changes to looping or slide count and stop autoplay at the end without looping. Single vertical buttons keep all rounded corners and clickable tags retain the tag font size.
+- **Table / ComplexTable** — Tables without selection no longer warn about a missing selection key. Empty external searches fall back to the regular empty caption when there is no search configuration.
+- **Hooks / data attributes** — usePrevious starts with undefined and returns the previous render's value. useUnmount runs the latest cleanup once. useControllableState stores functions as values. useDebounceHandler skips cooldown on rejection and clears pending timers on unmount. Prefixed data attributes use locale-independent casing.
 - **Button** — Object and callback refs reach the native button on React 18 and 19, with or without an icon.
 - **Storage hooks** — Changing a key reads its own value. A storage clear event restores the fallback. Hydration uses the server fallback first. A failed JSON write keeps the local edit.
 - **useMergeRefs / useClipboard** — Replacing refs updates only the changed recipients and runs callback cleanups. Copying handles blocked APIs and ignores stale completions after another copy, reset or unmount.

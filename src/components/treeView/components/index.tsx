@@ -22,8 +22,8 @@ type CheckState = { checked: boolean; indeterminate: boolean };
  *   - no  non-disabled descendants selected   → unchecked
  *   - some non-disabled descendants selected  → indeterminate
  */
-function computeCheckState(node: TreeNode, selectedIds: Set<string>): CheckState {
-    if (!node.children?.length) {
+function computeCheckState(node: TreeNode, selectedIds: Set<string>, multiSelect: boolean): CheckState {
+    if (!multiSelect || !node.children?.length) {
         return { checked: selectedIds.has(node.id), indeterminate: false };
     }
 
@@ -142,7 +142,7 @@ const TreeNodeItem: FC<TreeNodeItemProps> = ({
     const hasChildren = isNotNullish(node.children) && node.children!.length > 0;
     const useCheckboxes = showCheckboxes || isNotNullish(checkboxConfig);
 
-    const checkState = useCheckboxes ? computeCheckState(node, selectedIds) : undefined;
+    const checkState = useCheckboxes ? computeCheckState(node, selectedIds, multiSelect) : undefined;
 
     // Expand/collapse — stop propagation so the row click is not triggered
     const handleToggle = useCallback(

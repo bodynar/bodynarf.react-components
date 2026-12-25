@@ -52,7 +52,14 @@ const CheckBox: ForwardRefExoticComponent<CheckBoxProps & RefAttributes<HTMLInpu
         const inputRef = useElementRef<HTMLInputElement>();
         const mergedRef = useMergeRefs([ref, inputRef]);
 
-        const onChecked = useCallback((event: ChangeEvent<HTMLInputElement>) => onValueChange(event.target.checked), [onValueChange]);
+        const onChecked = useCallback(
+            (event: ChangeEvent<HTMLInputElement>) => {
+                // Native activation clears the mixed state even if the parent keeps it.
+                event.currentTarget.indeterminate = indeterminate;
+                onValueChange(event.target.checked);
+            },
+            [indeterminate, onValueChange]
+        );
 
         useEffect(() => {
             if (inputRef.current) {

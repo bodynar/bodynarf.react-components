@@ -123,3 +123,22 @@ describe("Accordion (interaction)", () => {
         expect(onToggle).not.toHaveBeenCalled();
     });
 });
+
+it("updates the height when expanded content changes without a size change", () => {
+    const { rerender } = render(
+        <Accordion expanded>
+            <p>Short</p>
+        </Accordion>
+    );
+    const content = screen.getByText("Short").parentElement;
+    if (!content) {
+        throw new Error("Missing panel content");
+    }
+    Object.defineProperty(content, "scrollHeight", { configurable: true, value: 240 });
+    rerender(
+        <Accordion expanded>
+            <p>Longer</p>
+        </Accordion>
+    );
+    expect(screen.getByRole("region").style.maxHeight).toBe("240px");
+});

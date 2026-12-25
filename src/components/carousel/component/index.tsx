@@ -37,7 +37,7 @@ const Carousel: FC<CarouselProps> = ({
     showArrows = true,
     loop = true,
     effect = CarouselEffect.Fade,
-    activeIndex: controlledIndex,
+    activeIndex,
     onChange,
     prevSlideLabel = "Previous slide",
     nextSlideLabel = "Next slide",
@@ -52,8 +52,11 @@ const Carousel: FC<CarouselProps> = ({
     title,
     data
 }) => {
-    const isControlled = controlledIndex !== undefined;
     const count = items.length;
+    const lastIndex = Math.max(0, count - 1);
+    const controlledIndex = activeIndex === undefined ? undefined : Math.min(lastIndex, Math.max(0, Math.trunc(activeIndex) || 0));
+
+    const isControlled = controlledIndex !== undefined;
 
     // slide + loop: render [cloneLast, ...items, cloneFirst] and move the track
     // by a visual index that can temporarily land on a clone position.
@@ -61,6 +64,8 @@ const Carousel: FC<CarouselProps> = ({
     const isSlideLoop = effect === CarouselEffect.Slide && loop;
 
     const [internalIndex, setInternalIndex] = useState(0);
+    const currentIndex = useMemo(() => controlledIndex ?? Math.min(internalIndex, lastIndex), [controlledIndex, internalIndex, lastIndex]);
+    const [trackLayout, setTrackLayout] = useState({ count, isSlideLoop });
     // target position in the extended array (1-based for real slides)
     const [trackIndex, setTrackIndex] = useState(() => (controlledIndex ?? 0) + 1);
     const [skipTransition, setSkipTransition] = useState(false);
@@ -78,7 +83,7 @@ const Carousel: FC<CarouselProps> = ({
         (index: number) => {
             const next = loop ? ((index % count) + count) % count : Math.max(0, Math.min(index, count - 1));
 
-            if (isSlideLoop) {
+            if (isSlideLoop && !isControlled && next !== internalIndex) {
                 setSkipTransition(false);
                 setTrackIndex(next + 1);
             }
@@ -89,7 +94,7 @@ const Carousel: FC<CarouselProps> = ({
 
             onChange?.(next);
         },
-        [loop, count, isControlled, isSlideLoop, onChange]
+        [loop, count, isControlled, isSlideLoop, internalIndex, onChange]
     );
 
     /** Moves the track one slide aside. A track that has reached the clone continues from the real slide that shows the same */
@@ -156,36 +161,33 @@ const Carousel: FC<CarouselProps> = ({
 
     const prev = useCallback(() => {
         if (isSlideLoop) {
-            const curIdx = isControlled ? controlledIndex! : internalIndex;
-            const next = (curIdx - 1 + count) % count;
-
-            moveTrack(-1);
+            const next = (currentIndex - 1 + count) % count;
 
             if (!isControlled) {
+                moveTrack(-1);
                 setInternalIndex(next);
             }
 
             onChange?.(next);
         } else {
-            goTo((isControlled ? controlledIndex! : internalIndex) - 1);
+            goTo(currentIndex - 1);
         }
-    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange, moveTrack]);
+    }, [isSlideLoop, currentIndex, isControlled, count, goTo, onChange, moveTrack]);
 
     const next = useCallback(() => {
         if (isSlideLoop) {
-            const n = ((isControlled ? controlledIndex! : internalIndex) + 1) % count;
-
-            moveTrack(1);
+            const n = (currentIndex + 1) % count;
 
             if (!isControlled) {
+                moveTrack(1);
                 setInternalIndex(n);
             }
 
             onChange?.(n);
         } else {
-            goTo((isControlled ? controlledIndex! : internalIndex) + 1);
+            goTo(currentIndex + 1);
         }
-    }, [isSlideLoop, internalIndex, controlledIndex, isControlled, count, goTo, onChange, moveTrack]);
+    }, [isSlideLoop, currentIndex, isControlled, count, goTo, onChange, moveTrack]);
 
     // After slide animation ends, snap from clone position to the real counterpart
     const handleTransitionEnd = useCallback(
@@ -222,10 +224,17 @@ const Carousel: FC<CarouselProps> = ({
         [pauseOnHover, isHovered, pauseOnFocus, isFocused, isPausedByButton]
     );
 
-    useInterval(next, autoPlay && count > 1 && !isAutoPlayPaused ? interval : null);
+    useInterval(next, autoPlay && count > 1 && (loop || currentIndex < lastIndex) && !isAutoPlayPaused ? interval : null);
 
-    // A controlled index change moves the track to the new slide
-    if (isSlideLoop && isControlled && controlledIndex !== prevControlledIndex) {
+    // A clone position belongs to one track layout only.
+    if (trackLayout.count !== count || trackLayout.isSlideLoop !== isSlideLoop) {
+        setTrackLayout({ count, isSlideLoop });
+        setInternalIndex(Math.min(internalIndex, lastIndex));
+        setPrevControlledIndex(controlledIndex);
+        setTrackIndex(currentIndex + 1);
+        setPendingTrackIndex(0);
+        setSkipTransition(true);
+    } else if (isSlideLoop && isControlled && controlledIndex !== prevControlledIndex) {
         setPrevControlledIndex(controlledIndex);
 
         const prev = prevControlledIndex ?? 0;
@@ -243,8 +252,6 @@ const Carousel: FC<CarouselProps> = ({
             setTrackIndex(curr + 1);
         }
     }
-
-    const currentIndex = isControlled ? controlledIndex! : internalIndex;
 
     const dataAttributes = mapDataAttributes(data);
 

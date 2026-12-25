@@ -10,8 +10,8 @@ type State = {
 
 /** Keeps an error of one demo page inside its route: the message stands in place of the page, the menu keeps working */
 class ErrorBoundary extends Component<Props, State> {
-    static getDerivedStateFromError(error: Error): State {
-        return { error };
+    static getDerivedStateFromError(error: unknown): State {
+        return { error: error instanceof Error ? error : new Error(typeof error === "string" ? error : "Unknown error") };
     }
 
     constructor(props: Props) {
@@ -19,7 +19,7 @@ class ErrorBoundary extends Component<Props, State> {
         this.state = { error: undefined };
     }
 
-    componentDidCatch(error: Error, info: ErrorInfo): void {
+    componentDidCatch(error: unknown, info: ErrorInfo): void {
         console.error("The demo page has failed", error, info.componentStack);
     }
 

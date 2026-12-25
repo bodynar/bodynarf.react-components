@@ -98,3 +98,17 @@ describe("Multiselect (interaction)", () => {
         expect(container.querySelector(".bbr-multiselect__chips-container")?.textContent).toBe("BetaAlpha");
     });
 });
+
+it("clears the selection from the trigger icon without opening the list", async () => {
+    const user = userEvent.setup();
+    const onClear = vi.fn();
+    render(<Multiselect items={items.map((item) => ({ ...item, selected: true }))} label={LABEL} onClear={onClear} onChange={vi.fn()} />);
+    const clear = trigger().querySelector(".bi-plus-lg");
+    if (!clear) {
+        throw new Error("Missing clear icon");
+    }
+    await user.click(clear);
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
+    expect(trigger().querySelector(".bi-plus-lg")).toBeNull();
+});

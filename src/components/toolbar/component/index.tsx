@@ -25,21 +25,17 @@ const FOCUSABLE = [
     "[tabindex]"
 ].join(", ");
 
-/** The popups the controls of the toolbar open: a menu, a list of suggestions, a dialog */
-const POPUPS = [".bbr-popover__panel", ".dropdown-menu", "[role='menu']", "[role='listbox']", "[role='dialog']", "[role='tooltip']"];
+/** Only exclude popups and hidden regions inside this toolbar. A dialog can itself contain a toolbar. */
+const EXCLUDED =
+    ".bbr-popover__panel, .dropdown-menu, [role='menu'], [role='listbox'], [role='dialog'], [role='tooltip'], [hidden], [aria-hidden='true'], [inert]";
 
-/** The same popups as a selector to look up from the focused element */
-const POPUP_SELECTOR = POPUPS.join(", ");
+const isExcluded = (item: HTMLElement, toolbar: HTMLElement): boolean => {
+    const ancestor = item.closest(EXCLUDED);
 
-/** Not the controls of the toolbar: the popups, their content and the elements hidden from the user */
-const NOT_A_CONTROL = ["[hidden]", "[aria-hidden='true']", ...POPUPS, ...POPUPS.map((selector) => `${selector} *`)].join(", ");
+    return !toolbar.contains(item) || (isNotNullish(ancestor) && toolbar.contains(ancestor));
+};
 
-/**
- * The controls of the toolbar: every element that can take the focus, the buttons of a group
- * inside the toolbar included. The selector is given to `closest()` as is, so there is no `:scope`
- * in it — there it would mean the element the search starts from
- */
-const ITEM_SELECTOR = `:is(${FOCUSABLE}):not(${NOT_A_CONTROL})`;
+const ITEM_SELECTOR = `:is(${FOCUSABLE})`;
 
 /** `input` types that are not text fields */
 const NOT_TEXT_FIELD_TYPES = ["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"];
@@ -152,12 +148,21 @@ const Toolbar: FC<ToolbarProps> = ({
 
     const [activeItem, setActiveItem] = useState<HTMLElement | undefined>(undefined);
 
+    const skipItem = useCallback(
+        (item: HTMLElement) => {
+            const toolbar = containerRef.current;
+
+            return isNullish(toolbar) || isExcluded(item, toolbar) || isItemDisabled(item);
+        },
+        [containerRef]
+    );
+
     const { handleKeyDown } = useKeyboardNavigation({
         containerRef,
         itemSelector: ITEM_SELECTOR,
         orientation,
         loop: true,
-        isItemDisabled,
+        isItemDisabled: skipItem,
         onFocusItem: setActiveItem
     });
 
@@ -168,7 +173,7 @@ const Toolbar: FC<ToolbarProps> = ({
         itemSelector: ITEM_SELECTOR,
         orientation: orientation === "horizontal" ? "vertical" : "horizontal",
         loop: true,
-        isItemDisabled,
+        isItemDisabled: skipItem,
         onFocusItem: setActiveItem
     });
 
@@ -186,7 +191,7 @@ const Toolbar: FC<ToolbarProps> = ({
             }
 
             // A popup opened from a control (a menu, a list of suggestions) has the focus: it manages it itself
-            if (isNotNullish(target.closest(POPUP_SELECTOR))) {
+            if (isExcluded(target, event.currentTarget)) {
                 return;
             }
 
@@ -219,7 +224,7 @@ const Toolbar: FC<ToolbarProps> = ({
     const onFocus = useCallback((event: FocusEvent<HTMLDivElement>) => {
         const target = event.target;
 
-        if (target instanceof HTMLElement && event.currentTarget.contains(target) && target.matches(ITEM_SELECTOR)) {
+        if (target instanceof HTMLElement && !isExcluded(target, event.currentTarget) && target.matches(ITEM_SELECTOR)) {
             setActiveItem(target);
         }
     }, []);
@@ -234,7 +239,7 @@ const Toolbar: FC<ToolbarProps> = ({
             return;
         }
 
-        const items = Array.from(container.querySelectorAll<HTMLElement>(ITEM_SELECTOR));
+        const items = Array.from(container.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter((item) => !isExcluded(item, container));
         const tabStopItem = getTabStopItem(
             items.filter((item) => !isItemDisabled(item)),
             activeItem

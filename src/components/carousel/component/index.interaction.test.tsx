@@ -103,3 +103,25 @@ describe("Carousel (interaction)", () => {
         expect(trackPosition(container)).toBe(3);
     });
 });
+
+it("resets the track to a real slide when looping changes or slides disappear", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(slides({ loop: false }));
+    await user.click(dot(3));
+    rerender(slides());
+    expect(trackPosition(container)).toBe(3);
+    rerender(<Carousel effect={CarouselEffect.Slide} items={items.slice(0, 2)} />);
+    expect(trackPosition(container)).toBe(2);
+    expect(dot(2).getAttribute("aria-current")).toBe("true");
+});
+
+it("keeps the track on the controlled slide if the parent declines navigation", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(<Carousel activeIndex={0} effect={CarouselEffect.Slide} items={items} onChange={onChange} />);
+    await user.click(nextArrow());
+    await user.click(dot(3));
+    expect(onChange.mock.calls).toEqual([[1], [2]]);
+    expect(trackPosition(container)).toBe(1);
+    expect(currentDots()).toEqual([1]);
+});

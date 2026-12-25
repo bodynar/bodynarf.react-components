@@ -14,8 +14,6 @@ const tabbableSelector = [
     '[tabindex]:not([tabindex="-1"])'
 ].join(", ");
 
-const radioSelector = 'input[type="radio"]';
-
 const isDisplayed = (element: HTMLElement): boolean => {
     for (let current: HTMLElement | null = element; !isNullish(current); current = current.parentElement) {
         if (current.hidden || getComputedStyle(current).display === "none") {
@@ -28,33 +26,36 @@ const isDisplayed = (element: HTMLElement): boolean => {
 
 const isTabStop = (element: HTMLElement): boolean =>
     element.tabIndex >= 0 &&
+    !element.matches(":disabled, input[type=hidden]") &&
     isNullish(element.closest("[inert]")) &&
     getComputedStyle(element).visibility !== "hidden" &&
     isDisplayed(element);
 
-/**
- * A group of radio buttons is one Tab stop: the checked button, or the first one when nothing is checked
- */
-const isRadioTabStop = (element: HTMLElement, root: HTMLElement): boolean => {
-    if (!(element instanceof HTMLInputElement) || element.type !== "radio" || element.name === "") {
-        return true;
+/** Collect eligible controls in DOM order, with one Tab stop per named radio group and form. */
+export const getTabbableElements = (root: HTMLElement): Array<HTMLElement> => {
+    const groups = new Map<HTMLFormElement | null, Map<string, HTMLInputElement>>();
+    const candidates = Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter(isTabStop);
+
+    for (const element of candidates) {
+        if (element instanceof HTMLInputElement && element.type === "radio" && element.name !== "") {
+            const form = groups.get(element.form) ?? new Map<string, HTMLInputElement>();
+
+            if (element.checked || !form.has(element.name)) {
+                form.set(element.name, element);
+            }
+
+            groups.set(element.form, form);
+        }
     }
 
-    const group = Array.from(root.querySelectorAll<HTMLInputElement>(radioSelector)).filter(
-        (radio) => radio.name === element.name && radio.form === element.form
+    return candidates.filter(
+        (element) =>
+            !(element instanceof HTMLInputElement) ||
+            element.type !== "radio" ||
+            element.name === "" ||
+            groups.get(element.form)?.get(element.name) === element
     );
-
-    return (group.find((radio) => radio.checked) ?? group[0]) === element;
 };
-
-/**
- * Elements inside the `root` that take the focus by the Tab key, in the DOM order.
- * Hidden and `inert` ones are skipped, and so are the radio buttons that are not a Tab stop of their group
- */
-export const getTabbableElements = (root: HTMLElement): Array<HTMLElement> =>
-    Array.from(root.querySelectorAll<HTMLElement>(tabbableSelector)).filter(
-        (element) => isTabStop(element) && isRadioTabStop(element, root)
-    );
 
 /** Move the focus to the element; an element without `tabIndex` cannot take it */
 export const focusElement = (element: HTMLElement | null | undefined, preventScroll = false): void => {

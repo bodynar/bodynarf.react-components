@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
 import { useControlledMode } from "./useControlledMode";
 
 /** Params of {@link useControllableState} */
@@ -46,12 +47,12 @@ export const useControllableState = <TValue>({
     defaultValue,
     onValueChange
 }: UseControllableStateParams<TValue>): ControllableState<TValue> => {
-    const [innerValue, setInnerValue] = useState<TValue | undefined>(defaultValue);
+    const [innerValue, setInnerValue] = useState<TValue | undefined>(() => defaultValue);
     const onValueChangeRef = useRef(onValueChange);
 
     const isControlled = useControlledMode(value);
 
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         onValueChangeRef.current = onValueChange;
     }, [onValueChange]);
 
@@ -60,7 +61,7 @@ export const useControllableState = <TValue>({
             onValueChangeRef.current?.(nextValue);
 
             if (!isControlled) {
-                setInnerValue(nextValue);
+                setInnerValue(() => nextValue);
             }
         },
         [isControlled]

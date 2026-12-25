@@ -14,7 +14,7 @@ export const normalizeSliderValue = (value: number, min: number, max: number, st
         return min;
     }
 
-    const safeStep = step > 0 ? step : 1;
+    const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
     const inRange = Math.min(max, Math.max(min, value));
 
     // The sum can be off by a floating point error, like 0.7000000000000001 for 0.1 + 3 * 0.2.

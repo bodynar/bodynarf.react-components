@@ -169,7 +169,8 @@ it("T4 bounds the initial page of a short list", () => {
 
 // Same update order as the example. Compare an API that ignores AbortSignal with a guarded update.
 for (const guard of [false, true]) {
-    it("T6 keeps rows from the latest request, guard = " + guard, async () => {
+    const scenario = guard ? "keeps the latest rows" : "demonstrates the stale write when the loader ignores cancellation";
+    it("T6 " + scenario, async () => {
         const resolvers = new Map<number, (row: string) => void>();
         const { result } = renderHook(() => {
             const [row, setRow] = useState("first");
@@ -192,6 +193,6 @@ for (const guard of [false, true]) {
             resolvers.get(30)!("second");
         });
         expect(result.current.tableProps.currentPage).toBe(3);
-        expect(result.current.row).toBe("third");
+        expect(result.current.row).toBe(guard ? "third" : "second");
     });
 }

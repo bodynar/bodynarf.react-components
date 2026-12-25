@@ -137,5 +137,9 @@ describe("Chip (interaction)", () => {
 
         expect(onRemove).toHaveBeenCalledTimes(1);
         expect(onClick).not.toHaveBeenCalled();
+
+        await user.keyboard(" ");
+        expect(onRemove).toHaveBeenCalledTimes(2);
+        expect(onClick).not.toHaveBeenCalled();
     });
 });

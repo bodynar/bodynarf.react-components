@@ -293,3 +293,22 @@ describe("Tooltip (interaction)", () => {
         expect(onToggle).not.toHaveBeenCalled();
     });
 });
+
+it("preserves the host description across visibility changes", () => {
+    const renderHint = (visible: boolean): ReactElement => (
+        <Tooltip visible={visible}>
+            <Tooltip.Target>
+                <button type="button" aria-describedby="existing">
+                    Save
+                </button>
+            </Tooltip.Target>
+            <Tooltip.Hint>Saves the changes</Tooltip.Hint>
+        </Tooltip>
+    );
+    const { rerender } = render(renderHint(false));
+    expect(description()).toBe("existing");
+    rerender(renderHint(true));
+    expect(description()).toBe(`existing ${shownBox().id}`);
+    rerender(renderHint(false));
+    expect(description()).toBe("existing");
+});

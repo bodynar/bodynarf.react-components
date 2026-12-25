@@ -1,6 +1,6 @@
-import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useMemo, useRef, useState } from "react";
 
-import { emptyFn, getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
 import {
@@ -41,30 +41,36 @@ const Accordion: FC<AccordionProps> = ({
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     const [prevDefaultExpanded, setPrevDefaultExpanded] = useState(defaultExpanded);
     // `undefined`: the height of the panel is not limited (expanded from the start)
-    const [maxHeight, setMaxHeight] = useState<number | undefined>(defaultExpanded ? undefined : 0);
+    const [maxHeight, setMaxHeight] = useState<number | undefined>((controlledExpanded ?? defaultExpanded) ? undefined : 0);
     const expandablePanelRef = useRef<HTMLDivElement>(null);
     const panelId = useStableId();
     const headerId = useStableId();
 
     const isExpanded = useMemo(() => controlledExpanded ?? internalExpanded, [controlledExpanded, internalExpanded]);
 
-    // A layout effect, before the paint: the browser takes the new limit together with the old one, so the move starts from it
     useIsomorphicLayoutEffect(() => {
         const panel = expandablePanelRef.current;
 
-        if (isNullish(panel) || isExpanded !== (maxHeight === 0)) {
-            return;
+        if (isNullish(panel) || !isExpanded) {
+            setMaxHeight(0);
+
+            return undefined;
         }
 
-        setMaxHeight(isExpanded ? panel.scrollHeight : 0);
-    }, [isExpanded, maxHeight]);
+        // Measure the unconstrained content so late images and wrapped lines can grow or shrink the panel.
+        const content = panel.firstElementChild;
+        const measure = (): void => setMaxHeight(content?.scrollHeight ?? panel.scrollHeight);
+        measure();
 
-    // The size changes the height of the content: the limit of an expanded panel is measured again
-    useEffect(() => {
-        if (isExpanded && isNotNullish(expandablePanelRef.current)) {
-            setMaxHeight(expandablePanelRef.current.scrollHeight);
+        if (isNullish(content) || typeof ResizeObserver === "undefined") {
+            return undefined;
         }
-    }, [isExpanded, size]);
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(content);
+
+        return () => observer.disconnect();
+    }, [isExpanded, size, children]);
 
     const toggleCollapse = useCallback(() => {
         if (isNullish(controlledExpanded)) {
@@ -142,7 +148,7 @@ const Accordion: FC<AccordionProps> = ({
                 className="message-body"
                 ref={expandablePanelRef}
                 aria-labelledby={headerId}
-                style={{ maxHeight: `${maxHeight}px` }}
+                style={{ maxHeight: isNullish(maxHeight) ? undefined : `${maxHeight}px` }}
             >
                 <div className="message-body__content">{children}</div>
             </div>

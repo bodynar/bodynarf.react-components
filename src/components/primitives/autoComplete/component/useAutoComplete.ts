@@ -255,9 +255,10 @@ export const useAutoComplete = ({
                 return;
             }
 
-            if (e.target.value === composedQueryRef.current) {
-                composedQueryRef.current = undefined;
+            const composed = composedQueryRef.current;
+            composedQueryRef.current = undefined;
 
+            if (e.target.value === composed) {
                 return;
             }
 

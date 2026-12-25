@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDate, getFormatLength, getPlaceholder, parseFormat } from "@bbr/components/dateInput/utils";
+import { formatDate, getFormatLength, getPlaceholder, parseDate, parseFormat } from "@bbr/components/dateInput/utils";
 
 const defaultFormatDescriptor = {
     separator: ".",
@@ -28,9 +28,12 @@ describe("parseFormat", () => {
         });
     });
 
-    it.each([["DD.MM.YYYY"], ["dd-MM-yy"], ["DD/MM/YYYY"]])('gives the descriptor of dd.MM.yyyy for the format "%s"', (format: string) => {
-        expect(parseFormat(format)).toEqual(defaultFormatDescriptor);
-    });
+    it.each([["DD.MM.YYYY"], ["dd-MM-yy"], ["DD/MM/YYYY"], ["yyyy.MM"], ["dd.MM.dd"], ["constructor.MM.yyyy"]])(
+        'gives the descriptor of dd.MM.yyyy for the format "%s"',
+        (format: string) => {
+            expect(parseFormat(format)).toEqual(defaultFormatDescriptor);
+        }
+    );
 
     it("warns in development about the unsupported format", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -58,4 +61,11 @@ describe("parseFormat", () => {
         expect(getFormatLength(descriptor)).toBe(10);
         expect(formatDate(new Date(2024, 2, 5), descriptor)).toBe("05.03.2024");
     });
+});
+
+it("checks separators and preserves four-digit years below 0100", () => {
+    const format = parseFormat("dd.MM.yyyy");
+    expect(parseDate("01/02/2024", format)).toBeUndefined();
+    expect(parseDate("29.02.0004", format)?.getFullYear()).toBe(4);
+    expect(parseDate("29.02.0005", format)).toBeUndefined();
 });

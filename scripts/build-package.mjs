@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Builds the published package in `dist/`: compiles `src/`, copies the styles and the package files,
@@ -48,7 +48,7 @@ for (const file of ["readme.md", "MIGRATION.md", "COMPONENTS.md", "changelog.md"
 // Bundlers do not resolve a directory through an `exports` target, so every folder with an index module
 // gets its own entry; the rest of the files go through the pattern.
 const folders = listFiles(dist)
-    .filter((file) => file.endsWith("index.js"))
+    .filter((file) => basename(file) === "index.js")
     .map((file) => relative(dist, dirname(file)).split(sep).join("/"))
     .filter((folder) => folder !== "")
     .sort();

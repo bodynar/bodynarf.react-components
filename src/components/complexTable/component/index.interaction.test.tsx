@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type FC, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -112,4 +112,32 @@ describe("ComplexTable with useComplexTable (interaction)", () => {
         expect(fetchPage).toHaveBeenCalledTimes(2);
         expect(fetchPage).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined }));
     });
+});
+
+it("keeps selection and action clicks separate from row activation", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const edit = vi.fn();
+    render(
+        <ComplexTable
+            items={ITEMS}
+            headings={HEADINGS}
+            noItemsCaption="Empty"
+            onRowClick={onRowClick}
+            actions={[{ name: "pencil", title: "Edit", onClick: edit }]}
+            selectionBarConfig={{ type: "Button list", selectedCountPlaceholder: String, actions: [] }}
+        />
+    );
+    const first = screen.getByText("One");
+    const row = first.closest("tr");
+    if (!row) {
+        throw new Error("Missing row");
+    }
+    await user.click(within(row).getByRole("checkbox"));
+    await user.click(within(row).getByRole("button", { name: "Edit" }));
+    await user.keyboard("{Enter} ");
+    expect(edit).toHaveBeenCalledTimes(3);
+    expect(onRowClick).not.toHaveBeenCalled();
+    await user.click(first);
+    expect(onRowClick).toHaveBeenCalledExactlyOnceWith("1");
 });

@@ -144,9 +144,10 @@ export const useMaskInput = ({
                 return;
             }
 
-            if (event.target.value === composedValueRef.current) {
-                composedValueRef.current = undefined;
+            const composed = composedValueRef.current;
+            composedValueRef.current = undefined;
 
+            if (event.target.value === composed) {
                 return;
             }
 

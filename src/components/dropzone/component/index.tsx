@@ -138,6 +138,8 @@ const Dropzone: ForwardRefExoticComponent<DropzoneProps & RefAttributes<HTMLDivE
             // Files beyond the first one are refused as well when only one can be taken
             const value = multiple ? accepted : accepted.slice(0, 1);
 
+            // Allow the same file to be picked again, including after a rejection.
+            event.target.value = "";
             onReject([...rejected, ...accepted.slice(value.length)]);
 
             if (value.length === 0) {
@@ -145,8 +147,6 @@ const Dropzone: ForwardRefExoticComponent<DropzoneProps & RefAttributes<HTMLDivE
             }
 
             onValueChange(value);
-
-            event.target.value = "";
         };
 
         const onDragEnter = (event: DragEvent<HTMLDivElement>) => {

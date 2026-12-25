@@ -124,7 +124,7 @@ const Tooltip: FC<TooltipProps> = ({
 
     const isInside = useCallback(
         (element: EventTarget | null): boolean =>
-            !!wrapperRef.current?.contains(element as Node | null) || !!overlayRef.current?.contains(element as Node | null),
+            element instanceof Node && (!!wrapperRef.current?.contains(element) || !!overlayRef.current?.contains(element)),
         [overlayRef, wrapperRef]
     );
 

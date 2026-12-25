@@ -84,3 +84,10 @@ describe("getMaskCaret", () => {
         expect(getMaskCaret(applyMask(phone, "+7 (91) 345-67-89"), "+7 (91".length, "forward")).toBe("+7 (91".length);
     });
 });
+
+it("treats the optional suffix as one ordered sequence", () => {
+    expect(applyMask("9?A9", "55").value).toBe("5");
+    expect(applyMask("9?A9", "5A5").value).toBe("5A5");
+    expect(applyMask("9? x99", "5").value).toBe("5");
+    expect(applyMask("9? x99", "52").value).toBe("5 x2");
+});

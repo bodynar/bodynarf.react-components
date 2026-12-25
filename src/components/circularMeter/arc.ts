@@ -61,7 +61,11 @@ export const getRingSectionArcs = (shares: number[], gap: number): Array<RingSec
 };
 
 /** Number of digits after the decimal point that `number` has */
-const countDecimals = (number: number): number => String(number).split(".")[1]?.length ?? 0;
+const countDecimals = (number: number): number => {
+    const [digits, exponent = "0"] = String(number).split("e");
+
+    return Math.max(0, (digits?.split(".")[1]?.length ?? 0) - Number(exponent));
+};
 
 /** The value with no more digits after the decimal point than `precision` has */
 const fixPrecision = (value: number, precision: number): number => Number(value.toFixed(Math.min(precision, 15)));
@@ -74,13 +78,15 @@ const fixPrecision = (value: number, precision: number): number => Number(value.
 export const snapMeterValue = (value: number, min: number, max: number, step: number): number => {
     const limited = clamp(value, min, max);
 
-    if (!(step > 0)) {
+    if (!(step > 0) || !Number.isFinite(step)) {
         return limited;
     }
 
     const stepIndex = Math.round((limited - min) / step);
 
-    return fixPrecision(min + stepIndex * step, Math.max(countDecimals(step), countDecimals(min)));
+    const snapped = fixPrecision(min + stepIndex * step, Math.max(countDecimals(step), countDecimals(min)));
+
+    return clamp(snapped, min, max);
 };
 
 /**
@@ -88,7 +94,7 @@ export const snapMeterValue = (value: number, min: number, max: number, step: nu
  * `step` has; an integer `step` rounds it to an integer
  */
 export const formatMeterValue = (value: number, template?: string, step = 1): string => {
-    const decimals = countDecimals(step);
+    const decimals = Math.min(countDecimals(step), 15);
     const text = (decimals > 0 ? Number(value.toFixed(decimals)) : Math.round(value)).toString();
 
     return (template ?? "{value}").replace("{value}", text);

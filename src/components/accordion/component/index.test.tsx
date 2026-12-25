@@ -40,6 +40,7 @@ describe("Accordion (server render)", () => {
 
         expect(html).toContain('aria-expanded="true"');
         expect(html).not.toContain("inert");
+        expect(html).not.toContain("max-height");
     });
 
     it("follows expanded over defaultExpanded", () => {
@@ -66,6 +67,7 @@ describe("Accordion (server render)", () => {
 
         expect(html).toContain('aria-expanded="true"');
         expect(html).not.toContain("inert");
+        expect(html).not.toContain("max-height");
     });
 
     it("finds the header inside a condition and a nested fragment, and not inside another element", () => {

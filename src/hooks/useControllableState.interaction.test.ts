@@ -102,3 +102,14 @@ describe("useControllableState (interaction)", () => {
         expect(second).toHaveBeenCalledExactlyOnceWith("b");
     });
 });
+
+it("stores function values without invoking them as initializers or updaters", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { result } = renderHook(() => useControllableState({ defaultValue: first }));
+    expect(result.current[0]).toBe(first);
+    act(() => result.current[1](second));
+    expect(result.current[0]).toBe(second);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+});

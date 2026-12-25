@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import DropzoneIdle from "../components/idle";
@@ -78,4 +79,18 @@ describe("Dropzone (interaction)", () => {
         expect(onValueChange).not.toHaveBeenCalled();
         expect(onReject).toHaveBeenCalledExactlyOnceWith([file]);
     });
+});
+
+it("reports a rejected file again when picked twice", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const onReject = vi.fn();
+    renderZone({ accept: ".pdf", onReject });
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+        throw new Error("Missing file input");
+    }
+    const file = new File(["a"], "a.txt", { type: "text/plain" });
+    await user.upload(input, file);
+    await user.upload(input, file);
+    expect(onReject).toHaveBeenCalledTimes(2);
 });

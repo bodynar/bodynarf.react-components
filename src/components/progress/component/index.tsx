@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { getClassName, isNullish } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
 import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
@@ -60,7 +60,7 @@ const Progress: FC<ProgressProps> = ({
         );
     }
 
-    const clampedValue = isNullish(value) ? 0 : Math.min(max, Math.max(min, value));
+    const clampedValue = Math.min(max, Math.max(min, value ?? 0));
 
     // A range without room (`max` not greater than `min`) is either reached or not
     const ratio = max > min ? (clampedValue - min) / (max - min) : Number((value ?? 0) >= max);

@@ -272,3 +272,14 @@ describe("AutoComplete (interaction)", () => {
         });
     }
 });
+
+it("accepts a return to the composed text after a different edit", () => {
+    render(<AutoComplete onSearch={() => items} />);
+    const input = screen.getByRole("combobox");
+    act(() => input.focus());
+    fireEvent.compositionStart(input);
+    fireEvent.compositionEnd(input, { target: { value: "a" } });
+    fireEvent.change(input, { target: { value: "ab" } });
+    fireEvent.change(input, { target: { value: "a" } });
+    expect(fieldValue()).toBe("a");
+});

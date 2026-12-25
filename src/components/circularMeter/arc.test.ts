@@ -43,3 +43,8 @@ describe("snapMeterValue", () => {
         expect(snapMeterValue(37, 0, 100, Number.NaN)).toBe(37);
     });
 });
+
+it("keeps rounded values in range even when the last step would overshoot", () => {
+    expect(snapMeterValue(99, 0, 100, 15)).toBe(100);
+    expect(snapMeterValue(0.00000032, 0, 1, 1e-7)).toBe(0.0000003);
+});

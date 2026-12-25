@@ -231,3 +231,15 @@ describe("TreeView (interaction)", () => {
         expect(onSelectionChange).toHaveBeenLastCalledWith(new Set());
     });
 });
+
+it("toggles the parent itself in single selection mode and isolates the reported set", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn((ids: Set<string>) => ids.clear());
+    render(<TreeView nodes={nodes} showCheckboxes onSelectionChange={onSelectionChange} />);
+    await user.click(checkbox("src"));
+    expect(checkbox("src").checked).toBe(true);
+    expect(row("src").getAttribute("aria-selected")).toBe("true");
+    await user.click(checkbox("src"));
+    expect(checkbox("src").checked).toBe(false);
+    expect(row("src").getAttribute("aria-selected")).toBe("false");
+});

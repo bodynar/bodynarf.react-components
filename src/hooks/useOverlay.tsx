@@ -128,6 +128,8 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
     const overlayRef = useElementRef<T>();
     const hostRef = useRef<HTMLDivElement>(null);
     const returnFocusTargetRef = useRef<HTMLElement | null>(null);
+    const autoZIndexRef = useRef<number | undefined>(undefined);
+    const returnFocusRef = useRef(returnFocus);
     const onKeyDownRef = useRef(onKeyDown);
     const handledKeysRef = useRef(handledKeys);
     const [isReady, setIsReady] = useState(false);
@@ -142,10 +144,11 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
         return handledKeysRef.current?.includes(event.key) ?? true;
     }, []);
 
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
+        returnFocusRef.current = returnFocus;
         onKeyDownRef.current = onKeyDown;
         handledKeysRef.current = handledKeys;
-    }, [onKeyDown, handledKeys]);
+    }, [onKeyDown, handledKeys, returnFocus]);
 
     // Only a trap takes the focus without an explicit target: an overlay must not pull it away for nothing
     const focusTarget = useMemo(() => initialFocus ?? (trapFocus ? "container" : undefined), [initialFocus, trapFocus]);
@@ -163,7 +166,9 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
 
         const host = hostRef.current;
         const layerRoot = host ?? overlayRef.current ?? null;
-        const layerZIndex = zIndex ?? getNextLayerZIndex();
+        // Option changes must not bring a lower layer above a later one.
+        autoZIndexRef.current ??= getNextLayerZIndex();
+        const layerZIndex = zIndex ?? autoZIndexRef.current;
 
         // The whole portal is the layer: a backdrop rendered in it is inside the trap as well
         const layer: OverlayLayer | undefined = isInStack
@@ -182,7 +187,10 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
         const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
 
         // The focus is already inside the overlay: the element to return to stays the same
-        if (isNullish(layerRoot) || isNullish(activeElement) || !layerRoot.contains(activeElement)) {
+        if (
+            isNullish(returnFocusTargetRef.current) &&
+            (isNullish(layerRoot) || isNullish(activeElement) || !layerRoot.contains(activeElement))
+        ) {
             // With nothing focused before the overlay, the focus goes to the overlay below that keeps it
             returnFocusTargetRef.current = isUsableFocusTarget(activeElement)
                 ? activeElement
@@ -193,18 +201,18 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
             host.style.zIndex = String(layerZIndex);
         }
 
-        if (lockScroll) {
-            lockPageScroll();
+        return unregisterLayer;
+    }, [open, isReady, isInStack, trapFocus, zIndex, overlayRef, handlesKey]);
+
+    useIsomorphicLayoutEffect(() => {
+        if (!open || !isReady || !lockScroll) {
+            return undefined;
         }
 
-        return () => {
-            unregisterLayer?.();
+        lockPageScroll();
 
-            if (lockScroll) {
-                unlockPageScroll();
-            }
-        };
-    }, [open, isReady, isInStack, lockScroll, trapFocus, zIndex, overlayRef, handlesKey]);
+        return unlockPageScroll;
+    }, [open, isReady, lockScroll]);
 
     // A passive effect: the content is measured and made visible by then
     useEffect(() => {
@@ -226,7 +234,7 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
     }, [open, isReady, focusTarget, overlayRef]);
 
     useEffect(() => {
-        if (!open || !isReady || !returnFocus) {
+        if (!open || !isReady) {
             return undefined;
         }
 
@@ -236,7 +244,10 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
         return () => {
             const target = returnFocusTargetRef.current;
 
-            if (isNullish(target) || !target.isConnected) {
+            autoZIndexRef.current = undefined;
+            returnFocusTargetRef.current = null;
+
+            if (!returnFocusRef.current || isNullish(target) || !target.isConnected) {
                 return;
             }
 
@@ -252,7 +263,7 @@ export const useOverlay = <T extends HTMLElement = HTMLDivElement>({
                 focusElement(target);
             }
         };
-    }, [open, isReady, returnFocus, overlayRef]);
+    }, [open, isReady, overlayRef]);
 
     const renderPortal = useCallback(
         (children: ReactNode): ReactNode => {

@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { type ActionFn, isUndefined } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 /**
  * Get a handler that runs an async action one at a time, with a cooldown after it
@@ -23,6 +23,18 @@ export const useDebounceHandler = (handler: () => Promise<void>, debounceTime: n
     const [state, setState] = useState<{ ready: boolean; error: unknown }>({ ready: true, error: undefined });
     const isRunningRef = useRef(false);
 
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const mounted = useRef(false);
+
+    useEffect(() => {
+        mounted.current = true;
+
+        return () => {
+            mounted.current = false;
+            clearTimeout(timer.current);
+        };
+    }, []);
+
     const debouncedHandler = useCallback((): void => {
         if (isRunningRef.current) {
             return;
@@ -32,20 +44,24 @@ export const useDebounceHandler = (handler: () => Promise<void>, debounceTime: n
         setState({ ready: false, error: undefined });
 
         const run = async (): Promise<void> => {
-            let error: unknown = undefined;
+            const finish = (error?: unknown): void => {
+                isRunningRef.current = false;
+                setState({ ready: true, error });
+            };
 
             try {
                 await handler();
             } catch (reason) {
-                error = reason;
+                if (mounted.current) {
+                    finish(reason);
+                }
+
+                return;
             }
 
-            if (isUndefined(error)) {
-                await new Promise<void>((resolve) => setTimeout(resolve, debounceTime));
+            if (mounted.current) {
+                timer.current = setTimeout(finish, debounceTime);
             }
-
-            isRunningRef.current = false;
-            setState({ ready: true, error });
         };
 
         void run();

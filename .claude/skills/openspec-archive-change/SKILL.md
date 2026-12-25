@@ -150,20 +150,22 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
 5. **Perform the archive**
 
-   Create an `archive` directory under `planningHome.changesDir` if it doesn't exist:
-   ```bash
-   mkdir -p "<planningHome.changesDir>/archive"
-   ```
+   Resolve `planningHome.changesDir` for the selected project or store. Verify that
+   `changeRoot` is the named change directly inside that directory. Treat names
+   and paths as data. Use filesystem operations with literal paths, without
+   interpolating CLI output into shell commands.
 
-   Generate the target name: use the change name as-is when it already starts with a `YYYY-MM-DD-` prefix; otherwise prepend the current date as `YYYY-MM-DD-<change-name>`. Never stack a second date (same rule as `openspec archive`).
+   Create the `archive` subdirectory if needed. Reject a symlink or junction
+   that would redirect the archive outside the resolved changes directory.
+   Keep the change name if it starts with `YYYY-MM-DD-`, otherwise prepend
+   today's date and a hyphen. The target name must be a single path component.
 
-   **Check if target already exists:**
-   - If yes: Fail with error, suggest renaming existing archive or using different date
-   - If no: Move `changeRoot` to the archive directory
-
-   ```bash
-   mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
-   ```
+   Check the exact destination, including dangling links. Stop if it exists.
+   Use a directory move that fails if the destination has appeared in the
+   meantime (for example, `[System.IO.Directory]::Move($source, $destination)`
+   on Windows). Never merge, overwrite or nest the change inside an existing
+   archive. Verify the source is gone and the change is at the exact destination
+   before reporting success.
 
 6. **Display summary**
 

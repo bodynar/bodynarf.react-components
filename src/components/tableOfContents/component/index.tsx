@@ -31,9 +31,26 @@ const findScrollContainer = (element: HTMLElement): HTMLElement | undefined => {
 const resolveContainer = (root: TableOfContentsRoot | undefined, element: HTMLElement | undefined): HTMLElement | undefined =>
     resolveRoot(root) ?? (isNullish(element) ? undefined : findScrollContainer(element));
 
+/** A fragment can name a valid HTML id that is not a valid CSS identifier. */
+const resolveAnchor = (anchor: string): HTMLElement | null => {
+    if (anchor.startsWith("#")) {
+        const target = document.getElementById(anchor.slice(1));
+
+        if (isNotNullish(target)) {
+            return target;
+        }
+    }
+
+    try {
+        return document.querySelector<HTMLElement>(anchor);
+    } catch {
+        return null;
+    }
+};
+
 /** Scrolls the container so that the target lands below a sticky header, names the target in the address and moves the focus to it */
 const scrollToAnchor = (anchor: string, root: TableOfContentsRoot | undefined, offset: number): void => {
-    const target = document.querySelector<HTMLElement>(anchor);
+    const target = resolveAnchor(anchor);
 
     if (isNullish(target)) {
         return;
@@ -114,7 +131,7 @@ const TableOfContents: FC<TableOfContentsProps> = ({
 
                 targets.delete(anchor);
 
-                const element = document.querySelector<HTMLElement>(anchor);
+                const element = resolveAnchor(anchor);
 
                 if (isNullish(element)) {
                     isMissing = true;

@@ -17,7 +17,8 @@ export const mapDataAttributes = (dataAttributes: Optional<DataAttributes>): obj
             return result;
         }
 
-        const newKey = key.toLocaleLowerCase().startsWith("data-") ? key.toLocaleLowerCase() : `data-${key}`;
+        const lowerKey = key.toLowerCase();
+        const newKey = lowerKey.startsWith("data-") ? lowerKey : `data-${key}`;
 
         result[newKey] = value;
         return result;

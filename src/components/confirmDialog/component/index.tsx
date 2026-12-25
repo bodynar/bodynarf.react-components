@@ -75,7 +75,7 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
     ]);
 
     // The backdrop of a dismissible dialog is the way to close it, from the keyboard too
-    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = canClose ? {} : getClickableElementProps<HTMLDivElement>();
+    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLDivElement> = canClose ? getClickableElementProps<HTMLDivElement>() : {};
 
     return renderPortal(
         <div
@@ -89,8 +89,8 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
                 onKeyDown={onKeyDown}
 
                 className="modal-background"
-                onClick={canClose ? undefined : onCancel}
-                aria-label={canClose ? undefined : cancelLabel}
+                onClick={canClose ? onCancel : undefined}
+                aria-label={canClose ? cancelLabel : undefined}
             />
             <div
                 tabIndex={-1}

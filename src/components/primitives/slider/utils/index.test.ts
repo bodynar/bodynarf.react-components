@@ -52,3 +52,7 @@ describe("normalizeSliderValue", () => {
         expect(normalizeSliderValue(50, 100, 0, 10)).toBe(100);
     });
 });
+
+it("uses the default step for an infinite step", () => {
+    expect(normalizeSliderValue(42.4, 0, 100, Infinity)).toBe(42);
+});

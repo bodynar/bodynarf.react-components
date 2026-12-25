@@ -241,7 +241,10 @@ const ContextMenu: FC<ContextMenuProps> = ({
 
             event.preventDefault();
 
-            openMenuOn(event.target, { x: event.clientX, y: event.clientY });
+            // React also bubbles events from the portalled menu to this wrapper.
+            if (event.target instanceof Node && event.currentTarget.contains(event.target)) {
+                openMenuOn(event.target, { x: event.clientX, y: event.clientY });
+            }
         },
         [disabled, openMenuOn]
     );
@@ -254,6 +257,10 @@ const ContextMenu: FC<ContextMenuProps> = ({
             }
 
             event.preventDefault();
+
+            if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
+                return;
+            }
 
             const targetRect = event.target instanceof HTMLElement ? event.target.getBoundingClientRect() : undefined;
 

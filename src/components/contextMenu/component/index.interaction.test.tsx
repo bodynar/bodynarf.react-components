@@ -315,3 +315,17 @@ describe("ContextMenu (interaction)", () => {
         expect(document.activeElement).toBe(copy);
     });
 });
+
+it("does not replace the original trigger when a menu item gets a context menu event", async () => {
+    const user = userEvent.setup();
+    render(<FileMenu />);
+    await openWithContextMenuKey(user);
+    await user.keyboard("{ArrowDown}");
+    expect(tabStops()).toEqual([-1, -1, 0]);
+    await rightClick(user, item("Delete"));
+    await user.keyboard("{Shift>}{F10}{/Shift}");
+    expect(tabStops()).toEqual([-1, -1, 0]);
+    await user.keyboard("{Escape}");
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+});

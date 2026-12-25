@@ -72,19 +72,21 @@ const Table: ForwardRefExoticComponent<TableProps & RefAttributes<HTMLTableEleme
 
         const rowKeys = useMemo(
             () =>
-                Children.map(children, (child) => {
-                    if (!isValidElement(child)) {
-                        return null;
-                    }
-                    if (child.key === null) {
-                        warnInDevelopment("[Table] A selectable row is missing a `key` prop and will be excluded from selection.");
+                !selectable
+                    ? []
+                    : (Children.map(children, (child) => {
+                          if (!isValidElement(child)) {
+                              return null;
+                          }
+                          if (child.key === null) {
+                              warnInDevelopment("[Table] A selectable row is missing a `key` prop and will be excluded from selection.");
 
-                        return null;
-                    }
+                              return null;
+                          }
 
-                    return String(child.key);
-                })?.filter((key): key is string => key !== null) ?? [],
-            [children]
+                          return String(child.key);
+                      })?.filter((key): key is string => key !== null) ?? []),
+            [children, selectable]
         );
 
         const selectedSet = useMemo(() => new Set(selectedRows), [selectedRows]);

@@ -28,7 +28,7 @@ const EmptyComplexTable: FC<EmptyComplexTableProps> = ({
             <tr>
                 <td colSpan={100} className="is-borderless">
                     <p className="my-4 is-block has-text-centered is-italic has-text-grey">
-                        {hasActiveSearch === true ? searchConfig?.noItemsFoundBySearchCaption : noItemsCaption}
+                        {hasActiveSearch === true ? (searchConfig?.noItemsFoundBySearchCaption ?? noItemsCaption) : noItemsCaption}
                     </p>
                 </td>
             </tr>

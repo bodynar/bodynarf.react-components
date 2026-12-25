@@ -95,7 +95,7 @@ it("N2 reports one change when the parent confirms a clicked tab", () => {
 });
 
 it("T5 stops on an invalid total instead of asking for a page with NaN offset", async () => {
-    // Limit the mock to two calls even when the hook retries indefinitely.
+    // Reject any unexpected retry so the invalid total cannot start a retry loop.
     const loadPage = vi.fn<() => Promise<number>>().mockResolvedValueOnce(NaN).mockRejectedValue(new Error("stop"));
     const { result } = renderHook(() => useComplexTable({ totalCount: 60, loadPage }));
     await act(async () => {
