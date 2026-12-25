@@ -172,13 +172,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 return;
             }
 
-            const target = event.target as HTMLElement;
-
-            if (isNullish(target)) {
-                return;
-            }
-
-            if (target.classList.contains("bi-plus-lg")) {
+            if (event.target instanceof Element && event.target.closest('[data-dropdown-action="clear"]')) {
                 clearSelection();
             } else {
                 setListVisible((state) => !state);
@@ -202,7 +196,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
                 const target = event.key === "ArrowUp" ? "last" : "selected";
 
-                setFocusRequest((current) => (current?.target === target ? current : { target }));
+                setFocusRequest({ target });
             } else if (event.key === "Escape" && isListVisible) {
                 event.preventDefault();
 
@@ -468,13 +462,15 @@ const DropdownContent: FC<DropdownContentProps> = ({
 }) => {
     const [search, setSearch] = useState("");
 
-    const filteredItems = useMemo(
-        () =>
-            isNullOrEmpty(search)
-                ? items
-                : items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(search.toLocaleLowerCase())),
-        [items, search]
-    );
+    const filteredItems = useMemo(() => {
+        if (isNullOrEmpty(search)) {
+            return items;
+        }
+
+        const query = search.toLocaleLowerCase();
+
+        return items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(query));
+    }, [items, search]);
 
     const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
 
@@ -490,22 +486,12 @@ const DropdownContent: FC<DropdownContentProps> = ({
         </div>
     ) : null;
 
-    if (items.length === 0) {
-        return <span className="dropdown-content dropdown-item is-italic has-text-grey">{noDataText}</span>;
-    }
-
-    if (filteredItems.length === 0) {
-        return (
-            <div className="dropdown-content" style={{ maxHeight: listMaxHeight }}>
-                {searchElement}
-                <span className="dropdown-item is-italic has-text-grey">{noDataByQuery}</span>
-            </div>
-        );
-    }
-
     return (
         <div className="dropdown-content" style={{ maxHeight: listMaxHeight }}>
-            {searchElement}
+            {items.length > 0 ? searchElement : null}
+            {filteredItems.length === 0 ? (
+                <span className="dropdown-item is-italic has-text-grey">{items.length === 0 ? noDataText : noDataByQuery}</span>
+            ) : null}
             <ul ref={listRef} role="listbox" id={listboxId} onKeyDown={onKeyDown} aria-multiselectable="true">
                 {filteredItems.map((item, index) => (
                     <MultiselectItem

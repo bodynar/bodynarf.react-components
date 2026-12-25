@@ -89,10 +89,11 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const menuRef = useElementRef<HTMLDivElement>();
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
-    const filteredItems = useMemo(
-        () => items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(searchValue.toLocaleLowerCase())),
-        [items, searchValue]
-    );
+    const filteredItems = useMemo(() => {
+        const query = searchValue.toLocaleLowerCase();
+
+        return query === "" ? items : items.filter(({ displayValue }) => displayValue.toLocaleLowerCase().includes(query));
+    }, [items, searchValue]);
 
     const isSelected = useCallback((item: SelectableItem): boolean => selected?.value === item.value, [selected]);
 
@@ -161,13 +162,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 return;
             }
 
-            const target = event.target as HTMLElement;
-
-            if (isNullish(target)) {
-                return;
-            }
-
-            if (target.classList.contains("bi-plus-lg")) {
+            if (event.target instanceof Element && event.target.closest('[data-dropdown-action="clear"]')) {
                 selectItem(undefined);
                 setSearchValue("");
             } else if (isListVisible) {

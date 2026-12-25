@@ -132,7 +132,7 @@ export const useAutoComplete = ({
     const [open, setIsOpen] = useState(false);
     const [isInternalSearching, setIsInternalSearching] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
-    const [selectedItem, setSelectedItem] = useState<AutoCompleteItem | undefined>(undefined);
+    const [selection, setSelection] = useState<{ item: AutoCompleteItem; text: string }>();
     const [isInvalid, setIsInvalid] = useState(false);
 
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
@@ -182,12 +182,12 @@ export const useAutoComplete = ({
 
         Promise.resolve()
             .then(() => searchFn(query))
-            .then((results) => {
+            .then((matches) => {
                 if (currentSearchNumber !== searchNumber.current || query !== wantedQueryRef.current) {
                     return;
                 }
 
-                setResults({ query, items: results.slice(0, max) });
+                setResults({ query, items: matches.slice(0, max) });
                 setIsOpen(true);
             })
             .catch(() => {
@@ -221,6 +221,7 @@ export const useAutoComplete = ({
     }, [debouncedSearchRequest, searchRequest, search]);
 
     const inputValue = useMemo(() => shownValue ?? "", [shownValue]);
+    const selectedItem = useMemo(() => (selection?.item.label === inputValue ? selection.item : undefined), [selection, inputValue]);
     const isOpen = useMemo(() => open && results?.query === inputValue, [open, results, inputValue]);
     const suggestions = useMemo(() => (results?.query === inputValue ? results.items : []), [results, inputValue]);
 
@@ -233,7 +234,7 @@ export const useAutoComplete = ({
         (query: string) => {
             resetDropdown();
             setValue(query);
-            setSelectedItem(undefined);
+            setSelection(undefined);
 
             if (!isNotNullOrEmpty(query)) {
                 onSelect?.(undefined);
@@ -293,12 +294,12 @@ export const useAutoComplete = ({
             if (selectedItem?.id !== item.id) {
                 setValue(item.label);
                 onSelect?.(item);
-                setSelectedItem(item);
+                setSelection({ item, text: inputValue });
             }
 
             resetDropdown();
         },
-        [selectedItem, onSelect, setValue, resetDropdown]
+        [selectedItem, inputValue, onSelect, setValue, resetDropdown]
     );
 
     const handleClear = useCallback(() => {
@@ -307,7 +308,7 @@ export const useAutoComplete = ({
             setValue("");
         }
 
-        setSelectedItem(undefined);
+        setSelection(undefined);
         resetDropdown();
         onSelect?.(undefined);
     }, [inputValue, onSelect, setValue, resetDropdown]);
@@ -435,9 +436,10 @@ export const useAutoComplete = ({
 
     useEventListener("click", onDocumentClick, "document");
 
-    // A parent can replace the text without going through applyQuery.
-    if (isNotNullish(selectedItem) && selectedItem.label !== inputValue) {
-        setSelectedItem(undefined);
+    // A controlled parent can apply the label later. Keep the pending choice only until the text changes,
+    // then confirm it or forget it so a later return to the same label cannot revive a stale choice.
+    if (selection && selection.text !== inputValue) {
+        setSelection(selectedItem ? { item: selectedItem, text: inputValue } : undefined);
     }
 
     const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;

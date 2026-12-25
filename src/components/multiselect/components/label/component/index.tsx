@@ -110,11 +110,11 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
             autoFocus={autoFocus}
             className={elClassName}
             aria-haspopup="listbox"
-            aria-controls={listboxId}
             aria-expanded={isListVisible}
             aria-required={required || undefined}
+            aria-controls={isListVisible ? listboxId : undefined}
         >
-            {deselectable && hasItems ? <Icon name="plus-lg" size={ElementSize.Medium} /> : null}
+            {deselectable && hasItems ? <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} /> : null}
             <span className={hasItems ? (deselectable ? "px-2" : "pr-2") : "mr-2"}>
                 {hasItems ? selectionCaption.format(selectedItemsCount) : caption}
             </span>

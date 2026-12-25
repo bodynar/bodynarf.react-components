@@ -26,6 +26,21 @@
             "version": "2.0.0",
             "changes": [
                 {
+                    "component": "DropdownMenu / Multiselect / Dropdown",
+                    "type": "fix",
+                    "description": "Reopening a menu respects the current activation key and keeps a tab stop when items change. Multiselect focuses options on repeated keyboard openings and references its listbox only while open. Clear actions work independently of the icon class."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "A controlled field recognizes a selected suggestion when the parent applies its label asynchronously, without reviving an old selection after unrelated text changes."
+                },
+                {
+                    "component": "Rating / useKeyPress",
+                    "type": "fix",
+                    "description": "Rating exposes an accessible name, keeps stars and keyboard input within the same range and clears hover on becoming read-only. Switching between watched keys preserves overlapping presses until release or window blur."
+                },
+                {
                     "component": "AutoComplete / Dropdown / Multiselect",
                     "type": "fix",
                     "description": "AutoComplete respects the debounce on repeated clicks, cancels pending searches on dismissal and validates externally changed text after selection. Dropdown and Multiselect handle outside clicks when field IDs contain quotes or backslashes. Disabled multiselects suppress custom chip actions."

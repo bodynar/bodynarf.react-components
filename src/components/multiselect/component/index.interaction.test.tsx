@@ -23,6 +23,30 @@ const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox"
 afterEach(cleanup);
 
 describe("Multiselect (interaction)", () => {
+    it.each([
+        ["{ArrowDown}", "Alpha"],
+        ["{ArrowUp}", "Gamma"]
+    ])("focuses an option every time %s opens the list", async (key, name) => {
+        const user = userEvent.setup();
+        render(<Multiselect label={LABEL} items={items} onChange={vi.fn()} />);
+        await user.tab();
+        await user.keyboard(key);
+        expect(document.activeElement).toBe(option(name));
+        await user.keyboard("{Escape}");
+        expect(document.activeElement).toBe(trigger());
+        await user.keyboard(key);
+        expect(document.activeElement).toBe(option(name));
+    });
+
+    it("references an existing listbox only while open, even with no items", async () => {
+        const user = userEvent.setup();
+        render(<Multiselect label={LABEL} items={[]} onChange={vi.fn()} />);
+        expect(trigger().hasAttribute("aria-controls")).toBe(false);
+        await user.click(trigger());
+        expect(screen.getByRole("listbox").id).toBe(trigger().getAttribute("aria-controls"));
+        expect(screen.queryByRole("option")).toBeNull();
+    });
+
     it("keeps the focus on the checkbox that is toggled from the keyboard, and the list stays open", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn<(item: MultiselectItem, selected: boolean) => void>();
@@ -95,7 +119,7 @@ describe("Multiselect (interaction)", () => {
                 resultDisplayConfig={{ position: "label" }}
             />
         );
-        expect(container.querySelector(".bbr-multiselect__chips-container")?.textContent).toBe("BetaAlpha");
+        expect(Array.from(container.querySelectorAll(".bbr-chip"), (chip) => chip.textContent)).toEqual(["Beta", "Alpha"]);
     });
 });
 
@@ -103,14 +127,15 @@ it("clears the selection from the trigger icon without opening the list", async 
     const user = userEvent.setup();
     const onClear = vi.fn();
     render(<Multiselect items={items.map((item) => ({ ...item, selected: true }))} label={LABEL} onClear={onClear} onChange={vi.fn()} />);
-    const clear = trigger().querySelector(".bi-plus-lg");
+    const clear = trigger().querySelector('[data-dropdown-action="clear"]');
     if (!clear) {
-        throw new Error("Missing clear icon");
+        throw new Error("Expected the selected multiselect trigger to contain a clear action");
     }
-    await user.click(clear);
+    const child = clear.appendChild(document.createElement("span"));
+    await user.click(child);
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
-    expect(trigger().querySelector(".bi-plus-lg")).toBeNull();
+    expect(trigger().querySelector('[data-dropdown-action="clear"]')).toBeNull();
 });
 
 it.each(["label", "belowLabel"] as const)("disables custom chip actions in the %s position", async (position) => {
@@ -119,13 +144,13 @@ it.each(["label", "belowLabel"] as const)("disables custom chip actions in the %
     const control = (disabled: boolean) => (
         <Multiselect items={items} value={["1"]} disabled={disabled} onChange={vi.fn()} resultDisplayConfig={{ position, onClick }} />
     );
-    const { container, rerender } = render(control(false));
+    const { rerender } = render(control(false));
 
     await user.click(screen.getByRole("button", { name: "Alpha" }));
     expect(onClick).toHaveBeenCalledTimes(1);
 
     rerender(control(true));
     expect(screen.queryByRole("button", { name: "Alpha" })).toBeNull();
-    await user.click(container.querySelector(".bbr-chip")!);
+    await user.click(screen.getByText("Alpha"));
     expect(onClick).toHaveBeenCalledTimes(1);
 });

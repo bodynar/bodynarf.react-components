@@ -18,7 +18,6 @@ const field = (): HTMLInputElement => screen.getByRole("combobox", { name: "Lang
 
 const optionNames = (): Array<string | null> => screen.getAllByRole("option").map((option) => option.textContent);
 
-/** Opens the list and replaces the text of the field with the typed one, as a user does instead of appending */
 /** Opens the list and replaces the text of the field with the typed one in one edit, as a user does instead of appending */
 const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: string): Promise<void> => {
     await user.click(field());
@@ -87,6 +86,19 @@ describe("Dropdown (interaction)", () => {
         expect(onSelect).not.toHaveBeenCalled();
     });
 
+    it("reports a controlled selection and waits for the parent to apply it", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const control = (value: SelectableItem) => <Dropdown searchable label={LABEL} items={items} value={value} onSelect={onSelect} />;
+        const { rerender } = render(control(items[0]!));
+        await user.click(field());
+        await user.click(screen.getByRole("option", { name: "Beta" }));
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[1]);
+        expect(field().value).toBe("Alpha");
+        rerender(control(items[1]!));
+        expect(field().value).toBe("Beta");
+    });
+
     it("drops the selection when the search is emptied", async () => {
         const user = userEvent.setup();
         const onSelect = vi.fn();
@@ -108,7 +120,7 @@ describe("Dropdown (interaction)", () => {
         await openAndType(user, "Ga");
         await user.keyboard("{Enter}");
 
-        expect(onSelect).toHaveBeenLastCalledWith(items[2]);
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[2]);
         expect(field().value).toBe("Gamma");
         expect(field().getAttribute("aria-expanded")).toBe("false");
         expect(document.activeElement).toBe(field());

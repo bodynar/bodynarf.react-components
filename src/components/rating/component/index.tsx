@@ -15,8 +15,8 @@ import type { RatingProps } from "../types";
  * The stars are a mouse target only: from the keyboard the value changes by the arrows, Home and End on the focused component
  */
 const Rating: FC<RatingProps> = ({
-    value = 0,
-    max = 5,
+    value: rawValue = 0,
+    max: rawMax = 5,
     size = ElementSize.Normal,
     readonly = false,
     clearable = true,
@@ -27,6 +27,10 @@ const Rating: FC<RatingProps> = ({
     title,
     data
 }) => {
+    // Use the same bounds for the rendered stars, the slider and keyboard changes.
+    const max = rawMax >= 1 && rawMax < 2 ** 32 ? Math.floor(rawMax) : 5;
+    const value = Number.isFinite(rawValue) ? Math.min(max, Math.max(0, rawValue)) : 0;
+
     // Without `onChange` the value cannot change: the rating is shown as is, with no hover and no focus
     const isInteractive = !readonly && !isNullish(onChange);
 
@@ -104,6 +108,10 @@ const Rating: FC<RatingProps> = ({
         setHovered(undefined);
     }, []);
 
+    if (!isInteractive && hovered !== undefined) {
+        setHovered(undefined);
+    }
+
     const displayValue = hovered ?? value;
 
     const dataAttributes = mapDataAttributes(data);
@@ -164,6 +172,7 @@ const Rating: FC<RatingProps> = ({
             className={wrapperClassName}
             aria-readonly={!isInteractive}
             aria-valuetext={`${value} / ${max}`}
+            aria-label={title?.trim() || "Rating"}
             tabIndex={isInteractive ? 0 : undefined}
             onKeyDown={isInteractive ? handleKeyDown : undefined}
             onPointerLeave={isInteractive ? handleMouseLeave : undefined}

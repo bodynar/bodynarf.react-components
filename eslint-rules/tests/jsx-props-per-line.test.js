@@ -46,6 +46,24 @@ ruleTester.run("jsx-props-per-line", jsxPropsPerLine, {
 
     invalid: [
         {
+            name: "a comment alone does not separate key from props",
+            code: 'const x = <div\n    key="k"\n    // title\n    title="a"\n/>;',
+            output: null,
+            errors: 1
+        },
+        {
+            name: "a comment alone does not split a prop group",
+            code: 'const x = <div\n    title="long"\n    // id\n    id="a"\n/>;',
+            output: null,
+            errors: 1
+        },
+        {
+            name: "tab indentation is preserved",
+            code: 'const x = <div\n\tbb="2"\n\ta="1"\n/>;',
+            output: 'const x = <div\n\ta="1"\n\tbb="2"\n/>;',
+            errors: 1
+        },
+        {
             name: "props of a group are sorted by length",
             code: 'const x = <div\n    bb="2"\n    a="1"\n/>;',
             output: 'const x = <div\n    a="1"\n    bb="2"\n/>;',
@@ -107,7 +125,7 @@ ruleTester.run("jsx-props-per-line", jsxPropsPerLine, {
             errors: 1
         },
         {
-            name: "spread is separated fromspread is separated from the other props",
+            name: "spread is separated from the other props",
             code: 'const x = <div\n    {...props}\n    a="1"\n/>;',
             output: 'const x = <div\n    {...props}\n\n    a="1"\n/>;',
             errors: 1

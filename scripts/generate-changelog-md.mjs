@@ -14,13 +14,24 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "changelog.md");
-const { types, versions } = JSON.parse(readFileSync(join(root, "changelog.json"), "utf8"));
+const readChangelog = () => {
+    try {
+        return JSON.parse(readFileSync(join(root, "changelog.json"), "utf8"));
+    } catch (error) {
+        throw new Error(`changelog.json: ${error.message}`, { cause: error });
+    }
+};
 
 const check = (condition, message) => {
     if (!condition) {
         throw new Error(`changelog.json: ${message}`);
     }
 };
+
+const data = readChangelog();
+check(Array.isArray(data?.types), '"types" must be an array');
+check(Array.isArray(data?.versions), '"versions" must be an array');
+const { types, versions } = data;
 
 types.forEach(({ type, title, description }) => {
     check(typeof type === "string" && /^\w+$/.test(type), `the reference of the types: "${type}" is not a name`);
@@ -36,6 +47,7 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     check(tag === undefined || (typeof tag === "string" && tag.trim() !== ""), `"${component}": the tag is an empty string`);
     check(sectionTitles.has(type), `"${component}": the type "${type}" is not one of ${[...sectionTitles.keys()].join(", ")}`);
     check(typeof description === "string" && description.trim() !== "", `"${component}": the description is empty`);
+    check(breaking === undefined || typeof breaking === "boolean", `"${component}": "breaking" must be a boolean`);
     check(!breaking || typeof breakingDescription === "string", `"${component}": a breaking change without "breakingDescription"`);
     check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" is set while "breaking" is false`);
 
@@ -66,6 +78,11 @@ const renderVersion = ({ version, date, changes }, index) => {
     check(/^\d+\.\d+\.\d+$/.test(version), `"${version}" is not a version number`);
     check(date !== undefined || index === 0, `"${version}": the date is missing`);
     check(date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(date), `"${version}": the date "${date}" is not a YYYY-MM-DD day`);
+    if (date !== undefined) {
+        const parsed = new Date(date);
+        check(!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date, `"${version}": invalid date "${date}"`);
+    }
+    check(Array.isArray(changes), `"${version}": "changes" must be an array`);
     changes.forEach(checkChange);
 
     const breaking = changes.filter((change) => change.breaking);
@@ -111,9 +128,8 @@ const renderVersion = ({ version, date, changes }, index) => {
     return lines;
 };
 
+const sections = versions.flatMap(renderVersion);
 const changes = versions.flatMap(({ changes: items }) => items);
-
-versions.forEach(renderVersion);
 
 const numbers = (version) => version.split(".").map(Number);
 
@@ -141,14 +157,7 @@ const eol = current.includes("\r\n") ? "\r\n" : "\n";
 const sentence = ({ title, description }) => `**${title}** — ${description[0].toLowerCase()}${description.slice(1)}`;
 const legend = `A change has one of ${types.length} types. ` + types.map(sentence).join(" ");
 const markdown =
-    [
-        "# Change log",
-        "All changes will be published here in reverse chronological order",
-        "",
-        legend,
-        "",
-        ...versions.flatMap(renderVersion)
-    ].join(eol) + eol;
+    ["# Change log", "All changes will be published here in reverse chronological order", "", legend, "", ...sections].join(eol) + eol;
 
 if (markdown !== current) {
     writeFileSync(target, markdown);

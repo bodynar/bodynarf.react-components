@@ -45,19 +45,36 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it("waits for the parent to apply the selected label and forgets it on a later replacement", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const control = (value: string) => <AutoComplete clearable items={items} value={value} onSelect={onSelect} />;
+        const { rerender } = render(control("Al"));
+        await user.click(screen.getByRole("combobox"));
+        await user.click(screen.getByRole("option", { name: "Alpha" }));
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[0]);
+        expect(fieldValue()).toBe("Al");
+        expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+
+        rerender(control("Alpha"));
+        expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+        rerender(control("Al"));
+        rerender(control("Alpha"));
+        expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    });
+
     it("opens the list for the typed text once the debounce is over", async () => {
-        useFakeTimers();
-        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        vi.useFakeTimers();
         const onSearch = vi.fn((query: string): AutoCompleteItem[] => items.filter((item) => item.label.toLowerCase().startsWith(query)));
         render(<AutoComplete onSearch={onSearch} debounce={1000} />);
 
-        await user.type(screen.getByRole("combobox"), "be");
-        await advance(900);
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "be" } });
+        await advance(999);
 
         expect(onSearch).not.toHaveBeenCalled();
         expect(screen.queryByRole("listbox")).toBeNull();
 
-        await advance(100);
+        await advance(1);
 
         expect(onSearch).toHaveBeenCalledExactlyOnceWith("be");
         expect(options()).toEqual(["Beta"]);
@@ -257,10 +274,9 @@ describe("AutoComplete (interaction)", () => {
             const input = screen.getByRole("combobox");
             fireEvent.change(input, { target: { value: "a" } });
             await advance(1000);
-            const option = screen.getByRole("option");
+            expect(screen.getByRole("option").textContent).toBe("Alpha");
             fireEvent.change(input, { target: { value: "al" } });
             expect(screen.queryByRole("option")).toBeNull();
-            fireEvent.click(option);
             fireEvent.keyDown(input, { key: "ArrowDown" });
             fireEvent.keyDown(input, { key: "Enter" });
             expect(select).not.toHaveBeenCalled();

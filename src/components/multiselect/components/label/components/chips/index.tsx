@@ -182,10 +182,10 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
                 autoFocus={autoFocus}
                 aria-haspopup="listbox"
                 onClick={onToggleClick}
-                aria-controls={listboxId}
                 aria-expanded={isListVisible}
                 aria-required={required || undefined}
                 className="bbr-multiselect__chips-toggle"
+                aria-controls={isListVisible ? listboxId : undefined}
             >
                 <Icon name="arrow-down" size={ElementSize.Medium} />
             </button>

@@ -47,10 +47,8 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
         (event: MouseEvent<HTMLElement>) => {
             event.stopPropagation();
 
-            const target = event.target as HTMLElement;
-
-            // A click on the arrow toggles the list, a click elsewhere inside the open trigger keeps it open
-            if (target.nodeName !== "I" && isListVisible) {
+            // The input keeps the list open. Only the clear and toggle targets act on it.
+            if (isListVisible && !(event.target instanceof Element && event.target.closest("[data-dropdown-action]"))) {
                 return;
             }
 
@@ -64,7 +62,9 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
     return (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keyboard works with the field inside, the click serves the mouse only
         <div className={elClassName} onClick={containerOnClick}>
-            {deselectable && isNotNullish(selectedItem) ? <Icon name="plus-lg" size={ElementSize.Medium} /> : null}
+            {deselectable && isNotNullish(selectedItem) ? (
+                <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} />
+            ) : null}
             <input
                 {...fieldAriaAttributes}
 
@@ -89,7 +89,7 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
                 aria-expanded={isListVisible}
                 value={lastSearch || selectedItem?.displayValue || ""}
             />
-            <Icon name="arrow-down" size={ElementSize.Medium} />
+            <Icon name="arrow-down" size={ElementSize.Medium} data={{ "dropdown-action": "toggle" }} />
         </div>
     );
 });

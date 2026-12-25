@@ -48,19 +48,26 @@ it("closes Multiselect and prevents edits from the keyboard, list and chips whil
     const { rerender } = render(<Multiselect {...props} />);
     const trigger = screen.getByRole("button", { name: "City" });
     fireEvent.click(trigger);
-    const option = screen.getByRole("checkbox");
+    expect(screen.getByRole("checkbox")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Remove city" })).toBeTruthy();
 
     rerender(<Multiselect {...props} disabled />);
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Remove city" })).toBeNull();
-    fireEvent.click(option);
     fireEvent.keyDown(trigger, { key: "Delete" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     expect(onChange).not.toHaveBeenCalled();
     expect(onClear).not.toHaveBeenCalled();
     rerender(<Multiselect {...props} />);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    fireEvent.keyDown(trigger, { key: "Delete" });
+    expect(onClear).toHaveBeenCalledTimes(1);
 });
 
 it("keeps Dropdown closed when re-enabled", () => {

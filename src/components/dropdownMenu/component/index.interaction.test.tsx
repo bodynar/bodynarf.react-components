@@ -46,6 +46,30 @@ const tabStops = (): number[] => screen.getAllByRole("menuitem").map((element) =
 afterEach(cleanup);
 
 describe("DropdownMenu (interaction)", () => {
+    it("uses the last item only for the opening requested by ArrowUp", async () => {
+        const user = userEvent.setup();
+        render(<KeyboardMenu />);
+        await user.tab();
+        await user.keyboard("{ArrowUp}");
+        expect(document.activeElement).toBe(item("Delete"));
+        await user.keyboard("{Escape}");
+        await user.click(trigger());
+        expect(document.activeElement).toBe(item("Copy"));
+    });
+
+    it("keeps a tab stop when the focused item is removed", async () => {
+        const user = userEvent.setup();
+        const renderMenu = (entries: DropdownMenuItem[]) => (
+            <DropdownMenu items={entries} trigger={<button type="button">Actions</button>} />
+        );
+        const { rerender } = render(renderMenu(items));
+        await user.click(trigger());
+        await user.keyboard("{End}");
+        expect(document.activeElement).toBe(item("Delete"));
+        rerender(renderMenu(items.slice(0, 2)));
+        expect(tabStops()).toEqual([0, -1]);
+    });
+
     it("closes the open menu when disabled arrives, tells the owner and returns the focus to the trigger", async () => {
         const onToggle = vi.fn<(open: boolean) => void>();
         const user = userEvent.setup();
@@ -111,6 +135,7 @@ describe("DropdownMenu (interaction)", () => {
 
         expect(onCopy).toHaveBeenCalledTimes(1);
         expect(menu()).toBeNull();
+        expect(document.activeElement).toBe(trigger());
     });
 
     it("opens the menu on ArrowDown on the trigger and brings the focus to its first enabled item", async () => {

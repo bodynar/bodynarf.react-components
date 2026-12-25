@@ -345,6 +345,9 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **DropdownMenu / Multiselect / Dropdown** — Reopening a menu respects the current activation key and keeps a tab stop when items change. Multiselect focuses options on repeated keyboard openings and references its listbox only while open. Clear actions work independently of the icon class.
+- **AutoComplete** — A controlled field recognizes a selected suggestion when the parent applies its label asynchronously, without reviving an old selection after unrelated text changes.
+- **Rating / useKeyPress** — Rating exposes an accessible name, keeps stars and keyboard input within the same range and clears hover on becoming read-only. Switching between watched keys preserves overlapping presses until release or window blur.
 - **AutoComplete / Dropdown / Multiselect** — AutoComplete respects the debounce on repeated clicks, cancels pending searches on dismissal and validates externally changed text after selection. Dropdown and Multiselect handle outside clicks when field IDs contain quotes or backslashes. Disabled multiselects suppress custom chip actions.
 - **Chip / Rating / useKeyPress** — Clickable, removable chips expose two independent controls. Keyboard changes to a rating clear the hover preview. Switching the key watched by useKeyPress no longer transfers a pressed state to the new key.
 - **Button / ToggleButton** — Icon-only buttons apply the intended padding for their size.

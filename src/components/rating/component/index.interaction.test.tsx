@@ -48,6 +48,39 @@ const renderBeforeField = (rating: ReactElement): ReturnType<typeof render> =>
 afterEach(cleanup);
 
 describe("Rating (interaction)", () => {
+    it("keeps the stars, keyboard and accessible range in sync", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const { container, rerender } = render(<Rating max={3} value={9} onChange={onChange} />);
+        expect(screen.getByRole("slider", { name: "Rating" })).toBe(slider());
+        expect(shownValue()).toBe("3");
+        expect(fullStars(container)).toBe(3);
+        await user.tab();
+        await user.keyboard("{ArrowUp}");
+        expect(onChange).not.toHaveBeenCalled();
+        await user.keyboard("{ArrowDown}");
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(2);
+
+        rerender(<Rating max={2.5} value={-1} title="Service" onChange={onChange} />);
+        expect(screen.getByRole("slider", { name: "Service" })).toBe(slider());
+        expect(slider().getAttribute("aria-valuemax")).toBe("2");
+        expect(shownValue()).toBe("0");
+        rerender(<Rating max={Infinity} value={NaN} onChange={onChange} />);
+        expect(slider().getAttribute("aria-valuemax")).toBe("5");
+        expect(shownValue()).toBe("0");
+    });
+
+    it("drops the hover preview when interaction is disabled", async () => {
+        const user = userEvent.setup();
+        const { container, rerender } = render(<Rating value={1} onChange={vi.fn()} />);
+        await user.hover(star(container, 4));
+        expect(fullStars(container)).toBe(4);
+        rerender(<Rating readonly value={1} onChange={vi.fn()} />);
+        expect(fullStars(container)).toBe(1);
+        rerender(<Rating value={1} onChange={vi.fn()} />);
+        expect(fullStars(container)).toBe(1);
+    });
+
     it("takes the Tab stop while the value can change and names the value to the screen readers", async () => {
         const user = userEvent.setup();
 

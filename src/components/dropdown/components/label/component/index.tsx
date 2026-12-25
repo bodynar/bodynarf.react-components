@@ -107,7 +107,9 @@ const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function Dropd
             aria-expanded={isListVisible}
             aria-required={required || undefined}
         >
-            {deselectable && isNotNullish(selectedItem) ? <Icon name="plus-lg" size={ElementSize.Medium} /> : null}
+            {deselectable && isNotNullish(selectedItem) ? (
+                <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} />
+            ) : null}
             {captionContent}
             <Icon name="arrow-down" size={ElementSize.Medium} />
         </button>

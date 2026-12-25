@@ -51,6 +51,7 @@ export default {
         const ignoreDataAttributes = options.ignoreDataAttributes || false;
         const ignoreAriaAttributes = options.ignoreAriaAttributes || false;
         const sourceCode = context.sourceCode;
+        const comments = sourceCode.getAllComments();
         // Перенос строки в файле: фиксер не должен оставлять в CRLF-файле одиночные LF
         const eol = /\r\n|\n|\r/.exec(sourceCode.text)?.[0] ?? "\n";
 
@@ -105,7 +106,11 @@ export default {
          * Проверяет, есть ли пустая строка между двумя атрибутами
          */
         function hasEmptyLineBetween(attr1, attr2) {
-            return attr2.loc.start.line - attr1.loc.end.line >= 2;
+            // An intervening comment or spread is not an empty line.
+            for (let line = attr1.loc.end.line; line < attr2.loc.start.line - 1; line++) {
+                if (sourceCode.lines[line].trim() === "") return true;
+            }
+            return false;
         }
 
         /**
@@ -245,9 +250,9 @@ export default {
 
                 // Комментарий между атрибутами пропал бы при пересборке блока — тогда правило только сообщает.
                 // Атрибуты в одну строку правило тоже не раскладывает по строкам: только сообщает
-                const hasCommentInside = sourceCode
-                    .getAllComments()
-                    .some((comment) => comment.range[0] >= blockStart && comment.range[1] <= attributes[attributes.length - 1].range[1]);
+                const hasCommentInside = comments.some(
+                    (comment) => comment.range[0] >= blockStart && comment.range[1] <= attributes[attributes.length - 1].range[1]
+                );
 
                 // A spread can override any explicit prop, including key. Never move it across a prop.
                 const key = attributes.find(isKeyAttribute);
@@ -285,7 +290,7 @@ export default {
                                   }
 
                                   const lastAttr = attributes[attributes.length - 1];
-                                  const indent = " ".repeat(lastAttr.loc.start.column);
+                                  const indent = sourceCode.lines[lastAttr.loc.start.line - 1].match(/^\s*/)[0];
                                   const newText = groups
                                       .map((group) => group.map((attr) => indent + getAttributeText(attr)).join(eol))
                                       .join(eol + eol);

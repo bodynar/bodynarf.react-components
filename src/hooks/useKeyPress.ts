@@ -13,13 +13,14 @@ import { useEventListener } from "./useEventListener";
  * const shiftHeld = useKeyPress("Shift");
  */
 export const useKeyPress = (targetKey: string): boolean => {
-    const [pressedKey, setPressedKey] = useState<string>();
+    // A watched key can still be down when the caller switches back from another key.
+    const [pressedKeys, setPressedKeys] = useState<ReadonlySet<string>>(() => new Set());
 
     useEventListener(
         "keydown",
         (event) => {
             if (event.key === targetKey) {
-                setPressedKey(event.key);
+                setPressedKeys((keys) => (keys.has(event.key) ? keys : new Set(keys).add(event.key)));
             }
         },
         "window"
@@ -28,12 +29,21 @@ export const useKeyPress = (targetKey: string): boolean => {
     useEventListener(
         "keyup",
         (event) => {
-            setPressedKey((key) => (key === event.key ? undefined : key));
+            setPressedKeys((keys) => {
+                if (!keys.has(event.key)) {
+                    return keys;
+                }
+
+                const next = new Set(keys);
+                next.delete(event.key);
+
+                return next;
+            });
         },
         "window"
     );
 
-    useEventListener("blur", () => setPressedKey(undefined), "window");
+    useEventListener("blur", () => setPressedKeys((keys) => (keys.size > 0 ? new Set<string>() : keys)), "window");
 
-    return pressedKey === targetKey;
+    return pressedKeys.has(targetKey);
 };

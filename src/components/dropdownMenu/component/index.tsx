@@ -80,8 +80,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
     const menuRef = useElementRef<HTMLUListElement>();
 
-    // Index of the item that stays in the Tab order; until the user picks one — the first enabled item
-    const [focusedIndex, setFocusedIndex] = useState<number>();
+    // Follow the same item across reordering and fall back when it disappears or becomes disabled.
+    const [focusedKey, setFocusedKey] = useState<string>();
 
     // Which end of the menu takes the focus when it opens: set by the key that opened it
     const openingItemRef = useRef<OpeningItem>("first");
@@ -95,13 +95,13 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
     const focusItem = useCallback(
         (position: OpeningItem) => {
-            const items = menuRef.current?.querySelectorAll<HTMLElement>(enabledItemSelector);
+            const enabledItems = menuRef.current?.querySelectorAll<HTMLElement>(enabledItemSelector);
 
-            if (isNullish(items) || items.length === 0) {
+            if (isNullish(enabledItems) || enabledItems.length === 0) {
                 return;
             }
 
-            const item = position === "last" ? items[items.length - 1] : items[0];
+            const item = position === "last" ? enabledItems[enabledItems.length - 1] : enabledItems[0];
 
             item?.focus({ preventScroll: true });
         },
@@ -112,13 +112,14 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
     useEffect(() => {
         if (visible) {
             focusItem(openingItemRef.current);
+            openingItemRef.current = "first";
         }
     }, [visible, focusItem]);
 
     // ArrowDown on the trigger opens the menu and brings the focus to its first item, ArrowUp — to the last one
     const onTriggerKeyDown = useCallback(
         (event: KeyboardEvent<HTMLDivElement>) => {
-            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+            if (disabled || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) {
                 return;
             }
 
@@ -126,15 +127,14 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
             const openingItem: OpeningItem = event.key === "ArrowDown" ? "first" : "last";
 
-            openingItemRef.current = openingItem;
-
             if (visible) {
                 focusItem(openingItem);
             } else {
+                openingItemRef.current = openingItem;
                 onPopoverToggle(true);
             }
         },
-        [visible, focusItem, onPopoverToggle]
+        [disabled, visible, focusItem, onPopoverToggle]
     );
 
     // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
@@ -143,8 +143,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
     }
 
     const clickableItems = items.filter(isClickable);
-    const clickableIndexes = new Map(clickableItems.map((item, index) => [item.key, index]));
-    const tabStopIndex = focusedIndex ?? getTabStopIndex(clickableItems);
+    const focusedItem = clickableItems.find((item) => item.key === focusedKey && !item.disabled);
+    const tabStop = focusedItem ?? clickableItems[getTabStopIndex(clickableItems)];
 
     const renderItem = (item: DropdownMenuItem): ReactNode => {
         switch (item.type) {
@@ -178,8 +178,8 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 
                         item={item}
                         onClick={onItemClick}
-                        isTabStop={clickableIndexes.get(item.key) === tabStopIndex}
-                        onFocus={() => setFocusedIndex(clickableIndexes.get(item.key))}
+                        isTabStop={item === tabStop}
+                        onFocus={() => setFocusedKey(item.key)}
                     />
                 );
         }
