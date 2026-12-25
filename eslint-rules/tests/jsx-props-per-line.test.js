@@ -94,6 +94,12 @@ ruleTester.run("jsx-props-per-line", jsxPropsPerLine, {
             errors: 1
         },
         {
+            name: "a leading spread is not misplaced when only the key is out of place",
+            code: 'const x = <div {...props} key="k" />;',
+            output: null,
+            errors: ["Prop 'key' should be first"]
+        },
+        {
             name: "key cannot cross a spread",
             code: 'const x = <div\n    a="1"\n    {...props}\n    key="k"\n/>;',
             output: null,

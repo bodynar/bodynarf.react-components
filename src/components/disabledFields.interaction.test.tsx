@@ -27,8 +27,14 @@ it("omits disabled controls from FormData and restores all six values on re-enab
     const read = () => Object.fromEntries(new FormData(container.querySelector("form")!));
 
     const enabled = read();
-    expect(Object.keys(enabled)).toHaveLength(6);
-    expect(enabled).toMatchObject({ multiple: "1", single: "MSK", code: "1234" });
+    expect(enabled).toEqual({
+        date: "2026-01-02",
+        "range-start": "2026-01-02",
+        "range-end": "2026-01-02",
+        multiple: "1",
+        single: "MSK",
+        code: "1234"
+    });
     rerender(form(true));
     expect(read()).toEqual({});
     rerender(form(false));

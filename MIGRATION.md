@@ -2,7 +2,7 @@
 
 Stay on `^1.16.2` while preparing the upgrade. Keep the application lockfile and a screenshot of a representative form and list. A numeric gap can change the layout without a TypeScript error.
 
-Use the [full list of 52 breaking changes](changelog.md#breaking-changes) to check the components your application imports. The steps below cover the shared changes.
+Use the [full list of 53 breaking changes](changelog.md#breaking-changes) to check the components your application imports. The steps below cover the shared changes.
 
 ## 1. Install and build
 
@@ -77,6 +77,7 @@ export function Profile() {
 - After a field using `useControllableState` receives a value, setting it to `undefined` clears it. For `DateInput` and `Dropdown`, omit the prop entirely to keep a local value.
 - Assign explicit form names. Check `new FormData(form)` with empty, filled and disabled fields. Read repeated Multiselect identifiers with `getAll(name)`. Expect `-start` and `-end` on range names. Remove duplicate hidden inputs added by the application.
 - Check the [Dropdown form values](readme.md#dropdown-form-values) before enabling search. Use the selected object for an identifier.
+- Keep `Rating.max` between 1 and 1000 stars. For larger scales, convert the score to a smaller range and map `onChange` back to your scale. For example, divide a score out of 10,000 by 1,000 for a ten-star rating. Use `allowHalf` for half steps.
 - Check keyboard selection during slow autocomplete queries. Verify that a rejected date edit restores the parent's date on blur.
 - Prefer `style` over the deprecated `color`, `light` over `lightColor`, and `Accordion.Header` over `caption`. Existing aliases remain available in 2.0.
 

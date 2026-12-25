@@ -28,9 +28,22 @@ const check = (condition, message) => {
     }
 };
 
+const checkRecords = (items, name) => {
+    check(Array.isArray(items), `"${name}" must be an array`);
+    items.forEach((item, index) => {
+        check(item !== null && typeof item === "object" && !Array.isArray(item), `${name}[${index}] must be an object`);
+    });
+};
+
+const breakingLines = (text) =>
+    text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
 const data = readChangelog();
-check(Array.isArray(data?.types), '"types" must be an array');
-check(Array.isArray(data?.versions), '"versions" must be an array');
+checkRecords(data?.types, "types");
+checkRecords(data?.versions, "versions");
 const { types, versions } = data;
 
 types.forEach(({ type, title, description }) => {
@@ -52,19 +65,15 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" is set while "breaking" is false`);
 
     if (breaking) {
-        const lines = breakingDescription.split("\n").map((line) => line.trim());
+        const lines = breakingLines(breakingDescription);
 
         check(
-            lines[0] !== "" && !/^(BEFORE|AFTER):/.test(lines[0]),
+            lines.length > 0 && !/^(BEFORE|AFTER):/.test(lines[0]),
             `"${component}": "breakingDescription" does not start with the reason`
         );
         check(
-            lines.some((line) => line.startsWith("BEFORE:")),
-            `"${component}": "breakingDescription" has no "BEFORE:" line`
-        );
-        check(
-            lines.some((line) => line.startsWith("AFTER:")),
-            `"${component}": "breakingDescription" has no "AFTER:" line`
+            lines.length === 3 && /^BEFORE:\s*\S/.test(lines[1]) && /^AFTER:\s*\S/.test(lines[2]),
+            `"${component}": expected the reason, BEFORE: and AFTER: in order`
         );
     }
 };
@@ -82,8 +91,14 @@ const renderVersion = ({ version, date, changes }, index) => {
         const parsed = new Date(date);
         check(!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date, `"${version}": invalid date "${date}"`);
     }
-    check(Array.isArray(changes), `"${version}": "changes" must be an array`);
-    changes.forEach(checkChange);
+    checkRecords(changes, `v${version}.changes`);
+    changes.forEach((change, position) => {
+        try {
+            checkChange(change);
+        } catch (error) {
+            throw new Error(`v${version}.changes[${position}]: ${error.message}`, { cause: error });
+        }
+    });
 
     const breaking = changes.filter((change) => change.breaking);
     const lines = [`## v${version}${date ? ` (${date})` : ""}`, ""];
@@ -96,7 +111,7 @@ const renderVersion = ({ version, date, changes }, index) => {
         );
 
         for (const change of breaking) {
-            const [reason, ...examples] = change.breakingDescription.split("\n").map((line) => line.trim());
+            const [reason, ...examples] = breakingLines(change.breakingDescription);
 
             lines.push(
                 `- **${change.component}**${change.tag ? ` *(${change.tag})*` : ""} — ${reason} (see «${sectionTitles.get(change.type)}»)`
@@ -117,7 +132,7 @@ const renderVersion = ({ version, date, changes }, index) => {
         lines.push(`### ${title}`, "");
 
         for (const change of items) {
-            const [first, ...rest] = change.description.split("\n");
+            const [first, ...rest] = change.description.split(/\r?\n/);
 
             lines.push(...renderItem(change, [change.breaking ? `**Breaking:** ${first}` : first, ...rest]));
         }
@@ -154,7 +169,7 @@ for (let index = 1; index < versions.length; index++) {
 
 const current = existsSync(target) ? readFileSync(target, "utf8") : "";
 const eol = current.includes("\r\n") ? "\r\n" : "\n";
-const sentence = ({ title, description }) => `**${title}** — ${description[0].toLowerCase()}${description.slice(1)}`;
+const sentence = ({ title, description }) => `**${title}** — ${description.replace(/^What /, "what ")}`;
 const legend = `A change has one of ${types.length} types. ` + types.map(sentence).join(" ");
 const markdown =
     ["# Change log", "All changes will be published here in reverse chronological order", "", legend, "", ...sections].join(eol) + eol;

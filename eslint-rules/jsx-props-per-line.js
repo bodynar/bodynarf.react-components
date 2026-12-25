@@ -182,7 +182,7 @@ export default {
             if (spreadIndices.length === 0) return null;
 
             // Spread должны идти сразу после key (или с позиции 0)
-            const expectedStart = keyIndex >= 0 ? keyIndex + 1 : 0;
+            const expectedStart = keyIndex === 0 ? 1 : 0;
 
             for (let j = 0; j < spreadIndices.length; j++) {
                 if (spreadIndices[j] !== expectedStart + j) {

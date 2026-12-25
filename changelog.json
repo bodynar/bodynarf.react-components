@@ -26,6 +26,28 @@
             "version": "2.0.0",
             "changes": [
                 {
+                    "component": "Rating",
+                    "type": "update",
+                    "description": "The maximum is limited to 1000 stars. The accessible value, keyboard input and clear action use the displayed whole or half step.",
+                    "breaking": true,
+                    "breakingDescription": "Excessive star counts can exhaust browser memory. Counts above 1000 after rounding down now fall back to five.\nBEFORE: `<Rating max={10000} value={score} />`\nAFTER: `<Rating max={10} value={score / 1000} />`"
+                },
+                {
+                    "component": "Multiselect / Dropdown / DropdownMenu",
+                    "type": "fix",
+                    "description": "Tab moves past the option list. Multiselect submits unique identifiers in selection order. Required lists expose their status on the listbox. DropdownMenu restores focus after the active item is removed and reports closure when disabled during opening."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "Suggestions respect updated items, search provider and limit. Replacing controlled text clears the previous validation error. An IME commit after blur updates the text without reopening suggestions."
+                },
+                {
+                    "component": "useKeyPress",
+                    "type": "fix",
+                    "description": "Switching targets recognizes keys already held since mount. Physical keys release independently even across modifier changes, and hiding the page clears held keys."
+                },
+                {
                     "component": "DropdownMenu / Multiselect / Dropdown",
                     "type": "fix",
                     "description": "Reopening a menu respects the current activation key and keeps a tab stop when items change. Multiselect focuses options on repeated keyboard openings and references its listbox only while open. Clear actions work independently of the icon class."

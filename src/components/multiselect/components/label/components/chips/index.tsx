@@ -91,7 +91,6 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
         fieldAriaAttributes,
         className,
         name,
-        required,
         autoFocus,
         onClick,
         onKeyDown,
@@ -183,7 +182,6 @@ const ChipsInLabel = forwardRef<HTMLElement, ChipsInLabelProps>(function ChipsIn
                 aria-haspopup="listbox"
                 onClick={onToggleClick}
                 aria-expanded={isListVisible}
-                aria-required={required || undefined}
                 className="bbr-multiselect__chips-toggle"
                 aria-controls={isListVisible ? listboxId : undefined}
             >

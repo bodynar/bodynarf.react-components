@@ -12,6 +12,7 @@ import {
 } from "@bbr/utils";
 import {
     getTabStopIndex,
+    moveFocusByTabFrom,
     useComponentOutsideClick,
     useElementRef,
     useIsomorphicLayoutEffect,
@@ -240,10 +241,11 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 closeList();
                 triggerRef.current?.focus();
             } else if (event.key === "Tab") {
+                moveFocusByTabFrom(triggerRef.current, event, menuRef.current);
                 closeList();
             }
         },
-        [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef]
+        [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef, menuRef]
     );
 
     // The list is measured as soon as it is shown, before the frame is painted: its real height
@@ -252,7 +254,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         if (isListVisible && !isNullish(containerRef.current)) {
             setIsOpenUp(shouldOpenUpward(containerRef.current, menuRef.current));
         }
-    }, [isListVisible, containerRef, menuRef]);
+    }, [isListVisible, containerRef, menuRef, filteredItems, listMaxHeight]);
 
     // Runs after the commit that shows the list: a hidden item cannot be focused
     useEffect(() => {
@@ -293,7 +295,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
         compact ? "bbr-dropdown--compact" : "",
         isListVisible ? "is-active" : "",
         isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
-        isOpenUp ? "is-up" : "",
+        isListVisible && isOpenUp ? "is-up" : "",
         getElementColorClassName(style),
         "dropdown"
     ]);
@@ -351,6 +353,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                             onKeyDown={onListKeyDown}
                             className="dropdown-content"
                             style={{ maxHeight: listMaxHeight }}
+                            aria-required={required || undefined}
                         >
                             {filteredItems.map((item, index) => (
                                 <DropdownItem

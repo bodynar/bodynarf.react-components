@@ -7,6 +7,7 @@ import { getFieldAriaAttributes, getFieldHintId, getStyleClassName, mapDataAttri
 import {
     type ElementRef,
     getTabStopIndex,
+    moveFocusByTabFrom,
     useComponentOutsideClick,
     useElementRef,
     useIsomorphicLayoutEffect,
@@ -91,7 +92,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     const menuRef = useElementRef<HTMLDivElement>();
     const mergedTriggerRef = useMergeRefs<HTMLElement>([ref, triggerRef]);
 
-    const effectiveSelection = useMemo(() => (isControlled ? value : selectedItems), [isControlled, value, selectedItems]);
+    const effectiveSelection = useMemo(
+        () => Array.from(new Set(isControlled ? value : selectedItems)),
+        [isControlled, value, selectedItems]
+    );
 
     const itemsById = useMemo(() => {
         if (!isChipsMode) {
@@ -239,10 +243,11 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 closeList();
                 triggerRef.current?.focus();
             } else if (event.key === "Tab") {
+                moveFocusByTabFrom(triggerRef.current, event, menuRef.current);
                 closeList();
             }
         },
-        [handleListNavigation, items, onItemClick, closeList, triggerRef]
+        [handleListNavigation, items, onItemClick, closeList, triggerRef, menuRef]
     );
 
     // The list is measured as soon as it is shown, before the frame is painted: its real height
@@ -251,7 +256,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         if (isListVisible && !isNullish(containerRef.current)) {
             setIsOpenUp(shouldOpenUpward(containerRef.current, menuRef.current));
         }
-    }, [isListVisible, containerRef, menuRef]);
+    }, [isListVisible, containerRef, menuRef, items, listMaxHeight]);
 
     // Runs after the commit that shows the list: a hidden item cannot be focused
     useEffect(() => {
@@ -293,7 +298,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         compact ? "bbr-dropdown--compact" : "",
         isListVisible ? "is-active" : "",
         isNullOrEmpty(listMaxHeight) ? "bbr-dropdown--height-default" : "",
-        isOpenUp ? "is-up" : "",
+        isListVisible && isOpenUp ? "is-up" : "",
         "dropdown"
     ]);
 
@@ -327,7 +332,6 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                         name={name ?? id}
                         onFocus={onFocus}
                         disabled={disabled}
-                        required={required}
                         caption={placeholder}
                         listboxId={listboxId}
                         autoFocus={autoFocus}
@@ -353,7 +357,6 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                         name={name ?? id}
                         onFocus={onFocus}
                         disabled={disabled}
-                        required={required}
                         caption={placeholder}
                         listboxId={listboxId}
                         autoFocus={autoFocus}
@@ -386,6 +389,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                             id={id}
                             items={items}
                             listRef={listRef}
+                            required={required}
                             listboxId={listboxId}
                             searchable={searchable}
                             noDataText={noDataText}
@@ -412,7 +416,7 @@ export default MultiselectField;
 /** Props of the items list with the search field */
 type DropdownContentProps = Pick<
     MultiselectProps,
-    "items" | "noDataText" | "listMaxHeight" | "noDataByQuery" | "checkboxConfig" | "searchable" | "searchPlaceholder"
+    "required" | "items" | "noDataText" | "listMaxHeight" | "noDataByQuery" | "checkboxConfig" | "searchable" | "searchPlaceholder"
 > & {
     /** Identifier of the component root */
     id: string;
@@ -453,6 +457,7 @@ const DropdownContent: FC<DropdownContentProps> = ({
     selectedItems,
     listboxId,
     listRef,
+    required,
     onKeyDown,
     onItemClick,
     onItemSelectChange,
@@ -492,7 +497,14 @@ const DropdownContent: FC<DropdownContentProps> = ({
             {filteredItems.length === 0 ? (
                 <span className="dropdown-item is-italic has-text-grey">{items.length === 0 ? noDataText : noDataByQuery}</span>
             ) : null}
-            <ul ref={listRef} role="listbox" id={listboxId} onKeyDown={onKeyDown} aria-multiselectable="true">
+            <ul
+                ref={listRef}
+                role="listbox"
+                id={listboxId}
+                onKeyDown={onKeyDown}
+                aria-multiselectable="true"
+                aria-required={required || undefined}
+            >
                 {filteredItems.map((item, index) => (
                     <MultiselectItem
                         key={item.id}

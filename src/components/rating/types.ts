@@ -5,12 +5,12 @@ export type RatingProps = BaseElementProps &
     SizableElement & {
         /**
          * Current rating value, clamped to 0 – `max`. Non-finite values display as zero.
-         * Half-steps (e.g. 3.5) are supported only with `allowHalf`
+         * Rounded down to a whole star, or to a half-star with `allowHalf`
          */
         value?: number;
 
         /**
-         * Maximum number of stars. Fractional counts are rounded down. Invalid counts fall back to five.
+         * Maximum number of stars (1 to 1000 after rounding down). Invalid counts fall back to five.
          * @default 5
          */
         max?: number;

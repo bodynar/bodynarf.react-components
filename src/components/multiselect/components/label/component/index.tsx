@@ -41,9 +41,6 @@ export type MultiselectLabelProps = {
     /** Name of the trigger element */
     name?: string;
 
-    /** Marks the field as required */
-    required?: boolean;
-
     /** Focus the trigger after the first render */
     autoFocus?: boolean;
 
@@ -77,7 +74,6 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
         disabled,
         fieldAriaAttributes,
         name,
-        required,
         autoFocus,
         onClick,
         onKeyDown,
@@ -111,7 +107,6 @@ const MultiselectLabel = forwardRef<HTMLElement, MultiselectLabelProps>(function
             className={elClassName}
             aria-haspopup="listbox"
             aria-expanded={isListVisible}
-            aria-required={required || undefined}
             aria-controls={isListVisible ? listboxId : undefined}
         >
             {deselectable && hasItems ? <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} /> : null}

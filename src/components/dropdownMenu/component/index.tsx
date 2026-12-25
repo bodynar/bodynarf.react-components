@@ -1,4 +1,4 @@
-import { type FC, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
@@ -43,36 +43,31 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
 }) => {
     const [visible, setVisible] = useState(false);
 
+    // The owner can disable the menu in onToggle before an open render is committed.
+    const wasOpenRef = useRef(false);
+
     const onPopoverToggle = useCallback(
         (next: boolean) => {
             if (disabled) {
                 return;
             }
 
+            wasOpenRef.current = next;
             setVisible(next);
             onToggle?.(next);
         },
         [disabled, onToggle]
     );
 
-    const wasOpenRef = useRef(false);
-
-    // Tells the owner that the lock has closed the menu
     useEffect(() => {
         if (disabled && wasOpenRef.current) {
             wasOpenRef.current = false;
-
             onToggle?.(false);
         }
     }, [disabled, onToggle]);
 
-    useEffect(() => {
-        if (!disabled) {
-            wasOpenRef.current = visible;
-        }
-    }, [disabled, visible]);
-
     const onItemClick = useCallback((item: DropdownMenuItem) => {
+        wasOpenRef.current = false;
         setVisible(false);
 
         item.onClick?.();
@@ -137,13 +132,22 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         [disabled, visible, focusItem, onPopoverToggle]
     );
 
-    // Without it the menu is only hidden by `disabled` and opens by itself when the lock is lifted
+    const clickableItems = useMemo(() => items.filter(isClickable), [items]);
+    const focusedItem = useMemo(
+        () => clickableItems.find((item) => item.key === focusedKey && !item.disabled),
+        [clickableItems, focusedKey]
+    );
+    useEffect(() => {
+        if (visible && focusedKey !== undefined && !focusedItem && document.activeElement === document.body) {
+            focusItem("first");
+        }
+    }, [visible, focusedKey, focusedItem, focusItem]);
+
+    // Do not reopen the menu when the lock is lifted.
     if (disabled && visible) {
         setVisible(false);
     }
 
-    const clickableItems = items.filter(isClickable);
-    const focusedItem = clickableItems.find((item) => item.key === focusedKey && !item.disabled);
     const tabStop = focusedItem ?? clickableItems[getTabStopIndex(clickableItems)];
 
     const renderItem = (item: DropdownMenuItem): ReactNode => {
@@ -244,7 +248,7 @@ const MenuItem: FC<MenuItemProps> = ({ item, isTabStop, onFocus, onClick }) => {
     );
 
     return (
-        <li>
+        <li role="presentation">
             <a
                 role="menuitem"
                 title={item.title}

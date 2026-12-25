@@ -27,7 +27,6 @@ const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function Dropd
         searchable,
         isListVisible,
         name,
-        required,
         disabled,
         autoFocus,
         fieldAriaAttributes,
@@ -105,7 +104,6 @@ const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function Dropd
             aria-haspopup="listbox"
             aria-controls={listboxId}
             aria-expanded={isListVisible}
-            aria-required={required || undefined}
         >
             {deselectable && isNotNullish(selectedItem) ? (
                 <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} />

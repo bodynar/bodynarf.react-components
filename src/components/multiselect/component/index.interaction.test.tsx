@@ -14,7 +14,7 @@ const items: Array<MultiselectItem> = [
     { id: "3", value: "gamma", displayValue: "Gamma", selected: false }
 ];
 
-const trigger = (): HTMLElement => screen.getByRole("button", { name: "Languages" });
+const trigger = (): HTMLElement => screen.getByRole("button", { name: LABEL.caption });
 
 const option = (name: string): HTMLElement => screen.getByRole("option", { name });
 
@@ -23,6 +23,45 @@ const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox"
 afterEach(cleanup);
 
 describe("Multiselect (interaction)", () => {
+    it.each(["{Delete}", "{Backspace}"])("clears the initial selection with %s", async (key) => {
+        const user = userEvent.setup();
+        const onClear = vi.fn();
+        render(<Multiselect items={items} label={LABEL} defaultValue={["2"]} onChange={vi.fn()} onClear={onClear} />);
+        await user.tab();
+        await user.keyboard(key);
+        expect(onClear).toHaveBeenCalledTimes(1);
+        await user.click(trigger());
+        expect(option("Beta").getAttribute("aria-selected")).toBe("false");
+    });
+
+    it("submits each identifier once and marks the listbox as required", async () => {
+        const user = userEvent.setup();
+        render(
+            <form aria-label="Profile">
+                <Multiselect required name="language" label={LABEL} items={items} value={["2", "1", "2"]} onChange={vi.fn()} />
+            </form>
+        );
+        expect(new FormData(screen.getByRole<HTMLFormElement>("form")).getAll("language")).toEqual(["2", "1"]);
+        await user.click(trigger());
+        expect(trigger().hasAttribute("aria-required")).toBe(false);
+        expect(screen.getByRole("listbox").getAttribute("aria-required")).toBe("true");
+    });
+
+    it("moves focus past the open list with Tab", async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Multiselect items={items} label={LABEL} onChange={vi.fn()} />
+                <button type="button">After</button>
+            </>
+        );
+        await user.tab();
+        await user.keyboard("{ArrowDown}");
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
     it.each([
         ["{ArrowDown}", "Alpha"],
         ["{ArrowUp}", "Gamma"]
@@ -45,6 +84,9 @@ describe("Multiselect (interaction)", () => {
         await user.click(trigger());
         expect(screen.getByRole("listbox").id).toBe(trigger().getAttribute("aria-controls"));
         expect(screen.queryByRole("option")).toBeNull();
+        expect(screen.getByRole("listbox").id).not.toBe("");
+        await user.click(trigger());
+        expect(trigger().hasAttribute("aria-controls")).toBe(false);
     });
 
     it("keeps the focus on the checkbox that is toggled from the keyboard, and the list stays open", async () => {
@@ -152,5 +194,6 @@ it.each(["label", "belowLabel"] as const)("disables custom chip actions in the %
     rerender(control(true));
     expect(screen.queryByRole("button", { name: "Alpha" })).toBeNull();
     await user.click(screen.getByText("Alpha"));
+    expect(screen.queryByRole("listbox")).toBeNull();
     expect(onClick).toHaveBeenCalledTimes(1);
 });

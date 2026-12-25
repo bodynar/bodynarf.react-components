@@ -9,6 +9,9 @@ A change has one of 4 types. **Added** — what did not exist before: a componen
 
 What an application has to change when it updates to v2.0.0. Each item points at the section with the description of the change.
 
+- **Rating** — Excessive star counts can exhaust browser memory. Counts above 1000 after rounding down now fall back to five. (see «Updated»)
+  - BEFORE: `<Rating max={10000} value={score} />`
+  - AFTER: `<Rating max={10} value={score / 1000} />`
 - **Package** — `sass` is a peer dependency: every component imports its own `.scss` file and the bundler of the application compiles it (`npm install --save-dev sass`, Vite does it by default). The compiled `.css` files are not published anymore. The package has an `exports` map: the root, `hooks`, `types`, `utils` and every folder with an `index` module are public entries, and a path outside the map is not resolved. (see «Added»)
   - BEFORE: `sass` is not installed in the project; an `import` of a compiled `.css` file of the package; any internal path is imported as before.
   - AFTER: `npm install --save-dev sass`; no `import` of a `.css` file of the package; an internal module is imported by its full path — `@bodynarf/react.components/components/button/component`.
@@ -254,6 +257,7 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Updated
 
+- **Rating** — **Breaking:** The maximum is limited to 1000 stars. The accessible value, keyboard input and clear action use the displayed whole or half step.
 - **Table / Multiselect** — Selection lookups use indexed keys for rows, open options and selected chips. Chip order and the first match for duplicate identifiers are preserved.
 - **Package** — Refreshed the locked development and demo dependencies. The release moves to 2.0.0. See MIGRATION.md for the upgrade from 1.16.2.
 - **Browsers** — **Breaking:** The styles need `color-mix()` and `:has()`: Firefox 121, Chrome 111 and Safari 16.2 are the minimum (see the readme).
@@ -345,6 +349,9 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **Multiselect / Dropdown / DropdownMenu** — Tab moves past the option list. Multiselect submits unique identifiers in selection order. Required lists expose their status on the listbox. DropdownMenu restores focus after the active item is removed and reports closure when disabled during opening.
+- **AutoComplete** — Suggestions respect updated items, search provider and limit. Replacing controlled text clears the previous validation error. An IME commit after blur updates the text without reopening suggestions.
+- **useKeyPress** — Switching targets recognizes keys already held since mount. Physical keys release independently even across modifier changes, and hiding the page clears held keys.
 - **DropdownMenu / Multiselect / Dropdown** — Reopening a menu respects the current activation key and keeps a tab stop when items change. Multiselect focuses options on repeated keyboard openings and references its listbox only while open. Clear actions work independently of the icon class.
 - **AutoComplete** — A controlled field recognizes a selected suggestion when the parent applies its label asynchronously, without reviving an old selection after unrelated text changes.
 - **Rating / useKeyPress** — Rating exposes an accessible name, keeps stars and keyboard input within the same range and clears hover on becoming read-only. Switching between watched keys preserves overlapping presses until release or window blur.

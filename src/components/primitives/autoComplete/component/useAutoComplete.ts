@@ -12,7 +12,7 @@ import {
 
 import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
-import { useControllableState, useDebounce, useEventListener, useElementRef, type ElementRef } from "@bbr/hooks";
+import { useControllableState, useIsomorphicLayoutEffect, useEventListener, useElementRef, type ElementRef } from "@bbr/hooks";
 
 import type { AutoCompleteItem, AutoCompleteProps } from "../types";
 
@@ -128,12 +128,12 @@ export const useAutoComplete = ({
     defaultValue = "",
     loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
-    const [results, setResults] = useState<{ query: string; items: AutoCompleteItem[] }>();
+    const [results, setResults] = useState<{ query: string; provider?: typeof onSearch; items?: AutoCompleteItem[] }>();
     const [open, setIsOpen] = useState(false);
-    const [isInternalSearching, setIsInternalSearching] = useState(false);
+    const [pending, setPending] = useState<{ provider: typeof onSearch; query: string }>();
     const [activeIndex, setActiveIndex] = useState(-1);
     const [selection, setSelection] = useState<{ item: AutoCompleteItem; text: string }>();
-    const [isInvalid, setIsInvalid] = useState(false);
+    const [invalidText, setInvalidText] = useState<string>();
 
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
 
@@ -143,7 +143,6 @@ export const useAutoComplete = ({
 
     // New object per keystroke: searching for the same text again must trigger the debounced effect
     const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
-    const debouncedSearchRequest = useDebounce(searchRequest, debounceMs);
 
     /**
      * Text the suggestions are wanted for. It changes at the keystroke, before the new search starts
@@ -151,34 +150,38 @@ export const useAutoComplete = ({
      */
     const wantedQueryRef = useRef("");
 
-    const latestSearchConfig = useRef({ onSearch, staticItems, maxSuggestions });
-    useEffect(() => {
-        latestSearchConfig.current = { onSearch, staticItems, maxSuggestions };
-    }, [onSearch, staticItems, maxSuggestions]);
-
     /** Number of the latest started search; a response to any other search is outdated */
     const searchNumber = useRef(0);
+
+    // Changing the provider invalidates outstanding answers without repeating a request
+    // every time the parent supplies a new inline callback.
+    const provider = useRef(onSearch);
+    useIsomorphicLayoutEffect(() => {
+        provider.current = onSearch;
+        searchNumber.current += 1;
+    }, [onSearch]);
 
     /** Cancels the search in flight and the request waiting for the debounce */
     const cancelSearch = useCallback(() => {
         searchNumber.current += 1;
         wantedQueryRef.current = "";
-        setIsInternalSearching(false);
+        setPending(undefined);
         setSearchRequest(null);
     }, []);
 
     const search = useCallback((query: string): void => {
-        const { onSearch: searchFn, staticItems: items, maxSuggestions: max } = latestSearchConfig.current;
+        const searchFn = provider.current;
         const currentSearchNumber = ++searchNumber.current;
 
         if (isNullish(searchFn)) {
-            setResults({ query, items: filterStaticItems(items, query, max) });
+            setPending(undefined);
+            setResults({ query });
             setIsOpen(true);
 
             return;
         }
 
-        setIsInternalSearching(true);
+        setPending({ provider: searchFn, query });
 
         Promise.resolve()
             .then(() => searchFn(query))
@@ -187,7 +190,7 @@ export const useAutoComplete = ({
                     return;
                 }
 
-                setResults({ query, items: matches.slice(0, max) });
+                setResults({ query, provider: searchFn, items: matches });
                 setIsOpen(true);
             })
             .catch(() => {
@@ -199,7 +202,7 @@ export const useAutoComplete = ({
             })
             .finally(() => {
                 if (currentSearchNumber === searchNumber.current) {
-                    setIsInternalSearching(false);
+                    setPending(undefined);
                 }
             });
     }, []);
@@ -209,21 +212,35 @@ export const useAutoComplete = ({
         setResults(undefined);
         setIsOpen(false);
         setActiveIndex(-1);
-        setIsInvalid(false);
+        setInvalidText(undefined);
     }, [cancelSearch]);
 
     useEffect(() => {
-        if (isNullish(debouncedSearchRequest) || debouncedSearchRequest !== searchRequest) {
-            return;
-        }
+        if (isNullish(searchRequest)) return undefined;
 
-        search(debouncedSearchRequest.query);
-    }, [debouncedSearchRequest, searchRequest, search]);
+        const timer = setTimeout(() => {
+            setSearchRequest(null);
+            search(searchRequest.query);
+        }, debounceMs);
+
+        return () => clearTimeout(timer);
+    }, [debounceMs, searchRequest, search]);
 
     const inputValue = useMemo(() => shownValue ?? "", [shownValue]);
     const selectedItem = useMemo(() => (selection?.item.label === inputValue ? selection.item : undefined), [selection, inputValue]);
-    const isOpen = useMemo(() => open && results?.query === inputValue, [open, results, inputValue]);
-    const suggestions = useMemo(() => (results?.query === inputValue ? results.items : []), [results, inputValue]);
+    const isInternalSearching = useMemo(
+        () => pending?.query === inputValue && pending.provider === onSearch,
+        [pending, inputValue, onSearch]
+    );
+    const isOpen = useMemo(
+        () => open && results?.query === inputValue && results.provider === onSearch,
+        [open, results, inputValue, onSearch]
+    );
+    const suggestions = useMemo(() => {
+        if (results?.query !== inputValue || results.provider !== onSearch) return [];
+
+        return results.items?.slice(0, maxSuggestions) ?? filterStaticItems(staticItems, inputValue, maxSuggestions);
+    }, [results, inputValue, onSearch, staticItems, maxSuggestions]);
 
     /** A composition is in progress: the intermediate syllables are not searched for */
     const composingRef = useRef(false);
@@ -277,16 +294,21 @@ export const useAutoComplete = ({
         (e: CompositionEvent<HTMLInputElement>) => {
             composingRef.current = false;
 
-            // The field was left before the composition was over: nothing is searched for it
+            const text = e.currentTarget.value;
+            composedQueryRef.current = text;
+
+            // Some IMEs commit after blur. Keep the edit without opening a new search.
             if (document.activeElement !== e.currentTarget) {
+                if (text !== inputValue) {
+                    setValue(text);
+                    setSelection(undefined);
+                }
                 return;
             }
 
-            composedQueryRef.current = e.currentTarget.value;
-
-            applyQuery(e.currentTarget.value);
+            applyQuery(text);
         },
-        [applyQuery]
+        [applyQuery, inputValue, setValue]
     );
 
     const selectItem = useCallback(
@@ -370,18 +392,18 @@ export const useAutoComplete = ({
         }
 
         // A click in the focused field must not bypass a pending debounce.
-        if (searchRequest?.query === inputValue && searchRequest !== debouncedSearchRequest) {
+        if (searchRequest?.query === inputValue) {
             return;
         }
 
         wantedQueryRef.current = inputValue;
         search(inputValue);
-    }, [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest, debouncedSearchRequest]);
+    }, [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest]);
 
     const handleBlur = useCallback(() => {
         dismissDropdown();
 
-        if (isNotNullish(selectedItem)) {
+        if (composingRef.current || isNotNullish(selectedItem)) {
             return;
         }
         if (!isNotNullOrEmpty(inputValue)) {
@@ -416,14 +438,14 @@ export const useAutoComplete = ({
         }
 
         // Text that matches nothing is left in the field as invalid
-        setIsInvalid(true);
+        setInvalidText(inputValue);
 
         onSelect?.(undefined);
     }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown]);
 
     const onDocumentClick = useCallback(
         (event: MouseEvent) => {
-            if (!isOpen && !isInternalSearching && isNullish(searchRequest)) {
+            if (!open && !pending && isNullish(searchRequest)) {
                 return;
             }
 
@@ -431,10 +453,26 @@ export const useAutoComplete = ({
                 dismissDropdown();
             }
         },
-        [isOpen, isInternalSearching, searchRequest, dismissDropdown, containerRef]
+        [open, pending, searchRequest, dismissDropdown, containerRef]
     );
 
     useEventListener("click", onDocumentClick, "document");
+
+    if (pending && pending.provider !== onSearch) {
+        setPending(undefined);
+    }
+    if (results && results.provider !== onSearch) {
+        setResults(undefined);
+        setIsOpen(false);
+    }
+
+    if (invalidText !== undefined && invalidText !== inputValue) {
+        setInvalidText(undefined);
+    }
+
+    if (activeIndex >= suggestions.length) {
+        setActiveIndex(-1);
+    }
 
     // A controlled parent can apply the label later. Keep the pending choice only until the text changes,
     // then confirm it or forget it so a later return to the same label cannot revive a stale choice.
@@ -455,7 +493,7 @@ export const useAutoComplete = ({
         inputValue,
         isOpen,
         isSearching,
-        isInvalid,
+        isInvalid: invalidText === inputValue,
         activeIndex,
         selectedItem,
         suggestions,

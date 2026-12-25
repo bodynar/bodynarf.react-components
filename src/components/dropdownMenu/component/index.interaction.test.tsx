@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type ReactElement } from "react";
+import { type FC, type ReactElement, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import DropdownMenu from "../index";
@@ -30,7 +30,7 @@ const Menu = ({ disabled = false, onToggle }: MenuProps): ReactElement => (
     <DropdownMenu items={items} disabled={disabled} onToggle={onToggle} trigger={<button type="button">Actions</button>} />
 );
 
-const trigger = (): HTMLButtonElement => screen.getByRole("button", { name: "Actions" }) as HTMLButtonElement;
+const trigger = (): HTMLButtonElement => screen.getByRole<HTMLButtonElement>("button", { name: "Actions" });
 
 const menu = (): HTMLElement | null => screen.queryByRole("menu");
 
@@ -39,13 +39,34 @@ const isExpanded = (): string | null => trigger().getAttribute("aria-expanded");
 /** The menu over the "Actions" button with the disabled first item */
 const KeyboardMenu = (): ReactElement => <DropdownMenu items={keyboardItems} trigger={<button type="button">Actions</button>} />;
 
-const item = (name: string): HTMLElement => screen.getByRole("menuitem", { name }) as HTMLElement;
+const item = (name: string): HTMLElement => screen.getByRole("menuitem", { name });
 
 const tabStops = (): number[] => screen.getAllByRole("menuitem").map((element) => element.tabIndex);
 
 afterEach(cleanup);
 
 describe("DropdownMenu (interaction)", () => {
+    it("reports closure when the opening callback immediately disables the menu", async () => {
+        const user = userEvent.setup();
+        const onToggle = vi.fn();
+        const Owner: FC = () => {
+            const [disabled, setDisabled] = useState(false);
+            return (
+                <Menu
+                    disabled={disabled}
+                    onToggle={(open) => {
+                        onToggle(open);
+                        if (open) setDisabled(true);
+                    }}
+                />
+            );
+        };
+        render(<Owner />);
+        await user.click(trigger());
+        expect(menu()).toBeNull();
+        expect(onToggle.mock.calls).toEqual([[true], [false]]);
+    });
+
     it("uses the last item only for the opening requested by ArrowUp", async () => {
         const user = userEvent.setup();
         render(<KeyboardMenu />);
@@ -68,6 +89,7 @@ describe("DropdownMenu (interaction)", () => {
         expect(document.activeElement).toBe(item("Delete"));
         rerender(renderMenu(items.slice(0, 2)));
         expect(tabStops()).toEqual([0, -1]);
+        expect(document.activeElement).toBe(item("Rename"));
     });
 
     it("closes the open menu when disabled arrives, tells the owner and returns the focus to the trigger", async () => {
@@ -284,13 +306,15 @@ describe("DropdownMenu (interaction)", () => {
     it("closes the menu on Escape and returns the focus to the trigger", async () => {
         const user = userEvent.setup();
 
-        render(<Menu onToggle={vi.fn()} />);
+        const onToggle = vi.fn();
+        render(<Menu onToggle={onToggle} />);
 
         await user.click(trigger());
 
         expect(document.activeElement).toBe(item("Rename"));
 
         await user.keyboard("{Escape}");
+        expect(onToggle.mock.calls).toEqual([[true], [false]]);
 
         expect(menu()).toBeNull();
         expect(isExpanded()).toBe("false");
@@ -300,9 +324,10 @@ describe("DropdownMenu (interaction)", () => {
     it("closes the menu on Tab and moves the focus on from the trigger", async () => {
         const user = userEvent.setup();
 
+        const onToggle = vi.fn();
         render(
             <>
-                <Menu onToggle={vi.fn()} />
+                <Menu onToggle={onToggle} />
                 <input aria-label="After" />
             </>
         );
@@ -310,6 +335,7 @@ describe("DropdownMenu (interaction)", () => {
         await user.click(trigger());
         await user.tab();
 
+        expect(onToggle.mock.calls).toEqual([[true], [false]]);
         expect(menu()).toBeNull();
         expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "After" }));
     });

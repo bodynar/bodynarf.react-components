@@ -28,8 +28,11 @@ const Rating: FC<RatingProps> = ({
     data
 }) => {
     // Use the same bounds for the rendered stars, the slider and keyboard changes.
-    const max = rawMax >= 1 && rawMax < 2 ** 32 ? Math.floor(rawMax) : 5;
-    const value = Number.isFinite(rawValue) ? Math.min(max, Math.max(0, rawValue)) : 0;
+    // Each star adds interactive DOM nodes. Treat excessive counts like any other invalid maximum.
+    const max = rawMax >= 1 && rawMax < 1001 ? Math.floor(rawMax) : 5;
+    const step = allowHalf ? 0.5 : 1;
+    const bounded = Number.isFinite(rawValue) ? Math.min(max, Math.max(0, rawValue)) : 0;
+    const value = Math.floor(bounded / step) * step;
 
     // Without `onChange` the value cannot change: the rating is shown as is, with no hover and no focus
     const isInteractive = !readonly && !isNullish(onChange);
@@ -47,9 +50,9 @@ const Rating: FC<RatingProps> = ({
             setHovered(undefined);
 
             if (clearable && starValue === value) {
-                onChange!(0);
+                onChange(0);
             } else {
-                onChange!(starValue);
+                onChange(starValue);
             }
         },
         [isInteractive, clearable, value, onChange]
@@ -60,8 +63,6 @@ const Rating: FC<RatingProps> = ({
             if (!isInteractive) {
                 return;
             }
-
-            const step = allowHalf ? 0.5 : 1;
 
             let nextValue: number;
 
@@ -89,10 +90,10 @@ const Rating: FC<RatingProps> = ({
 
             // A key that keeps the value — an arrow beyond the edge, Home at zero, End at the maximum — reports nothing
             if (nextValue !== value) {
-                onChange!(nextValue);
+                onChange(nextValue);
             }
         },
-        [isInteractive, onChange, allowHalf, max, value]
+        [isInteractive, onChange, step, max, value]
     );
 
     const handleMouseEnter = useCallback(

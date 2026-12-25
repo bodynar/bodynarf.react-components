@@ -14,7 +14,7 @@ const items: Array<SelectableItem> = [
     { id: "3", value: "gamma", displayValue: "Gamma" }
 ];
 
-const field = (): HTMLInputElement => screen.getByRole("combobox", { name: "Language" }) as HTMLInputElement;
+const field = (): HTMLInputElement => screen.getByRole("combobox", { name: LABEL.caption }) as HTMLInputElement;
 
 const optionNames = (): Array<string | null> => screen.getAllByRole("option").map((option) => option.textContent);
 
@@ -28,6 +28,34 @@ const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: strin
 afterEach(cleanup);
 
 describe("Dropdown (interaction)", () => {
+    it("moves past the trigger and options when tabbing out of a focused option", async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Dropdown label={LABEL} items={items} />
+                <button type="button">After</button>
+            </>
+        );
+        await user.tab();
+        await user.keyboard("{ArrowDown}");
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
+    });
+
+    it("discards the query on selection and keeps a disabled search wrapper closed", async () => {
+        const user = userEvent.setup();
+        const control = (disabled: boolean) => <Dropdown searchable label={LABEL} items={items} disabled={disabled} />;
+        const { rerender } = render(control(false));
+        await openAndType(user, "Ga");
+        await user.click(screen.getByRole("option", { name: "Gamma" }));
+        expect(field().value).toBe("Gamma");
+        rerender(control(true));
+        const toggle = field().parentElement?.querySelector('[data-dropdown-action="toggle"]');
+        if (!toggle) throw new Error("Missing toggle");
+        await user.click(toggle);
+        expect(field().getAttribute("aria-expanded")).toBe("false");
+    });
+
     it("submits one field with the selected code or the visible search text", async () => {
         const user = userEvent.setup();
         const form = (searchable: boolean, disabled = false) => (

@@ -1,10 +1,51 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-import { useEventListener } from "./useEventListener";
+// Keep physical keys separate: two Shift keys have the same key, and a modifier
+// or a layout change may alter the character between keydown and keyup.
+const createKeyboard = () => {
+    const held = new Map<string, string>();
+
+    const subscribe = (notify: () => void) => {
+        const press = (event: KeyboardEvent): void => {
+            const id = event.code || event.key;
+            if (!held.has(id)) {
+                held.set(id, event.key);
+                notify();
+            }
+        };
+        const release = (event: KeyboardEvent): void => {
+            if (held.delete(event.code || event.key)) notify();
+        };
+        const clear = (): void => {
+            held.clear();
+            notify();
+        };
+        const onVisibilityChange = (): void => {
+            if (document.hidden) clear();
+        };
+
+        window.addEventListener("keydown", press);
+        window.addEventListener("keyup", release);
+        window.addEventListener("blur", clear);
+        window.addEventListener("pagehide", clear);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+
+        return () => {
+            window.removeEventListener("keydown", press);
+            window.removeEventListener("keyup", release);
+            window.removeEventListener("blur", clear);
+            window.removeEventListener("pagehide", clear);
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            held.clear();
+        };
+    };
+
+    return { subscribe, has: (key: string) => Array.from(held.values()).includes(key) };
+};
 
 /**
  * Tracks whether a specific keyboard key is currently held down.
- * The key counts as released when its `keyup` is lost and the window has lost the focus
+ * Tracks keys pressed since mount. Losing focus or hiding the page releases them all.
  *
  * @param targetKey - The `KeyboardEvent.key` value to watch (e.g. `"Enter"`, `"Shift"`)
  * @returns `true` while the key is pressed, `false` otherwise
@@ -13,37 +54,11 @@ import { useEventListener } from "./useEventListener";
  * const shiftHeld = useKeyPress("Shift");
  */
 export const useKeyPress = (targetKey: string): boolean => {
-    // A watched key can still be down when the caller switches back from another key.
-    const [pressedKeys, setPressedKeys] = useState<ReadonlySet<string>>(() => new Set());
+    const [keyboard] = useState(createKeyboard);
 
-    useEventListener(
-        "keydown",
-        (event) => {
-            if (event.key === targetKey) {
-                setPressedKeys((keys) => (keys.has(event.key) ? keys : new Set(keys).add(event.key)));
-            }
-        },
-        "window"
+    return useSyncExternalStore(
+        keyboard.subscribe,
+        () => keyboard.has(targetKey),
+        () => false
     );
-
-    useEventListener(
-        "keyup",
-        (event) => {
-            setPressedKeys((keys) => {
-                if (!keys.has(event.key)) {
-                    return keys;
-                }
-
-                const next = new Set(keys);
-                next.delete(event.key);
-
-                return next;
-            });
-        },
-        "window"
-    );
-
-    useEventListener("blur", () => setPressedKeys((keys) => (keys.size > 0 ? new Set<string>() : keys)), "window");
-
-    return pressedKeys.has(targetKey);
 };

@@ -45,6 +45,65 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it("uses the current items and limit for an open list", async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<AutoComplete items={items} defaultValue="Al" />);
+        await user.click(screen.getByRole("combobox"));
+        expect(options()).toEqual(["Alpha", "Alps"]);
+        await user.keyboard("{End}");
+        rerender(<AutoComplete items={items} defaultValue="Al" maxSuggestions={1} />);
+        expect(options()).toEqual(["Alpha"]);
+        expect(activeOptionId()).toBeNull();
+        rerender(<AutoComplete items={[{ id: "al", label: "Alpine" }]} defaultValue="Al" />);
+        expect(options()).toEqual(["Alpine"]);
+    });
+
+    it("drops a pending answer when the search provider changes", async () => {
+        const user = userEvent.setup();
+        const { promise, resolve } = Promise.withResolvers<AutoCompleteItem[]>();
+        const { rerender } = render(<AutoComplete defaultValue="Al" onSearch={() => promise} />);
+        await user.click(screen.getByRole("combobox"));
+        rerender(<AutoComplete defaultValue="Al" onSearch={() => [items[1]!]} />);
+        resolve(items);
+        await settle();
+        expect(screen.queryByRole("option", { name: "Alpha" })).toBeNull();
+        await user.click(screen.getByRole("combobox"));
+        expect(options()).toEqual(["Alps"]);
+    });
+
+    it("keeps the final composition text after blur without starting a search", async () => {
+        const onSearch = vi.fn(() => items);
+        const onValueChange = vi.fn();
+        render(<AutoComplete onSearch={onSearch} onValueChange={onValueChange} debounce={0} />);
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        fireEvent.compositionStart(input);
+        act(() => input.blur());
+        fireEvent.compositionEnd(input, { target: { value: "文" } });
+        await settle();
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith("文");
+        expect(fieldValue()).toBe("文");
+        expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it("clears the old error and never reopens a dismissed list when controlled text returns", async () => {
+        const user = userEvent.setup();
+        const control = (value: string) => <AutoComplete value={value} items={items} />;
+        const { rerender } = render(control("unknown"));
+        const input = screen.getByRole("combobox");
+        await user.click(input);
+        await user.tab();
+        expect(input.getAttribute("aria-invalid")).toBe("true");
+        rerender(control("Alpha"));
+        expect(input.getAttribute("aria-invalid")).not.toBe("true");
+        await user.click(input);
+        expect(options()).toEqual(["Alpha"]);
+        rerender(control("other"));
+        fireEvent.click(document.body);
+        rerender(control("Alpha"));
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
     it("waits for the parent to apply the selected label and forgets it on a later replacement", async () => {
         const user = userEvent.setup();
         const onSelect = vi.fn();
@@ -102,11 +161,13 @@ describe("AutoComplete (interaction)", () => {
         expect(onSearch).toHaveBeenLastCalledWith("be");
 
         // The response to the shorter text comes while the field shows the longer one: it belongs to the previous request
+        expect(pending.has("b")).toBe(true);
         pending.get("b")?.([{ id: "berlin", label: "Berlin" }]);
         await settle();
 
         expect(screen.queryByRole("listbox")).toBeNull();
 
+        expect(pending.has("be")).toBe(true);
         pending.get("be")?.([{ id: "bern", label: "Bern" }]);
         await settle();
 

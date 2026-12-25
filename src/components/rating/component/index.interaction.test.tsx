@@ -26,13 +26,17 @@ const Control: FC<ControlProps> = ({ value: initial = 0, max, allowHalf, onChang
     return <Rating value={value} max={max} allowHalf={allowHalf} onChange={handleChange} />;
 };
 
-const slider = (): HTMLElement => screen.getByRole("slider") as HTMLElement;
+const slider = (): HTMLElement => screen.getByRole("slider");
 
 /** `aria-valuenow` of the rating: what the screen readers are told */
 const shownValue = (): string | null => slider().getAttribute("aria-valuenow");
 
 /** The star number `number` of the row: the stars are a mouse target only, hidden from the screen readers */
-const star = (root: HTMLElement, number: number): HTMLElement => root.querySelectorAll(".bbr-rating__star")[number - 1] as HTMLElement;
+const star = (root: HTMLElement, number: number): HTMLElement => {
+    const element = root.querySelectorAll<HTMLElement>(".bbr-rating__star")[number - 1];
+    if (!element) throw new Error(`Missing star ${number}`);
+    return element;
+};
 
 const fullStars = (root: HTMLElement): number => root.querySelectorAll(".bbr-rating__star--full").length;
 
@@ -48,6 +52,23 @@ const renderBeforeField = (rating: ReactElement): ReturnType<typeof render> =>
 afterEach(cleanup);
 
 describe("Rating (interaction)", () => {
+    it("uses the displayed step for the accessible value, arrows and clearing", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const { container, rerender } = render(<Rating value={3.7} onChange={onChange} />);
+        expect(shownValue()).toBe("3");
+        await user.tab();
+        await user.keyboard("{ArrowRight}");
+        expect(onChange).toHaveBeenLastCalledWith(4);
+        await user.click(star(container, 3));
+        expect(onChange).toHaveBeenLastCalledWith(0);
+        rerender(<Rating allowHalf value={3.7} onChange={onChange} />);
+        expect(shownValue()).toBe("3.5");
+        rerender(<Rating max={1001} />);
+        expect(slider().getAttribute("aria-valuemax")).toBe("5");
+        expect(container.querySelectorAll(".bbr-rating__star")).toHaveLength(5);
+    });
+
     it("keeps the stars, keyboard and accessible range in sync", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
@@ -143,12 +164,12 @@ describe("Rating (interaction)", () => {
         await user.keyboard("{End}");
 
         expect(onChange).toHaveBeenCalledExactlyOnceWith(5);
-        expect(shownValue()).toBe(slider().getAttribute("aria-valuemax"));
+        expect(shownValue()).toBe("5");
 
         await user.keyboard("{Home}");
 
         expect(onChange).toHaveBeenLastCalledWith(0);
-        expect(shownValue()).toBe(slider().getAttribute("aria-valuemin"));
+        expect(shownValue()).toBe("0");
     });
 
     it("moves by half a star with allowHalf", async () => {
