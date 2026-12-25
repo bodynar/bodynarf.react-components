@@ -112,3 +112,20 @@ it("clears the selection from the trigger icon without opening the list", async 
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(trigger().querySelector(".bi-plus-lg")).toBeNull();
 });
+
+it.each(["label", "belowLabel"] as const)("disables custom chip actions in the %s position", async (position) => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const control = (disabled: boolean) => (
+        <Multiselect items={items} value={["1"]} disabled={disabled} onChange={vi.fn()} resultDisplayConfig={{ position, onClick }} />
+    );
+    const { container, rerender } = render(control(false));
+
+    await user.click(screen.getByRole("button", { name: "Alpha" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(control(true));
+    expect(screen.queryByRole("button", { name: "Alpha" })).toBeNull();
+    await user.click(container.querySelector(".bbr-chip")!);
+    expect(onClick).toHaveBeenCalledTimes(1);
+});

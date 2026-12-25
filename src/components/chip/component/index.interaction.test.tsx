@@ -112,13 +112,14 @@ describe("Chip (interaction)", () => {
 
         render(<Chip content="react" onClick={onClick} onRemove={onRemove} />);
 
+        expect(chip().contains(deleteControl())).toBe(false);
         await user.click(deleteControl());
 
         expect(onRemove).toHaveBeenCalledTimes(1);
         expect(onClick).not.toHaveBeenCalled();
     });
 
-    it("keeps the remove control a Tab stop of its own inside the clickable chip, and lets it activate itself alone", async () => {
+    it("keeps the primary and remove actions independently operable", async () => {
         const onClick = vi.fn();
         const onRemove = vi.fn();
         const user = userEvent.setup();
@@ -128,6 +129,11 @@ describe("Chip (interaction)", () => {
         await user.tab();
 
         expect(document.activeElement).toBe(chip());
+
+        await user.keyboard("{Enter}");
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(onRemove).not.toHaveBeenCalled();
+        onClick.mockClear();
 
         await user.tab();
 

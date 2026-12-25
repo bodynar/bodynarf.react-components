@@ -345,6 +345,9 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **AutoComplete / Dropdown / Multiselect** — AutoComplete respects the debounce on repeated clicks, cancels pending searches on dismissal and validates externally changed text after selection. Dropdown and Multiselect handle outside clicks when field IDs contain quotes or backslashes. Disabled multiselects suppress custom chip actions.
+- **Chip / Rating / useKeyPress** — Clickable, removable chips expose two independent controls. Keyboard changes to a rating clear the hover preview. Switching the key watched by useKeyPress no longer transfers a pressed state to the new key.
+- **Button / ToggleButton** — Icon-only buttons apply the intended padding for their size.
 - **ConfirmDialog / useOverlay** — Backdrop activation and Escape follow the same dismissal and loading rules. Changing scroll locking preserves layer order, changing focus options no longer restores focus early, and hidden or disabled radios no longer exclude their group from Tab navigation.
 - **Toolbar / ContextMenu / TreeView / Tooltip / TableOfContents** — Toolbars inside dialogs keep keyboard navigation. Context menus ignore reopen events from their own portal. Single selection toggles parent checkboxes independently and selection callbacks get a copy. Tooltips preserve existing descriptions. Invalid selectors no longer interrupt section tracking and literal fragment IDs work.
 - **AutoComplete / MaskInput / CheckBox / Dropzone / DateInput** — Editing back to the last composed text works. Checkboxes keep a requested mixed state after activation. Rejected files can be picked again. Date parsing checks tokens and separators and preserves years below 0100.

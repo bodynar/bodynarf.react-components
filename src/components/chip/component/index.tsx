@@ -54,11 +54,11 @@ const Chip: FC<ChipProps> = ({
 
     const dataAttributes = mapDataAttributes(data);
 
-    // The delete button sits inside the chip, so a clickable chip stays a `<span>`:
-    // the attributes make it operable from the keyboard and announced as a button
-    const { role, tabIndex, onKeyDown }: HTMLAttributes<HTMLSpanElement> = isNullish(onClick)
+    // When both actions are available, keep them as separate Tab stops with independent accessible names.
+    const separateActions = isNotNullish(onClick) && isNotNullish(onRemove);
+    const actionProps: HTMLAttributes<HTMLSpanElement> = isNullish(onClick)
         ? {}
-        : getClickableElementProps<HTMLSpanElement>();
+        : { ...getClickableElementProps<HTMLSpanElement>(), onClick };
 
     const chipStyle = isNullish(customColor)
         ? undefined
@@ -70,17 +70,19 @@ const Chip: FC<ChipProps> = ({
     return (
         <span
             {...dataAttributes}
-
-            role={role}
-            tabIndex={tabIndex}
-            onKeyDown={onKeyDown}
+            {...(separateActions ? {} : actionProps)}
 
             title={title}
-            onClick={onClick}
             style={chipStyle}
             className={elClassName}
         >
-            {content}
+            {separateActions ? (
+                <span {...actionProps} className="bbr-chip__action">
+                    {content}
+                </span>
+            ) : (
+                content
+            )}
             {isNotNullish(onRemove) ? (
                 <button
                     type="button"

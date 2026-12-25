@@ -2,8 +2,8 @@ import type { BaseElementProps, ClickableElement, ElementSize, RoundedElement, S
 
 /**
  * Chip item prop types.
- * A chip with `onClick` gets `role="button"` and a place in the Tab order (the element stays a `<span>`
- * because the delete button sits inside it)
+ * A chip with `onClick` gets a keyboard-accessible button role. When `onRemove` is also present,
+ * the label and the remove button are separate controls.
  */
 export type ChipProps = BaseElementProps &
     ClickableElement &

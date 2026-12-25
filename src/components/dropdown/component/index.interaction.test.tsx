@@ -127,3 +127,13 @@ describe("Dropdown (interaction)", () => {
         expect(document.activeElement).toBe(screen.getByRole("option", { name: "Gamma" }));
     });
 });
+
+it("handles outside clicks with quotes and backslashes in the field id", async () => {
+    const user = userEvent.setup();
+    render(<Dropdown id={'lang"\\name'} label={LABEL} items={items} searchable />);
+
+    await user.click(field());
+    expect(field().getAttribute("aria-expanded")).toBe("true");
+    await user.click(document.body);
+    expect(field().getAttribute("aria-expanded")).toBe("false");
+});

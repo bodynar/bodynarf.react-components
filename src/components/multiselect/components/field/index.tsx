@@ -14,6 +14,7 @@ import {
     useMergeRefs
 } from "@bbr/hooks";
 import Search from "@bbr/components/search";
+import { dropdownSelector } from "@bbr/internalComponent/dropdownSelector";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
 import type { MultiselectItem as MultiselectItemModel, MultiselectProps, MultiselectResultAsChipDisplayConfig } from "../../types";
@@ -277,7 +278,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
     }, [isListVisible, focusRequest, listRef]);
 
     useComponentOutsideClick({
-        selector: `[data-dropdown-id="${id}"]`,
+        selector: dropdownSelector(id),
         enabled: isListVisible,
         onOutsideClick: closeList,
         listening: hideOnOuterClick

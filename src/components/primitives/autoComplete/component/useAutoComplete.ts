@@ -312,8 +312,21 @@ export const useAutoComplete = ({
         onSelect?.(undefined);
     }, [inputValue, onSelect, setValue, resetDropdown]);
 
+    const dismissDropdown = useCallback(() => {
+        // Keep cached suggestions for the next focus, but discard any outstanding request.
+        cancelSearch();
+        setIsOpen(false);
+        setActiveIndex(-1);
+    }, [cancelSearch]);
+
     const handleKeyDown = useCallback(
         (e: KeyboardEvent<HTMLInputElement>) => {
+            if (e.key === "Escape") {
+                dismissDropdown();
+
+                return;
+            }
+
             if (!isOpen) {
                 return;
             }
@@ -339,14 +352,9 @@ export const useAutoComplete = ({
                 if (isNotNullish(suggestion)) {
                     selectItem(suggestion);
                 }
-            } else if (e.key === "Escape") {
-                // The found suggestions stay, so the next focus opens the list without a new request
-                cancelSearch();
-                setIsOpen(false);
-                setActiveIndex(-1);
             }
         },
-        [isOpen, suggestions, activeIndex, selectItem, cancelSearch]
+        [isOpen, suggestions, activeIndex, selectItem, dismissDropdown]
     );
 
     const openDropdown = useCallback(() => {
@@ -360,15 +368,17 @@ export const useAutoComplete = ({
             return;
         }
 
-        // The debounced search gets the text at the keystroke; this one starts at once
+        // A click in the focused field must not bypass a pending debounce.
+        if (searchRequest?.query === inputValue && searchRequest !== debouncedSearchRequest) {
+            return;
+        }
+
         wantedQueryRef.current = inputValue;
         search(inputValue);
-    }, [isOpen, isInternalSearching, inputValue, suggestions, search]);
+    }, [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest, debouncedSearchRequest]);
 
     const handleBlur = useCallback(() => {
-        cancelSearch();
-        setIsOpen(false);
-        setActiveIndex(-1);
+        dismissDropdown();
 
         if (isNotNullish(selectedItem)) {
             return;
@@ -408,23 +418,27 @@ export const useAutoComplete = ({
         setIsInvalid(true);
 
         onSelect?.(undefined);
-    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, cancelSearch]);
+    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown]);
 
     const onDocumentClick = useCallback(
         (event: MouseEvent) => {
-            if (!isOpen) {
+            if (!isOpen && !isInternalSearching && isNullish(searchRequest)) {
                 return;
             }
 
             if (!containerRef.current?.contains(event.target as Node)) {
-                setIsOpen(false);
-                setActiveIndex(-1);
+                dismissDropdown();
             }
         },
-        [isOpen, containerRef]
+        [isOpen, isInternalSearching, searchRequest, dismissDropdown, containerRef]
     );
 
     useEventListener("click", onDocumentClick, "document");
+
+    // A parent can replace the text without going through applyQuery.
+    if (isNotNullish(selectedItem) && selectedItem.label !== inputValue) {
+        setSelectedItem(undefined);
+    }
 
     const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;
     const listboxId = `${inputId}-listbox`;

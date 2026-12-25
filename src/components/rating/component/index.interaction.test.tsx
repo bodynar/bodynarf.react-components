@@ -245,3 +245,16 @@ describe("Rating (interaction)", () => {
         expect(fullStars(container)).toBe(2);
     });
 });
+
+it("shows the keyboard value even while the pointer stays over another star", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Control value={1} onChange={vi.fn()} />);
+
+    await user.tab();
+    await user.hover(star(container, 4));
+    expect(fullStars(container)).toBe(4);
+
+    await user.keyboard("{ArrowRight}");
+    expect(shownValue()).toBe("2");
+    expect(fullStars(container)).toBe(2);
+});

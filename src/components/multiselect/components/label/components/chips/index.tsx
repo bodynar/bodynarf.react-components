@@ -38,6 +38,10 @@ const ChipsLabel = forwardRef<HTMLElement, ChipsLabelProps>(function ChipsLabel(
         chipConfig: { position, containerClassName, ...chipProps }
     } = props;
 
+    if (props.disabled) {
+        chipProps.onClick = undefined;
+    }
+
     if (position === "label") {
         return (
             <ChipsInLabel

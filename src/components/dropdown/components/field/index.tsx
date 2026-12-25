@@ -18,6 +18,7 @@ import {
     useKeyboardNavigation,
     useMergeRefs
 } from "@bbr/hooks";
+import { dropdownSelector } from "@bbr/internalComponent/dropdownSelector";
 import InternalHint from "@bbr/internalComponent/hint";
 
 import type { DropdownProps, SelectableItem } from "../../types";
@@ -276,7 +277,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     }, [isListVisible, pendingFocus, listRef]);
 
     useComponentOutsideClick({
-        selector: `[data-dropdown-id="${id}"]`,
+        selector: dropdownSelector(id),
         enabled: isListVisible,
         onOutsideClick: closeList,
         listening: hideOnOuterClick

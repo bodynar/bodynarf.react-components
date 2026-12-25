@@ -283,3 +283,42 @@ it("accepts a return to the composed text after a different edit", () => {
     fireEvent.change(input, { target: { value: "a" } });
     expect(fieldValue()).toBe("a");
 });
+
+it("does not start a second search on a click during debounce", async () => {
+    useFakeTimers();
+    const onSearch = vi.fn(() => items);
+    render(<AutoComplete onSearch={onSearch} debounce={1000} />);
+    const input = screen.getByRole("combobox");
+
+    fireEvent.change(input, { target: { value: "al" } });
+    fireEvent.click(input);
+    await settle();
+    expect(onSearch).not.toHaveBeenCalled();
+    await advance(1000);
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("al");
+});
+
+it("cancels a pending search on an outside click without blur", async () => {
+    useFakeTimers();
+    render(<AutoComplete items={items} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "al" } });
+    fireEvent.click(document.body);
+    await advance(300);
+    expect(screen.queryByRole("listbox")).toBeNull();
+});
+
+it("validates a new controlled value after an earlier selection", () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(<AutoComplete clearable items={items} value="Alpha" onSelect={onSelect} />);
+    const input = screen.getByRole("combobox");
+
+    fireEvent.blur(input);
+    expect(onSelect).toHaveBeenLastCalledWith(items[0]);
+    expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+
+    rerender(<AutoComplete clearable items={items} value="unknown" onSelect={onSelect} />);
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    fireEvent.blur(input);
+    expect(onSelect).toHaveBeenLastCalledWith(undefined);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+});

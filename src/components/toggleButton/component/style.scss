@@ -2,7 +2,7 @@
     transition: 0.15s ease-in-out;
     transition-property: background-color, border-color;
 
-    // `.button` and `bbr-toggle-button` are doubled: the size modifiers (0,2,0) set their own `padding`.
+    // Match all three classes on the same button to override the size modifiers.
     // The padding grows with the size, so an icon-only button is as tall as a text button of the same size
     --bbr-icon-button-padding: 0.5rem;
 
@@ -18,7 +18,7 @@
         --bbr-icon-button-padding: 0.75rem;
     }
 
-    .button#{&}.bbr-toggle-button--icon-only {
+    &.button.bbr-toggle-button--icon-only {
         padding: var(--bbr-icon-button-padding);
 
         .bbr-icon {

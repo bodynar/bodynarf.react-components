@@ -70,21 +70,52 @@ ruleTester.run("jsx-props-per-line", jsxPropsPerLine, {
             errors: 1
         },
         {
-            name: "spread goes before the other props",
+            name: "spread precedence is preserved",
             code: 'const x = <div\n    a="1"\n    {...props}\n/>;',
-            output: 'const x = <div\n    {...props}\n\n    a="1"\n/>;',
+            output: null,
             errors: 1
         },
         {
-            name: "spread is separated from the other props",
+            name: "key cannot cross a spread",
+            code: 'const x = <div\n    a="1"\n    {...props}\n    key="k"\n/>;',
+            output: null,
+            errors: 1
+        },
+        {
+            name: "duplicate keys are never dropped",
+            code: 'const x = <div\n    key="a"\n    key="b"\n/>;',
+            output: null,
+            errors: 1
+        },
+        {
+            name: "duplicate props retain their precedence",
+            code: 'const x = <div\n    id="long"\n    id="a"\n/>;',
+            output: null,
+            errors: 1
+        },
+        {
+            name: "expression evaluation order is preserved",
+            code: "const x = <div\n    title={next()}\n    id={next()}\n/>;",
+            output: null,
+            errors: 1
+        },
+        {
+            name: "ignored attributes stay in place among namespaced props",
+            options: [{ ignoreAriaAttributes: true, ignoreDataAttributes: true }],
+            code: 'const x = <svg\n    xml:lang="en"\n    aria-hidden\n    data-test\n    id="x"\n/>;',
+            output: 'const x = <svg\n    id="x"\n    aria-hidden\n    data-test\n    xml:lang="en"\n/>;',
+            errors: 1
+        },
+        {
+            name: "spread is separated fromspread is separated from the other props",
             code: 'const x = <div\n    {...props}\n    a="1"\n/>;',
             output: 'const x = <div\n    {...props}\n\n    a="1"\n/>;',
             errors: 1
         },
         {
             name: "no whitespace-only line is left and the closing bracket stays where it was",
-            code: 'const x = (\n    <div\n        className={getClassName(["a", className])}\n        title={title}\n    >\n        {children}\n    </div>\n);',
-            output: 'const x = (\n    <div\n        title={title}\n        className={getClassName(["a", className])}\n    >\n        {children}\n    </div>\n);',
+            code: 'const x = (\n    <div\n        className={getClassName(["a", className])}\n        title="title"\n    >\n        {children}\n    </div>\n);',
+            output: 'const x = (\n    <div\n        title="title"\n        className={getClassName(["a", className])}\n    >\n        {children}\n    </div>\n);',
             errors: 1
         },
         {

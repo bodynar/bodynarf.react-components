@@ -13,13 +13,13 @@ import { useEventListener } from "./useEventListener";
  * const shiftHeld = useKeyPress("Shift");
  */
 export const useKeyPress = (targetKey: string): boolean => {
-    const [pressed, setPressed] = useState(false);
+    const [pressedKey, setPressedKey] = useState<string>();
 
     useEventListener(
         "keydown",
         (event) => {
             if (event.key === targetKey) {
-                setPressed(true);
+                setPressedKey(event.key);
             }
         },
         "window"
@@ -28,14 +28,12 @@ export const useKeyPress = (targetKey: string): boolean => {
     useEventListener(
         "keyup",
         (event) => {
-            if (event.key === targetKey) {
-                setPressed(false);
-            }
+            setPressedKey((key) => (key === event.key ? undefined : key));
         },
         "window"
     );
 
-    useEventListener("blur", () => setPressed(false), "window");
+    useEventListener("blur", () => setPressedKey(undefined), "window");
 
-    return pressed;
+    return pressedKey === targetKey;
 };

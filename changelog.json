@@ -26,6 +26,21 @@
             "version": "2.0.0",
             "changes": [
                 {
+                    "component": "AutoComplete / Dropdown / Multiselect",
+                    "type": "fix",
+                    "description": "AutoComplete respects the debounce on repeated clicks, cancels pending searches on dismissal and validates externally changed text after selection. Dropdown and Multiselect handle outside clicks when field IDs contain quotes or backslashes. Disabled multiselects suppress custom chip actions."
+                },
+                {
+                    "component": "Chip / Rating / useKeyPress",
+                    "type": "fix",
+                    "description": "Clickable, removable chips expose two independent controls. Keyboard changes to a rating clear the hover preview. Switching the key watched by useKeyPress no longer transfers a pressed state to the new key."
+                },
+                {
+                    "component": "Button / ToggleButton",
+                    "type": "fix",
+                    "description": "Icon-only buttons apply the intended padding for their size."
+                },
+                {
                     "component": "ConfirmDialog / useOverlay",
                     "type": "fix",
                     "description": "Backdrop activation and Escape follow the same dismissal and loading rules. Changing scroll locking preserves layer order, changing focus options no longer restores focus early, and hidden or disabled radios no longer exclude their group from Tab navigation."
