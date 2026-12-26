@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -31,13 +31,17 @@ const run = (t, input, previous = previousMarkdown) => {
     const source = join(root, "changelog.json");
     const text = typeof input === "string" ? input : JSON.stringify(input);
     if (text !== undefined) writeFileSync(source, text);
-    writeFileSync(target, previous);
+    const timestamp = new Date("2000-01-01T00:00:00Z");
+    if (previous !== null) {
+        writeFileSync(target, previous);
+        utimesSync(target, timestamp, timestamp);
+    }
     const result = spawnSync(process.execPath, [script], { encoding: "utf8", timeout: 15000 });
     assert.ifError(result.error);
     assert.ok(existsSync(target), "The generator must preserve changelog.md");
     if (text === undefined) assert.equal(existsSync(source), false);
     else assert.equal(readFileSync(source, "utf8"), text);
-    return { ...result, markdown: readFileSync(target, "utf8") };
+    return { ...result, markdown: readFileSync(target, "utf8"), rewritten: statSync(target).mtimeMs !== timestamp.getTime() };
 };
 
 for (const [name, input] of [
@@ -51,6 +55,21 @@ for (const [name, input] of [
         assert.equal(markdown, previousMarkdown);
     });
 }
+
+test("rejects a non-object journal before checking its fields", (t) => {
+    const result = run(t, null);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /changelog\.json: root must be an object/);
+    assert.equal(result.rewritten, false);
+});
+
+test("creates Markdown with LF and trims component and tag in both sections", (t) => {
+    const changes = [{ ...change, component: " Button ", tag: " form " }];
+    const result = run(t, { ...journal, versions: [{ ...version, changes }] }, null);
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.markdown, /\r/);
+    assert.equal(result.markdown.split("- **Button** *(form)* — ").length - 1, 2);
+});
 
 test("rejects duplicate section titles", (t) => {
     const types = [...journal.types, { ...journal.types[0], type: "other", title: "Fixed " }];
@@ -92,6 +111,7 @@ test("renders dated releases in order and leaves a second run unchanged", (t) =>
     assert.equal(second.status, 0, second.stderr);
     assert.equal(second.markdown, first.markdown);
     assert.match(second.stdout, /up to date/);
+    assert.equal(second.rewritten, false);
 });
 
 test("rejects an empty type reference even for an empty release", (t) => {

@@ -44,6 +44,7 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
 
         /**
          * Show a loading indicator while `onSearch` is in progress.
+         * While true, focusing or clicking the field skips a new remote request. Typing still searches after the debounce.
          * Controlled externally or automatically when using async `onSearch`.
          */
         isSearching?: boolean;

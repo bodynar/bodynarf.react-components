@@ -29,9 +29,6 @@ export type UseAutoCompleteResult = {
     /** Index of the keyboard-highlighted suggestion (`-1` when none) */
     activeIndex: number;
 
-    /** Currently confirmed selected item, if any */
-    selectedItem: AutoCompleteItem | undefined;
-
     /** Filtered / fetched suggestion list */
     suggestions: AutoCompleteItem[];
 
@@ -81,7 +78,7 @@ export type UseAutoCompleteOptions = Pick<
     | "clearable"
     | "defaultValue"
     | "loading"
->;
+> & { interactive: boolean };
 
 const defaultMaxSuggestions = 8;
 
@@ -104,7 +101,8 @@ export const useAutoComplete = ({
     isSearching: externalSearching = false,
     clearable = false,
     defaultValue = "",
-    loading
+    loading,
+    interactive
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
     const maxSuggestions = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : defaultMaxSuggestions;
 
@@ -140,13 +138,13 @@ export const useAutoComplete = ({
         provider.current = onSearch;
     }, [onSearch]);
 
-    // Invalidate pending answers on a source switch or unmount, not on every inline callback.
+    // Invalidate pending answers on a source switch, a change in editability or unmount.
     useIsomorphicLayoutEffect(
         () => () => {
             searchNumber.current += 1;
             wantedQueryRef.current = "";
         },
-        [source]
+        [source, interactive]
     );
 
     /** Cancels the search in flight and the request waiting for the debounce */
@@ -181,6 +179,7 @@ export const useAutoComplete = ({
                 const valid = Array.isArray(matches);
                 setResults(valid ? { query, items: matches } : undefined);
                 setIsOpen(valid);
+                if (!valid) setActiveIndex(-1);
             })
             .catch(() => {
                 if (currentSearchNumber === searchNumber.current) {
@@ -231,6 +230,13 @@ export const useAutoComplete = ({
     const composingRef = useRef(false);
     /** Text of the last finished composition: the `input` event that follows `compositionend` in some browsers repeats it */
     const composedQueryRef = useRef<string | undefined>(undefined);
+
+    useIsomorphicLayoutEffect(() => {
+        if (!interactive) {
+            composingRef.current = false;
+            composedQueryRef.current = undefined;
+        }
+    }, [interactive]);
 
     const applyQuery = useCallback(
         (query: string) => {
@@ -389,15 +395,15 @@ export const useAutoComplete = ({
                 return;
             }
 
-            // A click in the focused field must not bypass a pending debounce.
-            if (searchRequest?.query === inputValue) {
+            // Focusing the field must not bypass a pending debounce or duplicate an external search.
+            if (searchRequest?.query === inputValue || (source !== null && externalSearching)) {
                 return;
             }
 
             wantedQueryRef.current = inputValue;
             search(inputValue);
         },
-        [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest, selection, selectedItem]
+        [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest, selection, selectedItem, source, externalSearching]
     );
 
     const handleBlur = useCallback(() => {
@@ -461,13 +467,18 @@ export const useAutoComplete = ({
 
     useEventListener("click", onDocumentClick, "document");
 
-    if (!Object.is(previousSource, source)) {
-        setPreviousSource(source);
+    const sourceChanged = !Object.is(previousSource, source);
+    if (sourceChanged || (!interactive && (open || results || pending !== undefined || searchRequest))) {
         setSearchRequest(null);
         setPending(undefined);
         setResults(undefined);
         setIsOpen(false);
         setActiveIndex(-1);
+    }
+    if (!interactive && compositionText !== undefined) setCompositionText(undefined);
+
+    if (sourceChanged) {
+        setPreviousSource(source);
         setInvalidText(undefined);
         setSelection(undefined);
     } else if (selection && selection.text !== inputValue) {
@@ -485,7 +496,7 @@ export const useAutoComplete = ({
 
     const isSearching = externalSearching || isInternalSearching;
 
-    const showClearButton = clearable && isNotNullish(selectedItem) && !isSearching && !loading;
+    const showClearButton = clearable && compositionText === undefined && isNotNullish(selectedItem) && !isSearching && !loading;
 
     return {
         inputValue: compositionText ?? inputValue,
@@ -493,7 +504,6 @@ export const useAutoComplete = ({
         isSearching,
         isInvalid: invalidText === inputValue,
         activeIndex,
-        selectedItem,
         suggestions,
         showClearButton,
         containerRef,

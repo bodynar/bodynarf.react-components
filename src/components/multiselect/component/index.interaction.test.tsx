@@ -75,7 +75,10 @@ describe("Multiselect (interaction)", () => {
         const { rerender } = render(<Multiselect items={[]} label={LABEL} onChange={vi.fn()} />);
         await user.tab();
         await user.keyboard("{ArrowUp}{Escape}");
+        expect(document.activeElement).toBe(trigger());
         rerender(<Multiselect items={items} label={LABEL} onChange={vi.fn()} />);
+        expect(document.activeElement).toBe(trigger());
+        expect(trigger().getAttribute("aria-expanded")).toBe("false");
         await user.click(trigger());
         expect(document.activeElement).toBe(trigger());
     });

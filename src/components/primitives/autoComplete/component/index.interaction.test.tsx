@@ -48,6 +48,75 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it.each(["readonly", "disabled"] as const)("closes an open list and skips blur selection when %s", (prop) => {
+        const onSelect = vi.fn();
+        const control = (locked: boolean) => <AutoComplete {...{ [prop]: locked }} items={items} defaultValue="Be" onSelect={onSelect} />;
+        const { rerender } = render(control(false));
+        const input = screen.getByRole("combobox");
+        fireEvent.focus(input);
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        expect(activeOptionId()).toBe(screen.getByRole("option").id);
+        rerender(control(true));
+        expect(screen.queryByRole("listbox")).toBeNull();
+        fireEvent.keyDown(input, { key: "Enter" });
+        fireEvent.blur(input);
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(fieldValue()).toBe("Be");
+        rerender(control(false));
+        expect(screen.queryByRole("listbox")).toBeNull();
+        fireEvent.focus(input);
+        fireEvent.mouseDown(screen.getByRole("option"));
+        expect(onSelect).toHaveBeenCalledWith(items[2]);
+    });
+
+    it("leaves a readonly prefix untouched when tabbing through the field", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<AutoComplete readonly items={items} defaultValue="Be" onSelect={onSelect} />);
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("combobox"));
+        await user.tab();
+        expect(fieldValue()).toBe("Be");
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("discards a pending response even after the field is re-enabled", async () => {
+        const response = Promise.withResolvers<AutoCompleteItem[]>();
+        const onSearch = vi.fn(() => response.promise);
+        const control = (disabled: boolean) => <AutoComplete disabled={disabled} onSearch={onSearch} defaultValue="Al" />;
+        const { rerender } = render(control(false));
+        fireEvent.focus(screen.getByRole("combobox"));
+        await settle();
+        expect(onSearch).toHaveBeenCalledWith("Al");
+        rerender(control(true));
+        rerender(control(false));
+        response.resolve(items);
+        await settle();
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("cancels the debounce when editing becomes unavailable", async () => {
+        vi.useFakeTimers();
+        const onSearch = vi.fn();
+        const { rerender } = render(<AutoComplete onSearch={onSearch} debounce={100} />);
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "Al" } });
+        rerender(<AutoComplete readonly onSearch={onSearch} debounce={100} />);
+        await advance(100);
+        expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it("does not start a second remote search on focus or click while the provider is busy", async () => {
+        const user = userEvent.setup();
+        const onSearch = vi.fn(() => items);
+        const { rerender } = render(<AutoComplete isSearching onSearch={onSearch} defaultValue="Al" />);
+        const input = screen.getByRole("combobox");
+        await user.click(input);
+        expect(onSearch).not.toHaveBeenCalled();
+        rerender(<AutoComplete onSearch={onSearch} defaultValue="Al" />);
+        await user.click(input);
+        expect(onSearch).toHaveBeenCalledTimes(1);
+    });
+
     it("does not substitute static items when a search provider returns no array", async () => {
         const onSelect = vi.fn();
         const user = userEvent.setup();
@@ -260,7 +329,9 @@ describe("AutoComplete (interaction)", () => {
         fireEvent.blur(input);
         act(() => input.focus());
         fireEvent.compositionStart(input);
-        fireEvent.compositionEnd(input);
+        fireEvent.input(input, { target: { value: "新" }, isComposing: true });
+        expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+        fireEvent.compositionEnd(input, { target: { value: "Alpha" } });
         expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
     });
 

@@ -103,12 +103,12 @@ describe("Dropdown (interaction)", () => {
     it("discards the query on selection and keeps a disabled search wrapper closed", async () => {
         const user = userEvent.setup();
         const control = (disabled: boolean) => <Dropdown searchable label={LABEL} items={items} disabled={disabled} />;
-        const { rerender } = render(control(false));
+        const { container, rerender } = render(control(false));
         await openAndType(user, "Ga");
         await user.click(screen.getByRole("option", { name: "Gamma" }));
         expect(field().value).toBe("Gamma");
         rerender(control(true));
-        const toggle = field().parentElement?.querySelector('[data-dropdown-action="toggle"]');
+        const toggle = container.querySelector('[data-dropdown-action="toggle"]');
         if (!toggle) throw new Error("Missing toggle");
         await user.click(toggle);
         expect(field().getAttribute("aria-expanded")).toBe("false");

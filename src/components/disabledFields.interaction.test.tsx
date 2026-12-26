@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import Calendar from "./calendar";
@@ -14,7 +15,7 @@ const city = Object.freeze({ id: "1", value: "MSK", displayValue: "Moscow", sele
 
 it("omits disabled controls from FormData and restores all six values on re-enable", () => {
     const date = new Date(2026, 0, 2);
-    const range = { start: date, end: date };
+    const range = { start: date, end: new Date(2026, 0, 5) };
     const items = [city];
     const onChange = vi.fn();
     const form = (disabled: boolean) => (
@@ -34,7 +35,7 @@ it("omits disabled controls from FormData and restores all six values on re-enab
         ["code", "1234"],
         ["date", "2026-01-02"],
         ["multiple", "1"],
-        ["range-end", "2026-01-02"],
+        ["range-end", "2026-01-05"],
         ["range-start", "2026-01-02"],
         ["single", "MSK"]
     ]);
@@ -47,7 +48,8 @@ it("omits disabled controls from FormData and restores all six values on re-enab
 
 const trigger = () => screen.getByRole<HTMLButtonElement>("button", { name: "City" });
 
-it("closes Multiselect and prevents edits from the keyboard, list and chips while disabled", () => {
+it("closes Multiselect and prevents edits from the keyboard, list and chips while disabled", async () => {
+    const user = userEvent.setup();
     const onChange = vi.fn();
     const onClear = vi.fn();
     const props = {
@@ -59,11 +61,13 @@ it("closes Multiselect and prevents edits from the keyboard, list and chips whil
     };
     const { rerender } = render(<Multiselect {...props} />);
     fireEvent.click(trigger());
-    expect(screen.getByRole("checkbox")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Remove city" })).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>("checkbox").checked).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Remove city" }).disabled).toBe(false);
 
     rerender(<Multiselect {...props} disabled />);
     expect(trigger().disabled).toBe(true);
+    await user.tab();
+    expect(document.activeElement).not.toBe(trigger());
     fireEvent.click(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("checkbox")).toBeNull();

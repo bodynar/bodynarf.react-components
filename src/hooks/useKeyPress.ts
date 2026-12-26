@@ -6,6 +6,12 @@ type HeldKey = {
     location: number;
 };
 
+// Location zero means the standard keyboard. Only sided modifiers can also report an unknown side.
+const sameLocation = (held: HeldKey, event: KeyboardEvent): boolean =>
+    held.location === event.location ||
+    held.location === -1 ||
+    ((held.location === 0 || event.location === 0) && ["Shift", "Control", "Alt", "Meta"].includes(held.key));
+
 // Prefer physical identity. A browser may omit the code on one or both events.
 const releaseKey = (held: HeldKey[], event: KeyboardEvent): boolean => {
     const index = event.code ? held.findIndex(({ code }) => code === event.code) : -1;
@@ -14,9 +20,7 @@ const releaseKey = (held: HeldKey[], event: KeyboardEvent): boolean => {
         return true;
     }
 
-    const candidates = held.filter(
-        ({ code, location }) => (!code || !event.code) && (!location || !event.location || location === event.location)
-    );
+    const candidates = held.filter((entry) => (!entry.code || !event.code) && sameLocation(entry, event));
     const exact = candidates.filter(({ key }) => key === event.key);
     const matches = exact.length ? exact : candidates.filter(({ key }) => key.toLowerCase() === event.key.toLowerCase());
     const released = matches[0];
@@ -26,7 +30,7 @@ const releaseKey = (held: HeldKey[], event: KeyboardEvent): boolean => {
     // An anonymous release of one of two Shift keys leaves one Shift held, of unknown side.
     for (const other of matches.slice(1)) {
         other.code = "";
-        other.location = 0;
+        other.location = -1; // An unresolved release is distinct from a new keydown at location zero.
     }
     return true;
 };
@@ -36,11 +40,14 @@ const createKeyboard = () => {
 
     const subscribe = (notify: () => void) => {
         const press = ({ code, key, location, repeat }: KeyboardEvent): void => {
-            if (
-                repeat ||
-                held.some((entry) => (code ? entry.code === code : !entry.code && entry.key === key && entry.location === location))
-            )
+            if (repeat || (code && held.some((entry) => entry.code === code))) return;
+
+            // Some keyboards supply a code only on one of two keydowns for the same key.
+            const existing = held.find((entry) => (!code || !entry.code) && entry.key === key && entry.location === location);
+            if (existing) {
+                if (code) existing.code = code;
                 return;
+            }
 
             held.push({ code, key, location });
             notify();

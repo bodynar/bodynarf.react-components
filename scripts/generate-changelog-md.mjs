@@ -44,8 +44,9 @@ const breakingLines = (text) =>
         .filter(Boolean);
 
 const data = readChangelog();
-checkRecords(data?.types, "types");
-checkRecords(data?.versions, "versions");
+check(data !== null && typeof data === "object" && !Array.isArray(data), "root must be an object");
+checkRecords(data.types, "types");
+checkRecords(data.versions, "versions");
 const { versions } = data;
 check(data.types.length > 0, "types must contain at least one change type");
 check(versions.length > 0, "versions must contain at least one release");
@@ -83,8 +84,10 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     }
 };
 
-const renderItem = ({ component, tag }, lines) => [
-    `- **${component}**${tag ? ` *(${tag})*` : ""} — ${lines[0]}`,
+const renderSubject = ({ component, tag }) => `**${component.trim()}**${tag ? ` *(${tag.trim()})*` : ""}`;
+
+const renderItem = (change, lines) => [
+    `- ${renderSubject(change)} — ${lines[0]}`,
     ...lines.slice(1).map((line) => (line.trim() === "" ? "" : `  ${line}`))
 ];
 
@@ -121,9 +124,7 @@ const renderVersion = ({ version, date, changes }, index) => {
         for (const change of breaking) {
             const [reason, ...examples] = breakingLines(change.breakingDescription);
 
-            lines.push(
-                `- **${change.component}**${change.tag ? ` *(${change.tag})*` : ""} — ${reason} (see «${sectionTitles.get(change.type)}»)`
-            );
+            lines.push(`- ${renderSubject(change)} — ${reason} (see «${sectionTitles.get(change.type)}»)`);
             lines.push(...examples.map((line) => `  - ${line}`));
         }
 

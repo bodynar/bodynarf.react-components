@@ -349,6 +349,8 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **AutoComplete** — Making the field read-only or disabled closes suggestions and discards pending searches without changing the value on blur. Focus and clicks no longer request remote matches while isSearching is true. The clear button stays hidden during IME edits.
+- **useKeyPress** — A keyup without a physical code now distinguishes standard Enter from numpad Enter. Repeated keydowns at the same location with an intermittent code no longer leave the key stuck.
 - **AutoComplete** — The label now focuses the input, and the hint and list IDs follow the field ID. Static matches are checked on blur before debounce expires, without treating a truncated list as a unique match. Composing text stays visible even when the initial composition event was missed.
 - **useKeyPress** — When a keyboard event omits its physical code, releasing a key after a case change or releasing two Shift keys in sequence no longer leaves the key pressed.
 - **AutoComplete** — Switching search sources clears the previous selection while keeping the text. If a controlled field declines a choice, blur validation resumes on the next visit. Negative suggestion limits show no items and non-finite limits use the default.

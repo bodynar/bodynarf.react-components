@@ -39,6 +39,18 @@ it.each(["", "ShiftLeft", "ShiftRight"])("counts an anonymous Shift release foll
     expect(result.current).toBe(false);
 });
 
+it("keeps the other Shift held when the released side is pressed again", () => {
+    const { result } = renderHook(() => useKeyPress("Shift"));
+    fireEvent.keyDown(window, { code: "ShiftLeft", key: "Shift" });
+    fireEvent.keyDown(window, { code: "ShiftRight", key: "Shift" });
+    fireEvent.keyUp(window, { key: "Shift" });
+    fireEvent.keyDown(window, { code: "ShiftLeft", key: "Shift" });
+    fireEvent.keyUp(window, { code: "ShiftLeft", key: "Shift" });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { code: "ShiftRight", key: "Shift" });
+    expect(result.current).toBe(false);
+});
+
 it("uses the key location when neither Shift has a code", () => {
     const { result } = renderHook(() => useKeyPress("Shift"));
     fireEvent.keyDown(window, { key: "Shift", location: 1 });
@@ -47,6 +59,39 @@ it("uses the key location when neither Shift has a code", () => {
     expect(result.current).toBe(true);
     fireEvent.keyUp(window, { key: "Shift", location: 1 });
     expect(result.current).toBe(false);
+});
+
+it.each([
+    [0, 3],
+    [3, 0]
+])("keeps Enter at location %i held after a release at %i without a code", (location, other) => {
+    const { result } = renderHook(() => useKeyPress("Enter"));
+    fireEvent.keyDown(window, { key: "Enter", location, code: location === 0 ? "Enter" : "NumpadEnter" });
+    fireEvent.keyUp(window, { key: "Enter", location: other });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { key: "Enter", location });
+    expect(result.current).toBe(false);
+});
+
+it.each([
+    ["KeyA", ""],
+    ["", "KeyA"]
+])("counts two keydowns with codes '%s' and '%s' at the same location once", (first, second) => {
+    const { result } = renderHook(() => useKeyPress("a"));
+    fireEvent.keyDown(window, { key: "a", code: first });
+    fireEvent.keyDown(window, { key: "a", code: second });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { key: "a", code: "KeyA" });
+    expect(result.current).toBe(false);
+});
+
+it("tracks the original character exactly while Shift changes the release character", () => {
+    const { result } = renderHook(() => [useKeyPress("a"), useKeyPress("A")]);
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "Shift" });
+    expect(result.current).toEqual([true, false]);
+    fireEvent.keyUp(window, { key: "A" });
+    expect(result.current).toEqual([false, false]);
 });
 
 it("does not release Enter on an unrelated numpad keyup", () => {
@@ -61,6 +106,7 @@ it("does not release Enter on an unrelated numpad keyup", () => {
 it("tracks keys even if a child stops propagation", () => {
     const { result } = renderHook(() => useKeyPress("a"));
     const stop = (event: KeyboardEvent): void => event.stopPropagation();
+    document.body.addEventListener("keydown", stop);
     document.body.addEventListener("keyup", stop);
     try {
         fireEvent.keyDown(document.body, { key: "a" });
@@ -68,6 +114,7 @@ it("tracks keys even if a child stops propagation", () => {
         fireEvent.keyUp(document.body, { key: "a" });
         expect(result.current).toBe(false);
     } finally {
+        document.body.removeEventListener("keydown", stop);
         document.body.removeEventListener("keyup", stop);
     }
 });

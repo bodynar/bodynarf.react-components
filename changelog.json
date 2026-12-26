@@ -28,6 +28,16 @@
                 {
                     "component": "AutoComplete",
                     "type": "fix",
+                    "description": "Making the field read-only or disabled closes suggestions and discards pending searches without changing the value on blur. Focus and clicks no longer request remote matches while isSearching is true. The clear button stays hidden during IME edits."
+                },
+                {
+                    "component": "useKeyPress",
+                    "type": "fix",
+                    "description": "A keyup without a physical code now distinguishes standard Enter from numpad Enter. Repeated keydowns at the same location with an intermittent code no longer leave the key stuck."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
                     "description": "The label now focuses the input, and the hint and list IDs follow the field ID. Static matches are checked on blur before debounce expires, without treating a truncated list as a unique match. Composing text stays visible even when the initial composition event was missed."
                 },
                 {

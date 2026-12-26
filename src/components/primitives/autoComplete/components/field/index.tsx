@@ -47,6 +47,8 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
         ...hookProps
     } = props;
 
+    const interactive = !disabled && !readonly;
+
     const {
         inputValue,
         isOpen,
@@ -64,17 +66,17 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
         handleClear,
         openDropdown,
         selectItem
-    } = useAutoComplete(hookProps);
+    } = useAutoComplete({ ...hookProps, interactive });
 
     const handleFocus = useCallback(
         (event: FocusEvent<HTMLInputElement>) => {
             onFocus?.(event);
 
-            if (!readonly) {
+            if (interactive) {
                 openDropdown(event);
             }
         },
-        [onFocus, readonly, openDropdown]
+        [onFocus, interactive, openDropdown]
     );
 
     const isFieldInvalid = isInvalid || validationState?.status === ValidationStatus.Invalid;
@@ -87,7 +89,7 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
         isInvalid ? "bbr-autocomplete__input--invalid" : ""
     ]);
 
-    const hasClear = showClearButton && !disabled && !readonly;
+    const hasClear = showClearButton && interactive;
 
     const controlClassName = getClassName([
         "control",
@@ -125,14 +127,15 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
                 className={inputClassName}
                 autoComplete={autoComplete ?? "off"}
 
-                onBlur={handleBlur}
                 onFocus={handleFocus}
-                onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                onChange={handleInputChange}
-                onCompositionEnd={handleCompositionEnd}
-                onCompositionStart={handleCompositionStart}
-                onClick={readonly ? undefined : openDropdown}
+
+                onBlur={interactive ? handleBlur : undefined}
+                onClick={interactive ? openDropdown : undefined}
+                onKeyDown={interactive ? handleKeyDown : undefined}
+                onChange={interactive ? handleInputChange : undefined}
+                onCompositionEnd={interactive ? handleCompositionEnd : undefined}
+                onCompositionStart={interactive ? handleCompositionStart : undefined}
 
                 aria-expanded={isOpen}
                 aria-haspopup="listbox"
