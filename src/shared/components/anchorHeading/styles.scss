@@ -1,12 +1,19 @@
 .anchor-heading {
     position: relative;
-    display: inline-block;
+    display: block;
+    margin: 0 0 8px;
+    color: var(--bbr-text);
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.4;
 
-    > span:not(.anchor-heading__toast) {
+    > a {
         display: inline-flex;
         align-items: center;
-        transition: transform 0.2s ease;
         position: relative;
+        color: inherit;
+        text-decoration: none;
+        transition: transform 0.2s ease;
 
         &::after {
             content: "";
@@ -18,10 +25,29 @@
             background: currentColor;
             transition: width 0.3s ease;
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus);
+            outline-offset: 3px;
+            border-radius: 4px;
+
+            .anchor-heading__icon {
+                opacity: 1;
+            }
+        }
     }
 
-    &:hover > span:not(.anchor-heading__toast)::after {
-        width: 100%;
+    // The text steps aside and the icon takes its place at the left
+    &:hover > a {
+        transform: translateX(1.4em);
+
+        &::after {
+            width: 100%;
+        }
+    }
+
+    &:hover .anchor-heading__icon {
+        opacity: 1;
     }
 
     .anchor-heading__icon {
@@ -35,18 +61,11 @@
         position: absolute;
     }
 
-    &:hover > span:not(.anchor-heading__toast) {
-        transform: translateX(1.4em);
-    }
-
-    &:hover .anchor-heading__icon {
-        opacity: 1;
-    }
-
+    // The toast stands in the 28 px gap above the heading, so it covers neither the heading nor the description under it
     .anchor-heading__toast {
         position: absolute;
         left: 0;
-        top: calc(100% + 4px);
+        top: -28px;
         background: hsl(0, 0%, 21%);
         color: white;
         padding: 0.25rem 0.6rem;
@@ -63,12 +82,15 @@
     0% {
         opacity: 0;
     }
+
     15% {
         opacity: 1;
     }
+
     75% {
         opacity: 1;
     }
+
     100% {
         opacity: 0;
     }

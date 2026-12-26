@@ -5,6 +5,7 @@ import Customization from "@app/pages/customization";
 
 import routeList, { findRouteItem, groups, isRootMenuItem } from "@app/pages/routing";
 import SectionPage from "@app/pages/section";
+import DocPage from "@app/sharedComponents/docPage";
 import ErrorBoundary from "@app/sharedComponents/errorBoundary";
 
 import styles from "./style.module.scss";
@@ -21,6 +22,9 @@ import { SuspenseReadyProvider } from "src/components/suspense/readyProvider";
 const siteName = "BBR.Components";
 
 const routes = routeList.flatMap(x => isRootMenuItem(x) ? x.children : [x]);
+
+// The pages of the groups are documents: they get the link back to the section and «previous / next»
+const documentPaths = new Set(routeList.flatMap(x => isRootMenuItem(x) ? x.children.map(({ path }) => path) : []));
 
 const App: FC = () => {
     const mainRef = useRef<HTMLElement>(null);
@@ -152,9 +156,20 @@ const App: FC = () => {
                                     key={path}
                                     path={path}
                                     element={
-                                        <SuspenseWrapper>
-                                            {component}
-                                        </SuspenseWrapper>
+                                        documentPaths.has(path)
+                                            // The link back and «previous / next» stay in place while the page loads
+                                            ? (
+                                                <DocPage>
+                                                    <SuspenseWrapper>
+                                                        {component}
+                                                    </SuspenseWrapper>
+                                                </DocPage>
+                                            )
+                                            : (
+                                                <SuspenseWrapper>
+                                                    {component}
+                                                </SuspenseWrapper>
+                                            )
                                     }
                                 />
                             )}

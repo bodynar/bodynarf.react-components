@@ -20,19 +20,12 @@ type CodeExampleProps = {
      * @default tsx
      */
     language?: BundledLanguage;
-
-    /**
-     * Hide language name
-     * @default false
-     */
-    hideLanguage?: boolean;
 };
 
 /** Code example with highlight and copy button */
 const CodeExample: FC<CodeExampleProps> = ({
     code,
     language = "tsx",
-    hideLanguage = false,
 }) => {
     const { copy, copied } = useClipboard(3000);
     const root = useRef<HTMLDivElement>(null);
@@ -61,12 +54,6 @@ const CodeExample: FC<CodeExampleProps> = ({
 
     return (
         <div ref={root} className={styles["code-example"]}>
-            {!hideLanguage && !copied &&
-                <span className={`is-size-7 is-italic ${styles["lang-name"]}`}>
-                    {language}
-                </span>
-            }
-
             {!copied &&
                 <Button
                     style={ButtonStyle.Text}

@@ -6,6 +6,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** ContextMenu component demo */
 const ContextMenu: FC = () => {
@@ -58,10 +59,7 @@ const ContextMenu: FC = () => {
                 </ContextMenuComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -165,10 +163,7 @@ const ContextMenu: FC = () => {
                 </ContextMenuComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">ContextMenuItem props</h4>
-            </div>
+            <SubHeading>ContextMenuItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

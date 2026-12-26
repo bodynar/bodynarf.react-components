@@ -6,6 +6,7 @@ import { SidePanelSize, ElementPosition } from "@bodynarf/react.components";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** SidePanel component demo */
 const SidePanel: FC = () => {
@@ -67,11 +68,7 @@ const SidePanel: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -223,11 +220,7 @@ const SidePanel: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">SidePanel.Title props</h4>
-            </div>
+            <SubHeading>SidePanel.Title props</SubHeading>
 
             <ComponentUseCase
                 caption="Minimal use"

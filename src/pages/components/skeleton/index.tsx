@@ -6,6 +6,7 @@ import { ElementSize } from "@bodynarf/react.components";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Skeleton component demo */
 const Skeleton: FC = () => {
@@ -18,11 +19,7 @@ const Skeleton: FC = () => {
                 description="Shimmer placeholders for content loading states. Compound component with sub-variants: Skeleton.Text, Skeleton.Block, Skeleton.Avatar, Skeleton.Button."
             />
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Skeleton.Text</h4>
-            </div>
+            <SubHeading>Skeleton.Text</SubHeading>
 
             <ComponentUseCase
                 caption="Minimal use"
@@ -80,11 +77,7 @@ const Skeleton: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Skeleton.Block</h4>
-            </div>
+            <SubHeading>Skeleton.Block</SubHeading>
 
             <ComponentUseCase
                 caption="Minimal use"
@@ -136,11 +129,7 @@ const Skeleton: FC = () => {
                 <SkeletonComponent.Block width="200px" height="120px" />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Skeleton.Avatar</h4>
-            </div>
+            <SubHeading>Skeleton.Avatar</SubHeading>
 
             <ComponentUseCase
                 caption="Minimal use"
@@ -204,11 +193,7 @@ const Skeleton: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Skeleton.Button</h4>
-            </div>
+            <SubHeading>Skeleton.Button</SubHeading>
 
             <ComponentUseCase
                 caption="Minimal use"

@@ -8,6 +8,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Avatar component demo */
 const Avatar: FC = () => {
@@ -38,10 +39,7 @@ const Avatar: FC = () => {
                 <AvatarComponent src="https://i.pravatar.cc/80" alt="User" />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

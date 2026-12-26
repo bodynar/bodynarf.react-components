@@ -19,6 +19,7 @@ import Log, { LogRef } from "@app/sharedComponents/log";
 
 import { ALL_EMPLOYEES, Employee, PAGE_SIZE } from "./data";
 import EmployeeRow from "./employeeRow";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const headings: Array<TableHeading> = [
     { caption: "Name", sortable: true, name: "name" },
@@ -250,6 +251,7 @@ const ComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...tableProps}
@@ -822,10 +824,7 @@ Both types require `}
                 {null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">All props combined</h4>
-            </div>
+            <SubHeading>All props combined</SubHeading>
 
             <ComponentUseCase
                 caption="Full example with all props"
@@ -931,6 +930,7 @@ Both types require `}
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...tableProps2}

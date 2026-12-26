@@ -4,6 +4,9 @@ import { Dropdown, SelectableItem } from "@bodynarf/react.components";
 
 import { useGenericSelection } from "../..";
 import AnchorHeading from "../anchorHeading";
+import ExampleBox from "../exampleBox";
+
+import styles from "../useCase/styles.module.scss";
 
 /** Component enum use case props type */
 type ComponentEnumCaseProps = {
@@ -27,6 +30,9 @@ type ComponentEnumCaseProps = {
 
     /** Code to represent selected enum */
     codeProvider: (id: string) => ReactNode;
+
+    /** The result takes the whole width of the frame */
+    wide?: boolean;
 };
 
 /** Component enum variants case */
@@ -35,44 +41,42 @@ const ComponentEnumCase: FC<ComponentEnumCaseProps> = ({
     description,
     codeProvider, componentProvider,
     lookupValues, enumNames,
+    wide = false,
 }) => {
     const hookValues = useGenericSelection<never>(lookupValues);
 
     return (
-        <>
-            <hr />
-            <div className="block">
-                <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
-                <p style={{ whiteSpace: "pre-line" }}>
-                    {description}
-                </p>
+        <div className={styles.example}>
+            <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
+            {typeof description === "string"
+                ? (
+                    <p className={styles.description}>
+                        {description}
+                    </p>
+                )
+                : (
+                    <div className={styles.description}>
+                        {description}
+                    </div>
+                )
+            }
 
-                <div className="columns mt-0">
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Code:
-                        </span>
-                        {codeProvider(enumNames[+hookValues.selectedValue!.id])}
-                    </div>
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Result:
-                        </span>
-                        <Dropdown
-                            placeholder=""
-                            hideOnOuterClick
-                            deselectable={false}
-                            items={lookupValues}
-                            value={hookValues.selectedValue}
-                            onSelect={hookValues.handleOnSelect}
-                        />
-                        <div className="block mt-2">
-                            {componentProvider(hookValues.value)}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
+            <ExampleBox
+                wide={wide}
+                code={codeProvider(enumNames[+hookValues.selectedValue!.id])}
+                result={componentProvider(hookValues.value)}
+                settings={
+                    <Dropdown
+                        placeholder=""
+                        hideOnOuterClick
+                        deselectable={false}
+                        items={lookupValues}
+                        value={hookValues.selectedValue}
+                        onSelect={hookValues.handleOnSelect}
+                    />
+                }
+            />
+        </div>
     );
 };
 

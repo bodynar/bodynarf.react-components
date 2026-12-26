@@ -1,4 +1,4 @@
-import { BundledLanguage, codeToHtml } from "shiki";
+import { BundledLanguage, bundledThemes, codeToHtml, type ThemeRegistration } from "shiki";
 
 /** Pending highlight record */
 type PendingRecord = {
@@ -46,8 +46,41 @@ const addPathBreaks = (html: string): string =>
     );
 
 /**
+ * Inks of the theme "one-light" that were too light on the block of code, with their darker shades
+ * (decision 14 of the plan of the redesign). The strings, types, variables and functions named by the
+ * decision gave 3.06–3.88:1 on the paper #FAFAFA; the cyan of the operators and the grey of the
+ * comments, 4.00:1 and 2.47:1, were darkened with them. Every shade gives at least 4.5:1
+ */
+const DARKER_INKS: ReadonlyMap<string, string> = new Map([
+    ["#50A14F", "#2F7D2E"], // strings: 3.07:1 → 4.91:1
+    ["#C18401", "#8A5E00"], // types and classes: 3.06:1 → 5.46:1
+    ["#E45649", "#C4392B"], // variables and tags: 3.51:1 → 5.07:1
+    ["#4078F2", "#2B5FD0"], // functions and headings: 3.88:1 → 5.51:1
+    ["#0184BC", "#0279AD"], // operators and literals: 4.00:1 → 4.63:1
+    ["#A0A1A7", "#70727B"], // comments: 2.47:1 → 4.59:1
+]);
+
+/** The theme "one-light" with the inks of DARKER_INKS replaced; loaded once */
+const theme: Promise<ThemeRegistration> = bundledThemes["one-light"]().then(module => {
+    const base = module.default;
+
+    return {
+        ...base,
+        name: "bbr-light",
+        displayName: "BBR Light",
+        tokenColors: (base.tokenColors ?? []).map(rule => {
+            const shade = rule.settings?.foreground == null
+                ? undefined
+                : DARKER_INKS.get(rule.settings.foreground.toUpperCase());
+
+            return shade == null ? rule : { ...rule, settings: { ...rule.settings, foreground: shade } };
+        }),
+    };
+});
+
+/**
  * Get syntax-highlighted HTML for given code.
- * Uses Shiki with "one-light" theme. Throws a promise while pending (for use with React Suspense)
+ * Uses Shiki with the theme "one-light" darkened by DARKER_INKS. Throws a promise while pending (for use with React Suspense)
  * @param code Source code to highlight
  * @param lang Language of the code
  * @returns Highlighted HTML string
@@ -66,10 +99,9 @@ export const getHighlightedCode = (
             promise: Promise.resolve(), // временно, заменим ниже
         };
 
-        const promise = codeToHtml(code, {
-            lang,
-            theme: "one-light",
-        }).then(
+        const promise = theme
+            .then(loaded => codeToHtml(code, { lang, theme: loaded }))
+            .then(
             (result) => {
                 record = {
                     status: "success",

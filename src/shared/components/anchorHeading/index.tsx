@@ -1,6 +1,7 @@
-import { FC, useCallback, useState } from "react";
+import { FC, MouseEvent, useCallback } from "react";
 
 import { Icon } from "@bodynarf/react.components";
+import { useClipboard } from "@bodynarf/react.components/hooks";
 
 import "./styles.scss";
 
@@ -14,72 +15,73 @@ type AnchorHeadingProps = {
 };
 
 /**
- * Get base URL without anchor suffix.
- * With HashRouter URL looks like `origin/base/#/route#anchor`,
- * so we need to strip everything after the second `#`
+ * Get the address of the current route without the anchor of an example.
+ * With HashRouter the address looks like `origin/base/#/route#anchor`: the query string
+ * of the address is dropped, and everything after the second `#` is cut off
  */
 const getBaseUrl = (): string => {
-    const full = window.location.href.split("?")[0];
-    const hashIndex = full.indexOf("#");
+    const { origin, pathname, hash } = window.location;
+    const route = hash.split("?")[0];
+    const secondHash = route.indexOf("#", 1);
 
-    if (hashIndex === -1) {
-        return full;
-    }
-
-    const afterHash = full.substring(hashIndex + 1);
-    const secondHash = afterHash.indexOf("#");
-
-    if (secondHash === -1) {
-        return full;
-    }
-
-    return full.substring(0, hashIndex + 1 + secondHash);
+    return origin + pathname + (secondHash === -1 ? route : route.slice(0, secondHash));
 };
 
-/** Heading with anchor link that copies URL to clipboard on click */
+/**
+ * Heading of an example with a real link to it.
+ * A plain click copies the address of the example and shows a toast;
+ * a click with a modifier key opens the address as any link does.
+ */
 const AnchorHeading: FC<AnchorHeadingProps> = ({ caption, captionIsCode = false }) => {
     const anchor = caption.toLowerCase().replace(/\s+/g, "-");
-    const [showToast, setShowToast] = useState(false);
+    const { copy, copied } = useClipboard(1500);
 
-    const handleClick = useCallback(() => {
-        const url = `${getBaseUrl()}#${anchor}`;
-        navigator.clipboard.writeText(url);
+    const href = `${getBaseUrl()}#${anchor}`;
 
-        window.history.replaceState(null, "", url);
+    const handleClick = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
+        // The browser handles a modified click itself: it opens the address in a new tab or window
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+            return;
+        }
 
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 1500);
-    }, [anchor]);
+        event.preventDefault();
+
+        copy(href);
+
+        window.history.replaceState(null, "", href);
+    }, [copy, href]);
 
     return (
-        <h5
+        <h3
             id={anchor}
-            className="subtitle is-5 anchor-heading has-text-weight-semibold"
+            className="anchor-heading"
         >
-            <span
-                role="link"
+            <a
+                href={href}
                 onClick={handleClick}
-                className="is-clickable"
+                className="anchor-heading__link"
+                title="Copy the link to the example"
             >
                 {captionIsCode
-                    ?
-                    <code>
-                        {caption}
-                    </code>
+                    ? <code>{caption}</code>
                     : caption
                 }
                 <span className="anchor-heading__icon">
                     <Icon name="link-45deg" />
                 </span>
-            </span>
-            {showToast === true
-                ?
-                <span className="anchor-heading__toast">
-                    Link copied to clipboard
-                </span>
+            </a>
+            {copied === true
+                ? (
+                    <span
+                        className="anchor-heading__toast"
+                        role="status"
+                    >
+                        Link copied to clipboard
+                    </span>
+                )
                 : null
             }
-        </h5>
+        </h3>
     );
 };
 

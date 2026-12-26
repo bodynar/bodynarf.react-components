@@ -5,7 +5,11 @@ import { ElementColor } from "@bodynarf/react.components";
 import { Colors, useColorSelection, useStoredState } from "../..";
 import AnchorHeading from "../anchorHeading";
 import ColorSelectorView from "../colorSelector";
+import ExampleBox from "../exampleBox";
+
 import { LS_KEYS, viewModes, ViewMode } from "../../../pages/customization/constants";
+
+import styles from "../useCase/styles.module.scss";
 
 /** Component color use case props type */
 type ComponentColorCaseProps = {
@@ -23,6 +27,9 @@ type ComponentColorCaseProps = {
 
     /** Code to represent selected color */
     codeProvider: (id: string) => ReactNode;
+
+    /** The result takes the whole width of the frame */
+    wide?: boolean;
 };
 
 /** Component color variants case */
@@ -30,46 +37,40 @@ const ComponentColorCase: FC<ComponentColorCaseProps> = ({
     caption, captionIsCode = false,
     description,
     codeProvider, componentProvider,
+    wide = false,
 }) => {
     const colorHookValues = useColorSelection();
     const [colorViewMode] = useStoredState<ViewMode>(LS_KEYS.colors, "dropdown", viewModes);
 
     return (
-        <>
-            <hr />
-            <div className="block">
-                <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
-                <p style={{ whiteSpace: "pre-line" }}>
-                    {description}
-                </p>
-                <br />
-
-                <div className="columns mt-0">
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Code:
-                        </span>
-                        {codeProvider(Colors.keys[+colorHookValues.selectedValue.id])}
+        <div className={styles.example}>
+            <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
+            {typeof description === "string"
+                ? (
+                    <p className={styles.description}>
+                        {description}
+                    </p>
+                )
+                : (
+                    <div className={styles.description}>
+                        {description}
                     </div>
+                )
+            }
 
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Result:
-                        </span>
-
-                        <ColorSelectorView
-                            viewMode={colorViewMode}
-                            value={colorHookValues.selectedValue}
-                            onSelect={colorHookValues.handleOnSelect}
-                        />
-
-                        <div className="block mt-2">
-                            {componentProvider(colorHookValues.value)}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
+            <ExampleBox
+                wide={wide}
+                code={codeProvider(Colors.keys[+colorHookValues.selectedValue.id])}
+                result={componentProvider(colorHookValues.value)}
+                settings={
+                    <ColorSelectorView
+                        viewMode={colorViewMode}
+                        value={colorHookValues.selectedValue}
+                        onSelect={colorHookValues.handleOnSelect}
+                    />
+                }
+            />
+        </div>
     );
 };
 

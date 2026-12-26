@@ -9,6 +9,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentPositionCase from "@app/sharedComponents/positionUse";
 import Log, { LogRef } from "@app/sharedComponents/log";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Paginator component demo */
 const Paginator: FC = () => {
@@ -47,6 +48,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -55,11 +57,7 @@ const Paginator: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -78,6 +76,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -114,6 +113,7 @@ const Paginator: FC = () => {
                             onPageChange={setPage}
                         />
                 }
+                wide
             />
 
             <ComponentUseCase
@@ -134,6 +134,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     rounded
@@ -171,6 +172,7 @@ const Paginator: FC = () => {
                             onPageChange={setPage}
                         />
                 }
+                wide
             />
 
             <ComponentUseCase
@@ -191,6 +193,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -218,6 +221,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -250,6 +254,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <div>
                     <p className="mb-2 is-size-7 has-text-grey is-italic">style: inline</p>
@@ -299,6 +304,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -331,6 +337,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}
@@ -364,6 +371,7 @@ const Paginator: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <PaginatorComponent
                     count={10}

@@ -7,6 +7,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** ModalWrapper component demo */
 const ModalWrapper: FC = () => {
@@ -73,8 +74,7 @@ const ModalWrapper: FC = () => {
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-medium">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -628,8 +628,7 @@ const ModalWrapper: FC = () => {
                 <Log ref={onEnterLogRef} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-medium">Sub-components</h4></div>
+            <SubHeading>Sub-components</SubHeading>
 
             <ComponentUseCase
                 caption="Header / Body / Footer sub-components"

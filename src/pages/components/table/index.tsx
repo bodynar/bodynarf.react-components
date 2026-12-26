@@ -92,6 +92,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headings={tableHeadings}
@@ -147,6 +148,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hasBorder
@@ -203,6 +205,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hoverable
@@ -259,6 +262,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     narrow
@@ -315,6 +319,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     fullWidth
@@ -371,6 +376,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hasStickyHeader
@@ -427,6 +433,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headerWithBorder
@@ -483,6 +490,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headerBorderless
@@ -539,6 +547,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     zebra
@@ -595,6 +604,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headings={tableHeadings.map(x => ({ ...x, sortable: true }))}
@@ -653,6 +663,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     onHeaderClick={appendOnHeaderClick}
@@ -734,6 +745,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable
@@ -803,6 +815,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable
@@ -870,6 +883,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable

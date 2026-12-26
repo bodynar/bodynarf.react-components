@@ -9,6 +9,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const today = new Date();
 const minDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
@@ -55,10 +56,7 @@ const DateRangePicker: FC = () => {
                 </p>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -288,10 +286,7 @@ const DateRangePicker: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">DateRangePickerLabelConfig props</h4>
-            </div>
+            <SubHeading>DateRangePickerLabelConfig props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

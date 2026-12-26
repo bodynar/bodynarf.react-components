@@ -4,9 +4,12 @@ import { ElementSize } from "@bodynarf/react.components";
 
 import { Sizes, useSizeSelection, useStoredState } from "../..";
 import AnchorHeading from "../anchorHeading";
+import ExampleBox from "../exampleBox";
 import SizeSelectorView from "../sizeSelector";
 
 import { LS_KEYS, viewModes, ViewMode } from "../../../pages/customization/constants";
+
+import styles from "../useCase/styles.module.scss";
 
 /** Component size use case props type */
 type ComponentSizeCaseProps = {
@@ -24,6 +27,9 @@ type ComponentSizeCaseProps = {
 
     /** Code to represent current size */
     codeProvider: (id: string) => ReactNode;
+
+    /** The result takes the whole width of the frame */
+    wide?: boolean;
 };
 
 /** Component size variants case */
@@ -31,44 +37,40 @@ const ComponentSizeCase: FC<ComponentSizeCaseProps> = ({
     caption, captionIsCode = false,
     description,
     codeProvider, componentProvider,
+    wide = false,
 }) => {
     const sizeHookValues = useSizeSelection();
     const [sizeViewMode] = useStoredState<ViewMode>(LS_KEYS.sizes, "dropdown", viewModes);
 
     return (
-        <>
-            <hr />
-            <div className="block">
-                <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
-                <p style={{ whiteSpace: "pre-line" }}>
-                    {description}
-                </p>
-
-                <div className="columns mt-0">
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Code:
-                        </span>
-                        {codeProvider(Sizes.keys[+sizeHookValues.selectedValue.id])}
+        <div className={styles.example}>
+            <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
+            {typeof description === "string"
+                ? (
+                    <p className={styles.description}>
+                        {description}
+                    </p>
+                )
+                : (
+                    <div className={styles.description}>
+                        {description}
                     </div>
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Result:
-                        </span>
+                )
+            }
 
-                        <SizeSelectorView
-                            viewMode={sizeViewMode}
-                            value={sizeHookValues.selectedValue}
-                            onSelect={sizeHookValues.handleOnSelect}
-                        />
-
-                        <div className="block mt-2">
-                            {componentProvider(sizeHookValues.value)}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
+            <ExampleBox
+                wide={wide}
+                code={codeProvider(Sizes.keys[+sizeHookValues.selectedValue.id])}
+                result={componentProvider(sizeHookValues.value)}
+                settings={
+                    <SizeSelectorView
+                        viewMode={sizeViewMode}
+                        value={sizeHookValues.selectedValue}
+                        onSelect={sizeHookValues.handleOnSelect}
+                    />
+                }
+            />
+        </div>
     );
 };
 

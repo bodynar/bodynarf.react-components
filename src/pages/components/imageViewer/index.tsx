@@ -5,6 +5,7 @@ import ImageViewerComponent from "@bodynarf/react.components/components/imageVie
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const images = [
     { src: "https://picsum.photos/seed/bbr1/800/600", alt: "Image 1", caption: "Caption for image 1" },
@@ -64,12 +65,7 @@ const ImageViewer: FC = () => {
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -239,12 +235,7 @@ const ImageViewer: FC = () => {
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">
-                    ImageViewerImage props
-                </h4>
-            </div>
+            <SubHeading>ImageViewerImage props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

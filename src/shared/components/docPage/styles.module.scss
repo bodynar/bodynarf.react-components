@@ -1,0 +1,83 @@
+@use "/src/shared/styles/variables" as vars;
+
+// Wrapper of a document page: the link back to the section, the page itself, «previous / next»
+.doc {
+    display: flex;
+    flex-direction: column;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 2px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    color: var(--bbr-accent-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 24px;
+    text-decoration: none;
+    transition: color vars.$transition;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.back__icon,
+.pager__icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--bbr-border-soft);
+}
+
+.pager__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(50% - 8px);
+    border-radius: 8px;
+    color: var(--bbr-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 24px;
+    text-decoration: none;
+    transition: color vars.$transition;
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        color: var(--bbr-accent-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back,
+    .pager__link {
+        transition: none;
+    }
+}

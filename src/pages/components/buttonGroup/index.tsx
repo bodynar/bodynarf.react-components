@@ -9,6 +9,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentEnumCase from "@app/sharedComponents/enumSelectionCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const styleNames: Array<string> = [
     ButtonStyle.Default, ButtonStyle.Primary, ButtonStyle.Link,
@@ -74,13 +75,7 @@ const ButtonGroup: FC = () => {
                 <Log ref={logRef} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -7,6 +7,7 @@ import ComponentColorCase from "@app/sharedComponents/colorUse";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 type View = "list" | "grid" | "table";
 
@@ -82,11 +83,7 @@ const SegmentedControl: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentColorCase
                 captionIsCode
@@ -200,11 +197,7 @@ const SegmentedControl: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">SegmentedOption props</h4>
-            </div>
+            <SubHeading>SegmentedOption props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

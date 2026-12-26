@@ -1,8 +1,9 @@
 @use "/src/shared/styles/variables" as vars;
 
+// The block takes the whole width of the frame of the example; the highlighted code fills it
 .code-example {
     position: relative;
-    width: max-content;
+    width: 100%;
     max-width: 100%;
 
     .copy-btn {
@@ -26,13 +27,7 @@
         }
     }
 
-    .lang-name {
-        top: 0.125rem;
-        transition: vars.$transition opacity;
-    }
-
     .copy-btn,
-    .lang-name,
     .copied-block {
         position: absolute;
         right: 0.625rem;
@@ -70,31 +65,38 @@
         }
     }
 
-    // The button and the label share the top right corner: the label gives way whenever the button is fully visible
-    // Two rules and not one selector list: a browser without `:has()` drops a whole list that names it
     &:hover {
         .copy-btn {
             opacity: 1;
-        }
-
-        .lang-name {
-            opacity: 0;
-        }
-    }
-
-    &:has(.copy-btn:focus-visible) {
-        .copy-btn {
-            opacity: 1;
-        }
-
-        .lang-name {
-            opacity: 0;
         }
     }
 
     .code-container {
         > * {
             padding-right: 3.75rem;
+            margin: 0;
+            max-height: 520px;
+            overflow: auto;
+
+            // The block takes the focus to be scrolled by keyboard: it shows the focus ring
+            &:focus-visible {
+                outline: 2px solid var(--bbr-focus);
+                outline-offset: -2px;
+            }
+        }
+    }
+
+    // On paper the whole code is printed: no button of copying, no limit of height
+    @media print {
+        .copy-btn,
+        .copied-block {
+            display: none;
+        }
+
+        .code-container > * {
+            padding-right: 0;
+            max-height: none;
+            overflow: visible;
         }
     }
 }

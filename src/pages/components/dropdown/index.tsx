@@ -8,6 +8,7 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Dropdown component demo */
 const Dropdown: FC = () => {
@@ -68,8 +69,7 @@ const Dropdown: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -462,10 +462,7 @@ const Dropdown: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">SelectableItem props</h4>
-            </div>
+            <SubHeading>SelectableItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

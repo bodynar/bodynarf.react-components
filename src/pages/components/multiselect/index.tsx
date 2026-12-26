@@ -8,6 +8,7 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Multiselect component demo */
 const Multiselect: FC = () => {
@@ -428,8 +429,7 @@ const Multiselect: FC = () => {
                 <Log ref={onClearLogRef} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">MultiselectItem props</h4></div>
+            <SubHeading>MultiselectItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

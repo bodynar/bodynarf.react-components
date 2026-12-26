@@ -1,7 +1,11 @@
 import { FC, ReactNode } from "react";
 
-import AnchorHeading from "../anchorHeading";
 import { isNotNullish } from "@bodynarf/utils";
+
+import AnchorHeading from "../anchorHeading";
+import ExampleBox from "../exampleBox";
+
+import styles from "./styles.module.scss";
 
 /** Component use case props type */
 type ComponentUseCaseProps = {
@@ -11,14 +15,17 @@ type ComponentUseCaseProps = {
     /** Description of case */
     description: string | ReactNode;
 
-    /** Example of component with current case */
-    children: ReactNode;
+    /** Example of component with current case; `null` when the case has no result */
+    children?: ReactNode;
 
-    /** Code to represent case */
-    code: ReactNode;
+    /** Code to represent case; `null` when the case has no code */
+    code?: ReactNode;
 
     /** Is caption must be highlighted as code */
     captionIsCode?: boolean;
+
+    /** The result takes the whole width of the frame */
+    wide?: boolean;
 };
 
 /** Component use case */
@@ -26,48 +33,42 @@ const ComponentUseCase: FC<ComponentUseCaseProps> = ({
     caption, captionIsCode = false,
     description,
     code, children,
+    wide = false,
 }) => {
-    return (
-        <>
-            <hr />
-            <div className="block">
-                <AnchorHeading
-                    caption={caption}
-                    captionIsCode={captionIsCode}
-                />
-                <br />
-                {typeof description === "string"
-                    ?
-                    <p style={{ whiteSpace: "pre-line" }}>
-                        {description}
-                    </p>
-                    : description
-                }
-                {isNotNullish(code)
-                    ? (
-                        <div className="columns mt-0">
-                            <div className="column is-6">
-                                <span className="mb-2 is-block is-italic has-text-grey">
-                                    Code:
-                                </span>
-                                {code}
-                            </div>
+    const hasResult = isNotNullish(children) && children !== false;
+    const hasCode = isNotNullish(code) && code !== false;
 
-                            {isNotNullish(children)
-                                ? (
-                                    <div className="column is-6">
-                                        <span className="mb-2 is-block is-italic has-text-grey">
-                                            Result:
-                                        </span>
-                                        {children}
-                                    </div>
-                                )
-                                : null}
-                        </div>
+    return (
+        <div className={styles.example}>
+            <AnchorHeading
+                caption={caption}
+                captionIsCode={captionIsCode}
+            />
+            {typeof description === "string"
+                ? description.length > 0
+                    ? (
+                        <p className={styles.description}>
+                            {description}
+                        </p>
                     )
-                    : null}
-            </div>
-        </>
+                    : null
+                : (
+                    <div className={styles.description}>
+                        {description}
+                    </div>
+                )
+            }
+            {(hasResult || hasCode)
+                ? (
+                    <ExampleBox
+                        result={hasResult ? children : undefined}
+                        code={hasCode ? code : undefined}
+                        wide={wide}
+                    />
+                )
+                : null
+            }
+        </div>
     );
 };
 

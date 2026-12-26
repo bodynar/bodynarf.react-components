@@ -156,3 +156,22 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
         outline-offset: 3px;
     }
 }
+
+// On paper there is no column, no bar above and no button of the screen: the document takes the whole width
+@media print {
+    .shell {
+        min-height: auto;
+        padding-left: 0;
+    }
+
+    .sidebar,
+    .skip,
+    .back-to-top {
+        display: none;
+    }
+
+    .main {
+        max-width: none;
+        padding: 0;
+    }
+}

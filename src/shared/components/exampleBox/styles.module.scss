@@ -1,0 +1,158 @@
+@use "/src/shared/styles/variables" as vars;
+
+// Frame of an example: the bar with tabs, the row of settings, the scene with the result or with the code
+.box {
+    position: relative;
+    border: 1px solid var(--bbr-border);
+    border-radius: 13px;
+    background-color: var(--bbr-surface);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 8px 12px 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 2px;
+}
+
+.tab {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bbr-muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 30px;
+    padding: 0 12px;
+    transition: color vars.$transition, background-color vars.$transition;
+
+    &:hover {
+        color: var(--bbr-text);
+    }
+
+    &[aria-selected="true"] {
+        background-color: var(--bbr-surface-3);
+        color: var(--bbr-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 2px;
+    }
+}
+
+// The row of size, color, variant and position selectors: it stays in place in the tab «Code» too
+.settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 10px 16px 0;
+}
+
+.playground,
+.code {
+    // The author rule wins over the one of the browser, so the hidden panel has to be hidden explicitly
+    &[hidden] {
+        display: none;
+    }
+}
+
+.playground {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 290px;
+    padding: 36px 24px;
+
+    @media (max-width: 680px) {
+        padding: 24px 16px;
+    }
+}
+
+// The result gets a limited area in the middle of the scene; the examples were written for a column of about this width
+.demo {
+    width: min(520px, 100%);
+    margin-inline: auto;
+
+    // At a narrow width a long button or tag wraps instead of running out of the frame (the page clips the overflow).
+    // Bulma gives the button its height with padding, so `auto` changes nothing while the text fits on one line;
+    // the tag keeps its 2em (relative to the font size of each size modifier)
+    :global(.button),
+    :global(.tag) {
+        max-width: 100%;
+        height: auto;
+        white-space: normal;
+    }
+
+    :global(.tag) {
+        min-height: 2em;
+    }
+
+    // A row of Bulma's is-flex wraps when it does not fit (is-flex-nowrap keeps its own rule); a long code token can break
+    :global(.is-flex) {
+        flex-wrap: wrap;
+    }
+
+    :global(code) {
+        overflow-wrap: anywhere;
+    }
+}
+
+// The wide area (tables, paginator, table of contents: nothing pops out of them) scrolls sideways when the result does not fit.
+// It takes the whole inner width of the frame: the negative margins give back the padding of the scene (24 px, 16 px under 680 px),
+// and the padding inside the scroller takes it back, so the result stands in line with the other examples while the small bleed
+// of Bulma rows (0.75rem and less) stays inside without a scrollbar. The width stays auto: the box has a border box,
+// and width: 100% would make the padding eat the width
+.demo--wide {
+    width: auto;
+    overflow-x: auto;
+    padding-inline: 24px;
+    margin-inline: -24px;
+
+    @media (max-width: 680px) {
+        padding-inline: 16px;
+        margin-inline: -16px;
+    }
+}
+
+.code {
+    // The block fills the frame down to its bottom corners
+    :global(pre) {
+        border-radius: 0 0 12px 12px;
+    }
+}
+
+// In forced colours the background of the selected tab is gone: a border without a colour and an underline stay
+@media (forced-colors: active) {
+    .tab[aria-selected="true"] {
+        border-bottom: 2px solid;
+        text-decoration: underline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tab {
+        transition: none;
+    }
+}
+
+// On paper every example shows its result and its code; the tabs and the selectors of the screen are gone
+@media print {
+    .bar,
+    .settings {
+        display: none;
+    }
+
+    .code[hidden] {
+        display: block;
+    }
+}

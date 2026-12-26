@@ -6,6 +6,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Card component demo */
 const Card: FC = () => {
@@ -44,8 +45,7 @@ const Card: FC = () => {
                 </CardComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Card props</h4></div>
+            <SubHeading>Card props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -84,8 +84,7 @@ const Card: FC = () => {
                 </CardComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Card.Header props</h4></div>
+            <SubHeading>Card.Header props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -150,8 +149,7 @@ const Card: FC = () => {
                 <Log ref={onClickLogRef} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Card.Body props</h4></div>
+            <SubHeading>Card.Body props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -178,8 +176,7 @@ const Card: FC = () => {
                 </CardComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Card.Footer props</h4></div>
+            <SubHeading>Card.Footer props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

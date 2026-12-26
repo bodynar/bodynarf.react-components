@@ -7,6 +7,7 @@ import { ElementColor } from "@bodynarf/react.components";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
+import SubHeading from "@app/sharedComponents/subHeading";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
@@ -54,26 +55,18 @@ const Checkbox: FC = () => {
                 }
             />
 
-            <div className="block">
-                <div className="columns">
-                    <div className="column">
-                        <h5>
-                            How to install bulma-checkradio dependency
-                        </h5>
-                    </div>
-                </div>
-
-                <div className="columns">
-                    <div className="column">
-                        <CodeExample
-                            code={[
-                                `// Project root, main.tsx file`,
-                                `import "bulma-checkradio/dist/css/bulma-checkradio.min.css";`,
-                            ].join("\n")}
-                        />
-                    </div>
-                </div>
-            </div>
+            <ComponentUseCase
+                caption="How to install bulma-checkradio dependency"
+                description=""
+                code={
+                    <CodeExample
+                        code={[
+                            `// Project root, main.tsx file`,
+                            `import "bulma-checkradio/dist/css/bulma-checkradio.min.css";`,
+                        ].join("\n")}
+                    />
+                }
+            />
 
             <ComponentUseCase
                 caption="Minimal use"
@@ -91,8 +84,7 @@ const Checkbox: FC = () => {
                 <CheckboxComponent />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -214,6 +214,7 @@ const UseComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...overviewTableProps}
@@ -269,6 +270,7 @@ const UseComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...optionsTableProps}
@@ -312,6 +314,7 @@ const UseComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <div>
                     <ComplexTable
@@ -356,6 +359,7 @@ const UseComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <div>
                     <ComplexTable
