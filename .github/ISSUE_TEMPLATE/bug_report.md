@@ -18,6 +18,13 @@ Steps to reproduce the behavior:
 **Expected behavior**
 A clear and concise description of what you expected to happen.
 
+**Environment**
+- Package version (`npm ls @bodynarf/react.components`):
+- React version:
+- Browser and version:
+- Operating system:
+- Bundler (Vite, webpack, Next.js, …):
+
 **Screenshots**
 If applicable, add screenshots to help explain your problem.
 

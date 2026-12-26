@@ -1,89 +1,156 @@
-import { Children, FC, isValidElement, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type FC, type MouseEvent, type KeyboardEvent, useCallback, useMemo, useRef, useState } from "react";
 
-import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
+import { emptyFn, getClassName, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import {
+    getElementColorClassName,
+    getInertAttributes,
+    getSizeClassName,
+    INTERACTIVE_CONTENT_SELECTOR,
+    mapDataAttributes
+} from "@bbr/utils";
+import { useIsomorphicLayoutEffect, useStableId } from "@bbr/hooks";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AccordionHeaderProps, AccordionProps } from "..";
+import type { AccordionProps } from "../types";
 import AccordionHeader from "../components/header";
+import { findHeaderContent } from "../utils";
 
-/** Accordion panel */
+/**
+ * Accordion panel.
+ * Keeps the expanded state itself from `defaultExpanded`, or follows `expanded`
+ */
 const Accordion: FC<AccordionProps> = ({
-    children, caption,
-    style, size = ElementSize.Normal,
+    children,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
+    caption,
+    style,
+    size = ElementSize.Normal,
+    expanded: controlledExpanded,
     defaultExpanded = false,
     onToggle = emptyFn,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const [isExpanded, setIsExpanded] = useState(defaultExpanded);
-    const [maxHeight, setMaxHeight] = useState<number | undefined>(defaultExpanded ? undefined : 0);
+    const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+    const [prevDefaultExpanded, setPrevDefaultExpanded] = useState(defaultExpanded);
+    // `undefined`: the height of the panel is not limited (expanded from the start)
+    const [maxHeight, setMaxHeight] = useState<number | undefined>((controlledExpanded ?? defaultExpanded) ? undefined : 0);
     const expandablePanelRef = useRef<HTMLDivElement>(null);
+    const panelId = useStableId();
+    const headerId = useStableId();
 
-    const toggleCollapse = useCallback(
-        () => setMaxHeight(isExpanded ? 0 : expandablePanelRef.current!.scrollHeight),
-        [isExpanded]
+    const isExpanded = useMemo(() => controlledExpanded ?? internalExpanded, [controlledExpanded, internalExpanded]);
+
+    useIsomorphicLayoutEffect(() => {
+        const panel = expandablePanelRef.current;
+
+        if (isNullish(panel) || !isExpanded) {
+            setMaxHeight(0);
+
+            return undefined;
+        }
+
+        // Measure the unconstrained content so late images and wrapped lines can grow or shrink the panel.
+        const content = panel.firstElementChild;
+        const measure = (): void => setMaxHeight(content?.scrollHeight ?? panel.scrollHeight);
+        measure();
+
+        if (isNullish(content) || typeof ResizeObserver === "undefined") {
+            return undefined;
+        }
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(content);
+
+        return () => observer.disconnect();
+    }, [isExpanded, size, children]);
+
+    const toggleCollapse = useCallback(() => {
+        if (isNullish(controlledExpanded)) {
+            setInternalExpanded((expanded) => !expanded);
+        }
+
+        onToggle(isExpanded);
+    }, [controlledExpanded, isExpanded, onToggle]);
+
+    const onHeaderClick = useCallback(
+        (event: MouseEvent<HTMLDivElement>) => {
+            // A control inside the header keeps its click to itself; `closest` stops on the header itself
+            const control = (event.target as Element).closest(INTERACTIVE_CONTENT_SELECTOR);
+
+            if (control !== null && control !== event.currentTarget) {
+                return;
+            }
+
+            toggleCollapse();
+        },
+        [toggleCollapse]
     );
 
-    useEffect(() => {
-        if (defaultExpanded && isNotNullish(expandablePanelRef.current)) {
-            setMaxHeight(expandablePanelRef.current.scrollHeight);
-        }
-    }, [defaultExpanded, size]);
+    const onHeaderKeyDown = useCallback(
+        (event: KeyboardEvent<HTMLDivElement>) => {
+            if (event.target !== event.currentTarget) {
+                return;
+            }
 
-    useEffect(() => setIsExpanded(maxHeight !== 0), [maxHeight]);
-    useEffect(() => onToggle.call(undefined, !isExpanded), [isExpanded, onToggle]);
+            if (event.key !== "Enter" && event.key !== " ") {
+                return;
+            }
 
-    const elClassName = getClassName([
-        "bbr-accordion",
-        "message",
-        getElementColorClassName(style),
-        getSizeClassName(size),
-        className,
-    ]);
+            event.preventDefault();
+            toggleCollapse();
+        },
+        [toggleCollapse]
+    );
+
+    // The panel keeps its state itself: a `defaultExpanded` that changed after the mount is followed, both ways
+    if (isNullish(controlledExpanded) && defaultExpanded !== prevDefaultExpanded) {
+        setPrevDefaultExpanded(defaultExpanded);
+        setInternalExpanded(defaultExpanded);
+    }
+
+    const elClassName = getClassName(["bbr-accordion", "message", getElementColorClassName(style), getSizeClassName(size), className]);
 
     const dataAttributes = mapDataAttributes(data);
-
-    let headerContent: ReactNode = null;
-
-    Children.forEach(children, child => {
-        if (isValidElement(child) && child.type === AccordionHeader) {
-            headerContent = (child.props as AccordionHeaderProps).children;
-        }
-    });
 
     return (
         <article
             {...dataAttributes}
 
             className={elClassName}
-            aria-expanded={isExpanded}
         >
             <div
-                onClick={toggleCollapse}
+                tabIndex={0}
+                role="button"
+                id={headerId}
+                onClick={onHeaderClick}
+                aria-controls={panelId}
+                aria-expanded={isExpanded}
+                onKeyDown={onHeaderKeyDown}
                 className="message-header is-unselectable"
             >
-                <span title={title}>
-                    {headerContent ?? caption}
-                </span>
-                <Icon
-                    size={size}
-                    name="arrow-down"
-                />
+                <span title={title}>{findHeaderContent(children, AccordionHeader) ?? caption}</span>
+                <Icon size={size} name="arrow-down" />
             </div>
 
             <div
+                {...getInertAttributes(!isExpanded)}
+
+                id={panelId}
+                role="region"
                 className="message-body"
                 ref={expandablePanelRef}
-                style={{ maxHeight: `${maxHeight}px` }}
+                aria-labelledby={headerId}
+                style={{ maxHeight: isNullish(maxHeight) ? undefined : `${maxHeight}px` }}
             >
-                <div className="message-body__content">
-                    {children}
-                </div>
+                <div className="message-body__content">{children}</div>
             </div>
         </article>
     );

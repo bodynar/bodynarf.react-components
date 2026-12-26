@@ -4,7 +4,7 @@ import TooltipTarget from "./components/target";
 
 export default Object.assign(Tooltip, {
     Hint: TooltipHint,
-    Target: TooltipTarget,
+    Target: TooltipTarget
 });
 
 export * from "./types";

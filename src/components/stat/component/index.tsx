@@ -1,25 +1,29 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { ElementColor } from "@bbr/types";
+import { ElementColor, ElementSize } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 import Icon from "@bbr/components/icon";
+import Skeleton from "@bbr/components/skeleton";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { StatProps, StatTrendDirection } from "../types";
+import { type StatProps, StatTrendDirection } from "../types";
 
 const TREND_ICON: Record<StatTrendDirection, string> = {
     [StatTrendDirection.Up]: "arrow-up-short",
     [StatTrendDirection.Down]: "arrow-down-short",
-    [StatTrendDirection.Neutral]: "dash",
+    [StatTrendDirection.Neutral]: "dash"
 };
 
-const TREND_COLOR: Record<StatTrendDirection, string> = {
-    [StatTrendDirection.Up]: "has-text-success",
-    [StatTrendDirection.Down]: "has-text-danger",
-    [StatTrendDirection.Neutral]: "has-text-grey",
+// The Bulma helper of the direction stays on the trend next to the own modifier: the styles of the application
+// written for the helper keep working
+const TREND_CLASS: Record<StatTrendDirection, string> = {
+    [StatTrendDirection.Up]: "bbr-stat__trend--up has-text-success",
+    [StatTrendDirection.Down]: "bbr-stat__trend--down has-text-danger",
+    [StatTrendDirection.Neutral]: "bbr-stat__trend--neutral has-text-grey"
 };
 
 /** KPI / statistics display card */
@@ -27,24 +31,33 @@ const Stat: FC<StatProps> = ({
     value,
     label,
     icon,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Primary,
     style,
     trend,
+    prefix,
+    suffix,
+    wrapper = "box",
+    size = ElementSize.Normal,
+    valueColor,
+    loading = false,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
     const elClassName = getClassName([
         "bbr-stat",
-        "box",
-        className,
+        wrapper === "none" ? "bbr-stat--no-wrapper" : "box",
+        size === ElementSize.Normal ? undefined : `bbr-stat--${size}`,
+        className
     ]);
 
-    const iconBadgeClassName = getClassName([
-        "bbr-stat__icon",
-        getElementColorClassName(style ?? color),
-    ]);
+    const iconBadgeClassName = getClassName(["bbr-stat__icon", getElementColorClassName(style ?? color)]);
+
+    const valueClassName = getClassName(["bbr-stat__value", isNotNullish(valueColor) ? getElementColorClassName(valueColor) : undefined]);
 
     return (
         <div
@@ -52,29 +65,31 @@ const Stat: FC<StatProps> = ({
 
             title={title}
             className={elClassName}
+            aria-busy={loading || undefined}
         >
             <div className="bbr-stat__inner">
                 <div className="bbr-stat__body">
-                    <p className="bbr-stat__value">
-                        {value}
-                    </p>
-                    <p className="bbr-stat__label">
-                        {label}
-                    </p>
+                    {loading ? (
+                        <Skeleton.Block width="3.5em" height="1.1em" className={valueClassName} />
+                    ) : (
+                        <p className={valueClassName}>
+                            {isNotNullish(prefix) && <span className="bbr-stat__prefix">{prefix}</span>}
+                            {value}
+                            {isNotNullish(suffix) && <span className="bbr-stat__suffix">{suffix}</span>}
+                        </p>
+                    )}
 
-                    {isNotNullish(trend) && (
-                        <span className={getClassName(["bbr-stat__trend", TREND_COLOR[trend.direction]])}>
+                    <p className="bbr-stat__label">{label}</p>
+
+                    {!loading && isNotNullish(trend) && (
+                        <span className={getClassName(["bbr-stat__trend", TREND_CLASS[trend.direction]])}>
                             <Icon name={TREND_ICON[trend.direction]} />
                             {trend.label}
                         </span>
                     )}
                 </div>
 
-                {isNotNullish(icon) && (
-                    <span className={iconBadgeClassName}>
-                        <Icon name={icon} />
-                    </span>
-                )}
+                {isNotNullish(icon) && <span className={iconBadgeClassName}>{typeof icon === "string" ? <Icon name={icon} /> : icon}</span>}
             </div>
         </div>
     );

@@ -1,20 +1,32 @@
 .bbr-dropdown {
     min-width: 7.5rem;
 
+    > .dropdown-menu {
+        min-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    &--compact {
+        width: fit-content;
+
+        > .dropdown-menu {
+            // The measured space limits the preferred width of the menu.
+            width: max-content;
+        }
+    }
+
     &:not(.bbr-dropdown--compact) {
         display: block;
-    }
 
-    &:not(.bbr-dropdown--compact) {
-        & .dropdown-menu {
-            min-width: 100%;
+        // A native button shrinks to its caption even when its container spans the field.
+        > button.bbr-dropdown__label {
+            width: 100%;
         }
     }
 
-    & .dropdown-menu {
-        & .dropdown-content {
-            overflow: auto;
-        }
+    // Keep specificity low so Multiselect can scroll its inner list independently.
+    > :where(.dropdown-menu) > .dropdown-content {
+        overflow: auto;
     }
 
     #{&}__label {
@@ -31,13 +43,13 @@
         }
 
         &--default span {
-            color: gray;
+            color: var(--bbr-grey);
             font-style: italic;
         }
 
         .bbr-icon:not(.bbr-dropdown-item__icon) {
             &:hover {
-                color: #0d6efd;
+                color: var(--bbr-link);
             }
 
             &.bi-arrow-down {
@@ -53,10 +65,10 @@
         }
 
         &.is-success--md {
-            border-color: #48c78e;
+            border-color: var(--bbr-success);
         }
         &.is-danger--md {
-            border-color: #f14668;
+            border-color: var(--bbr-danger);
         }
     }
 
@@ -69,21 +81,58 @@
         transition-property: color, background-color;
 
         &:hover {
-            background-color: rgba(0, 0, 0, 0.05);
-            color: #0a0a0a;
+            background-color: color-mix(in srgb, var(--bbr-black) 5%, transparent);
+            color: var(--bbr-black);
         }
         &:active {
-            background-color: rgba(0, 0, 0, 0.15);
-            color: #0a0a0a;
+            background-color: color-mix(in srgb, var(--bbr-black) 15%, transparent);
+            color: var(--bbr-black);
         }
 
         &.is-active {
-            background-color: #485fc7;
-            color: #fff;
+            background-color: var(--bbr-link);
+            color: var(--bbr-link-invert);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
         }
 
         &__icon {
             padding-left: 0.05rem;
+        }
+    }
+
+    $accent-colors: (
+        "primary": var(--bbr-primary),
+        "link": var(--bbr-link),
+        "info": var(--bbr-info),
+        "success": var(--bbr-success),
+        "warning": var(--bbr-warning),
+        "danger": var(--bbr-danger),
+    );
+
+    @each $name, $color in $accent-colors {
+        &.is-#{$name}:not(.bbr-dropdown--disabled) {
+            .bbr-dropdown__label:not(.is-success--md, .is-danger--md) {
+                border-color: $color;
+            }
+
+            .bbr-dropdown__label .bbr-icon.bi-arrow-down {
+                color: $color;
+            }
+
+            .bbr-dropdown-item.is-active {
+                background-color: $color;
+
+                // The default info and danger inverse colors are too light for small option text.
+                @if $name == "info" or $name == "danger" {
+                    color: var(--bbr-black);
+                } @else {
+                    color: var(--bbr-#{$name}-invert);
+                }
+            }
         }
     }
 
@@ -108,24 +157,19 @@
 
     &--height-default {
         .dropdown-menu .dropdown-content {
-            max-height: 15vw;
-        }
-    }
-
-    &--compact {
-        width: fit-content;
-
-        & .dropdown-menu {
-            min-width: 11.75rem;
+            max-height: 13.5rem;
         }
     }
 
     &--disabled {
         .bbr-dropdown__label {
-            background-color: hsl(0deg, 0%, 96%);
-            border-color: hsl(0deg, 0%, 96%);
+            background-color: var(--bbr-background);
+            border-color: var(--bbr-background);
             box-shadow: none;
-            color: hsl(0deg, 0%, 48%);
+            color: var(--bbr-grey);
+
+            /* Keeps the custom disabled look over the translucent one of a disabled Bulma button */
+            opacity: 1;
 
             cursor: not-allowed;
 
@@ -134,8 +178,8 @@
             }
 
             &:hover {
-                border-color: hsl(0deg, 0%, 96%);
-                color: hsl(0deg, 0%, 48%);
+                border-color: var(--bbr-background);
+                color: var(--bbr-grey);
             }
         }
     }

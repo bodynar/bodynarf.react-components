@@ -1,40 +1,47 @@
-import { FC, ReactNode } from "react";
+import type { FC, HTMLAttributes, ReactNode, Ref } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { TooltipAnimation, TooltipPosition } from "../..";
+import type { SidePosition } from "@bbr/types";
+
+import { TooltipAnimation } from "../../types";
 
 /** TooltipContent sub-component props */
-type TooltipContentProps = {
+type TooltipContentProps = HTMLAttributes<HTMLDivElement> & {
     /** Tooltip popup content */
     children: ReactNode;
 
     /** Whether the tooltip is currently visible */
     visible: boolean;
 
-    /** Placement relative to trigger */
-    position: TooltipPosition;
+    /** Side of the target the box has really taken */
+    position: SidePosition;
 
     /** Animation style */
     animation: TooltipAnimation;
+
+    /** Whether the viewport limits the height of the box */
+    isLimited: boolean;
+
+    /** Ref of the box: the tooltip measures and positions it */
+    boxRef?: Ref<HTMLDivElement>;
 };
 
 /** Tooltip popup box */
-const TooltipContent: FC<TooltipContentProps> = ({
-    children,
-    visible,
-    position,
-    animation,
-}) => {
+const TooltipContent: FC<TooltipContentProps> = ({ children, boxRef, visible, position, animation, isLimited, ...attributes }) => {
     const className = getClassName([
         "bbr-tooltip__content",
         `bbr-tooltip__content--${position}`,
         animation !== TooltipAnimation.None ? `bbr-tooltip__content--${animation}` : undefined,
         visible ? "bbr-tooltip__content--visible" : undefined,
+        isLimited ? "bbr-tooltip__content--limited" : undefined
     ]);
 
     return (
         <div
+            {...attributes}
+
+            ref={boxRef}
             role="tooltip"
             className={className}
         >

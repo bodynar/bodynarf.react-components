@@ -1,5 +1,6 @@
-import { FC } from "react";
+import type { FC } from "react";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
 import { SkeletonText, SkeletonBlock, SkeletonAvatar, SkeletonButton } from "../components";

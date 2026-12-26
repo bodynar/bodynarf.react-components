@@ -1,32 +1,31 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { emptyFn, getClassName, isNotNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish } from "@bodynarf/utils";
 
 import { ElementColor } from "@bbr/types";
 import { getElementColorClassName, mapDataAttributes } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AlertProps } from "..";
+import type { AlertProps } from "../types";
 
 /** Persistent inline notification block based on Bulma `.message` */
 const Alert: FC<AlertProps> = ({
     children,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     color = ElementColor.Info,
     style,
     header,
     closable = true,
-    onClose = emptyFn,
-    closeLabel = "close",
+    onClose,
+    closeLabel = "Close",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-alert",
-        "message",
-        getElementColorClassName(style ?? color),
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-alert", "message", getElementColorClassName(style ?? color), className]);
 
     const dataAttributes = mapDataAttributes(data);
 
@@ -39,23 +38,14 @@ const Alert: FC<AlertProps> = ({
         >
             {isNotNullish(header) && (
                 <div className="message-header">
-                    <p>
-                        {header}
-                    </p>
+                    <p>{header}</p>
 
-                    {closable ? (
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="delete"
-                            aria-label={closeLabel}
-                        />
+                    {closable && isNotNullish(onClose) ? (
+                        <button type="button" onClick={onClose} className="delete" aria-label={closeLabel} />
                     ) : null}
                 </div>
             )}
-            <div className="message-body">
-                {children}
-            </div>
+            <div className="message-body">{children}</div>
         </article>
     );
 };

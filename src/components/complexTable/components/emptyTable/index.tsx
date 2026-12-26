@@ -1,23 +1,24 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import Table from "@bbr/components/table";
 
-import { ComplexTableProps } from "@bbr/components/complexTable/types";
+import type { ComplexTableProps } from "@bbr/components/complexTable/types";
 
 /** Props for the {@link EmptyComplexTable} component */
 type EmptyComplexTableProps = Pick<
     ComplexTableProps,
-    | "headings" | "className" | "noItemsCaption"
-    | "hasActiveSearch" | "tableConfig" | "searchConfig"
+    "headings" | "className" | "noItemsCaption" | "hasActiveSearch" | "tableConfig" | "searchConfig"
 >;
 
 const EmptyComplexTable: FC<EmptyComplexTableProps> = ({
-    noItemsCaption, className, hasActiveSearch,
-    headings, tableConfig, searchConfig
+    noItemsCaption,
+    className,
+    hasActiveSearch,
+    headings,
+    tableConfig,
+    searchConfig
 }) => (
-    <div
-        className={className}
-    >
+    <div className={className}>
         <Table
             {...tableConfig}
 
@@ -25,15 +26,9 @@ const EmptyComplexTable: FC<EmptyComplexTableProps> = ({
             headings={headings}
         >
             <tr>
-                <td
-                    colSpan={100}
-                    className="is-borderless"
-                >
+                <td colSpan={100} className="is-borderless">
                     <p className="my-4 is-block has-text-centered is-italic has-text-grey">
-                        {hasActiveSearch === true
-                            ? searchConfig?.noItemsFoundBySearchCaption
-                            : noItemsCaption
-                        }
+                        {hasActiveSearch === true ? (searchConfig?.noItemsFoundBySearchCaption ?? noItemsCaption) : noItemsCaption}
                     </p>
                 </td>
             </tr>

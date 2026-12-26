@@ -1,6 +1,6 @@
 import { isNullish } from "@bodynarf/utils";
 
-import { ElementColor, ElementPosition, ElementSize } from "@bbr/types";
+import { type ButtonStyle, ElementColor, ElementPosition, ElementSize } from "@bbr/types";
 
 /**
  * Map of element positions to their corresponding Bulma CSS class names.
@@ -57,7 +57,7 @@ const sizeToClassMap: Map<ElementSize, string> = new Map([
     [ElementSize.Small, "is-small"],
     [ElementSize.Normal, "is-normal"],
     [ElementSize.Medium, "is-medium"],
-    [ElementSize.Large, "is-large"],
+    [ElementSize.Large, "is-large"]
 ]);
 
 /**
@@ -88,11 +88,7 @@ const sizeToClassMap: Map<ElementSize, string> = new Map([
  * getSizeClassName(ElementSize.Small, ElementSize.Small);
  */
 export const getSizeClassName = (size?: ElementSize, skipValue?: ElementSize): string => {
-    return isNullish(size)
-        ? ""
-        : size === skipValue
-            ? ""
-            : sizeToClassMap.get(size) ?? "";
+    return isNullish(size) ? "" : size === skipValue ? "" : (sizeToClassMap.get(size) ?? "");
 };
 
 /**
@@ -115,7 +111,58 @@ export const getSizeClassName = (size?: ElementSize, skipValue?: ElementSize): s
  * @example
  * // Returns ""
  * getElementColorClassName(null);
+ *
+ * @example
+ * // Returns ""
+ * getElementColorClassName(undefined);
  */
 export const getElementColorClassName = (color?: ElementColor): string => {
-    return color === ElementColor.Default ? "" : `is-${color}`;
+    return isNullish(color) || color === ElementColor.Default ? "" : `is-${color}`;
 };
+
+/**
+ * Get the Bulma CSS class name for a given button style.
+ * Unlike an element color, the `Default` style has a class of its own: the styles of a button
+ * refer to it, for example when the button is loading
+ *
+ * @param style - The style of the button (ButtonStyle enum value)
+ * @returns The corresponding Bulma CSS class name or empty string when the style is not set
+ *
+ * @example
+ * // Returns "is-primary"
+ * getButtonStyleClassName(ButtonStyle.Primary);
+ *
+ * @example
+ * // Returns "is-default"
+ * getButtonStyleClassName(ButtonStyle.Default);
+ *
+ * @example
+ * // Returns ""
+ * getButtonStyleClassName(undefined);
+ */
+export const getButtonStyleClassName = (style?: ButtonStyle): string => {
+    return isNullish(style) ? "" : `is-${style}`;
+};
+
+/**
+ * CSS value of a size prop.
+ * A number is converted with the given unit, a string is any CSS value used as is
+ *
+ * @param size - Size from the props
+ * @param numberUnit - Unit of a number: `rem` in the layout containers, `px` in `Space`
+ * @returns CSS value, or `undefined` when the size is not set
+ *
+ * @example
+ * // Returns "1rem"
+ * getSizeValue(1);
+ *
+ * @example
+ * // Returns "12px"
+ * getSizeValue(12, "px");
+ *
+ * @example
+ * // Returns "2em"
+ * getSizeValue("2em");
+ */
+export const getSizeValue = (size?: number | string, numberUnit: "rem" | "px" = "rem"): string | undefined =>
+    typeof size === "number" ? `${size}${numberUnit}` : size;

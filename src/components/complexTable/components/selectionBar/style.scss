@@ -1,0 +1,21 @@
+.bbr-complex-table-selection-bar {
+    &__content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        background-color: var(--bbr-link-light);
+        border: 1px solid color-mix(in srgb, var(--bbr-link) 25%, var(--bbr-white));
+    }
+
+    &__text {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    &__actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+}

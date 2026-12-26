@@ -5,17 +5,17 @@ import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle, ElementColor, ElementSize, StepItem } from "@bodynarf/react.components";
 
 const STEPS: Array<StepItem> = [
-    { id: "1", title: "Account",  description: "Create your account"        },
-    { id: "2", title: "Profile",  description: "Set up your profile"        },
-    { id: "3", title: "Settings", description: "Configure preferences"      },
-    { id: "4", title: "Confirm",  description: "Review and submit"          },
+    { id: "1", title: "Account", description: "Create your account" },
+    { id: "2", title: "Profile", description: "Set up your profile" },
+    { id: "3", title: "Settings", description: "Configure preferences" },
+    { id: "4", title: "Confirm", description: "Review and submit" }
 ];
 
 const STEPS_WITH_ICONS: Array<StepItem> = [
-    { id: "1", title: "Cart",     icon: "cart", description: "Review cart" },
+    { id: "1", title: "Cart", icon: "cart", description: "Review cart" },
     { id: "2", title: "Shipping", icon: "truck", description: "Enter address" },
-    { id: "3", title: "Payment",  icon: "credit-card", description: "Pay" },
-    { id: "4", title: "Done",     icon: "check-circle", description: "Order placed" },
+    { id: "3", title: "Payment", icon: "credit-card", description: "Pay" },
+    { id: "4", title: "Done", icon: "check-circle", description: "Order placed" }
 ];
 
 const StepperExamples: FC = () => {
@@ -23,11 +23,11 @@ const StepperExamples: FC = () => {
     const [current2] = useState("2");
 
     const goNext = () => {
-        const idx = STEPS.findIndex(s => s.id === current1);
+        const idx = STEPS.findIndex((s) => s.id === current1);
         if (idx < STEPS.length - 1) setCurrent1(STEPS[idx + 1].id);
     };
     const goPrev = () => {
-        const idx = STEPS.findIndex(s => s.id === current1);
+        const idx = STEPS.findIndex((s) => s.id === current1);
         if (idx > 0) setCurrent1(STEPS[idx - 1].id);
     };
 
@@ -41,8 +41,8 @@ const StepperExamples: FC = () => {
                     <p className="subtitle is-5">Basic Horizontal</p>
                     <Stepper steps={STEPS} currentStep={current1} />
                     <div className="buttons mt-4">
-                        <Button style={ButtonStyle.Default}  caption="Back"  onClick={goPrev} disabled={current1 === "1"} />
-                        <Button style={ButtonStyle.Primary}  caption="Next"  onClick={goNext} disabled={current1 === "4"} />
+                        <Button style={ButtonStyle.Default} caption="Back" onClick={goPrev} disabled={current1 === "1"} />
+                        <Button style={ButtonStyle.Primary} caption="Next" onClick={goNext} disabled={current1 === "4"} />
                     </div>
                 </div>
 
@@ -69,34 +69,34 @@ const StepperExamples: FC = () => {
                     <p className="subtitle is-5">Colors</p>
                     <div className="mb-3">
                         <p className="help mb-1">Primary</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Primary} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Primary} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Link</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Link} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Link} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Info</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Info} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Info} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Success</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Success} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Success} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Warning</p>
-                        <Stepper steps={STEPS} currentStep="2" color={ElementColor.Warning} />
+                        <Stepper steps={STEPS} currentStep="2" style={ElementColor.Warning} />
                     </div>
                     <div className="mb-3">
                         <p className="help mb-1">Danger</p>
-                        <Stepper steps={STEPS} currentStep="3" color={ElementColor.Danger} />
+                        <Stepper steps={STEPS} currentStep="3" style={ElementColor.Danger} />
                     </div>
                 </div>
 
                 {/* Sizes */}
                 <div className="box">
                     <p className="subtitle is-5">Sizes</p>
-                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map(size => (
+                    {[ElementSize.Small, ElementSize.Normal, ElementSize.Medium, ElementSize.Large].map((size) => (
                         <div key={size} className="mb-3">
                             <p className="help mb-1">{size}</p>
                             <Stepper steps={STEPS} currentStep="2" size={size} />
@@ -107,14 +107,19 @@ const StepperExamples: FC = () => {
                 {/* Animated */}
                 <div className="box">
                     <p className="subtitle is-5">Animated</p>
-                    <Stepper steps={STEPS} currentStep={current1} animated color={ElementColor.Primary} />
+                    <Stepper steps={STEPS} currentStep={current1} animated style={ElementColor.Primary} />
                 </div>
 
                 {/* Clickable */}
                 <div className="box">
                     <p className="subtitle is-5">Clickable Steps</p>
+                    <p className="help mb-3">
+                        Every step is reached by Tab and activated by Enter / Space, the current and the upcoming ones included. Set{" "}
+                        <code>clickable: false</code> on a step to keep it out of the Tab order. The current step reports itself with{" "}
+                        <code>aria-current=&quot;step&quot;</code>.
+                    </p>
                     <Stepper
-                        steps={STEPS.map(s => ({ ...s, clickable: true }))}
+                        steps={STEPS.map((s) => ({ ...s, clickable: true }))}
                         currentStep={current1}
                         clickable
                         onStepClick={(step) => setCurrent1(step.id)}
@@ -125,15 +130,16 @@ const StepperExamples: FC = () => {
                 <div className="box">
                     <p className="subtitle is-5">Panel Variant</p>
                     <p className="help mb-3">
-                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>).
+                        Full-width attached chevron steps (<code>variant=&quot;panel&quot;</code>). <code>vertical</code> is not supported
+                        with this variant: the steps stand in a row
                     </p>
                     <div className="mb-4">
-                        <Stepper steps={STEPS} currentStep={current1} variant="panel" color={ElementColor.Primary} />
+                        <Stepper steps={STEPS} currentStep={current1} variant="panel" style={ElementColor.Primary} />
                     </div>
-                    <div className="mb-4">
-                        <Stepper steps={STEPS} currentStep="3" variant="panel" color={ElementColor.Success} />
-                    </div>
-                    <Stepper steps={STEPS_WITH_ICONS} currentStep="2" variant="panel" color={ElementColor.Info} showNumbers={false} />
+
+                    <Stepper steps={STEPS} currentStep="3" variant="panel" style={ElementColor.Success} />
+
+                    <Stepper steps={STEPS_WITH_ICONS} currentStep="2" variant="panel" style={ElementColor.Info} showNumbers={false} />
                 </div>
             </div>
         </section>

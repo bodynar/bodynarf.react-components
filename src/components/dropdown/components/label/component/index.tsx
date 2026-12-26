@@ -1,84 +1,117 @@
-import { FC, MouseEvent } from "react";
+import { forwardRef, type ReactNode } from "react";
 
-import { isNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish, isNullOrEmpty } from "@bodynarf/utils";
 
-import { SelectableItem } from "@bbr/components";
+import { ElementPosition, ElementSize } from "@bbr/types";
+import { useMergeRefs } from "@bbr/hooks";
+import Icon from "@bbr/components/icon";
 
-import SelectedItemLabel from "../components/selected";
-import EmptyLabel from "../components/empty";
 import DropdownLabelWithSearch from "../components/withSearch";
 
-/** Props type of `DropdownLabel` */
-export type DropdownLabelProps = {
-    /** Caption when no items selected */
-    caption: string;
+import type { DropdownLabelProps } from "../types";
 
-    /** Can user deselect */
-    deselectable: boolean;
+export type { DropdownLabelProps } from "../types";
 
-    /** Is search through items enabled */
-    searchable: boolean;
+/** Class names of the trigger of every variant */
+const getTriggerClassName = (className: string | undefined, extra: string): string =>
+    getClassName(["button", "dropdown-trigger", "bbr-dropdown__label", isNullOrEmpty(className) ? "" : `${className}--md`, extra]);
 
-    /** Last user search */
-    lastSearch: string;
+/** Dropdown trigger: a button with the caption or the selected item, or a search field when `searchable` */
+const DropdownLabel = forwardRef<HTMLElement, DropdownLabelProps>(function DropdownLabel(props, ref) {
+    const {
+        id,
+        listboxId,
+        caption,
+        selectedItem,
+        className,
+        searchable,
+        isListVisible,
+        name,
+        disabled,
+        autoFocus,
+        fieldAriaAttributes,
+        onFocus,
+        onBlur,
+        onClick,
+        onKeyDown,
+        deselectable
+    } = props;
 
-    /** Is items list visible */
-    isListVisible: boolean;
+    // A callback ref fits the button and the search field alike; a ref object of a wider element type fits neither
+    const mergedRef = useMergeRefs<HTMLElement>([ref]);
 
-    /** Selected item */
-    selectedItem?: SelectableItem;
-
-    /** Element classnames */
-    className?: string;
-
-    /** Click handler*/
-    onClick: (event: MouseEvent<HTMLElement>) => void;
-
-    /** Handler of search value change by user */
-    onSearchChange: (value: string) => void;
-};
-
-/** Label component */
-const DropdownLabel: FC<DropdownLabelProps> = ({
-    caption,
-    selectedItem, onClick,
-    deselectable, className,
-
-    searchable, onSearchChange, lastSearch, isListVisible,
-}) => {
     if (searchable) {
         return (
             <DropdownLabelWithSearch
-                caption={caption}
-                onClick={onClick}
-                className={className}
-                lastSearch={lastSearch}
-                deselectable={deselectable}
-                selectedItem={selectedItem}
-                isListVisible={isListVisible}
-                onSearchChange={onSearchChange}
+                {...props}
+
+                ref={mergedRef}
             />
         );
     }
 
+    const elClassName = getTriggerClassName(className, isNotNullish(selectedItem) ? "" : "bbr-dropdown__label--default");
+
+    const icon = selectedItem?.icon;
+
+    const iconClassName = getClassName([
+        icon?.className,
+        icon?.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left",
+        "bbr-dropdown-item__icon"
+    ]);
+
+    let captionContent: ReactNode;
+
     if (isNullish(selectedItem)) {
-        return (
-            <EmptyLabel
-                caption={caption}
-                onClick={onClick}
-                className={className}
-            />
+        captionContent = <span className="mr-2">{caption}</span>;
+    } else if (isNullish(icon)) {
+        captionContent = (
+            <span title={selectedItem.title} className={deselectable ? "px-2" : "pr-2"}>
+                {selectedItem.displayValue}
+            </span>
+        );
+    } else if (icon.position === ElementPosition.Right) {
+        captionContent = (
+            <span title={selectedItem.title} className={deselectable ? "px-2" : "pr-2"}>
+                {selectedItem.displayValue}
+                <Icon name={icon.name} size={icon.size} className={iconClassName} />
+            </span>
+        );
+    } else {
+        captionContent = (
+            <span title={selectedItem.title} className={deselectable ? "mx-2" : "mr-2"}>
+                <Icon name={icon.name} size={icon.size} className={iconClassName} />
+                {selectedItem.displayValue}
+            </span>
         );
     }
 
     return (
-        <SelectedItemLabel
+        <button
+            {...fieldAriaAttributes}
+
+            id={id}
+            name={name}
+            type="button"
+            ref={mergedRef}
+            onBlur={onBlur}
             onClick={onClick}
-            className={className}
-            deselectable={deselectable}
-            selectedItem={selectedItem}
-        />
+            onFocus={onFocus}
+            disabled={disabled}
+            onKeyDown={onKeyDown}
+            autoFocus={autoFocus}
+            className={elClassName}
+            aria-haspopup="listbox"
+            aria-controls={listboxId}
+            aria-expanded={isListVisible}
+        >
+            {deselectable && isNotNullish(selectedItem) ? (
+                <Icon name="plus-lg" size={ElementSize.Medium} data={{ "dropdown-action": "clear" }} />
+            ) : null}
+            {captionContent}
+            <Icon name="arrow-down" size={ElementSize.Medium} />
+        </button>
     );
-};
+});
 
 export default DropdownLabel;

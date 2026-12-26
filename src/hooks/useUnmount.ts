@@ -1,31 +1,32 @@
-import { DependencyList, useEffect, useRef } from "react";
+import { type DependencyList, useEffect, useRef } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
 /**
- * Run cleanup function only on component unmount
+ * Runs the cleanup function when the component unmounts.
+ * On a dependencies change the function is only remembered, to be run at the unmount with the current closure
  * @param cleanFn Cleanup function
- * @param dependencies Hook dependencies
+ * @param dependencies Accepted for backwards compatibility. Cleanup always uses the latest closure.
  */
-export const useUnmount = (
-    cleanFn: ActionFn,
-    dependencies: DependencyList = []
-) => {
-    const isUnmountRef = useRef(false);
+export const useUnmount: (cleanFn: ActionFn, dependencies?: DependencyList) => void = (cleanFn) => {
+    const generation = useRef(0);
+    const cleanFnRef = useRef(cleanFn);
 
     useEffect(() => {
+        cleanFnRef.current = cleanFn;
+    });
+
+    useEffect(() => {
+        const lifecycle = generation;
+        const mount = ++lifecycle.current;
+
         return () => {
-            isUnmountRef.current = true;
+            // StrictMode immediately mounts again, invalidating the simulated unmount.
+            queueMicrotask(() => {
+                if (lifecycle.current === mount) {
+                    cleanFnRef.current();
+                }
+            });
         };
     }, []);
-
-    useEffect(() => {
-        return () => {
-            if (!isUnmountRef.current) {
-                return;
-            }
-
-            cleanFn();
-        };
-    }, [cleanFn, dependencies]);
 };

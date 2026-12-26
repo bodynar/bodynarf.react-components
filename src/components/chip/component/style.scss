@@ -3,8 +3,29 @@
     align-items: center;
     gap: 0.35em;
 
-    .bbr-chip__delete {
+    &.is-clickable {
+        position: relative;
+        cursor: pointer;
+    }
+
+    // Extend the label's hit area over the padding, underneath the remove button.
+    &__action::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    // The chip is a Bulma `tag`, whose rule for the delete button inside is more specific than `.bbr-chip .bbr-chip__delete`
+    &.tag .bbr-chip__delete {
+        position: relative;
         margin-left: 0.25em;
         margin-right: -0.35em;
+    }
+
+    &:focus-visible,
+    &__action:focus-visible,
+    .bbr-chip__delete:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }

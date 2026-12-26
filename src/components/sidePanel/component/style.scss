@@ -1,14 +1,20 @@
+// The layer is rendered in a portal whose z-index is set by the overlay stack
 .bbr-side-panel {
     position: fixed;
     top: 0;
     bottom: 0;
-    width: 20vw;
-    background-color: #fff;
+    box-sizing: border-box;
+    width: max(20vw, 22rem);
+    max-width: 100%;
+    background-color: var(--bbr-white);
     box-shadow: none;
     display: flex;
     flex-direction: column;
-    z-index: 1001;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    // A closed panel leaves the Tab order. `visibility` changes after the slide-out,
+    // so the transition is played to the end
+    visibility: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, visibility 0s 0.3s;
 
     &--left {
         left: 0;
@@ -23,10 +29,12 @@
     }
 
     &--open {
+        visibility: visible;
         transform: translateX(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, visibility 0s;
 
-        &.bbr-side-panel--left  { box-shadow:  2px 0 16px rgba(0, 0, 0, 0.15); }
-        &.bbr-side-panel--right { box-shadow: -2px 0 16px rgba(0, 0, 0, 0.15); }
+        &.bbr-side-panel--left  { box-shadow:  2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
+        &.bbr-side-panel--right { box-shadow: -2px 0 16px color-mix(in srgb, var(--bbr-black) 15%, transparent); }
     }
 
     &__title {
@@ -34,8 +42,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 1rem 1.25rem;
-        border-bottom: 1px solid #dbdbdb;
+        border-bottom: 1px solid var(--bbr-grey-lighter);
         flex-shrink: 0;
+        max-height: 45%;
         gap: 0.75rem;
     }
 
@@ -44,33 +53,48 @@
         font-weight: 600;
         flex: 1;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        max-height: 100%;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
     }
 
     &__close {
         flex-shrink: 0;
+
+        // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 
     &__body {
         flex: 1;
-        overflow-y: auto;
+        min-height: 0;
+        overflow: auto;
         padding: 1.25rem;
     }
 
     &__overlay {
         position: fixed;
         inset: 0;
-        background-color: rgba(0, 0, 0, 0.45);
-        z-index: 1000;
+        background-color: color-mix(in srgb, var(--bbr-black) 45%, transparent);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.3s ease, visibility 0s 0.3s;
 
         &--open {
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
+            transition: opacity 0.3s ease, visibility 0s;
+        }
+
+        // The overlay closes the panel by the keyboard too: the ring is drawn inside the viewport
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
         }
     }
 }

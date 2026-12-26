@@ -6,8 +6,21 @@
 /**
  * ESLint rule: component-pascal-case
  *
- * Требует, чтобы все React компоненты были названы в PascalCase
+ * Требует, чтобы все React компоненты были названы в PascalCase.
+ *
+ * Компонент узнаётся по месту использования, а не по форме объявления: имя в `<name />`, которое
+ * объявлено или импортировано в файле. Имя без объявления в области видимости — встроенный элемент
+ * (`<div />`), оно не проверяется. Функция, которая возвращает JSX, но вызывается обычным вызовом,
+ * компонентом не считается.
+ *
+ * Встроенный элемент не становится компонентом из-за переменной с тем же именем:
+ * `<label />` рядом с пропом `label` — элемент, а не компонент.
  */
+
+import htmlTags from "html-tags";
+import svgTags from "svg-tags";
+
+const intrinsicElements = new Set([...htmlTags, ...svgTags]);
 
 export default {
     meta: {
@@ -20,98 +33,53 @@ export default {
         fixable: null,
         schema: [],
         messages: {
-            componentPascalCase: "React component '{{name}}' should be named in PascalCase.",
-        },
+            componentPascalCase: "React component '{{name}}' should be named in PascalCase."
+        }
     },
 
     create(context) {
+        const sourceCode = context.sourceCode;
+        const declaredNames = new Map();
+
         function isPascalCase(name) {
             return /^[A-Z][a-zA-Z0-9]*$/.test(name);
         }
 
-        function isReactComponent(node) {
-            // Проверяем функциональные компоненты
-            if (node.type === 'FunctionDeclaration' ||
-                (node.type === 'VariableDeclarator' &&
-                    (node.init?.type === 'ArrowFunctionExpression' || node.init?.type === 'FunctionExpression'))) {
+        // Имена из самой области и из всех областей вокруг неё
+        function getDeclaredNames(scope) {
+            let names = declaredNames.get(scope);
 
-                // Проверяем, возвращает ли JSX
-                const body = node.type === 'FunctionDeclaration' ? node.body : node.init?.body;
-                if (!body) return false;
+            if (!names) {
+                names = new Set();
 
-                // Для arrow functions с выражением
-                if (node.init?.body?.type === 'JSXElement' || node.init?.body?.type === 'JSXFragment') {
-                    return true;
-                }
-
-                // Для функций с блоком
-                if (body.type === 'BlockStatement') {
-                    // Ищем return statement с JSX
-                    return body.body.some(stmt => {
-                        if (stmt.type === 'ReturnStatement') {
-                            return stmt.argument?.type === 'JSXElement' ||
-                                stmt.argument?.type === 'JSXFragment' ||
-                                (stmt.argument?.type === 'ConditionalExpression' &&
-                                    (stmt.argument.consequent?.type === 'JSXElement' ||
-                                        stmt.argument.alternate?.type === 'JSXElement'));
-                        }
-                        return false;
-                    });
-                }
-            }
-
-            // Проверяем классовые компоненты
-            if (node.type === 'ClassDeclaration') {
-                // Проверяем, наследуется ли от React.Component или Component
-                if (node.superClass) {
-                    const superClassName = node.superClass.name ||
-                        (node.superClass.property && node.superClass.property.name);
-                    if (superClassName === 'Component' || superClassName === 'PureComponent') {
-                        return true;
+                for (let current = scope; current; current = current.upper) {
+                    for (const variable of current.variables) {
+                        names.add(variable.name);
                     }
                 }
+
+                declaredNames.set(scope, names);
             }
 
-            return false;
+            return names;
         }
 
         return {
-            FunctionDeclaration(node) {
-                if (node.id && isReactComponent(node)) {
-                    const name = node.id.name;
-                    if (!isPascalCase(name)) {
-                        context.report({
-                            node: node.id,
-                            messageId: "componentPascalCase",
-                            data: { name }
-                        });
-                    }
-                }
-            },
+            JSXOpeningElement(node) {
+                if (node.name.type !== "JSXIdentifier") return;
 
-            VariableDeclarator(node) {
-                if (node.id?.type === 'Identifier' && isReactComponent(node)) {
-                    const name = node.id.name;
-                    if (!isPascalCase(name)) {
-                        context.report({
-                            node: node.id,
-                            messageId: "componentPascalCase",
-                            data: { name }
-                        });
-                    }
-                }
-            },
+                const name = node.name.name;
 
-            ClassDeclaration(node) {
-                if (node.id && isReactComponent(node)) {
-                    const name = node.id.name;
-                    if (!isPascalCase(name)) {
-                        context.report({
-                            node: node.id,
-                            messageId: "componentPascalCase",
-                            data: { name }
-                        });
-                    }
+                if (intrinsicElements.has(name)) return;
+
+                if (!getDeclaredNames(sourceCode.getScope(node)).has(name)) return;
+
+                if (!isPascalCase(name)) {
+                    context.report({
+                        node: node.name,
+                        messageId: "componentPascalCase",
+                        data: { name }
+                    });
                 }
             }
         };

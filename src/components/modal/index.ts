@@ -8,5 +8,5 @@ export * from "./types";
 export default Object.assign(ModalWrapper, {
     Header: ModalWrapperHeader,
     Body: ModalWrapperBody,
-    Footer: ModalWrapperFooter,
+    Footer: ModalWrapperFooter
 });

@@ -10,5 +10,5 @@ export enum ElementSize {
     Medium = "medium",
 
     /** Font size is 1.5rem */
-    Large = "large",
+    Large = "large"
 }

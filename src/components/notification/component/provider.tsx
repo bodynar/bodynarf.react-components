@@ -1,6 +1,6 @@
-import { FC, ReactNode, useCallback, useMemo, useState } from "react";
+import { type FC, type ReactNode, useCallback, useMemo, useState } from "react";
 
-import { NotificationItem, AddNotificationOptions } from "../..";
+import type { NotificationItem, AddNotificationOptions } from "../types";
 import { NotificationContext } from "./context";
 
 let notifCounter = 0;
@@ -8,17 +8,17 @@ let notifCounter = 0;
 const genId = () => `bbr-notif-${++notifCounter}-${Date.now()}`;
 
 /** Provides the notification queue to descendant components */
-const NotificationProvider: FC<{ children: ReactNode; }> = ({ children }) => {
+const NotificationProvider: FC<{ children: ReactNode }> = ({ children }) => {
     const [items, setItems] = useState<NotificationItem[]>([]);
 
     const remove = useCallback((id: string) => {
-        setItems(prev => prev.filter(n => n.id !== id));
+        setItems((prev) => prev.filter((n) => n.id !== id));
     }, []);
 
     const add = useCallback((options: AddNotificationOptions): string => {
         const id = genId();
 
-        setItems(prev => [{ ...options, id }, ...prev]);
+        setItems((prev) => [{ ...options, id }, ...prev]);
 
         return id;
     }, []);
@@ -27,16 +27,9 @@ const NotificationProvider: FC<{ children: ReactNode; }> = ({ children }) => {
         setItems([]);
     }, []);
 
-    const contextValue = useMemo(
-        () => ({ items, add, remove, clear }),
-        [items, add, remove, clear],
-    );
+    const contextValue = useMemo(() => ({ items, add, remove, clear }), [items, add, remove, clear]);
 
-    return (
-        <NotificationContext.Provider value={contextValue}>
-            {children}
-        </NotificationContext.Provider>
-    );
+    return <NotificationContext.Provider value={contextValue}>{children}</NotificationContext.Provider>;
 };
 
 export { NotificationProvider };

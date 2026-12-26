@@ -1,13 +1,15 @@
-import { FC, useCallback, useEffect, useMemo, useState } from "react";
+import { type FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish, isSameDay, startOfDay, getToday, toISODateString } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getElementColorClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getElementColorClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
+import { useElementRef, useStableId } from "@bbr/hooks";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { CalendarProps, CalendarView } from "..";
+import type { CalendarProps, CalendarView } from "../types";
 
 import CalendarHeader from "../components/calendarHeader";
 import CalendarDaysGrid from "../components/calendarDaysGrid";
@@ -17,10 +19,21 @@ import CalendarFooter from "../components/calendarFooter";
 
 const YEARS_PER_PAGE = 12;
 
+/** Where the focus goes after the view changes */
+type PendingFocus = "picker" | "caption";
+
+/** A request to move the focus: a new object every time, so each one is handled once */
+type FocusRequest = { target: PendingFocus };
+
 /** Calendar panel component */
 const Calendar: FC<CalendarProps> = ({
     value,
+    disabled = false,
+    firstDayOfWeek = 1,
+    allowSameDaySelect = false,
     onChange,
+    name,
+    onBlur,
     style,
     size = ElementSize.Normal,
     minDate,
@@ -35,19 +48,28 @@ const Calendar: FC<CalendarProps> = ({
     onDayHover,
     prevLabel = "Previous",
     nextLabel = "Next",
+    monthPickerLabel = "Select month",
+    yearPickerLabel = "Select year",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
+    // Taken at every render: all the parts of the calendar compare against the same day,
+    // and a page left open over midnight marks the new day
+    const today = getToday();
+
+    // The month of `value`: the calendar shows it when the value is set from outside
+    const valueMonth = isNotNullish(value) ? value.getFullYear() * 12 + value.getMonth() : undefined;
+
     const [displayDate, setDisplayDate] = useState<Date>(() => {
         const base = value ?? getToday();
         return new Date(base.getFullYear(), base.getMonth(), 1);
     });
 
     const [view, setView] = useState<CalendarView>(() => {
-        if (initialView === "year")
-            return "year-picker";
-        if (initialView === "month")
-            return "month-picker";
+        if (initialView === "year") return "year-picker";
+        if (initialView === "month") return "month-picker";
 
         return "days";
     });
@@ -57,7 +79,28 @@ const Calendar: FC<CalendarProps> = ({
         return baseYear - (baseYear % YEARS_PER_PAGE);
     });
 
-    const today = useMemo(() => getToday(), []);
+    const [focusRequest, setFocusRequest] = useState<FocusRequest>();
+    const handledFocusRequestRef = useRef<FocusRequest | undefined>(undefined);
+
+    const monthPickerRef = useElementRef<HTMLDivElement>();
+    const yearPickerRef = useElementRef<HTMLDivElement>();
+    const monthCaptionRef = useElementRef<HTMLButtonElement>();
+    const yearCaptionRef = useElementRef<HTMLButtonElement>();
+
+    const baseId = useStableId();
+
+    const shownValueMonth = useRef(valueMonth);
+
+    useEffect(() => {
+        if (shownValueMonth.current === valueMonth || isNullish(value)) {
+            return;
+        }
+
+        shownValueMonth.current = valueMonth;
+
+        setDisplayDate(new Date(value.getFullYear(), value.getMonth(), 1));
+        setView("days");
+    }, [valueMonth, value]);
 
     const isPrevDisabled = useMemo(() => {
         if (view === "month-picker" && displayDate.getFullYear() <= 1) {
@@ -81,11 +124,11 @@ const Calendar: FC<CalendarProps> = ({
         }
 
         if (view === "month-picker") {
-            return (displayDate.getFullYear() - 1) < min.getFullYear();
+            return displayDate.getFullYear() - 1 < min.getFullYear();
         }
 
         // year-picker: prev range ends at yearRangeStart - 1
-        return (yearRangeStart - 1) < min.getFullYear();
+        return yearRangeStart - 1 < min.getFullYear();
     }, [view, displayDate, yearRangeStart, minDate]);
 
     const isNextDisabled = useMemo(() => {
@@ -102,11 +145,11 @@ const Calendar: FC<CalendarProps> = ({
         }
 
         if (view === "month-picker") {
-            return (displayDate.getFullYear() + 1) > max.getFullYear();
+            return displayDate.getFullYear() + 1 > max.getFullYear();
         }
 
         // year-picker: next range starts at yearRangeStart + YEARS_PER_PAGE
-        return (yearRangeStart + YEARS_PER_PAGE) > max.getFullYear();
+        return yearRangeStart + YEARS_PER_PAGE > max.getFullYear();
     }, [view, displayDate, yearRangeStart, maxDate]);
 
     const todayInRange = useMemo(() => {
@@ -118,26 +161,27 @@ const Calendar: FC<CalendarProps> = ({
 
     const handlePrev = useCallback(() => {
         if (view === "days") {
-            setDisplayDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1));
+            setDisplayDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
         } else if (view === "month-picker") {
-            setDisplayDate(d => new Date(d.getFullYear() - 1, d.getMonth(), 1));
+            setDisplayDate((d) => new Date(d.getFullYear() - 1, d.getMonth(), 1));
         } else {
-            setYearRangeStart(y => y - YEARS_PER_PAGE);
+            setYearRangeStart((y) => y - YEARS_PER_PAGE);
         }
     }, [view]);
 
     const handleNext = useCallback(() => {
         if (view === "days") {
-            setDisplayDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1));
+            setDisplayDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
         } else if (view === "month-picker") {
-            setDisplayDate(d => new Date(d.getFullYear() + 1, d.getMonth(), 1));
+            setDisplayDate((d) => new Date(d.getFullYear() + 1, d.getMonth(), 1));
         } else {
-            setYearRangeStart(y => y + YEARS_PER_PAGE);
+            setYearRangeStart((y) => y + YEARS_PER_PAGE);
         }
     }, [view]);
 
     const handleMonthClick = useCallback(() => {
         setView("month-picker");
+        setFocusRequest({ target: "picker" });
     }, []);
 
     const handleYearClick = useCallback(() => {
@@ -147,37 +191,66 @@ const Calendar: FC<CalendarProps> = ({
         });
 
         setView("year-picker");
+        setFocusRequest({ target: "picker" });
     }, [displayDate]);
 
     const handleMonthSelect = useCallback((month: number) => {
-        setDisplayDate(d => new Date(d.getFullYear(), month, 1));
+        setDisplayDate((d) => new Date(d.getFullYear(), month, 1));
         setView("days");
+        setFocusRequest({ target: "caption" });
     }, []);
 
     const handleYearSelect = useCallback((year: number) => {
-        setDisplayDate(d => new Date(year, d.getMonth(), 1));
+        setDisplayDate((d) => new Date(year, d.getMonth(), 1));
         setView("month-picker");
+        setFocusRequest({ target: "picker" });
     }, []);
 
-    const handleDayClick = useCallback((date: Date) => {
-        if (isNotNullish(value) && isSameDay(date, value)) {
-            return;
-        }
+    // Escape closes one level: the year picker gives way to the month one, that one — to the days
+    const handlePickerEscape = useCallback(() => {
+        setView(view === "year-picker" ? "month-picker" : "days");
+        setFocusRequest({ target: "caption" });
+    }, [view]);
 
-        onChange?.(date);
-    }, [onChange, value]);
+    const handleDayClick = useCallback(
+        (date: Date) => {
+            if (!allowSameDaySelect && isNotNullish(value) && isSameDay(date, value)) {
+                return;
+            }
+
+            onChange?.(date);
+        },
+        [allowSameDaySelect, onChange, value]
+    );
 
     const handleTodayClick = useCallback(() => {
-        const todayDate = getToday();
-        onChange?.(todayDate);
+        onChange?.(today);
 
-        setDisplayDate(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
+        setDisplayDate(new Date(today.getFullYear(), today.getMonth(), 1));
         setView("days");
-    }, [onChange]);
+    }, [onChange, today]);
 
     const handleClearClick = useCallback(() => {
         onChange?.(undefined);
     }, [onChange]);
+
+    // Runs after the commit that changes the view: the caption that opened the picker is gone by then,
+    // so the focus lands on the picker; after a pick or an Escape it comes back to the caption
+    useEffect(() => {
+        if (isNullish(focusRequest) || focusRequest === handledFocusRequestRef.current) {
+            return;
+        }
+
+        handledFocusRequestRef.current = focusRequest;
+
+        if (focusRequest.target === "caption") {
+            (view === "days" ? monthCaptionRef : yearCaptionRef).current?.focus();
+        } else {
+            const picker = view === "month-picker" ? monthPickerRef : yearPickerRef;
+
+            picker.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus();
+        }
+    }, [focusRequest, view, monthCaptionRef, yearCaptionRef, monthPickerRef, yearPickerRef]);
 
     useEffect(() => {
         if (isNullish(value)) {
@@ -188,15 +261,18 @@ const Calendar: FC<CalendarProps> = ({
         const max = isNotNullish(maxDate) ? startOfDay(maxDate) : null;
 
         if ((min !== null && value < min) || (max !== null && value > max)) {
-            console.error(
+            warnInDevelopment(
                 `[Calendar] Pre-selected value ${value.toISOString()} is outside the allowed range ` +
-                `[${min?.toISOString() ?? "\u2212\u221e"}, ${max?.toISOString() ?? "+\u221e"}]. It will be cleared.`
+                    `[${min?.toISOString() ?? "\u2212\u221e"}, ${max?.toISOString() ?? "+\u221e"}]. It will be cleared.`
             );
 
             onChange?.(undefined);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const monthPickerId = `${baseId}-month-picker`;
+    const yearPickerId = `${baseId}-year-picker`;
 
     const effectiveTodayConfig = todayInRange ? todayButtonConfig : undefined;
 
@@ -205,6 +281,8 @@ const Calendar: FC<CalendarProps> = ({
         className,
         getSizeClassName(size, ElementSize.Normal),
         getElementColorClassName(style),
+        disabled ? "bbr-calendar--disabled" : "",
+        allowSameDaySelect ? "bbr-calendar--same-day-select" : ""
     ]);
 
     const dataAttributes = isNullish(data) ? undefined : mapDataAttributes(data);
@@ -214,28 +292,40 @@ const Calendar: FC<CalendarProps> = ({
             {...dataAttributes}
 
             title={title}
+            onBlur={onBlur}
             className={calendarClassName}
         >
+            {isNotNullish(name) ? (
+                <input name={name} type="hidden" disabled={disabled} value={isNullish(value) ? "" : toISODateString(value)} />
+            ) : null}
+
             <CalendarHeader
                 view={view}
                 locale={locale}
+                disabled={disabled}
                 onPrev={handlePrev}
                 onNext={handleNext}
                 prevLabel={prevLabel}
                 nextLabel={nextLabel}
                 displayDate={displayDate}
+                yearPickerId={yearPickerId}
+                monthPickerId={monthPickerId}
                 onYearClick={handleYearClick}
                 onMonthClick={handleMonthClick}
                 yearRangeStart={yearRangeStart}
                 isPrevDisabled={isPrevDisabled}
                 isNextDisabled={isNextDisabled}
+                yearCaptionRef={yearCaptionRef}
+                monthCaptionRef={monthCaptionRef}
             />
 
             {view === "days" && (
                 <CalendarDaysGrid
+                    today={today}
                     locale={locale}
                     minDate={minDate}
                     maxDate={maxDate}
+                    disabled={disabled}
                     rangeEnd={rangeEnd}
                     selectedDate={value}
                     hoverDate={hoverDate}
@@ -243,16 +333,23 @@ const Calendar: FC<CalendarProps> = ({
                     rangeStart={rangeStart}
                     displayDate={displayDate}
                     onDayClick={handleDayClick}
+                    firstDayOfWeek={firstDayOfWeek}
                 />
             )}
 
             {view === "month-picker" && (
                 <CalendarMonthPicker
+                    today={today}
                     locale={locale}
                     minDate={minDate}
                     maxDate={maxDate}
+                    id={monthPickerId}
+                    disabled={disabled}
                     selectedDate={value}
                     displayDate={displayDate}
+                    ariaLabel={monthPickerLabel}
+                    onEscape={handlePickerEscape}
+                    containerRef={monthPickerRef}
                     onMonthSelect={handleMonthSelect}
                 />
             )}
@@ -261,6 +358,11 @@ const Calendar: FC<CalendarProps> = ({
                 <CalendarYearPicker
                     minDate={minDate}
                     maxDate={maxDate}
+                    id={yearPickerId}
+                    disabled={disabled}
+                    ariaLabel={yearPickerLabel}
+                    containerRef={yearPickerRef}
+                    onEscape={handlePickerEscape}
                     yearRangeStart={yearRangeStart}
                     onYearSelect={handleYearSelect}
                     currentYear={today.getFullYear()}
@@ -270,6 +372,7 @@ const Calendar: FC<CalendarProps> = ({
 
             <CalendarFooter
                 size={size}
+                disabled={disabled}
                 hasValue={isNotNullish(value)}
                 onTodayClick={handleTodayClick}
                 onClearClick={handleClearClick}

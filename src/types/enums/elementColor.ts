@@ -19,5 +19,5 @@ export enum ElementColor {
     Warning = "warning",
 
     /** color: red */
-    Danger = "danger",
+    Danger = "danger"
 }

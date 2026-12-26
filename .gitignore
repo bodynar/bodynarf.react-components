@@ -10,6 +10,11 @@
 *.userosscache
 *.sln.docstates
 
+# Local settings of Claude Code; the skills and the commands are part of the project
+.claude/*
+!.claude/skills/
+!.claude/commands/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
@@ -31,6 +36,8 @@ bld/
 [Ll]og/
 [Ll]ogs/
 dist/
+# Release plans and the index of releases; the rule for the build results above catches the folder by its name
+!docs/release/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

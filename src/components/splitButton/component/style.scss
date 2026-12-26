@@ -2,11 +2,20 @@
     position: relative;
     display: inline-flex;
 
+    &__toggle {
+        padding-left: 0.5em;
+        padding-right: 0.5em;
+
+        .bbr-icon {
+            transition: 0.25s ease-in-out transform;
+        }
+    }
+
     &__buttons {
         display: inline-flex;
 
         & > .button {
-            margin-right: 0 !important;
+            margin-right: 0;
         }
 
         & > .button:first-child {
@@ -21,22 +30,13 @@
         }
 
         & > .button.is-rounded-left {
-            border-top-left-radius: 9999px;
-            border-bottom-left-radius: 9999px;
+            border-top-left-radius: var(--bbr-radius-pill);
+            border-bottom-left-radius: var(--bbr-radius-pill);
         }
 
         .bbr-split-button__toggle.is-rounded-right {
-            border-top-right-radius: 9999px;
-            border-bottom-right-radius: 9999px;
-        }
-    }
-
-    &__toggle {
-        padding-left: 0.5em;
-        padding-right: 0.5em;
-
-        .bbr-icon {
-            transition: 0.25s ease-in-out transform;
+            border-top-right-radius: var(--bbr-radius-pill);
+            border-bottom-right-radius: var(--bbr-radius-pill);
         }
     }
 

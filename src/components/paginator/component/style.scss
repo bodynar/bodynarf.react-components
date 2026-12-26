@@ -1,0 +1,14 @@
+// A page number is a `<button>` with the Bulma class of a pagination link. Bulma styles that class
+// for an `<a>`: the hand cursor and the transparent background come from its anchor rules, a `<button>`
+// gets neither. Zero specificity: the Bulma states (`is-current`, `is-disabled`) and the rules of
+// a consumer win whatever the order of the stylesheets is
+:where(.bbr-paginator .pagination-link) {
+    background-color: transparent;
+    cursor: pointer;
+
+    // Bulma removes the outline: the ring marks the keyboard focus
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}

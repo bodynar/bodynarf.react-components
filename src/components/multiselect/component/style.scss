@@ -1,14 +1,17 @@
 .bbr-multiselect {
-    .dropdown-content {
+    > .dropdown-menu > .dropdown-content {
+        // The menu height includes search and padding. Only the options should scroll.
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
 
-        ul {
-            max-height: 13.5rem;
+        > ul {
+            min-height: 0;
             overflow: auto;
 
             li.bbr-dropdown-item {
                 .field:not(:last-child) {
-                    margin-bottom: 0 !important;
+                    margin-bottom: 0;
                 }
 
                 .bbr-icon {
@@ -70,6 +73,23 @@
 
         .tag {
             margin-bottom: 0;
+        }
+    }
+
+    /* The arrow and the clear (×) button of the label with chips are real buttons: they take the place of the arrow icon of the default label */
+    &__chips-toggle {
+        display: inline-flex;
+        align-items: center;
+        margin-left: auto;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
         }
     }
 }

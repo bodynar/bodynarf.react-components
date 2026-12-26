@@ -7,8 +7,14 @@ export enum ElementPosition {
     Center = "center",
 
     /** Right aligned */
-    Right = "right",
+    Right = "right"
 }
 
-/** Element position, but without center placement */
-export type ElementFloatPosition = ElementPosition.Left | ElementPosition.Right;
+/** Element position on the horizontal axis: left or right, without the center placement */
+export type HorizontalPosition = ElementPosition.Left | ElementPosition.Right;
+
+/**
+ * Element position on the horizontal axis.
+ * @deprecated [Will be removed in v3.0] Since v2.0 — use `HorizontalPosition` instead.
+ */
+export type ElementFloatPosition = HorizontalPosition;

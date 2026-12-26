@@ -1,53 +1,56 @@
-import { FC, useCallback } from "react";
+import { type FC, type HTMLAttributes, useCallback } from "react";
 
 import { getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { ComplexTableItem, ComplexTableItemProps } from "@bbr/components/complexTable/types";
+import type { ComplexTableItem, ComplexTableItemProps } from "@bbr/components/complexTable/types";
+import { getClickableElementProps } from "@bbr/utils";
 
 import ComplexTableRowAction from "../rowAction";
 
 /** Table item component */
-const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<
-    ComplexTableItem & Record<string, unknown>
->> = ({
+const ComplexTableItemDefaultComponent: FC<ComplexTableItemProps<ComplexTableItem & Record<string, unknown>>> = ({
     headings,
     item,
     selected = false,
     actions,
+    rowActionsLabel,
     onRowClick,
-    selectionCell,
+    selectionCell
 }) => {
+    const isRowClickable = isNotNullish(onRowClick);
+
     const rowClassName = getClassName([
+        "bbr-complex-table__row",
         selected ? "is-selected" : undefined,
-        isNotNullish(onRowClick) ? "is-clickable" : undefined,
+        isRowClickable ? "is-clickable" : undefined
     ]);
 
-    const handleRowClick = useCallback(
-        () => onRowClick?.(item.id),
-        [onRowClick, item.id],
-    );
+    const handleRowClick = useCallback(() => onRowClick?.(item.id), [onRowClick, item.id]);
+
+    // A row cannot be a `<button>`: the shared attributes make it operable from the keyboard,
+    // while the row keeps announcing itself as a table row instead of a button
+    const rowAttributes: HTMLAttributes<HTMLTableRowElement> = isRowClickable
+        ? { ...getClickableElementProps<HTMLTableRowElement>(), role: "row" }
+        : {};
 
     return (
         <tr
+            {...rowAttributes}
+
             onClick={handleRowClick}
             className={rowClassName}
         >
             {selectionCell}
             {headings.map((heading, index) => (
-                <td key={heading.name ?? index}>
-                    {heading.name ? String(item[heading.name] ?? "") : ""}
-                </td>
+                <td key={heading.name ?? index}>{heading.name ? String(item[heading.name] ?? "") : ""}</td>
             ))}
 
             {isNotNullish(actions) && actions.length > 0 && (
-                <td role="row-actions">
-                    <div
-                        className="is-flex"
-                        style={{ gap: "0.25rem" }}
-                    >
-                        {actions.map(action => (
+                <td className="bbr-complex-table__actions-cell">
+                    <div role="group" aria-label={rowActionsLabel} className="bbr-complex-table__actions-group">
+                        {actions.map((action) => (
                             <ComplexTableRowAction
-                                key={action.name}
+                                key={action.id ?? action.name}
 
                                 action={action}
                                 itemId={item.id}

@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementColor } from "@bbr/types";
+import type { BaseElementProps, ElementColor } from "@bbr/types";
 
 /** ConfirmDialog component props */
 export type ConfirmDialogProps = BaseElementProps & {
@@ -11,13 +11,14 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * Dialog title / heading.
+     * Also the accessible name of the dialog.
      * @default "Are you sure?"
      */
     title?: string;
 
     /**
      * Descriptive text shown below the title.
-     * Also accepts ReactNode for rich content.
+     * Also accepts ReactNode for rich content; the dialog refers to it as its description.
      */
     message?: ReactNode;
 
@@ -28,7 +29,8 @@ export type ConfirmDialogProps = BaseElementProps & {
     confirmLabel?: string;
 
     /**
-     * Label for the cancel button.
+     * Label for the cancel button. Also the accessible name of the backdrop, which cancels the dialog
+     * while it is dismissible.
      * @default "Cancel"
      */
     cancelLabel?: string;
@@ -41,6 +43,8 @@ export type ConfirmDialogProps = BaseElementProps & {
 
     /**
      * When true, the confirm button shows a loading spinner.
+     * Both buttons are disabled, and the backdrop with the Escape key do not close the dialog,
+     * whatever `dismissible` is.
      * Use this while an async `onConfirm` is in progress.
      * @default false
      */
@@ -53,8 +57,15 @@ export type ConfirmDialogProps = BaseElementProps & {
     icon?: string;
 
     /**
-     * When `true`, clicking the backdrop or pressing Escape does NOT close the dialog.
+     * When `false`, clicking the backdrop or pressing Escape does NOT close the dialog.
      * The user must interact with one of the buttons.
+     * @default true
+     */
+    dismissible?: boolean;
+
+    /**
+     * The opposite of `dismissible`: `true` keeps the dialog from being closed by the backdrop and by Escape.
+     * @deprecated [Will be removed in v3.0] Since v2.0 — use `dismissible` instead.
      * @default false
      */
     cancellable?: boolean;
@@ -62,6 +73,9 @@ export type ConfirmDialogProps = BaseElementProps & {
     /** Called when the user clicks the confirm button */
     onConfirm: ActionFn;
 
-    /** Called when the user clicks cancel, the overlay, or presses Escape */
+    /**
+     * Called when the user clicks the cancel button or the backdrop, or presses Escape.
+     * The backdrop and the Escape key work only while `dismissible` is `true` and `isLoading` is `false`
+     */
     onCancel: ActionFn;
 };

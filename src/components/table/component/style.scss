@@ -6,16 +6,41 @@ table.bbr-table {
     }
 
     &.has-shadow-bordered-header thead th {
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bbr-black) 25%, transparent);
     }
 
     &.has-borderless-header {
         thead th {
-            border: none !important;
+            border: none;
         }
 
         tbody tr:nth-child(1) td {
-            border-top: none !important;
+            border-top: none;
+        }
+    }
+
+    .bbr-table__sort-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+
+        // The whole cell stays the click target: the pseudo-element covers the cell padding around the button
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -0.5em -0.75em;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
         }
     }
 }

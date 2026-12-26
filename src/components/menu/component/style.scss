@@ -3,6 +3,30 @@
         margin-top: 0.75rem;
     }
 
+    // An item without an address is a button: it repeats the look Bulma gives to the links of the list
+    .menu-list &__item {
+        display: block;
+        width: 100%;
+        padding: 0.5em 0.75em;
+        border: none;
+        border-radius: var(--bbr-radius);
+        background-color: transparent;
+        color: var(--bbr-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--bbr-background);
+            color: var(--bbr-text-strong);
+        }
+
+        &.is-active {
+            background-color: var(--bbr-link);
+            color: var(--bbr-link-invert);
+        }
+    }
+
     &__item--disabled {
         opacity: 0.5;
         cursor: not-allowed;

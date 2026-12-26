@@ -1,0 +1,21 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "declaration": false,
+        "incremental": false,
+        "types": [],
+        "paths": {
+            "react": ["./node_modules/react19-types/node_modules/@types/react"],
+            "react/*": ["./node_modules/react19-types/node_modules/@types/react/*"],
+            "react-dom": ["./node_modules/react19-types/node_modules/@types/react-dom"],
+            "react-dom/*": ["./node_modules/react19-types/node_modules/@types/react-dom/*"],
+            "@bbr/components": ["./src/components"],
+            "@bbr/components/*": ["./src/components/*", "./src/components/primitives/*"],
+            "@bbr/hooks": ["./src/hooks"],
+            "@bbr/utils": ["./src/utils"],
+            "@bbr/types": ["./src/types"],
+            "@bbr/internalComponent/*": ["./src/components/internal/*", "./src/components/primitives/internal/*"]
+        }
+    }
+}

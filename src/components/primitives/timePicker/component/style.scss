@@ -39,7 +39,7 @@
     border-radius: 0.25rem;
 
     background-color: transparent;
-    color: hsl(0, 0%, 29%);
+    color: var(--bbr-text);
 
     font-family: inherit;
     font-size: 0.875rem;
@@ -48,19 +48,25 @@
 
     cursor: pointer;
 
-    &:hover:not(:disabled):not(.is-active) {
-        background-color: hsl(0, 0%, 96%);
-    }
-
     &.is-active {
-        background-color: hsl(217, 71%, 53%);
-        color: hsl(0, 0%, 100%);
+        background-color: var(--bbr-link);
+        color: var(--bbr-white);
     }
 
     &:disabled {
-        color: hsl(0, 0%, 71%);
+        color: var(--bbr-grey-light);
         cursor: not-allowed;
         opacity: 0.6;
+    }
+
+    // Negative offset keeps the ring inside the scrolled column
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
+    }
+
+    &:hover:not(:disabled):not(.is-active) {
+        background-color: var(--bbr-background);
     }
 }
 
@@ -75,11 +81,11 @@
     min-width: 2.75em;
     padding: 0.1em 0.4em;
 
-    border: 1px solid hsl(0, 0%, 86%);
+    border: 1px solid var(--bbr-grey-lighter);
     border-radius: 0.3em;
 
-    background-color: hsl(0, 0%, 100%);
-    color: hsl(0, 0%, 29%);
+    background-color: var(--bbr-white);
+    color: var(--bbr-text);
 
     font-family: inherit;
     font-size: 0.85rem;
@@ -91,14 +97,14 @@
     cursor: pointer;
     user-select: none;
 
-    &:hover:not(:disabled) {
-        border-color: hsl(217, 71%, 53%);
-        color: hsl(217, 71%, 53%);
-    }
-
     &:disabled {
         cursor: not-allowed;
         opacity: 0.5;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: var(--bbr-link);
+        color: var(--bbr-link);
     }
 
     &.is-small {
@@ -136,11 +142,25 @@
     }
 }
 
-// Clear button
+// Clear button.
+// The selector has to outrank `.control.has-icons-right .icon`, which makes the icon ignore the pointer
+.control.has-icons-right .icon.bbr-time-picker__clear,
 .bbr-time-picker__clear {
+    padding: 0;
+
+    border: none;
+
+    background-color: transparent;
+
     cursor: pointer;
+    pointer-events: auto;
 
     &:hover {
-        color: hsl(348, 86%, 61%);
+        color: var(--bbr-danger);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }

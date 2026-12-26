@@ -1,10 +1,10 @@
 @mixin empty-state-color-variants {
-    &.is-primary { color: #00d1b2; }
-    &.is-link    { color: #485fc7; }
-    &.is-info    { color: #3e8ed0; }
-    &.is-success { color: #48c774; }
-    &.is-warning { color: #ffe08a; }
-    &.is-danger  { color: #f14668; }
+    &.is-primary { color: var(--bbr-primary); }
+    &.is-link    { color: var(--bbr-link); }
+    &.is-info    { color: var(--bbr-info); }
+    &.is-success { color: var(--bbr-success); }
+    &.is-warning { color: var(--bbr-warning); }
+    &.is-danger  { color: var(--bbr-danger); }
 }
 
 .bbr-empty-state {
@@ -22,7 +22,7 @@
         opacity: 0.45;
 
         &:not([class*="is-"]) {
-            color: #aaa;
+            color: var(--bbr-grey-light);
         }
 
         @include empty-state-color-variants;
@@ -34,7 +34,7 @@
         margin: 0;
 
         &:not([class*="is-"]) {
-            color: #4a4a4a;
+            color: var(--bbr-text);
         }
 
         @include empty-state-color-variants;
@@ -42,7 +42,7 @@
 
     &__description {
         margin: 0;
-        color: #7a7a7a;
+        color: var(--bbr-grey);
         max-width: 36ch;
     }
 

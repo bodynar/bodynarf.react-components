@@ -1,4 +1,4 @@
-import { LabelConfiguration } from "../labelConfiguration";
+import type { LabelConfiguration } from "../labelConfiguration";
 
 /** Element with label */
 export type LabeledElement = {

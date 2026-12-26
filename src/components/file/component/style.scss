@@ -1,0 +1,200 @@
+.bbr-file {
+    .file-clear {
+        display: flex;
+        align-items: center;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        z-index: 2;
+
+        &:hover {
+            color: var(--bbr-link);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &.is-success {
+        .file-cta,
+        .file-name {
+            border-color: var(--bbr-success);
+        }
+    }
+
+    &.is-danger {
+        .file-cta,
+        .file-name {
+            border-color: var(--bbr-danger);
+        }
+    }
+
+    &.has-name {
+        // Boxed: under the button the name and the clear (×) button form one row.
+        // The button and the row share one column: the row is as wide as the button or meets its own limit.
+        // The component is as wide as this column, not as the place it stands in.
+        // The name takes the free width, the cross stands at the right end of the row
+        &.is-boxed {
+            display: grid;
+            width: fit-content;
+            grid-template-columns: minmax(0, max-content);
+
+            .bbr-file__name-group {
+                display: flex;
+                align-items: center;
+
+                // As wide as the column when the button is the widest row: its own limit does not cut the row.
+                // The limit stays for the width of the column when the name is the widest row
+                min-width: 100%;
+                padding-right: 0.4em;
+            }
+
+            // The name stands outside the label and does not take the disabled look of it
+            &.is-disabled .bbr-file__name-group {
+                background-color: var(--bbr-background);
+                color: var(--bbr-grey);
+            }
+
+            // The name box has the same limit as in the row layout of the normal size
+            &:not(.is-small):not(.is-medium):not(.is-large) .bbr-file__name-group {
+                max-width: 17rem;
+            }
+
+            .bbr-file__name-text {
+                flex: 1 1 auto;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                cursor: pointer;
+            }
+
+            // A click on the name opens nothing while the field is disabled
+            &.is-disabled .bbr-file__name-text {
+                cursor: not-allowed;
+            }
+
+            // The name box cuts everything beyond its edges: the ring of the button is drawn inside it
+            .file-clear {
+                flex: none;
+                align-self: stretch;
+                padding: 0 0.65em;
+
+                &:focus-visible {
+                    outline-offset: -2px;
+                }
+            }
+        }
+
+        // The row layouts keep the cross over the padding that the name reserves for it
+        &:not(.is-boxed):not(.is-right) {
+            &.is-small {
+                .file-name {
+                    padding-right: 1.5rem;
+                }
+
+                .file-clear {
+                    margin-left: -1.25rem;
+                }
+            }
+
+            &.is-medium {
+                .file-name {
+                    padding-right: 2rem;
+                }
+
+                .file-clear {
+                    margin-left: -1.75rem;
+                }
+            }
+
+            &.is-large {
+                .file-name {
+                    padding-right: 2.75rem;
+                }
+
+                .file-clear {
+                    margin-left: -2.5rem;
+                }
+            }
+        }
+
+        &.is-right:not(.is-boxed) {
+            &.is-small {
+                .file-name {
+                    padding-left: 1.5rem;
+                }
+
+                .file-clear {
+                    margin-right: -1.25rem;
+                }
+            }
+
+            &.is-medium {
+                .file-name {
+                    padding-left: 2rem;
+                }
+
+                .file-clear {
+                    margin-right: -1.75rem;
+                }
+            }
+
+            &.is-large {
+                .file-name {
+                    padding-left: 2.75rem;
+                }
+
+                .file-clear {
+                    margin-right: -2.5rem;
+                }
+            }
+        }
+
+        &:not(.is-boxed):not(.is-right):not(.is-small):not(.is-medium):not(.is-large) {
+            .file-name {
+                padding-right: 1.75rem;
+                max-width: 17rem;
+            }
+
+            .file-clear {
+                margin-left: -1.5rem;
+            }
+        }
+
+        &.is-right:not(.is-boxed):not(.is-small):not(.is-medium):not(.is-large) {
+            .file-name {
+                padding-left: 1.75rem;
+                max-width: 17rem;
+            }
+
+            .file-clear {
+                margin-right: -1.5rem;
+            }
+        }
+    }
+
+    &.is-disabled .file-label {
+        background-color: var(--bbr-background);
+        border-color: var(--bbr-grey-lighter);
+        color: var(--bbr-grey);
+        box-shadow: none;
+        cursor: not-allowed;
+
+        .file-cta {
+            background-color: inherit;
+            color: inherit;
+        }
+    }
+
+    // The label clips everything beyond its edges, so a ring on the button is not seen:
+    // the ring of the focused input goes around the whole component, whatever brought the focus
+    &:has(.file-input:focus) {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}

@@ -1,0 +1,94 @@
+// The offsets are set inline as the `--bbr-floating-panel-*` variables, the values here are the defaults
+.bbr-floating-panel {
+    width: var(--bbr-floating-panel-width, 21.25rem);
+
+    // The applied offsets and the default gap from the opposite edge.
+    // A unitless zero is invalid next to lengths inside `calc()`
+    // stylelint-disable-next-line length-zero-no-unit
+    max-width: calc(100% - var(--bbr-floating-panel-left, 0px) - var(--bbr-floating-panel-right, 0px) - 1.5rem);
+
+    // The same on height: a tall panel ends 1.5rem from the opposite edge, and its content scrolls
+    // stylelint-disable-next-line length-zero-no-unit
+    max-height: calc(100% - var(--bbr-floating-panel-top, 0px) - var(--bbr-floating-panel-bottom, 0px) - 1.5rem);
+    padding: 1rem;
+    overflow-y: auto;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+
+    // Sides of an axis without a value
+    &--bottom {
+        bottom: var(--bbr-floating-panel-bottom, 1.5rem);
+    }
+
+    &--top {
+        top: var(--bbr-floating-panel-top, 1.5rem);
+    }
+
+    &--left {
+        left: var(--bbr-floating-panel-left, 1.5rem);
+    }
+
+    &--right {
+        right: var(--bbr-floating-panel-right, 1.5rem);
+    }
+
+    // Sizes are the width of the panel — Normal keeps the base one
+    &.is-small {
+        --bbr-floating-panel-width: 12.5rem;
+    }
+
+    &.is-medium {
+        --bbr-floating-panel-width: 25rem;
+    }
+
+    &.is-large {
+        --bbr-floating-panel-width: 31.25rem;
+    }
+
+    // A closed panel slides away behind its edges. `visibility` is delayed, so the content
+    // becomes unreachable for the pointer and the focus only after the transition
+    &--hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translate(var(--bbr-floating-panel-shift-x, 0), var(--bbr-floating-panel-shift-y, 0));
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+
+        &.bbr-floating-panel--bottom {
+            --bbr-floating-panel-shift-y: 0.5rem;
+        }
+
+        &.bbr-floating-panel--top {
+            --bbr-floating-panel-shift-y: -0.5rem;
+        }
+
+        &.bbr-floating-panel--right {
+            --bbr-floating-panel-shift-x: 0.5rem;
+        }
+
+        &.bbr-floating-panel--left {
+            --bbr-floating-panel-shift-x: -0.5rem;
+        }
+    }
+
+    // Room for the close (×) button, like the Bulma `notification` has
+    &--with-close-button {
+        padding-right: 2.5rem;
+    }
+
+    &__close {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Bulma's `.card { position: relative }` has the same (0,1,0) specificity as `.bbr-floating-panel` —
+// when a consumer's CSS bundle places Bulma later, the panel silently loses `position: fixed`
+.bbr-floating-panel.card {
+    position: fixed;
+}

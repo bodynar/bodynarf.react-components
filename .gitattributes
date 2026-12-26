@@ -1,0 +1,3 @@
+# Text files are stored with LF in the repository. The line endings of the working tree are converted
+# by the setting of the machine (core.autocrlf): CRLF on Windows when it is true
+* text=auto

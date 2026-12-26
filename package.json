@@ -1,7 +1,10 @@
 {
     "name": "@bodynarf/react.components",
-    "version": "1.16.2",
+    "version": "2.0.0",
     "type": "module",
+    "license": "MIT",
+    "main": "./index.js",
+    "types": "./index.d.ts",
     "sideEffects": [
         "**/*.scss",
         "**/*.css"
@@ -26,43 +29,53 @@
         "bulma"
     ],
     "scripts": {
-        "dev": "cd examples && npm run dev",
-        "build": "npx tsc && tsc-alias -p tsconfig.json && npm run copy_styles",
-        "copy_styles": "copyfiles -u 1 src/**/*.scss dist",
-        "copy_main": "copyfiles package.json readme.md changelog.md .npmignore dist && cd dist && npm pkg delete scripts devDependencies",
-        "transfer": "npm run copy_styles && npm run copy_main",
-        "build_transfer": "npm run build && npm run transfer",
-        "pack:dist": "npm run lint && npm run validate:scss && npm run build_transfer && cd dist && npm pack",
-        "release": "npm run lint && npm run validate:scss && npm run build_transfer && cd dist && npm publish --access=public",
-        "lint": "npx eslint src/**/*.ts src/**/*.tsx",
-        "lint:scss": "npx stylelint \"src/**/*.scss\"",
-        "build:scss": "npx sass --load-path=node_modules src/:dist/ --no-source-map",
-        "validate:scss": "npm run lint:scss && npm run build:scss"
+        "dev": "npm run build && cd examples && npm run dev",
+        "build": "npx eslint src eslint.config.js eslint-rules scripts --max-warnings 0 && npx stylelint \"src/**/*.scss\" && npx sass --load-path=node_modules src/:dist/ --no-source-map && npm run test && node scripts/build-package.mjs",
+        "test": "vitest run",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "check:package": "node scripts/check-package.mjs",
+        "dryrun": "node scripts/generate-components-md.mjs && node scripts/generate-changelog-md.mjs && node scripts/generate-readme-tokens.mjs && npm run build && npm pack ./dist --pack-destination dist && npm run check:package",
+        "release": "npm run dryrun && cd dist && node ../scripts/confirm-publish.mjs && npm publish --access=public"
     },
     "devDependencies": {
         "@eslint/js": "^9.30.1",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/react": "^16.3.3",
+        "@testing-library/user-event": "^14.6.15",
+        "@types/node": "^22.20.8",
         "@types/react": "^18.3.28",
         "@types/react-dom": "^18.3.7",
         "bulma": "^0.9.4",
-        "copyfiles": "^2.4.1",
         "eslint": "^9.32.0",
+        "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-import": "^2.32.0",
+        "eslint-plugin-jsx-a11y": "^6.10.2",
         "eslint-plugin-react": "^7.37.5",
-        "eslint-plugin-react-hooks": "^5.2.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.4.20",
+        "globals": "^14.0.0",
+        "html-tags": "^5.1.0",
+        "jsdom": "^29.1.1",
+        "prettier": "^3.10.3",
         "react": ">=18.1.0",
+        "react19-types": "file:react19-types",
         "sass": "^1.77.0",
         "stylelint": "^16.6.0",
         "stylelint-config-standard-scss": "^13.1.0",
+        "svg-tags": "^1.0.0",
         "tsc-alias": "^1.8.6",
         "typescript": "~5.8.3",
         "typescript-eslint": "^8.35.1",
-        "vite-tsconfig-paths": "^6.1.1"
+        "vite-tsconfig-paths": "^6.1.1",
+        "vitest": "^5.1.2"
     },
     "peerDependencies": {
         "@bodynarf/utils": "latest",
+        "bootstrap-icons": ">=1.11.3",
         "bulma": ">=0.9.4",
         "react": ">=18.1.0",
-        "react-dom": ">=18.1.0"
+        "react-dom": ">=18.1.0",
+        "sass": ">=1.23.0"
     }
 }

@@ -1,16 +1,16 @@
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import {
+import type {
     BaseElementProps,
     DisableableElement,
     ElementIcon,
     ElementWithIcon,
     OutlinedElement,
     RoundedElement,
-    SizableElement,
+    SizableElement
 } from "@bbr/types";
 
-import { ButtonStyle } from "@bbr/components/button";
+import type { ButtonStyle } from "@bbr/components/button";
 
 /** Action item for SplitButton dropdown */
 export interface SplitButtonAction {
@@ -20,7 +20,7 @@ export interface SplitButtonAction {
     /** Displaying text */
     caption: string;
 
-    /** Optional icon configuration */
+    /** Icon configuration */
     icon?: ElementIcon;
 
     /** Element title */
@@ -34,22 +34,30 @@ export interface SplitButtonAction {
 }
 
 /** SplitButton component props type */
-export type SplitButtonProps =
-    & BaseElementProps
-    & ElementWithIcon
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & DisableableElement
-    & {
-        /** Style */
-        style: ButtonStyle;
-
+export type SplitButtonProps = BaseElementProps &
+    ElementWithIcon &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement &
+    DisableableElement & {
         /** Button displaying text */
         caption: string;
 
         /** Dropdown items - alternative actions. Must contain at least 1 item */
         actions: [SplitButtonAction, ...SplitButtonAction[]];
+
+        /**
+         * Style
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
+
+        /**
+         * Accessible name of the toggle button that opens the list of alternative actions.
+         * Falls back to `title`. The `caption` names the main button, so it cannot name the toggle:
+         * set `toggleLabel` or `title`, without both the toggle has no accessible name (a warning in development)
+         */
+        toggleLabel?: string;
 
         /** Is button uses light version of color */
         light?: boolean;

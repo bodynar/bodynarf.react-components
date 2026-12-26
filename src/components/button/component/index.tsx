@@ -1,24 +1,27 @@
-/* eslint-disable react/destructuring-assignment */
-import { FC } from "react";
+import { type ReactElement, forwardRef } from "react";
 
-import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullOrEmpty, isNullish } from "@bodynarf/utils";
 
-import { getSizeClassName } from "@bbr/utils";
+import { ButtonStyle } from "@bbr/types";
+import { getButtonStyleClassName, getSizeClassName, warnInDevelopment } from "@bbr/utils";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonProps } from "..";
+import type { ButtonContentRequirement, ButtonProps } from "../types";
 
 import ButtonWithIcon from "../components/buttonWithIcon";
 import SimpleButton from "../components/simpleButton";
 
 /**
- * Button component
- * @throws Caption is not defined and icon configuration is not defined at the same time
+ * Button view: requires `caption` or `icon`, an empty one renders nothing
+ * @see Button
  */
-const Button: FC<ButtonProps> = (props) => {
+const ButtonView = forwardRef<HTMLButtonElement, ButtonProps>(function ButtonView(props, ref) {
     if (isNullOrEmpty(props.caption) && isNullish(props.icon)) {
-        throw new Error("No button content provided.");
+        warnInDevelopment("[Button] No content provided: set caption or icon");
+
+        return null;
     }
 
     const {
@@ -26,20 +29,23 @@ const Button: FC<ButtonProps> = (props) => {
         outlined = false,
         rounded = false,
         isLoading = false,
-        static: isStatic = false
+        static: isStatic = false,
+        disabled = false,
+        style = ButtonStyle.Primary
     } = props;
 
     const className: string = getClassName([
         "bbr-button",
         "button",
         props.className,
-        `is-${props.style}`,
+        getButtonStyleClassName(style),
         light ? "is-light" : "",
         getSizeClassName(props.size),
         outlined ? "is-outlined" : "",
         rounded ? "is-rounded" : "",
         isLoading ? "is-loading" : "",
         isStatic ? "is-static" : "",
+        !disabled && (isLoading || isStatic) ? "bbr-button--locked" : ""
     ]);
 
     if (isNotNullish(props.icon)) {
@@ -47,19 +53,30 @@ const Button: FC<ButtonProps> = (props) => {
             <ButtonWithIcon
                 {...props}
 
+                ref={ref}
                 icon={props.icon}
                 className={className}
             />
         );
-    } else {
-        return (
-            <SimpleButton
-                {...props}
-
-                className={className}
-            />
-        );
     }
-};
+
+    return (
+        <SimpleButton
+            {...props}
+
+            ref={ref}
+            className={className}
+        />
+    );
+});
+
+/**
+ * Button component
+ *
+ * Props written inline in JSX must set `caption` or `icon`.
+ * A props object without both renders nothing and warns in development.
+ * `ref` gives the `<button>` element; `type="submit"` makes the button send the form
+ */
+const Button = ButtonView as <TProps extends ButtonProps>(props: TProps & ButtonContentRequirement<TProps>) => ReactElement | null;
 
 export default Button;

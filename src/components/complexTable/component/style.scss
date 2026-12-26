@@ -1,0 +1,41 @@
+.bbr-complex-table {
+    &__wrapper {
+        position: relative;
+    }
+
+    // Group of the row actions in the last cell
+    &__actions-group {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    // The overlay is as tall as the table: the spinner stays in the middle of the visible area while a long table is scrolled
+    &__wrapper > .bbr-spinner__overlay > .bbr-spinner {
+        position: sticky;
+        top: calc(50vh - 1.5rem);
+        align-self: flex-start;
+    }
+
+    &__row:focus-visible {
+        // The ring is drawn inside the row: outside it would be clipped by the table
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
+    }
+
+    // A bare icon: the look of the action is the icon itself
+    &__row-action {
+        display: inline-flex;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}

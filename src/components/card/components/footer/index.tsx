@@ -1,21 +1,14 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { CardFooterProps } from "../..";
+import type { CardFooterProps } from "../../types";
 
 /** Card footer section */
-const CardFooter: FC<CardFooterProps> = ({
-    children,
-    className, title, data,
-}) => {
-    const elClassName = getClassName([
-        "bbr-card__footer",
-        "card-footer",
-        className,
-    ]);
+const CardFooter: FC<CardFooterProps> = ({ children, className, title, data }) => {
+    const elClassName = getClassName(["bbr-card__footer", "card-footer", className]);
 
     const dataAttributes = mapDataAttributes(data);
 

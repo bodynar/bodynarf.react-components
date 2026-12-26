@@ -9,7 +9,7 @@
 
     // ring to keep overlapped avatars visually separated
     .bbr-avatar__inner {
-        box-shadow: 0 0 0 2px #fff;
+        box-shadow: 0 0 0 2px var(--bbr-white);
     }
 
     &__overflow {

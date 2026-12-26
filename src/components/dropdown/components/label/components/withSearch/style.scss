@@ -1,29 +1,39 @@
 .bbr-dropdown__search {
-    input {
+    // The second `input` outranks the focus ring of Bulma's `.input:focus`
+    input.input {
         border-left: 0;
         border-right: 0;
         border-radius: 0;
-        box-shadow: none !important;
+        box-shadow: none;
 
         background: transparent;
 
-        &::-webkit-input-placeholder {
-            color: gray;
+        &::placeholder {
+            color: var(--bbr-grey);
             font-style: italic;
         }
 
-        &:focus, &:hover, &:active {
-            border-color: inherit !important;
+        // The border comes from the dropdown, not from the focus of the field
+        &:focus,
+        &:hover,
+        &:active {
+            border-color: inherit;
         }
     }
 
     &:hover {
         input {
-            border-color: inherit !important;
+            border-color: inherit;
         }
     }
 }
 
+/* The focus is on the inner field, the ring goes around the trigger styled as a button */
+.bbr-dropdown__search:has(input:focus-visible) {
+    outline: 2px solid var(--bbr-focus-ring);
+    outline-offset: 2px;
+}
+
 .bbr-dropdown.is-active .bbr-dropdown__search {
-    background: rgba(0, 0, 0, 0.05);
+    background: color-mix(in srgb, var(--bbr-black) 5%, transparent);
 }

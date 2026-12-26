@@ -1,15 +1,8 @@
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import {
-    BaseElementProps,
-    DisableableElement,
-    ElementIcon,
-    OutlinedElement,
-    RoundedElement,
-    SizableElement,
-} from "@bbr/types";
+import type { BaseElementProps, DisableableElement, ElementIcon, OutlinedElement, RoundedElement, SizableElement } from "@bbr/types";
 
-import { ButtonStyle } from "@bbr/components/button";
+import type { ButtonStyle } from "@bbr/components/button";
 
 /** Action item for MenuButton dropdown */
 export interface MenuButtonAction {
@@ -19,7 +12,7 @@ export interface MenuButtonAction {
     /** Displaying text */
     caption: string;
 
-    /** Optional icon configuration */
+    /** Icon configuration */
     icon?: ElementIcon;
 
     /** Element title */
@@ -45,24 +38,34 @@ export interface MenuButtonDivider {
 export type MenuButtonEntry = MenuButtonAction | MenuButtonDivider;
 
 /** MenuButton component props type */
-export type MenuButtonProps =
-    & BaseElementProps
-    & SizableElement
-    & OutlinedElement
-    & RoundedElement
-    & DisableableElement
-    & {
-        /** Style */
-        style: ButtonStyle;
-
+export type MenuButtonProps = BaseElementProps &
+    SizableElement &
+    OutlinedElement &
+    RoundedElement &
+    DisableableElement & {
         /** Actions displayed in dropdown. Must contain at least 1 item */
         actions: [MenuButtonEntry, ...MenuButtonEntry[]];
 
         /**
+         * Style
+         * @default ButtonStyle.Primary
+         */
+        style?: ButtonStyle;
+
+        /**
          * Icon to display inside the toggle button.
-         * Defaults to `three-dots-vertical`.
+         * Defaults to `three-dots-vertical`. An empty icon makes the component render nothing
+         * and warns in development
          */
         icon?: string;
+
+        /**
+         * Accessible name of the toggle button, which shows the icon only.
+         * Falls back to `title`. Set it when there is no `title` or when `title` describes
+         * the whole menu rather than the button that opens it; without both the button
+         * has no accessible name (a warning in development)
+         */
+        toggleLabel?: string;
 
         /** Is button uses light version of color */
         light?: boolean;

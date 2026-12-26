@@ -1,8 +1,8 @@
-import { FC, MouseEvent, useCallback } from "react";
+import { type FC, type MouseEvent, useCallback } from "react";
 
 import Icon from "@bbr/components/icon";
 
-import { ComplexTableAction } from "@bbr/components/complexTable/types";
+import type { ComplexTableAction } from "@bbr/components/complexTable/types";
 
 /** {@link ComplexTableRowAction} component props */
 type ComplexTableRowActionProps = {
@@ -13,28 +13,24 @@ type ComplexTableRowActionProps = {
     action: ComplexTableAction;
 };
 
-/** Table row action icon */
+/** Table row action button */
 const ComplexTableRowAction: FC<ComplexTableRowActionProps> = ({ itemId, action }) => {
-    const { onClick, ...iconProps } = action;
+    const { onClick, title, ariaLabel, ...iconProps } = action;
 
     const handleClick = useCallback(
-        () => onClick(itemId),
-        [onClick, itemId],
-    );
+        (event: MouseEvent<HTMLButtonElement>) => {
+            // The action is not a row click
+            event.stopPropagation();
 
-    const handleWrapperClick = useCallback(
-        (event: MouseEvent) => event.stopPropagation(),
-        [],
+            onClick(itemId);
+        },
+        [onClick, itemId]
     );
 
     return (
-        <span onClick={handleWrapperClick}>
-            <Icon
-                {...iconProps}
-
-                onClick={handleClick}
-            />
-        </span>
+        <button type="button" title={title} onClick={handleClick} aria-label={ariaLabel ?? title} className="bbr-complex-table__row-action">
+            <Icon {...iconProps} />
+        </button>
     );
 };
 

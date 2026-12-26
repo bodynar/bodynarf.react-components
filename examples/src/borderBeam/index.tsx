@@ -1,20 +1,19 @@
 import { FC } from "react";
 
-
 const COLORS = [
     { cls: "bbr-border-beam--primary", label: "primary" },
     { cls: "bbr-border-beam--info", label: "info" },
     { cls: "bbr-border-beam--success", label: "success" },
     { cls: "bbr-border-beam--warning", label: "warning" },
     { cls: "bbr-border-beam--danger", label: "danger" },
-    { cls: "bbr-border-beam--link", label: "link" },
+    { cls: "bbr-border-beam--link", label: "link" }
 ];
 
 const PRESETS = [
     { cls: "bbr-border-beam--ocean", label: "ocean", hint: "#0077ff → #00cfff" },
     { cls: "bbr-border-beam--aurora", label: "aurora", hint: "#00ff88 → #0066ff → #aa00ff" },
     { cls: "bbr-border-beam--fire", label: "fire", hint: "#ff0000 → #ff8800 → #ffff00" },
-    { cls: "bbr-border-beam--rainbow", label: "rainbow", hint: "full spectrum" },
+    { cls: "bbr-border-beam--rainbow", label: "rainbow", hint: "full spectrum" }
 ];
 
 const BorderBeamExamples: FC = () => (
@@ -23,15 +22,15 @@ const BorderBeamExamples: FC = () => (
             <h1 className="title is-3">Border Beam</h1>
 
             <p className="block help">
-                Pure-CSS animated rotating border ring. Apply <code>bbr-border-beam</code> (plus a variant) to any element
-                — it sets <code>position: relative</code> and renders a masked <code>::before</code> behind it.
-                Respects <code>prefers-reduced-motion</code> (animation stops).
+                Pure-CSS animated rotating border ring. Apply <code>bbr-border-beam</code> (plus a variant) to any element — it sets{" "}
+                <code>position: relative</code> and renders a masked <code>::before</code> behind it. Respects{" "}
+                <code>prefers-reduced-motion</code> (animation stops).
             </p>
 
             {/* Single color */}
             <p className="subtitle is-5">Single color</p>
             <div className="columns is-multiline">
-                {COLORS.map(v => (
+                {COLORS.map((v) => (
                     <div key={v.cls} className="column is-4">
                         <div className={`box bbr-border-beam ${v.cls}`}>
                             <p className="title is-6">{v.label}</p>
@@ -44,7 +43,7 @@ const BorderBeamExamples: FC = () => (
             {/* Gradient presets */}
             <p className="subtitle is-5 mt-6">Gradient presets</p>
             <div className="columns is-multiline">
-                {PRESETS.map(v => (
+                {PRESETS.map((v) => (
                     <div key={v.cls} className="column is-3">
                         <div className={`box bbr-border-beam ${v.cls}`}>
                             <p className="title is-6">{v.label}</p>
@@ -58,10 +57,7 @@ const BorderBeamExamples: FC = () => (
             <p className="subtitle is-5 mt-6">On a button &amp; rounded card</p>
             <div className="field is-grouped">
                 <div className="control">
-                    <button
-                        type="button"
-                        className="button is-medium bbr-border-beam bbr-border-beam--ocean"
-                    >
+                    <button type="button" className="button is-medium bbr-border-beam bbr-border-beam--ocean">
                         Beam button
                     </button>
                 </div>
@@ -85,10 +81,7 @@ const BorderBeamExamples: FC = () => (
                         </div>
                     </div>
                     <div className="control">
-                        <button
-                            type="button"
-                            className="button is-medium bbr-border-beam bbr-border-beam--ocean"
-                        >
+                        <button type="button" className="button is-medium bbr-border-beam bbr-border-beam--ocean">
                             ocean on white panel
                         </button>
                     </div>

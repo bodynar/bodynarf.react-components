@@ -17,6 +17,32 @@
         }
     }
 
+    // The own clear button replaces the native one, which has no accessible name
+    &.is-clearable input[type="search"]::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    // Bulma makes every icon inside a control non-interactive; the button is the exception
+    &.has-icons-right .icon.bbr-search__clear {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        pointer-events: all;
+        appearance: none;
+
+        height: 100%;
+
+        &:hover {
+            color: var(--bbr-danger);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
     &.is-loading::after {
         right: 1rem;
         top: 0.725rem;

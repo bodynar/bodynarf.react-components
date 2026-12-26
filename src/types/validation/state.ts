@@ -1,10 +1,10 @@
-import { ValidationStatus } from ".";
+import type { ValidationStatus } from "./status";
 
 /** Component value validation state */
-export interface ValidationState {
+export type ValidationState = {
     /** Current status */
     status: ValidationStatus;
 
     /** Current status messages */
     messages?: Array<string>;
-}
+};

@@ -1,127 +1,143 @@
-import { FC } from "react";
+import { ComponentType, FC, LazyExoticComponent, lazy, Suspense } from "react";
 import { HashRouter, NavLink, Navigate, Route, Routes } from "react-router-dom";
+
+import ErrorBoundary from "./errorBoundary";
 
 import "./App.scss";
 
-import AccordionExamples          from "./accordion";
-import ActionBarExamples          from "./actionBar";
-import AlertExamples              from "./alert";
-import AutoCompleteExamples       from "./autoComplete";
-import AvatarExamples             from "./avatar";
-import BadgeExamples              from "./badge";
-import BorderBeamExamples         from "./borderBeam";
-import BreadcrumbsExamples        from "./breadcrumbs";
-import ButtonExamples             from "./button";
-import ButtonGroupExamples        from "./buttonGroup";
-import CalendarExamples           from "./calendar";
-import CardExamples               from "./card";
-import CarouselExamples           from "./carousel";
-import CenterExamples             from "./center";
-import CircularMeterExamples      from "./circularMeter";
-import ChipExamples               from "./chip";
-import ComplexTableExamples       from "./complexTable";
-import ConfirmDialogExamples      from "./confirmDialog";
-import ContextMenuExamples        from "./contextMenu";
-import DateInputExamples          from "./dateInput";
-import DndListExamples            from "./dndList";
-import DropdownExamples           from "./dropdown";
-import DropdownMenuExamples       from "./dropdownMenu";
-import DropzoneExamples           from "./dropzone";
-import FileExamples               from "./file";
-import FloatButtonExamples        from "./floatButton";
-import HooksExamples              from "./hooks";
-import IconExamples               from "./icon";
-import ImageViewerAndMenuExamples from "./imageViewerAndMenu";
-import InputAddonsExamples        from "./inputAddons";
-import MenuButtonExamples         from "./menuButton";
-import ModalExamples              from "./modal";
-import MultiselectExamples        from "./multiselect";
-import PaginatorExamples          from "./paginator";
-import PopoverAndDateRangeExamples from "./popoverAndDateRangePicker";
-import PrimitivesExamples         from "./primitives";
-import ProgressExamples           from "./progress";
-import RadioCardGroupExamples     from "./radioCardGroup";
-import RatingAndSegmentedExamples from "./ratingAndSegmentedControl";
-import SearchExamples             from "./search";
-import SidePanelExamples          from "./sidePanel";
-import SkeletonAndNotifExamples   from "./skeletonAndNotification";
-import SpinnerAndEmptyExamples    from "./spinnerAndEmptyState";
-import SplitButtonExamples        from "./splitButton";
-import StackExamples              from "./stack";
-import StatAndOtpExamples         from "./statAndOtpInput";
-import StepperExamples            from "./stepper";
-import TableExamples              from "./table";
-import TableOfContentsExamples    from "./tableOfContents";
-import TabsExamples               from "./tabs";
-import TagExamples                from "./tag";
-import TagGroupExamples           from "./tagGroup";
-import TimelineExamples           from "./timeline";
-import ToastExamples              from "./toast";
-import ToggleButtonExamples       from "./toggleButton";
-import ToggleButtonGroupExamples  from "./toggleButtonGroup";
-import TooltipExamples            from "./tooltip";
-import TreeViewExamples           from "./treeView";
-
-const PAGES = [
-    { id: "accordion",          label: "Accordion",               Component: AccordionExamples          },
-    { id: "actionBar",          label: "ActionBar",               Component: ActionBarExamples          },
-    { id: "alert",              label: "Alert",                   Component: AlertExamples              },
-    { id: "autoComplete",       label: "AutoComplete",            Component: AutoCompleteExamples       },
-    { id: "avatar",             label: "Avatar",                  Component: AvatarExamples             },
-    { id: "badge",              label: "Badge",                   Component: BadgeExamples              },
-    { id: "borderBeam",         label: "BorderBeam",              Component: BorderBeamExamples         },
-    { id: "breadcrumbs",        label: "Breadcrumbs",             Component: BreadcrumbsExamples        },
-    { id: "button",             label: "Button",                  Component: ButtonExamples             },
-    { id: "buttonGroup",        label: "ButtonGroup",             Component: ButtonGroupExamples        },
-    { id: "calendar",           label: "Calendar",                Component: CalendarExamples           },
-    { id: "card",               label: "Card",                    Component: CardExamples               },
-    { id: "carousel",           label: "Carousel",                Component: CarouselExamples           },
-    { id: "center",             label: "Center",                  Component: CenterExamples             },
-    { id: "circularMeter",      label: "CircularMeter",           Component: CircularMeterExamples      },
-    { id: "chip",               label: "Chip",                    Component: ChipExamples               },
-    { id: "complexTable",       label: "ComplexTable",            Component: ComplexTableExamples       },
-    { id: "confirmDialog",      label: "ConfirmDialog",           Component: ConfirmDialogExamples      },
-    { id: "contextMenu",        label: "ContextMenu",             Component: ContextMenuExamples        },
-    { id: "dateInput",          label: "DateInput",               Component: DateInputExamples          },
-    { id: "dndList",            label: "DndList",                 Component: DndListExamples            },
-    { id: "dropdown",           label: "Dropdown",                Component: DropdownExamples           },
-    { id: "dropdownMenu",       label: "DropdownMenu",            Component: DropdownMenuExamples       },
-    { id: "dropzone",           label: "Dropzone",                Component: DropzoneExamples           },
-    { id: "file",               label: "File Upload",             Component: FileExamples               },
-    { id: "floatButton",        label: "FloatButton",             Component: FloatButtonExamples        },
-    { id: "hooks",              label: "Hooks",                   Component: HooksExamples              },
-    { id: "icon",               label: "Icon",                    Component: IconExamples               },
-    { id: "imageViewer",        label: "ImageViewer + Menu",      Component: ImageViewerAndMenuExamples },
-    { id: "inputAddons",        label: "Input Addons",            Component: InputAddonsExamples        },
-    { id: "menuButton",         label: "MenuButton",              Component: MenuButtonExamples         },
-    { id: "modal",              label: "Modal",                   Component: ModalExamples              },
-    { id: "multiselect",        label: "Multiselect",             Component: MultiselectExamples        },
-    { id: "paginator",          label: "Paginator",               Component: PaginatorExamples          },
-    { id: "popoverDateRange",   label: "Popover + DateRange",     Component: PopoverAndDateRangeExamples },
-    { id: "primitives",         label: "Primitives (Inputs)",     Component: PrimitivesExamples         },
-    { id: "progress",           label: "Progress",                Component: ProgressExamples           },
-    { id: "radioCardGroup",     label: "RadioCardGroup",          Component: RadioCardGroupExamples     },
-    { id: "ratingSegmented",    label: "Rating + Segmented",      Component: RatingAndSegmentedExamples },
-    { id: "search",             label: "Search",                  Component: SearchExamples             },
-    { id: "sidePanel",          label: "SidePanel",               Component: SidePanelExamples          },
-    { id: "skeletonNotif",      label: "Skeleton + Notification", Component: SkeletonAndNotifExamples   },
-    { id: "spinnerEmpty",       label: "Spinner + EmptyState",    Component: SpinnerAndEmptyExamples    },
-    { id: "splitButton",        label: "SplitButton",             Component: SplitButtonExamples        },
-    { id: "stack",              label: "Stack",                   Component: StackExamples              },
-    { id: "statOtp",            label: "Stat + OtpInput",         Component: StatAndOtpExamples         },
-    { id: "stepper",            label: "Stepper",                 Component: StepperExamples            },
-    { id: "table",              label: "Table",                   Component: TableExamples              },
-    { id: "tableOfContents",    label: "TableOfContents",         Component: TableOfContentsExamples    },
-    { id: "tabs",               label: "Tabs",                    Component: TabsExamples               },
-    { id: "tag",                label: "Tag",                     Component: TagExamples                },
-    { id: "tagGroup",           label: "TagGroup",                Component: TagGroupExamples           },
-    { id: "timeline",           label: "Timeline",                Component: TimelineExamples           },
-    { id: "toast",              label: "Toast",                   Component: ToastExamples              },
-    { id: "toggleButton",       label: "ToggleButton",           Component: ToggleButtonExamples       },
-    { id: "toggleButtonGroup",  label: "ToggleButtonGroup",      Component: ToggleButtonGroupExamples  },
-    { id: "tooltip",            label: "Tooltip",                 Component: TooltipExamples            },
-    { id: "treeView",           label: "TreeView",                Component: TreeViewExamples           },
+// The groups of the catalog of the components; the hooks make a group of their own
+const GROUPS = [
+    "Inputs",
+    "Buttons and menus",
+    "Navigation",
+    "Overlays and feedback",
+    "Layout",
+    "Content display",
+    "Data and files",
+    "Hooks"
 ] as const;
+
+type PageGroup = (typeof GROUPS)[number];
+
+type Page = {
+    id: string;
+    label: string;
+    group: PageGroup;
+    Component: LazyExoticComponent<ComponentType>;
+};
+
+// The code of a page is loaded when its route is opened for the first time
+const page = (id: string, label: string, group: PageGroup, load: () => Promise<{ default: ComponentType }>): Page => ({
+    id,
+    label,
+    group,
+    Component: lazy(load)
+});
+
+const PAGES: Page[] = [
+    page("autoComplete", "AutoComplete", "Inputs", () => import("./autoComplete")),
+    page("checkbox", "Checkbox", "Inputs", () => import("./checkbox")),
+    page("color", "Color", "Inputs", () => import("./color")),
+    page("dateInput", "DateInput", "Inputs", () => import("./dateInput")),
+    page("dateRangePicker", "DateRangePicker", "Inputs", () => import("./dateRangePicker")),
+    page("maskInput", "MaskInput", "Inputs", () => import("./maskInput")),
+    page("multiline", "Multiline", "Inputs", () => import("./multiline")),
+    page("numberInput", "NumberInput", "Inputs", () => import("./numberInput")),
+    page("password", "Password", "Inputs", () => import("./password")),
+    page("radioCardGroup", "RadioCardGroup", "Inputs", () => import("./radioCardGroup")),
+    page("radioGroup", "RadioGroup", "Inputs", () => import("./radioGroup")),
+    page("slider", "Slider", "Inputs", () => import("./slider")),
+    page("switch", "Switch", "Inputs", () => import("./switch")),
+    page("text", "Text", "Inputs", () => import("./text")),
+    page("timePicker", "TimePicker", "Inputs", () => import("./timePicker")),
+    page("inputAddons", "Input Addons", "Inputs", () => import("./inputAddons")),
+
+    page("button", "Button", "Buttons and menus", () => import("./button")),
+    page("buttonGroup", "ButtonGroup", "Buttons and menus", () => import("./buttonGroup")),
+    page("splitButton", "SplitButton", "Buttons and menus", () => import("./splitButton")),
+    page("menuButton", "MenuButton", "Buttons and menus", () => import("./menuButton")),
+    page("dropdownMenu", "DropdownMenu", "Buttons and menus", () => import("./dropdownMenu")),
+    page("toggleButton", "ToggleButton", "Buttons and menus", () => import("./toggleButton")),
+    page("toggleButtonGroup", "ToggleButtonGroup", "Buttons and menus", () => import("./toggleButtonGroup")),
+    page("floatButton", "FloatButton", "Buttons and menus", () => import("./floatButton")),
+    page("actionBar", "ActionBar", "Buttons and menus", () => import("./actionBar")),
+    page("burger", "Burger", "Buttons and menus", () => import("./burger")),
+
+    page("breadcrumbs", "Breadcrumbs", "Navigation", () => import("./breadcrumbs")),
+    page("paginator", "Paginator", "Navigation", () => import("./paginator")),
+    page("tabs", "Tabs", "Navigation", () => import("./tabs")),
+    page("stepper", "Stepper", "Navigation", () => import("./stepper")),
+    page("timeline", "Timeline", "Navigation", () => import("./timeline")),
+    page("tableOfContents", "TableOfContents", "Navigation", () => import("./tableOfContents")),
+    page("dropdown", "Dropdown", "Navigation", () => import("./dropdown")),
+
+    page("modal", "Modal", "Overlays and feedback", () => import("./modal")),
+    page("confirmDialog", "ConfirmDialog", "Overlays and feedback", () => import("./confirmDialog")),
+    page("sidePanel", "SidePanel", "Overlays and feedback", () => import("./sidePanel")),
+    page("floatingWindow", "FloatingWindow", "Overlays and feedback", () => import("./floatingWindow")),
+    page("floatingPanel", "FloatingPanel", "Overlays and feedback", () => import("./floatingPanel")),
+    page("popover", "Popover", "Overlays and feedback", () => import("./popover")),
+    page("tooltip", "Tooltip", "Overlays and feedback", () => import("./tooltip")),
+    page("contextMenu", "ContextMenu", "Overlays and feedback", () => import("./contextMenu")),
+    page("notification", "Notification", "Overlays and feedback", () => import("./notification")),
+    page("toast", "Toast", "Overlays and feedback", () => import("./toast")),
+
+    page("card", "Card", "Layout", () => import("./card")),
+    page("center", "Center", "Layout", () => import("./center")),
+    page("stack", "Stack", "Layout", () => import("./stack")),
+    page("toolbar", "Toolbar", "Layout", () => import("./toolbar")),
+    page("space", "Space", "Layout", () => import("./space")),
+    page("group", "Group", "Layout", () => import("./group")),
+    page("flexbox", "Flexbox", "Layout", () => import("./flexbox")),
+    page("accordion", "Accordion", "Layout", () => import("./accordion")),
+    page("carousel", "Carousel", "Layout", () => import("./carousel")),
+    page("menu", "Menu", "Layout", () => import("./menu")),
+    page("borderBeam", "BorderBeam", "Layout", () => import("./borderBeam")),
+
+    page("icon", "Icon", "Content display", () => import("./icon")),
+    page("tag", "Tag", "Content display", () => import("./tag")),
+    page("tagGroup", "TagGroup", "Content display", () => import("./tagGroup")),
+    page("chip", "Chip", "Content display", () => import("./chip")),
+    page("badge", "Badge", "Content display", () => import("./badge")),
+    page("alert", "Alert", "Content display", () => import("./alert")),
+    page("progress", "Progress", "Content display", () => import("./progress")),
+    page("spinner", "Spinner", "Content display", () => import("./spinner")),
+    page("skeleton", "Skeleton", "Content display", () => import("./skeleton")),
+    page("emptyState", "EmptyState", "Content display", () => import("./emptyState")),
+    page("stat", "Stat", "Content display", () => import("./stat")),
+    page("dataList", "DataList", "Content display", () => import("./dataList")),
+    page("list", "List", "Content display", () => import("./list")),
+    page("rating", "Rating", "Content display", () => import("./rating")),
+    page("segmentedControl", "SegmentedControl", "Content display", () => import("./segmentedControl")),
+    page("circularMeter", "CircularMeter", "Content display", () => import("./circularMeter")),
+    page("semiCircleMeter", "SemiCircleMeter", "Content display", () => import("./semiCircleMeter")),
+    page("avatar", "Avatar", "Content display", () => import("./avatar")),
+    page("avatarGroup", "AvatarGroup", "Content display", () => import("./avatarGroup")),
+    page("imageViewer", "ImageViewer", "Content display", () => import("./imageViewer")),
+    page("calendar", "Calendar", "Content display", () => import("./calendar")),
+
+    page("table", "Table", "Data and files", () => import("./table")),
+    page("complexTable", "ComplexTable", "Data and files", () => import("./complexTable")),
+    page("treeView", "TreeView", "Data and files", () => import("./treeView")),
+    page("dndList", "DndList", "Data and files", () => import("./dndList")),
+    page("search", "Search", "Data and files", () => import("./search")),
+    page("multiselect", "Multiselect", "Data and files", () => import("./multiselect")),
+    page("file", "File Upload", "Data and files", () => import("./file")),
+    page("dropzone", "Dropzone", "Data and files", () => import("./dropzone")),
+    page("otpInput", "OtpInput", "Data and files", () => import("./otpInput")),
+
+    page("hooks", "Hooks", "Hooks", () => import("./hooks"))
+];
+
+const MENU = GROUPS.map((group) => ({ group, pages: PAGES.filter((p) => p.group === group) }));
+
+const PageLoader: FC = () => (
+    <section className="section">
+        <div className="container">
+            <progress className="progress is-small" max={100} aria-label="The page is loading" />
+        </div>
+    </section>
+);
 
 const App: FC = () => (
     <HashRouter>
@@ -136,46 +152,69 @@ const App: FC = () => (
                     overflowY: "auto",
                     position: "sticky",
                     top: 0,
-                    height: "100vh",
+                    height: "100vh"
                 }}
             >
                 <div style={{ padding: "16px 12px 8px", fontWeight: 700, fontSize: "1rem", borderBottom: "1px solid #dbdbdb" }}>
                     BBR Components
                 </div>
-                <ul style={{ listStyle: "none", margin: 0, padding: "8px 0" }}>
-                    {PAGES.map(p => (
-                        <li key={p.id}>
-                            <NavLink
-                                to={`/${p.id}`}
-                                style={({ isActive }) => ({
-                                    display: "block",
-                                    width: "100%",
-                                    textAlign: "left",
-                                    padding: "6px 16px",
-                                    textDecoration: "none",
-                                    background: isActive ? "#3273dc" : "transparent",
-                                    color: isActive ? "#fff" : "#363636",
-                                    cursor: "pointer",
-                                    fontSize: "0.875rem",
-                                })}
-                            >
-                                {p.label}
-                            </NavLink>
-                        </li>
-                    ))}
-                </ul>
+                {MENU.map(({ group, pages }) => (
+                    <div key={group}>
+                        <div
+                            style={{
+                                margin: "14px 0 2px",
+                                padding: "0 16px",
+                                fontSize: "0.75rem",
+                                fontWeight: 700,
+                                color: "#7a7a7a",
+                                textTransform: "uppercase",
+                                letterSpacing: "0.05em"
+                            }}
+                        >
+                            {group}
+                        </div>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                            {pages.map((p) => (
+                                <li key={p.id}>
+                                    <NavLink
+                                        to={`/${p.id}`}
+                                        style={({ isActive }) => ({
+                                            display: "block",
+                                            width: "100%",
+                                            textAlign: "left",
+                                            padding: "6px 16px",
+                                            textDecoration: "none",
+                                            background: isActive ? "#3273dc" : "transparent",
+                                            color: isActive ? "#fff" : "#363636",
+                                            cursor: "pointer",
+                                            fontSize: "0.875rem"
+                                        })}
+                                    >
+                                        {p.label}
+                                    </NavLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
             </aside>
 
             {/* Main content */}
             <main style={{ flex: 1, overflowY: "auto" }}>
                 <Routes>
                     <Route path="/" element={<Navigate to={`/${PAGES[0].id}`} replace />} />
-                    {PAGES.map(p => (
+                    {PAGES.map((p) => (
                         <Route
                             key={p.id}
-
                             path={`/${p.id}`}
-                            element={<p.Component />}
+                            element={
+                                // A new boundary for every page: an error of one page does not carry over to the next one
+                                <ErrorBoundary key={p.id}>
+                                    <Suspense fallback={<PageLoader />}>
+                                        <p.Component />
+                                    </Suspense>
+                                </ErrorBoundary>
+                            }
                         />
                     ))}
                     <Route path="*" element={<Navigate to={`/${PAGES[0].id}`} replace />} />

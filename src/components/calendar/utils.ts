@@ -1,5 +1,8 @@
 import { isSameDay, startOfDay } from "@bodynarf/utils";
 
+/** First day of the week: `0` — Sunday, `1` — Monday */
+export type FirstDayOfWeek = 0 | 1;
+
 /** A single cell in the calendar day grid */
 export interface DayCell {
     /** The date this cell represents */
@@ -20,7 +23,7 @@ export interface DayCell {
 
 /**
  * Builds the flat array of {@link DayCell} objects for a calendar month grid.
- * The grid always starts on Monday and is padded with leading / trailing cells
+ * The grid starts on `firstDayOfWeek` and is padded with leading / trailing cells
  * from adjacent months so that every row is exactly 7 days wide.
  *
  * @param displayDate - Any date within the month to render.
@@ -28,6 +31,7 @@ export interface DayCell {
  * @param selectedDate - The currently selected date, if any.
  * @param minDate     - Lower bound of the selectable range (inclusive), if any.
  * @param maxDate     - Upper bound of the selectable range (inclusive), if any.
+ * @param firstDayOfWeek - First day of the week: `0` — Sunday, `1` — Monday.
  */
 export const buildDayCells = (
     displayDate: Date,
@@ -35,27 +39,28 @@ export const buildDayCells = (
     selectedDate?: Date,
     minDate?: Date,
     maxDate?: Date,
+    firstDayOfWeek: FirstDayOfWeek = 1
 ): DayCell[] => {
     const year = displayDate.getFullYear();
     const month = displayDate.getMonth();
 
     const firstDay = new Date(year, month, 1);
     // Monday-based: getDay() returns 0=Sun → shift so Mon=0 … Sun=6
-    const dayOfWeek = (firstDay.getDay() + 6) % 7;
+    const mondayBased = (firstDay.getDay() + 6) % 7;
+    // Sunday-based needs no shift; the week starts as many days earlier as the first day is away from it
+    const dayOfWeek = firstDayOfWeek === 1 ? mondayBased : firstDay.getDay();
 
     const minNorm = minDate ? startOfDay(minDate) : undefined;
     const maxNorm = maxDate ? startOfDay(maxDate) : undefined;
 
-    const isDisabled = (d: Date): boolean =>
-        (minNorm !== undefined && d < minNorm)
-        || (maxNorm !== undefined && d > maxNorm);
+    const isDisabled = (d: Date): boolean => (minNorm !== undefined && d < minNorm) || (maxNorm !== undefined && d > maxNorm);
 
     const makeCell = (d: Date, isCurrentMonth: boolean): DayCell => ({
         date: d,
         isCurrentMonth,
         isToday: isSameDay(d, today),
         isSelected: selectedDate ? isSameDay(d, selectedDate) : false,
-        isDisabled: isDisabled(d),
+        isDisabled: isDisabled(d)
     });
 
     const cells: DayCell[] = [];

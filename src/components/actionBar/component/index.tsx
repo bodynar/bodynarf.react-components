@@ -1,14 +1,15 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { getClassName, isNullish } from "@bodynarf/utils";
+import { getClassName, isNotNullish, isNullish } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getInertAttributes, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import Button, { ButtonStyle } from "@bbr/components/button";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ActionBarPosition, ActionBarProps } from "..";
+import type { ActionBarPosition, ActionBarProps } from "../types";
 
 /** Default screen edge the panel is pinned to. */
 const DEFAULT_POSITION: ActionBarPosition = "bottom";
@@ -22,40 +23,40 @@ const ActionBar: FC<ActionBarProps> = ({
     size,
     position = DEFAULT_POSITION,
     closable = true,
+    closeLabel = "Close",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName([
         "bbr-action-bar",
         `bbr-action-bar--${position}`,
         getSizeClassName(size, ElementSize.Normal),
         open ? "" : "bbr-action-bar--hidden",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
 
     const hasContent = !isNullish(content);
-    const hasSeparator = hasContent && (actions.length > 0 || closable);
+
+    // The button has nothing to do without the handler
+    const isClosable = closable && isNotNullish(onClose);
+
+    const hasSeparator = hasContent && (actions.length > 0 || isClosable);
 
     return (
         <div
             {...dataAttributes}
+            {...getInertAttributes(!open)}
 
             title={title}
             className={elClassName}
         >
-            {hasContent
-                ? <div className="bbr-action-bar__content">
-                    {content}
-                  </div>
-                : null
-            }
+            {hasContent ? <div className="bbr-action-bar__content">{content}</div> : null}
 
-            {hasSeparator
-                ? <span className="bbr-action-bar__separator" />
-                : null
-            }
+            {hasSeparator ? <span className="bbr-action-bar__separator" /> : null}
 
             {actions.map(({ caption, icon, style, disabled, title, onClick }, index) => (
                 <Button
@@ -71,17 +72,16 @@ const ActionBar: FC<ActionBarProps> = ({
                 />
             ))}
 
-            {closable
-                ? <Button
+            {isClosable ? (
+                <Button
                     size={size}
-                    title="Close"
                     onClick={onClose}
+                    title={closeLabel}
                     icon={{ name: "x-lg" }}
                     style={ButtonStyle.Default}
                     className="bbr-action-bar__close"
-                  />
-                : null
-            }
+                />
+            ) : null}
         </div>
     );
 };
