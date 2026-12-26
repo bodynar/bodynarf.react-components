@@ -1,11 +1,34 @@
 @charset "utf-8";
 
-html,
-body,
-#root {
-    height: 100%;
-    overflow: hidden !important;
+html {
+    scroll-padding-top: 90px;
+}
 
-    font-family: "Tomorrow", sans-serif;
-    font-optical-sizing: auto;
+// Bulma owns the viewport overflow (html { overflow-y: scroll }), so the lock goes to html, not to body.
+// The reserved gutter saves the page from growing by the width of the scrollbar
+html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
+// The gutter lies outside the backdrop and shows the background of the document,
+// so it takes the colour of what stands next to it: the dimmed page under the search, the white panel of the menu
+// The first colour is the mix written out for the browsers without color-mix()
+html:has(dialog[open][data-variant="modal"]) {
+    background-color: #939497;
+    background-color: color-mix(in srgb, var(--bbr-surface) 55%, var(--bbr-docs-text) 45%);
+}
+
+body,
+button,
+input,
+optgroup,
+select,
+textarea {
+    font-family: var(--bbr-font);
+}
+
+body {
+    color: var(--bbr-docs-text);
+    background-color: var(--bbr-surface);
 }

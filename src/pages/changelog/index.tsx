@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useMemo, useState } from "react";
+import { FC, ReactNode, useCallback, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import { ElementColor, Tag } from "@bodynarf/react.components";
@@ -6,9 +6,17 @@ import Icon from "@bodynarf/react.components/components/icon";
 import changelogRaw from "@bodynarf/react.components/changelog.md?raw";
 
 import routeList, { isRootMenuItem, RouteMenuItem } from "@app/pages/routing";
+import PageHead from "@app/sharedComponents/pageHead";
+import { ignoreHeldEnter } from "../../shared/utils";
+
+import styles from "./styles.module.scss";
 
 /** Library changelog on GitHub */
-const CHANGELOG_URL = "https://github.com/bodynar/bodynarf.react-components/blob/master/changelog.md";
+const CHANGELOG_URL = "https://github.com/bodynar/bodynarf.react-components/blob/aaa0ed6/changelog.md";
+
+/** The lead of the page: what the lists are and how they are ordered */
+const INTRO_LEAD = "All additions and updates to the documentation, grouped by library version. "
+    + "Items in each list are ordered by menu group (Components, Controls, …), alphabetically inside a group.";
 
 interface VersionEntry {
     version: string;
@@ -32,6 +40,7 @@ interface ChangelogSection {
 /** Single `## vX.Y.Z` block of the library changelog */
 interface ChangelogVersion {
     version: string;
+    anchor: string;
     sections: ChangelogSection[];
 }
 
@@ -50,9 +59,10 @@ const parseChangelog = (raw: string): ChangelogVersion[] => {
     let currentSection: ChangelogSection | undefined;
 
     for (const line of raw.split(/\r?\n/)) {
-        const versionMatch = line.match(/^## v(\d+(?:\.\d+)+)$/);
+        const versionMatch = line.match(/^## v(\d+(?:\.\d+)+)(?: \(\d{4}-\d{2}-\d{2}\))?$/);
         if (versionMatch !== null) {
-            currentVersion = { version: versionMatch[1], sections: [] };
+            const anchor = line.slice(3).replace(/[.()]/g, "").replace(" ", "-");
+            currentVersion = { version: versionMatch[1], anchor, sections: [] };
             result.push(currentVersion);
             currentSection = undefined;
             continue;
@@ -95,6 +105,23 @@ const changelogVersions = parseChangelog(changelogRaw);
 const sectionsForVersion = (demoVersion: string): ChangelogVersion[] =>
     changelogVersions.filter(x => x.version === demoVersion || x.version.startsWith(`${demoVersion}.`));
 
+/** A code chip: it wraps after its first dot, where a name reads best, and not inside a word */
+const Chip: FC<{ children: string }> = ({ children }) => {
+    const dot = children.indexOf(".");
+
+    if (dot === -1) {
+        return <code>{children}</code>;
+    }
+
+    return (
+        <code>
+            {children.slice(0, dot + 1)}
+            <wbr />
+            {children.slice(dot + 1)}
+        </code>
+    );
+};
+
 /** Render inline markdown (bold / italic / code) of a changelog bullet */
 const renderInlineMarkdown = (text: string): ReactNode => {
     const match = text.match(/^([\s\S]*?)(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)([\s\S]*)$/);
@@ -109,7 +136,7 @@ const renderInlineMarkdown = (text: string): ReactNode => {
     if (token.startsWith("**")) {
         rendered = <strong>{token.slice(2, -2)}</strong>;
     } else if (token.startsWith("`")) {
-        rendered = <code>{token.slice(1, -1)}</code>;
+        rendered = <Chip>{token.slice(1, -1)}</Chip>;
     } else {
         rendered = <em>{token.slice(1, -1)}</em>;
     }
@@ -145,7 +172,7 @@ const ChangelogItem: FC<{ item: ChangelogItemModel }> = ({ item }) => {
     const parsed = parseChangelogLine(line);
 
     return (
-        <li>
+        <li className={styles.item}>
             {parsed === undefined
                 ? renderInlineMarkdown(line)
                 : (
@@ -157,7 +184,7 @@ const ChangelogItem: FC<{ item: ChangelogItemModel }> = ({ item }) => {
                     </>
                 )}
             {subs.length > 0 && (
-                <ul style={{ listStyle: "circle", paddingLeft: "1.25rem", marginTop: "0.25rem" }}>
+                <ul className={styles["item__subs"]}>
                     {subs.map(sub => <li key={sub}>{renderInlineMarkdown(sub)}</li>)}
                 </ul>
             )}
@@ -211,6 +238,7 @@ const specificsForItem = (demoVersion: string, caption: string): string[] => {
 
     for (const block of sectionsForVersion(demoVersion)) {
         for (const section of block.sections) {
+            if (section.caption === "BREAKING CHANGES") continue;
             for (const item of section.items) {
                 const name = bulletName(item.line);
 
@@ -232,6 +260,178 @@ const specificsForItem = (demoVersion: string, caption: string): string[] => {
     }
 
     return result;
+};
+
+/** The changes of a version as a short count: "13 added, 26 updated, 4 removed" */
+const countOf = (added: number, updated: number, removed: number): string =>
+    [
+        added > 0 ? `${added} added` : "",
+        updated > 0 ? `${updated} updated` : "",
+        removed > 0 ? `${removed} removed` : "",
+    ]
+        .filter(part => part !== "")
+        .join(", ");
+
+/** A page of one list of a version: the name of its group, the link to the page and the lines about it */
+const PageRow: FC<{ item: RouteMenuItem; group: string; specifics: string[] }> = ({ item, group, specifics }) => (
+    <li className={styles.row}>
+        <span className={styles["row__group"]}>{group}</span>
+        <div className={styles["row__body"]}>
+            <Link to={item.path} className={styles["row__link"]}>
+                {item.caption}
+            </Link>
+            {specifics.map(specific => (
+                <p key={specific} className={styles["row__specific"]}>
+                    {renderInlineMarkdown(specific)}
+                </p>
+            ))}
+        </div>
+    </li>
+);
+
+/** What a version removed, as the library changelog describes it */
+const RemovedList: FC<{ items: ChangelogItemModel[] }> = ({ items }) => (
+    <div className={styles.group}>
+        <h3 className={styles["group__title"]}>
+            Removed
+        </h3>
+        <ul className={`${styles.list} ${styles["list--removed"]}`}>
+            {items.map(item => <ChangelogItem key={item.line} item={item} />)}
+        </ul>
+    </div>
+);
+
+/** The pages a version updated, with the lines of the library changelog about each */
+const UpdatedList: FC<{ entry: VersionEntry }> = ({ entry }) => (
+    <div className={styles.group}>
+        <h3 className={styles["group__title"]}>
+            <Tag
+                content="UPD"
+                style={ElementColor.Info}
+            />
+            Updated
+        </h3>
+        <ul className={`${styles.list} ${styles["list--updated"]}`}>
+            {entry.updated.map(item => (
+                <PageRow
+                    key={item.path}
+                    item={item}
+                    group={entry.groupLabel(item)}
+                    specifics={specificsForItem(entry.version, item.caption)}
+                />
+            ))}
+        </ul>
+    </div>
+);
+
+/** The pages a version added */
+const AddedList: FC<{ entry: VersionEntry }> = ({ entry }) => (
+    <div className={styles.group}>
+        <h3 className={styles["group__title"]}>
+            <Tag
+                content="ADD"
+                style={ElementColor.Danger}
+            />
+            Added
+        </h3>
+        <ul className={`${styles.list} ${styles["list--added"]}`}>
+            {entry.added.map(item => (
+                <PageRow
+                    key={item.path}
+                    item={item}
+                    group={entry.groupLabel(item)}
+                    specifics={[]}
+                />
+            ))}
+        </ul>
+    </div>
+);
+
+interface VersionCardProps {
+    entry: VersionEntry;
+    index: number;
+    isOpen: boolean;
+    onToggle: (index: number) => void;
+}
+
+/** One version of the library: the button of its title opens and closes its lists, the link to GitHub is beside it */
+const VersionCard: FC<VersionCardProps> = ({ entry, index, isOpen, onToggle }) => {
+    const titleId = useId();
+    const panelId = useId();
+
+    const official = sectionsForVersion(entry.version);
+    const breaking = official.flatMap(block =>
+        block.sections.filter(section => section.caption === "BREAKING CHANGES").flatMap(section => section.items)
+    );
+    const removed = official.flatMap(block =>
+        block.sections
+            .filter(section => section.caption === "Removed")
+            .flatMap(section => section.items)
+    );
+    const { added, updated } = entry;
+    const count = countOf(added.length, updated.length, removed.length);
+    const hasLists = breaking.length > 0 || removed.length > 0 || added.length > 0 || updated.length > 0;
+    const showPanel = isOpen && hasLists;
+
+    return (
+        <article className={`${styles.card}${isOpen ? ` ${styles["card--open"]}` : ""}`}>
+            <div className={styles["card__bar"]}>
+                <h2 className={styles["card__heading"]}>
+                    <button
+                        type="button"
+                        className={styles["card__head"]}
+                        aria-expanded={isOpen}
+                        aria-controls={showPanel ? panelId : undefined}
+                        onClick={() => onToggle(index)}
+                        onKeyDown={ignoreHeldEnter}
+                    >
+                        <span className={styles["card__chevron"]} aria-hidden="true">
+                            <Icon name="chevron-right" />
+                        </span>
+                        <span id={titleId} className={styles["card__version"]}>
+                            v{entry.version}
+                        </span>
+                        {/* The flex row drops whitespace: a real space keeps the name of the button readable */}
+                        {" "}
+                        {count !== "" && (
+                            <span className={styles["card__count"]}>
+                                {count}
+                            </span>
+                        )}
+                    </button>
+                </h2>
+                {official.length > 0 && (
+                    <a
+                        className={styles["card__link"]}
+                        href={`${CHANGELOG_URL}#${official[0].anchor}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Open this version in the library changelog on GitHub"
+                        aria-label={`v${entry.version} in the library changelog`}
+                    >
+                        <Icon name="box-arrow-up-right" />
+                    </a>
+                )}
+            </div>
+            {showPanel ? (
+                <div id={panelId} role="region" aria-labelledby={titleId} className={styles["card__panel"]}>
+                    {breaking.length > 0 ? (
+                        <details className={styles.group}>
+                            <summary className={styles.breaking}>
+                                Breaking changes ({breaking.length})
+                            </summary>
+                            <ul className={`${styles.list} ${styles["list--removed"]}`}>
+                                {breaking.map(item => <ChangelogItem key={item.line} item={item} />)}
+                            </ul>
+                        </details>
+                    ) : null}
+                    {removed.length > 0 ? <RemovedList items={removed} /> : null}
+                    {updated.length > 0 ? <UpdatedList entry={entry} /> : null}
+                    {added.length > 0 ? <AddedList entry={entry} /> : null}
+                </div>
+            ) : null}
+        </article>
+    );
 };
 
 /** Changelog — all added / updated items grouped by version */
@@ -274,6 +474,9 @@ const Changelog: FC = () => {
             if (item.createVersion) {
                 ensure(item.createVersion).added.push(item);
             }
+            for (const version of item.previousUpdates ?? []) {
+                ensure(version).updated.push(item);
+            }
             if (item.updateVersion) {
                 ensure(item.updateVersion).updated.push(item);
             }
@@ -290,135 +493,35 @@ const Changelog: FC = () => {
 
     return (
         <>
-            <div className="block">
-                <h1 className="title is-1">
-                    Changelog
-                </h1>
-                <p className="has-text-grey">
-                    All additions and updates to the documentation, grouped by library version.
-                    Items in each list are ordered by menu group (Components, Controls, …), alphabetically inside a group.
-                    {" Descriptions are taken from the "}
+            <div className={styles.intro}>
+                <PageHead
+                    title="Changelog"
+                    lead={INTRO_LEAD}
+                />
+                <p className={styles["intro__source"]}>
+                    {"Descriptions are taken from the "}
                     <a
                         href={CHANGELOG_URL}
                         target="_blank"
                         rel="noreferrer"
+                        className={styles["intro__link"]}
                     >
                         library changelog
                     </a>
                     {" shipped inside the npm package."}
                 </p>
             </div>
-
-            {entries.map((entry, index) => {
-                const isOpen = openIndices.has(index);
-                const official = sectionsForVersion(entry.version);
-                const removed = official.flatMap(block =>
-                    block.sections
-                        .filter(section => section.caption === "Removed")
-                        .flatMap(section => section.items)
-                );
-                return (
-                    <div
+            <div className={styles.versions}>
+                {entries.map((entry, index) => (
+                    <VersionCard
                         key={entry.version}
-                        className="block"
-                        style={{ borderLeft: `3px solid ${isOpen ? "#485fc7" : "rgba(72,95,199,0.3)"}`, paddingLeft: "1.25rem", marginBottom: "1rem" }}
-                    >
-                        <h2
-                            className="title is-4 mb-0 is-flex is-align-items-center is-clickable"
-                            style={{ color: "#485fc7", gap: "0.5rem", paddingBottom: isOpen ? "0.75rem" : "0" }}
-                            onClick={() => toggleEntry(index)}
-                        >
-                            <span style={{ transition: "transform 0.15s ease", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", display: "inline-flex" }}>
-                                <Icon name="chevron-right" />
-                            </span>
-                            v{entry.version}
-                            {official.length > 0 && (
-                                <a
-                                    href={`${CHANGELOG_URL}#v${official[0].version.replace(/\./g, "")}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    title="Open this version in the library changelog on GitHub"
-                                    onClick={e => e.stopPropagation()}
-                                >
-                                    <Icon name="box-arrow-up-right" />
-                                </a>
-                            )}
-                        </h2>
-
-                        {isOpen && (removed.length > 0 || entry.added.length > 0 || entry.updated.length > 0) ? (
-                            <div>
-                                {removed.length > 0 ? (
-                                    <div className="mb-4">
-                                        <p className="has-text-weight-semibold is-size-6 mb-2">
-                                            Removed
-                                        </p>
-                                        <ul style={{ listStyle: "disc", paddingLeft: "1.5rem" }}>
-                                            {removed.map(item =>
-                                                <ChangelogItem key={item.line} item={item} />
-                                            )}
-                                        </ul>
-                                    </div>
-                                ) : null}
-
-                                {entry.updated.length > 0 ? (
-                                    <div className="mb-4">
-                                        <p className="has-text-weight-semibold mb-2 is-flex is-align-items-center" style={{ gap: "0.5rem" }}>
-                                            <Tag
-                                                content="UPD"
-                                                style={ElementColor.Info}
-                                            />
-                                            Updated
-                                        </p>
-                                        <ul style={{ listStyle: "none", paddingLeft: 0 }}>
-                                            {entry.updated.map(item => (
-                                                <li key={item.path} className="mb-2 is-flex is-align-items-flex-start" style={{ gap: "0.4rem" }}>
-                                                    <span className="has-text-grey is-size-7" style={{ minWidth: "6rem" }}>
-                                                        {entry.groupLabel(item)}
-                                                    </span>
-                                                    <div>
-                                                        <Link to={item.path} className="has-text-link">
-                                                            {item.caption}
-                                                        </Link>
-                                                        {specificsForItem(entry.version, item.caption).map(specific =>
-                                                            <p key={specific} className="is-size-7 has-text-grey mb-0">
-                                                                {renderInlineMarkdown(specific)}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ) : null}
-
-                                {entry.added.length > 0 ? (
-                                    <div>
-                                        <p className="has-text-weight-semibold mb-2 is-flex is-align-items-center" style={{ gap: "0.5rem" }}>
-                                            <Tag
-                                                content="ADD"
-                                                style={ElementColor.Danger}
-                                            />
-                                            Added
-                                        </p>
-                                        <ul style={{ listStyle: "none", paddingLeft: 0 }}>
-                                            {entry.added.map(item => (
-                                                <li key={item.path} className="mb-1 is-flex is-align-items-center" style={{ gap: "0.4rem" }}>
-                                                    <span className="has-text-grey is-size-7" style={{ minWidth: "6rem" }}>
-                                                        {entry.groupLabel(item)}
-                                                    </span>
-                                                    <Link to={item.path} className="has-text-link">
-                                                        {item.caption}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ) : null}
-                            </div>
-                        ) : null}
-                    </div>
-                );
-            })}
+                        entry={entry}
+                        index={index}
+                        isOpen={openIndices.has(index)}
+                        onToggle={toggleEntry}
+                    />
+                ))}
+            </div>
         </>
     );
 };

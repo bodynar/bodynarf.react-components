@@ -5,6 +5,7 @@ import DndListComponent from "@bodynarf/react.components/components/dndList";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 interface Task {
     id: number;
@@ -38,7 +39,7 @@ const DndList: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DndList"
+                name="Drag & Drop List"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Reorderable list built on native HTML5 drag-and-drop (no external dependencies). Items are rendered through a render prop; the reordered array is reported via `onReorder`."
@@ -73,18 +74,12 @@ const DndList: FC = () => {
                 </DndListComponent>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
                 caption="withHandle"
-                description="Show a dedicated drag handle icon — the item body keeps the default cursor, so text selection inside items stays usable."
+                description="Drag only from the handle. The rest of the item stays available for text selection."
                 code={
                     <CodeExample
                         code={[

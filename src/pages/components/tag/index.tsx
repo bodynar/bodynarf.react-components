@@ -9,6 +9,7 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import ComponentEnumCase from "@app/sharedComponents/enumSelectionCase";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const sizes: Array<string> =
     Object
@@ -63,8 +64,7 @@ const Tag: FC = () => {
                 <TagComponent content="Minimal use" />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -265,7 +265,7 @@ const Tag: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="onClick"
-                description="Click handler. When provided, the tag becomes interactive."
+                description="With onClick the tag renders a button. Use icon alone, or content with optional iconLeft and iconRight."
                 code={
                     <CodeExample
                         code={[

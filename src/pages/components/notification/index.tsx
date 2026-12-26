@@ -6,6 +6,7 @@ import { ElementColor, ElementPosition, ElementFloatPosition } from "@bodynarf/r
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const colors: Array<ElementColor> = [
     ElementColor.Default,
@@ -64,12 +65,7 @@ const Notification: FC = () => {
                 </button>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h5 className="subtitle is-5 has-text-weight-semibold">
-                    NotificationContainer props
-                </h5>
-            </div>
+            <SubHeading>NotificationContainer props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -133,12 +129,7 @@ const Notification: FC = () => {
                 </button>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h5 className="subtitle is-5 has-text-weight-semibold">
-                    Notification item props
-                </h5>
-            </div>
+            <SubHeading>Notification item props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -291,12 +282,7 @@ const Notification: FC = () => {
                 </button>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h5 className="subtitle is-5 has-text-weight-semibold">
-                    useNotification hook
-                </h5>
-            </div>
+            <SubHeading>useNotification hook</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -1,0 +1,6 @@
+12-24 12:55:22
+tar failed (1): tar.exe: Couldn't open ui-demo-verify/stage4/wf4-b4/code/spare3.txt: Permission denied
+tar.exe: Error exit delayed from previous errors.
+
+exit=1
+12:55:23

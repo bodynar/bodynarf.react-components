@@ -1,12 +1,12 @@
 import { FC, useCallback, useRef } from "react";
 
 import { emptyFn, isNullOrEmpty } from "@bodynarf/utils";
-import Icon from "@bodynarf/react.components/components/icon";
 import SearchComponent from "@bodynarf/react.components/components/search";
 import { SelectableItem } from "@bodynarf/react.components";
 
 import Log, { LogRef } from "@app/sharedComponents/log";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import CodeExample from "@app/sharedComponents/codeExample";
@@ -305,24 +305,7 @@ const Search: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description={
-                    <>
-                        Option to set focus on the component input field on initial render
-                        <br />
-                        <Icon
-                            name="exclamation-triangle-fill"
-                            className="has-text-warning"
-                        />
-                        {` `}
-                        <span>
-                            Only 1 element on the page can have this flag
-                        </span>
-                        <br />
-                        <span className="is-italic">
-                            Refresh the page and check which component (from the presented examples) received automatic focus
-                        </span>
-                    </>
-                }
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -339,12 +322,14 @@ const Search: FC = () => {
                     />
                 }
             >
-                <SearchComponent
-                    autoFocus
-                    onSearch={emptyFn}
-                    searchType="byButton"
-                    caption="Search caption"
-                />
+                <AutoFocusExample>
+                    <SearchComponent
+                        autoFocus
+                        onSearch={emptyFn}
+                        searchType="byButton"
+                        caption="Search caption"
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
 
             <ComponentUseCase

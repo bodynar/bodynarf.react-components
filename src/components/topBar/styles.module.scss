@@ -1,0 +1,221 @@
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--head);
+    padding: 0 26px;
+    background-color: var(--bbr-surface);
+    border-bottom: 1px solid var(--bbr-border-soft);
+
+    @media (max-width: 930px) {
+        padding: 0 22px;
+    }
+}
+
+.top__left,
+.top__right {
+    display: flex;
+    align-items: center;
+}
+
+.top__left {
+    gap: 11px;
+    min-width: 0;
+}
+
+.top__right {
+    flex: none;
+    gap: 17px;
+}
+
+.icon-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bbr-soft);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: var(--bbr-surface-3);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+
+    &:disabled {
+        color: var(--bbr-muted);
+        opacity: 0.45;
+        cursor: default;
+    }
+}
+
+// The same boundary as the column: `max-width` and the mirror of it leave no gap for a fractional viewport width
+.hamburger {
+    display: none;
+
+    @media (max-width: 930px) {
+        display: grid;
+    }
+}
+
+.collapse {
+    @media (max-width: 930px) {
+        display: none;
+    }
+}
+
+.separator {
+    flex: none;
+    width: 1px;
+    height: 17px;
+    background-color: var(--bbr-border);
+
+    @media (max-width: 930px) {
+        display: none;
+    }
+}
+
+.crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--bbr-muted);
+    font-size: 13px;
+    font-weight: 550;
+    white-space: nowrap;
+
+    @media (max-width: 680px) {
+        display: none;
+    }
+}
+
+// Every crumb is cut on its own: a clip on the whole line would cut the focus ring of the link too
+.crumb,
+.crumb--current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crumb {
+    color: inherit;
+}
+
+// Hover and focus belong to links only: Home and the group of the page
+.crumb--link {
+    &:hover {
+        color: var(--bbr-docs-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.crumb__chevron {
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.crumb--current {
+    color: var(--bbr-docs-text);
+    font-weight: 650;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 10px;
+    height: 34px;
+    padding: 0 8px 0 10px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bbr-soft);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--bbr-surface-2);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.search__caption {
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1;
+}
+
+.search__kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--bbr-border);
+    border-radius: 5px;
+    color: var(--bbr-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+@media (pointer: coarse) {
+    .search__kbd {
+        display: none;
+    }
+}
+
+@media (max-width: 680px) {
+    .search {
+        justify-content: center;
+        width: 34px;
+        padding: 0;
+    }
+
+    .search__caption,
+    .search__kbd {
+        display: none;
+    }
+}
+
+// The high contrast scheme takes the hover tints away: a line inside the element shows the one under the pointer
+@media (forced-colors: active) {
+    .icon-button:not(:disabled),
+    .search {
+        &:hover:not(:focus-visible) {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+    }
+
+    .crumb--link:hover {
+        text-decoration: underline;
+    }
+}
+
+@media print {
+    .top {
+        display: none;
+    }
+}

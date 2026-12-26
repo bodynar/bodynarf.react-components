@@ -19,6 +19,7 @@ import Log, { LogRef } from "@app/sharedComponents/log";
 
 import { ALL_EMPLOYEES, Employee, PAGE_SIZE } from "./data";
 import EmployeeRow from "./employeeRow";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const headings: Array<TableHeading> = [
     { caption: "Name", sortable: true, name: "name" },
@@ -76,13 +77,14 @@ const ComplexTablePage: FC = () => {
             }
 
             const total = filtered.length;
+            params.signal?.throwIfAborted();
             setItems(filtered.slice(params.offset, params.offset + params.limit));
             return total;
         },
         [setItems]
     );
 
-    const { tableProps, selectedRows } = useComplexTable({
+    const { tableProps } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
         loadPage,
@@ -133,6 +135,7 @@ const ComplexTablePage: FC = () => {
             }
 
             const total = filtered.length;
+            params.signal?.throwIfAborted();
             setItems2(filtered.slice(params.offset, params.offset + params.limit));
             return total;
         },
@@ -156,7 +159,7 @@ const ComplexTablePage: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ComplexTable"
+                name="Complex Table"
                 version="1.15"
                 description={
                     <>
@@ -219,8 +222,9 @@ const ComplexTablePage: FC = () => {
                             "",
                             "const [items, setItems] = useState<Array<Employee>>(initialPage);",
                             "const loadPage = useCallback(",
-                            "    async ({ offset, limit, search, sortBy, sortOrder }: PagedRequest): Promise<number> => {",
-                            "        const result = await api.getEmployees({ offset, limit, search, sortBy, sortOrder });",
+                            "    async ({ offset, limit, search, sortBy, sortOrder, signal }: PagedRequest): Promise<number> => {",
+                            "        const result = await api.getEmployees({ offset, limit, search, sortBy, sortOrder, signal });",
+                            "        signal?.throwIfAborted();",
                             "        setItems(result.items);",
                             "        return result.total;",
                             "    },",
@@ -239,7 +243,6 @@ const ComplexTablePage: FC = () => {
                             "    headings={headings}",
                             '    noItemsCaption="No employees found"',
                             "    itemComponent={EmployeeRow}",
-                            "    selectedRows={selectedRows}",
                             "    searchConfig={{ searchPlaceholder: \"Search...\", noItemsFoundBySearchCaption: \"Nothing found\" }}",
                             "    actions={[",
                             '        { name: "pencil-fill", title: "Edit", onClick: (id) => handleEdit(id) },',
@@ -250,13 +253,13 @@ const ComplexTablePage: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...tableProps}
                     items={items}
                     headings={headings}
                     itemComponent={EmployeeRow}
-                    selectedRows={selectedRows}
                     searchConfig={searchConfig}
                     actions={rowActions}
                     onRowClick={handleRowClick}
@@ -439,7 +442,7 @@ const ComplexTablePage: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="selectedRows / onSelectionChange"
-                description="selectedRows is the array of selected item ids. onSelectionChange is called when the user checks or unchecks rows. Both are managed automatically by useComplexTable — pass selectedRows from the hook result and spread tableProps which includes onSelectionChange."
+                description="selectedRows is the array of selected item ids. onSelectionChange is called when the user checks or unchecks rows. Both are managed automatically by useComplexTable. Spread tableProps to keep the selection across pages. Use clearSelection() to reset it."
                 code={
                     <CodeExample
                         code={[
@@ -448,7 +451,6 @@ const ComplexTablePage: FC = () => {
                             "// tableProps already includes onSelectionChange",
                             "<ComplexTable",
                             "    {...tableProps}",
-                            "    selectedRows={selectedRows}",
                             "    /* ... other required props */",
                             "/>",
                             "",
@@ -822,10 +824,7 @@ Both types require `}
                 {null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">All props combined</h4>
-            </div>
+            <SubHeading>All props combined</SubHeading>
 
             <ComponentUseCase
                 caption="Full example with all props"
@@ -844,15 +843,15 @@ Both types require `}
                             '    { caption: "Department",   sortable: true,  name: "department" },',
                             '    { caption: "Role",         sortable: false, name: "role" },',
                             '    { caption: "Salary (USD)", sortable: true,  name: "salary" },',
-                            '    { caption: "Actions",      sortable: false, name: "actions" },',
                             "];",
                             "",
                             "const [items, setItems] = useState(firstPage);",
                             "const tableRef = useRef<HTMLTableElement>(null);",
                             "",
                             "const loadPage = useCallback(",
-                            "    async ({ offset, limit, search, sortBy, sortOrder }: PagedRequest): Promise<number> => {",
-                            "        const result = await api.getItems({ offset, limit, search, sortBy, sortOrder });",
+                            "    async ({ offset, limit, search, sortBy, sortOrder, signal }: PagedRequest): Promise<number> => {",
+                            "        const result = await api.getItems({ offset, limit, search, sortBy, sortOrder, signal });",
+                            "        signal?.throwIfAborted();",
                             "        setItems(result.items);",
                             "        return result.total;",
                             "    },",
@@ -878,7 +877,6 @@ Both types require `}
                             "",
                             "    // row rendering",
                             "    itemComponent={MyRow}",
-                            "    selectedRows={selectedRows}",
                             '    className="mt-4"',
                             "    tableRef={tableRef}",
                             "",
@@ -931,6 +929,7 @@ Both types require `}
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <ComplexTable
                     {...tableProps2}
@@ -938,7 +937,7 @@ Both types require `}
                     headings={headings}
                     noItemsCaption="No employees found"
                     itemComponent={EmployeeRow}
-                    selectedRows={selectedRows2}
+
                     className="mt-2"
                     tableRef={tableRef}
                     actions={[

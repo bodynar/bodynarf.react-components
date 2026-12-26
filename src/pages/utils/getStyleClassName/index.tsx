@@ -23,7 +23,7 @@ const GetStyleClassName: FC = () => {
 
             <ComponentUseCase
                 caption="Color → class mapping"
-                description="Each ElementColor maps to a Bulma is-* class. The Default color returns an empty string."
+                description="Each ElementColor maps to a Bulma is-* class, Default included. Only a nullish color gives an empty string. A Valid or Invalid validation state replaces the class with is-success or is-danger."
                 code={
                     <CodeExample
                         code={[
@@ -32,7 +32,7 @@ const GetStyleClassName: FC = () => {
                             "",
                             `getStyleClassName(ElementColor.Primary)  // "is-primary"`,
                             `getStyleClassName(ElementColor.Success)  // "is-success"`,
-                            `getStyleClassName(ElementColor.Default)  // ""`,
+                            `getStyleClassName(ElementColor.Default)  // "is-default"`,
                             `getStyleClassName(undefined)             // ""`,
                         ].join("\n")}
                     />

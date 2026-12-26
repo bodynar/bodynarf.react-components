@@ -4,6 +4,7 @@ import { emptyFn } from "@bodynarf/utils";
 import { ElementSize } from "@bodynarf/react.components";
 import OtpInputComponent from "@bodynarf/react.components/components/otpInput";
 
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
@@ -19,7 +20,7 @@ const OtpInput: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="OtpInput"
+                name="OTP Input"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="One-time password / PIN input rendered as a row of single-character cells. Supports paste, Backspace navigation and arrow keys between cells."
@@ -166,7 +167,7 @@ const OtpInput: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description="Automatically focuses the first cell on mount."
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -181,14 +182,13 @@ const OtpInput: FC = () => {
                     />
                 }
             >
-                <p className="has-text-grey is-size-7 mb-2">
-                    Reload the page or navigate away and back — the first cell will be focused on mount.
-                </p>
-                <OtpInputComponent
-                    value={value}
-                    autoFocus
-                    onChange={emptyFn}
-                />
+                <AutoFocusExample>
+                    <OtpInputComponent
+                        value={value}
+                        autoFocus
+                        onChange={setValue}
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
             <ComponentUseCase
                 captionIsCode

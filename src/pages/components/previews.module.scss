@@ -1,0 +1,1218 @@
+// The frame of a scene stands for a page or a screen: the fixed and absolute positions inside it count from the frame
+.scene {
+    position: relative;
+    overflow: hidden;
+    contain: paint;
+    width: 256px;
+    height: 144px;
+    border: 1px solid var(--bbr-border);
+    border-radius: 10px;
+    background-color: var(--bbr-surface-2);
+}
+
+// Three faint lines of "page text" at the top left of a scene, one element per line
+.scene__line {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 46%;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--bbr-border-soft);
+
+    &:nth-child(2) {
+        top: 34px;
+        width: 34%;
+    }
+
+    &:nth-child(3) {
+        top: 54px;
+        width: 40%;
+    }
+}
+
+// Three faint lines of page text at the top left of a scene, one element and its two shadows
+.scene__text {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 46%;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--bbr-border-soft);
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        height: 8px;
+        border-radius: 4px;
+        background-color: var(--bbr-border-soft);
+    }
+
+    &::before {
+        top: 20px;
+        width: 74%;
+    }
+
+    &::after {
+        top: 40px;
+        width: 87%;
+    }
+}
+
+// Bulma comes after the library in the bundle and takes the height and the radius of a button by order:
+// the tile needs the round button the library draws
+.scene :global(.bbr-float-button) {
+    height: 3.5rem;
+    border-radius: 50%;
+}
+
+.accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 236px;
+
+    > :global(.bbr-accordion):not(:last-child) {
+        margin-bottom: 0;
+    }
+
+    // The closed panel has no content: its inner padding would still paint a box
+    > :global(.bbr-accordion[aria-expanded="false"]) :global(.message-body__content) {
+        padding: 0;
+    }
+}
+
+.actionBar__scene {
+    --action-bar-bottom: 12px;
+}
+
+.alert {
+    display: flex;
+    flex-direction: column;
+    width: 270px;
+
+    > :global(.bbr-alert):not(:last-child) {
+        margin-bottom: 8px;
+    }
+}
+
+.animations {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.animations__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 8px 10px;
+    border: 1px solid var(--bbr-border);
+    border-radius: 10px;
+    background-color: var(--bbr-surface);
+    box-shadow: var(--bbr-shadow-sm);
+
+    > i {
+        font-size: 24px;
+        line-height: 1;
+        color: var(--bbr-accent-text);
+    }
+}
+
+.animations__label {
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--bbr-docs-text);
+    white-space: nowrap;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-top: 8px;
+
+    // The library sets the counter at 0.65rem
+    :global(.bbr-badge__indicator) {
+        font-size: 12px;
+    }
+}
+
+.breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--bbr-accent-text);
+
+    :global(li.is-active) & {
+        color: var(--bbr-docs-text);
+    }
+}
+
+.button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.buttonGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.card {
+    width: 230px;
+
+    :global(.card-header-title) {
+        padding: 0.6rem 1rem;
+    }
+
+    :global(.card-content) {
+        padding: 1rem 1.25rem;
+    }
+
+    :global(.card-footer-item) {
+        padding: 0.6rem;
+    }
+}
+
+.card__text {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--bbr-docs-text);
+}
+
+.carousel {
+    width: 236px;
+    height: 118px;
+
+    // The first slide fades in when the carousel mounts; a tile is complete on its first frame
+    :global(.bbr-carousel__track) :global(.bbr-carousel__slide--active) {
+        animation: none;
+    }
+}
+
+.carousel__slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 118px;
+    background: linear-gradient(135deg, var(--bbr-accent-bg), var(--bbr-surface-3));
+    color: var(--bbr-docs-text);
+
+    > i {
+        font-size: 28px;
+        line-height: 1;
+        color: var(--bbr-accent-text);
+    }
+
+    > span {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
+    }
+}
+
+// A field with two axes: the component centers its content on their crossing
+.center {
+    position: relative;
+    width: 220px;
+    height: 110px;
+    border: 1px dashed var(--bbr-border);
+    border-radius: 10px;
+    background-color: var(--bbr-surface);
+}
+
+.center__axis {
+    position: absolute;
+    background-color: var(--bbr-border-soft);
+
+    &:first-child {
+        top: 50%;
+        right: 0;
+        left: 0;
+        height: 1px;
+    }
+
+    &:last-child {
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 1px;
+    }
+}
+
+.chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.chip__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+// The tiles are scaled down: at the library's 0.7em the labels of the week days would be 6 to 7 px.
+// A calendar no wider than its labels (the library asks for 16rem) is shorter, so the scale stays larger
+.calendar,
+.dateRangePicker :global(.bbr-calendar) {
+    min-width: 14rem;
+
+    :global(.bbr-calendar__weekday) {
+        font-size: 0.85em;
+    }
+}
+
+.circularMeter {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+
+    // The library sets the label at 9px
+    :global(.bbr-circular-meter__label) {
+        font-size: 12px;
+    }
+}
+
+.complexTable {
+    width: 250px;
+}
+
+.confirmDialog__scene {
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+
+    // Bulma makes the card 640px wide from the tablet breakpoint: the scene is a small window
+    :global(.modal-card) {
+        width: 216px;
+        max-width: 216px;
+        margin: 0;
+    }
+
+    :global(.modal-card) :global(.modal-card-head),
+    :global(.modal-card) :global(.modal-card-body),
+    :global(.modal-card) :global(.modal-card-foot) {
+        padding: 8px 14px;
+    }
+
+    :global(.modal-card-title) {
+        font-size: 14px;
+        line-height: 1.25;
+    }
+
+    :global(.modal-card-foot) :global(.bbr-button) {
+        height: 28px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+}
+
+.contextMenu__target {
+    position: absolute;
+    top: 84px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px dashed var(--bbr-border);
+    border-radius: 6px;
+    background-color: var(--bbr-surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--bbr-docs-text);
+
+    > i {
+        font-size: 14px;
+        line-height: 1;
+        color: var(--bbr-accent-text);
+    }
+}
+
+// The menu sits where the pointer was: the real one is fixed to the viewport, here it belongs to the scene
+.contextMenu__menu {
+    position: absolute;
+    top: 10px;
+    left: 120px;
+    z-index: 1;
+    min-width: 128px;
+    padding: 0.35rem 0;
+    border-radius: 4px;
+    box-shadow: var(--bbr-shadow-md);
+    font-family: var(--bbr-font);
+
+    :global(.dropdown-divider) {
+        margin: 0.35rem 0;
+    }
+}
+
+.contextMenu__item {
+    padding: 0.3rem 0.85rem;
+    color: var(--bbr-docs-text);
+
+    :global(.bbr-icon) {
+        line-height: 1;
+    }
+
+    &:global(.is-disabled) {
+        color: var(--bbr-muted);
+    }
+}
+
+@mixin backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bbr-overlay);
+}
+
+// A white card of a picture
+%card {
+    border: 1px solid var(--bbr-border);
+    border-radius: 10px;
+    background-color: var(--bbr-surface);
+    box-shadow: var(--bbr-shadow-sm);
+}
+
+.dragAndDropList {
+    width: 248px;
+    font-size: 13px;
+}
+
+.dragAndDropList__item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dragAndDropList__caption--done {
+    color: var(--bbr-muted);
+    text-decoration: line-through;
+}
+
+.dropdown {
+    width: 220px;
+}
+
+.dropdownMenu__scene {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-top: 4px;
+    box-sizing: border-box;
+}
+
+.dropdownMenu__list {
+    position: relative;
+    margin-top: 4px;
+    padding: 4px 0;
+}
+
+.dropdownMenu__list :global(.bbr-dropdown-menu__item) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.dropdownMenu__list :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+}
+
+.dropzone {
+    width: 224px;
+}
+
+.emptyState {
+    width: 240px;
+    padding: 10px 16px;
+    gap: 6px;
+}
+
+.emptyState :global(.bbr-empty-state__icon) {
+    font-size: 2rem;
+}
+
+.emptyState :global(.bbr-empty-state__title) {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.emptyState :global(.bbr-empty-state__description) {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.emptyState :global(.bbr-empty-state__action) {
+    margin-top: 0;
+}
+
+.file__list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+// Three classes: Bulma sets the font size of a file by its size class, with two
+.file__list :global(.bbr-fileUpload.file) {
+    font-size: 13px;
+}
+
+.icon__board {
+    @extend %card;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px;
+}
+
+.icon__cell {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--bbr-border-soft);
+    border-radius: 10px;
+    background-color: var(--bbr-surface-2);
+    color: var(--bbr-soft);
+}
+
+// Bulma is loaded after this file: a tie in specificity goes to it
+.imageViewer__root:global(.modal) {
+    justify-content: center;
+    align-items: center;
+}
+
+// The viewer darkens the whole screen: the veil is the text colour, nearly opaque
+.imageViewer__backdrop {
+    @include backdrop;
+
+    background-color: color-mix(in srgb, var(--bbr-docs-text) 86%, transparent);
+}
+
+// The room left under the picture for the counter pill
+.imageViewer__content {
+    margin-bottom: 14px;
+}
+
+// Three classes: the large close of Bulma is sized with two
+.imageViewer__root :global(.modal-close).imageViewer__close {
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+}
+
+.imageViewer__root .imageViewer__nav {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+}
+
+.imageViewer__root :global(.bbr-image-viewer__nav--prev) {
+    left: 8px;
+}
+
+.imageViewer__root :global(.bbr-image-viewer__nav--next) {
+    right: 8px;
+}
+
+.imageViewer__picture {
+    display: block;
+    width: 144px;
+    height: 64px;
+    border-radius: 4px;
+}
+
+.imageViewer__root .imageViewer__caption {
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.imageViewer__root .imageViewer__counter {
+    bottom: 6px;
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+// Two classes: Bulma sets the font size of a menu with one
+.menu__root:global(.menu) {
+    width: 180px;
+    font-size: 13px;
+}
+
+// Bulma sets the label at 0.75rem
+.menu__root :global(.menu-label) {
+    font-size: 13px;
+}
+
+// Three classes: Bulma spaces a label with two
+.menu__root :global(.menu-label:not(:last-child)) {
+    margin-bottom: 4px;
+}
+
+.menu__root :global(.menu-list a) {
+    padding: 0.35em 0.75em;
+    line-height: 1.25;
+
+    // The glyph of an icon is as tall as its line box
+    :global(.icon) i {
+        line-height: 1;
+    }
+}
+
+.menuButton__card {
+    @extend %card;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 248px;
+    padding: 8px;
+}
+
+.menuButton__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    border-radius: 8px;
+}
+
+.menuButton__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+// Bulma is loaded after this file: a tie in specificity goes to it
+.modalWrapper__root:global(.modal) {
+    justify-content: center;
+    align-items: center;
+}
+
+.modalWrapper__backdrop {
+    @include backdrop;
+}
+
+// Four classes: the component sets the least width of its card with three
+.modalWrapper__root:global(.bbr-modal) :global(.modal-card).modalWrapper__card {
+    width: 216px;
+    min-width: 0;
+    margin: 0;
+}
+
+.modalWrapper__card :global(.modal-card-head) {
+    padding: 5px 12px;
+}
+
+.modalWrapper__card :global(.modal-card-title) {
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.modalWrapper__card :global(.modal-card-body) {
+    padding: 7px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.modalWrapper__card :global(.modal-card-foot) {
+    padding: 5px 12px;
+}
+
+.multiselect {
+    width: 230px;
+}
+
+// The stack of the component is fixed to a corner of the screen: the frame is the screen
+.notification__scene :global(.bbr-notification-container) {
+    top: 10px;
+    right: 10px;
+    gap: 8px;
+    width: 210px;
+    min-width: 0;
+}
+
+// Three classes: the component animates an entry in with two, and the picture is complete at once
+.notification__scene :global(.bbr-notification-container) :global(.bbr-notification-entry) {
+    padding: 9px 32px 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    animation: none;
+
+    p {
+        margin: 0;
+    }
+}
+
+.popover__scene {
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    gap: 10px;
+    padding-bottom: 10px;
+}
+
+.popover__content {
+    @extend %card;
+    position: relative;
+    width: 200px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.popover__content::after,
+.tooltip__hint::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 9px;
+    height: 9px;
+    background-color: inherit;
+}
+
+// Bulma arranges the paginator by the width of the window and not of its box: the preview keeps the arrangement
+// of a wide window at every width
+// Two classes: Bulma is loaded after this file, a tie in specificity goes to it
+.paginator:global(.pagination) {
+    flex-wrap: nowrap;
+    margin-top: 0;
+    margin-bottom: 0;
+    justify-content: space-between;
+
+    :global(.pagination-previous),
+    :global(.pagination-next),
+    :global(.pagination-link),
+    :global(.pagination-ellipsis) {
+        flex-grow: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    :global(.pagination-list) {
+        flex-grow: 1;
+        justify-content: flex-start;
+        order: 1;
+
+        :global(li) {
+            flex-grow: 0;
+        }
+    }
+
+    :global(.pagination-previous) {
+        order: 2;
+    }
+
+    :global(.pagination-next) {
+        order: 3;
+    }
+}
+
+.progress__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 220px;
+
+    // The native bar is an inline block: as a block it leaves no room for a baseline
+    :global(progress) {
+        display: block;
+    }
+}
+
+.radioCardGroup {
+    width: 248px;
+}
+
+.rating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.rating__caption {
+    font-size: 13px;
+    color: var(--bbr-muted);
+}
+
+// A faint line of "text" inside a card
+%textLine {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--bbr-border-soft);
+}
+
+// The caption of a card: a short title above the component
+%cardTitle {
+    margin: 0;
+    color: var(--bbr-docs-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 18px;
+}
+
+.search {
+    &__box {
+        width: 260px;
+    }
+}
+
+.sidePanel {
+    &__text {
+        padding-inline: 12px;
+        margin: 0;
+        color: var(--bbr-soft);
+        font-size: 12px;
+        line-height: 1.3;
+    }
+
+    &__text + &__text {
+        margin-top: 6px;
+    }
+
+    &__sheet {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 130px;
+        background-color: var(--bbr-surface);
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--bbr-border);
+    }
+}
+
+.floatingWindow,
+.floatingPanel {
+    @extend %card;
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 178px;
+    padding-bottom: 12px;
+}
+
+.floatingPanel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.skeleton {
+    &__card {
+        @extend %card;
+
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 220px;
+        padding: 16px 18px;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.spinner {
+    &__card {
+        @extend %card;
+
+        width: 220px;
+        padding: 14px 16px;
+    }
+
+    &__title {
+        @extend %cardTitle;
+    }
+
+    &__body {
+        position: relative;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background-color: var(--bbr-surface-2);
+    }
+
+    &__line {
+        @extend %textLine;
+
+        width: 82%;
+
+        & + & {
+            margin-top: 8px;
+        }
+
+        &:last-child {
+            width: 54%;
+        }
+    }
+}
+
+.splitButton {
+    &__column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+}
+
+.stack {
+    &__card {
+        @extend %card;
+
+        width: 232px;
+        padding: 14px 16px;
+    }
+
+    &__name {
+        @extend %cardTitle;
+    }
+
+    &__role {
+        color: var(--bbr-soft);
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.stepper {
+    &__box {
+        @extend %card;
+
+        width: 276px;
+        padding: 14px;
+
+        :global(.bbr-stepper-title) {
+            white-space: nowrap;
+        }
+    }
+}
+
+.table {
+    &__box {
+        width: 340px;
+    }
+
+    &__number {
+        text-align: right;
+    }
+}
+
+.tableOfContents {
+    &__line {
+        position: absolute;
+        right: 16px;
+        height: 8px;
+        border-radius: 4px;
+        background-color: var(--bbr-border-soft);
+
+        &:nth-child(1) {
+            top: 18px;
+            width: 84px;
+        }
+
+        &:nth-child(2) {
+            top: 36px;
+            width: 66px;
+        }
+
+        &:nth-child(3) {
+            top: 54px;
+            width: 84px;
+        }
+
+        &:nth-child(4) {
+            top: 72px;
+            width: 54px;
+        }
+
+        &:nth-child(5) {
+            top: 90px;
+            width: 74px;
+        }
+    }
+
+    &__nav {
+        @extend %card;
+
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 128px;
+        padding: 8px 6px;
+        border-radius: 8px;
+
+        // The real list is sized for a page column: the frame takes a denser one
+        :global(.bbr-toc__title) {
+            margin-bottom: 4px;
+            padding-left: 11px;
+            font-size: 12px;
+        }
+
+        :global(.bbr-toc__link) {
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+    }
+
+    // The real list indents a nested entry with an inline style: here the indent is a class
+    &__nav &__link--nested {
+        padding-left: 24px;
+    }
+}
+
+.tabs {
+    &__card {
+        @extend %card;
+
+        width: 268px;
+        padding: 12px 14px 14px;
+    }
+
+    &__panel {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background-color: var(--bbr-surface-2);
+    }
+
+    &__line {
+        @extend %textLine;
+
+        width: 92%;
+
+        & + & {
+            margin-top: 6px;
+        }
+
+        &:nth-child(2) {
+            width: 74%;
+        }
+
+        &:last-child {
+            width: 52%;
+        }
+    }
+}
+
+.tag {
+    &__card {
+        @extend %card;
+
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 252px;
+        padding: 14px 16px;
+    }
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        // Bulma gives a loose tag a bottom margin: in the rows the gap sets the spacing
+        :global(.bbr-tag) {
+            margin-bottom: 0;
+        }
+
+        :global(.tags) {
+            margin-bottom: 0;
+        }
+    }
+}
+
+.tagGroup {
+    &__column {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__label {
+        @extend %cardTitle;
+
+        font-size: 12.5px;
+        line-height: 16px;
+    }
+
+    &__field {
+        width: 264px;
+    }
+}
+
+.timeline {
+    &__list {
+        width: 204px;
+
+        // The real list spaces its events for a page: the tile gets a denser rhythm
+        &:global(.bbr-timeline) :global(.bbr-timeline-item) {
+            padding-bottom: 6px;
+        }
+
+        &:global(.bbr-timeline) :global(.bbr-timeline-item) :global(.bbr-timeline-content) {
+            margin-left: 8px;
+            padding: 5px 10px;
+        }
+    }
+}
+
+.toast {
+    &__stack {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 176px;
+
+        // The real toast is sized for a page corner: the stack of the frame takes a denser one
+        :global(.bbr-toast) {
+            padding: 10px 36px 10px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        :global(.notification > .delete) {
+            top: 10px;
+            right: 10px;
+        }
+    }
+}
+
+.toggleButton {
+    &__card {
+        @extend %card;
+
+        width: 268px;
+        padding: 14px 16px;
+    }
+
+    &__title {
+        @extend %cardTitle;
+    }
+
+    &__row {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+}
+
+.tooltip {
+    &__card {
+        @extend %card;
+
+        width: 236px;
+        padding: 14px 16px;
+    }
+
+    &__line {
+        @extend %textLine;
+
+        width: 72%;
+
+        & + & {
+            margin-top: 6px;
+        }
+
+        &:last-child {
+            width: 46%;
+        }
+    }
+
+    &__target {
+        position: relative;
+    }
+
+    &__hint {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 9px;
+        border-radius: 6px;
+        background-color: var(--bbr-docs-text);
+        color: var(--bbr-surface);
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    // Room above the actions for the bubble of the tooltip; centred, the bubble stays over the card
+    &__actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 40px;
+    }
+}
+
+.treeView {
+    &__card {
+        @extend %card;
+
+        width: 204px;
+        padding: 10px 8px;
+    }
+}

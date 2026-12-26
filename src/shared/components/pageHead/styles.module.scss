@@ -1,0 +1,21 @@
+@use "/src/shared/styles/page" as page;
+
+.head {
+    margin-bottom: 28px;
+}
+
+.title {
+    @include page.title;
+}
+
+.lead {
+    @include page.lead;
+
+    margin-top: 8px;
+}
+
+@media (max-width: 680px) {
+    .head {
+        margin-bottom: 22px;
+    }
+}

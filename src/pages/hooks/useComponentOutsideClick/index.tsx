@@ -1,4 +1,4 @@
-import { FC, useRef, useState } from "react";
+import { FC, useState } from "react";
 
 import { useComponentOutsideClick } from "@bodynarf/react.components/hooks";
 
@@ -10,22 +10,21 @@ import CodeExample from "@app/sharedComponents/codeExample";
 const UseComponentOutsideClickPage: FC = () => {
     const [outsideOpen, setOutsideOpen] = useState(false);
     const [outsideClickLog, setOutsideClickLog] = useState("");
-    const outsideRef = useRef<HTMLDivElement>(null);
-    useComponentOutsideClick(
-        "#outside-click-demo",
-        outsideOpen,
-        () => {
+    useComponentOutsideClick({
+        selector: "#outside-click-demo",
+        listening: outsideOpen,
+        enabled: outsideOpen,
+        onOutsideClick: () => {
             setOutsideClickLog("Clicked outside!");
             setOutsideOpen(false);
         },
-        outsideOpen,
-    );
+    });
 
     return (
         <section>
             <DemoComponentTitleInfoMessage
                 name="useComponentOutsideClick"
-                description="Subscribes to clicks outside a component identified by a CSS selector. Useful for closing dropdowns, modals, and popovers."
+                description="Pass one options object. Set listening to subscribe to pointer presses and keyboard clicks. Set enabled to run onOutsideClick for events outside the selector. Both flags must be true."
             />
 
             <ComponentUseCase
@@ -41,12 +40,12 @@ const UseComponentOutsideClickPage: FC = () => {
                             "const MyComponent = () => {",
                             "    const [open, setOpen] = useState(false);",
                             "",
-                            "    useComponentOutsideClick(",
-                            `        "#my-component",`,
-                            "        open,",
-                            "        () => setOpen(false),",
-                            "        open,",
-                            "    );",
+                            "    useComponentOutsideClick({",
+                            '        selector: "#my-component",',
+                            "        listening: open,",
+                            "        enabled: open,",
+                            "        onOutsideClick: () => setOpen(false),",
+                            "    });",
                             "",
                             "    return (",
                             `        <div id="my-component">`,
@@ -59,10 +58,7 @@ const UseComponentOutsideClickPage: FC = () => {
                     />
                 }
             >
-                <div
-                    id="outside-click-demo"
-                    ref={outsideRef}
-                >
+                <div id="outside-click-demo">
                     <button
                         type="button"
                         className={`button is-small ${outsideOpen ? "is-warning" : "is-info"}`}

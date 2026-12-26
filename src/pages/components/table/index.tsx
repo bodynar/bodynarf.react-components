@@ -7,11 +7,11 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import CodeExample from "@app/sharedComponents/codeExample";
 
-const tableHeadings: Array<TableHeading> = [
+const tableHeadings = [
     { caption: "Name", sortable: false, name: "Name" },
     { caption: "Age", sortable: false, name: "Age" },
     { caption: "Department", sortable: false, name: "Department" },
-];
+] satisfies TableHeading[];
 
 const numbers = new Array(10).fill({}).map((_, i) => i + 1);
 
@@ -92,6 +92,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headings={tableHeadings}
@@ -147,6 +148,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hasBorder
@@ -203,6 +205,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hoverable
@@ -259,6 +262,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     narrow
@@ -315,6 +319,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     fullWidth
@@ -371,6 +376,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     hasStickyHeader
@@ -427,6 +433,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headerWithBorder
@@ -483,6 +490,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headerBorderless
@@ -539,6 +547,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     zebra
@@ -563,7 +572,7 @@ const Table: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="currentSortColumn"
-                description="Option to specify the current sorting column. By default, this option is not set"
+                description="Give every sortable heading a stable name. The table uses it to identify the active sort column."
                 code={
                     <CodeExample
                         code={[
@@ -595,6 +604,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     headings={tableHeadings.map(x => ({ ...x, sortable: true }))}
@@ -653,6 +663,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     onHeaderClick={appendOnHeaderClick}
@@ -734,6 +745,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable
@@ -803,6 +815,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable
@@ -870,6 +883,7 @@ const Table: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <TableComponent
                     selectable

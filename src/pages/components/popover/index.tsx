@@ -7,6 +7,7 @@ import Log, { LogRef } from "@app/sharedComponents/log";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Popover component demo */
 const Popover: FC = () => {
@@ -24,7 +25,7 @@ const Popover: FC = () => {
                 name="Popover"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Lightweight floating panel anchored to a trigger element. Compound component: Popover.Trigger + Popover.Content. Uncontrolled by default; becomes controlled with visible + onToggle."
+                description="The panel renders in a portal with fixed positioning anchored to its trigger. Compound component: Popover.Trigger + Popover.Content. Uncontrolled by default; becomes controlled with visible + onToggle."
             />
 
             <ComponentUseCase
@@ -57,11 +58,7 @@ const Popover: FC = () => {
                 </PopoverComponent>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

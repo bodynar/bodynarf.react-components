@@ -8,6 +8,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const basicEvents: Array<TimelineItem> = [
     { id: "event1", title: "Project Started", content: "Initial planning and requirements gathering" },
@@ -83,13 +84,7 @@ const Timeline: FC = () => {
                 <TimelineComponent items={basicEvents} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -189,6 +184,7 @@ const Timeline: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="leftAligned"
+                wide
                 description="When true (default), timeline is on the left. When false, timeline is centered with alternating content."
                 code={
                     <CodeExample
@@ -268,6 +264,7 @@ const Timeline: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="showTimestampsSeparate"
+                wide
                 description="Only available when leftAligned={false}. Places timestamps on the opposite side of the connector line from the content, making them visually distinct."
                 code={
                     <CodeExample
@@ -313,13 +310,7 @@ const Timeline: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Size and color variations
-                </h4>
-            </div>
+            <SubHeading>Size and color variations</SubHeading>
 
             <ComponentSizeCase
                 captionIsCode

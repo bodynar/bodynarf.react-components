@@ -21,7 +21,7 @@ const BlurableElementDemo: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="BlurableElement"
+                name="Blur Event"
                 description={
                     <>
                         Blur event handler for components that support focus management.

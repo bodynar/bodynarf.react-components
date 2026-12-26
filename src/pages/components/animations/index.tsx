@@ -1,13 +1,13 @@
 import { CSSProperties, FC, useState } from "react";
 
-import "@bodynarf/react.components/animations.css";
+import "@bodynarf/react.components/animations.scss";
 
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 
 // the beam ring keeps its own stacking context since v1.16.1 (isolation: isolate
-// in the package css) — no local workarounds needed
+// in the package SCSS) — no local workarounds needed
 const beamStyle: CSSProperties = {
     padding: "12px 16px",
     borderRadius: "8px",
@@ -20,9 +20,15 @@ const Animations: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="animations.scss"
+                name="Animations"
                 version="1.15"
-                description="Standalone global animation stylesheet. Import once at the app entry point, then apply animations via className on any element."
+                description={
+                    <>
+                        Standalone global animation stylesheet{" "}
+                        <code>animations.scss</code>. Import once at the app entry point, then apply animations via
+                        className on any element.
+                    </>
+                }
             />
 
             <ComponentUseCase
@@ -32,7 +38,7 @@ const Animations: FC = () => {
                     <CodeExample
                         code={[
                             `// main.tsx`,
-                            `import "@bodynarf/react.components/animations.css";`,
+                            `import "@bodynarf/react.components/animations.scss";`,
                             "",
                             `// Then apply className on any element:`,
                             `<div className="bbr-pulse">Pulsing element</div>`,
@@ -107,7 +113,11 @@ const Animations: FC = () => {
                         <span>Restart animations</span>
                     </button>
                 </div>
-                <div key={oneTimeKey} className="is-flex" style={{ gap: "12px", flexWrap: "wrap" }}>
+                <div
+                    key={oneTimeKey}
+                    className="is-flex"
+                    style={{ gap: "12px", flexWrap: "wrap", overflow: "clip", overflowClipMargin: "12px" }}
+                >
                     {(["bbr-shake", "bbr-fade-in", "bbr-pop", "bbr-flip", "bbr-rubber-band", "bbr-tada", "bbr-zoom-in", "bbr-slide-in-left", "bbr-slide-in-right", "bbr-slide-in-down"] as const).map(cls => (
                         <span
                             key={cls}

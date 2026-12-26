@@ -1,0 +1,13 @@
+// One example of a document: the heading, the description and the frame with the result and the code
+.example {
+    margin-top: 28px;
+}
+
+.description {
+    margin: 0 0 12px;
+    max-width: 76ch;
+    color: var(--bbr-soft);
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-line;
+}

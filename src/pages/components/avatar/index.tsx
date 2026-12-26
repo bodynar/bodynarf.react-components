@@ -3,11 +3,13 @@ import { FC, useRef } from "react";
 import AvatarComponent from "@bodynarf/react.components/components/avatar";
 import { AvatarShape, AvatarStatus } from "@bodynarf/react.components";
 
+import avatar from "@app/assets/examples/avatar.svg";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Avatar component demo */
 const Avatar: FC = () => {
@@ -30,18 +32,15 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="User" />`,
+                            `<Avatar src="/avatar.svg" alt="User" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="User" />
+                <AvatarComponent src={avatar} alt="User" />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -52,12 +51,12 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="User" />`,
+                            `<Avatar src="/avatar.svg" alt="User" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="User" />
+                <AvatarComponent src={avatar} alt="User" />
             </ComponentUseCase>
 
             <ComponentUseCase
@@ -69,12 +68,12 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="Jane Doe" />`,
+                            `<Avatar src="/avatar.svg" alt="Jane Doe" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="Jane Doe" />
+                <AvatarComponent src={avatar} alt="Jane Doe" />
             </ComponentUseCase>
 
             <ComponentUseCase

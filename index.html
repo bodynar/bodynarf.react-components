@@ -5,16 +5,25 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>@bodynarf/react.components demo</title>
-
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link
-		href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-		rel="stylesheet">
 </head>
 
 <body>
 	<div id="root"></div>
+	<script>
+		// Chrome with every cookie forbidden: a touch of the storage throws before any site code runs, and the library
+		// reads window.localStorage at import. Until the library guards the access itself, the page puts undefined in
+		// place of a storage the browser refuses: the library then sees no storage instead of an exception.
+		// TODO: the real fix belongs to the libraries: @bodynarf/utils reads window.localStorage at import, and its
+		// localStorage helper calls getItem and setItem without a try; useSessionStorage of @bodynarf/react.components
+		// reads and writes sessionStorage without a try. Drop this guard once releases with them are dependencies here.
+		for (const name of ["localStorage", "sessionStorage"]) {
+			try {
+				window[name];
+			} catch (error) {
+				Object.defineProperty(window, name, { configurable: true, get: () => undefined });
+			}
+		}
+	</script>
 	<script type="module" src="/src/main.tsx"></script>
 </body>
 

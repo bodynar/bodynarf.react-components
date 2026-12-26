@@ -18,7 +18,7 @@ const GetElementColorClassName: FC = () => {
             <DemoComponentTitleInfoMessage
                 name="getElementColorClassName"
                 version="1.14"
-                description="Converts an ElementColor enum value to the corresponding Bulma is-* CSS class. Returns an empty string for the Default color or nullish values."
+                description="Converts an ElementColor enum value to the corresponding Bulma is-* CSS class. Only the Default color gives an empty string: a nullish value is not guarded and turns into a class name."
             />
 
             <ComponentUseCase
@@ -32,7 +32,7 @@ const GetElementColorClassName: FC = () => {
                             "",
                             `getElementColorClassName(ElementColor.Primary) // "is-primary"`,
                             `getElementColorClassName(ElementColor.Default) // ""`,
-                            `getElementColorClassName(undefined)            // ""`,
+                            `getElementColorClassName(undefined)            // "is-undefined"`,
                         ].join("\n")}
                     />
                 }

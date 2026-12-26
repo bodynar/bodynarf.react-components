@@ -1,0 +1,489 @@
+@mixin row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 38px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bbr-soft);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+}
+
+@mixin row-hover {
+    &:hover {
+        background-color: var(--bbr-surface-3);
+        color: var(--bbr-soft);
+    }
+}
+
+@mixin row-focus {
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    height: 66px;
+    padding: 0 16px 0 14px;
+    border-bottom: 1px solid var(--bbr-border-soft);
+    color: var(--bbr-docs-text);
+
+    &:hover {
+        background-color: var(--bbr-surface-2);
+        color: var(--bbr-docs-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: -2px;
+    }
+}
+
+.brand__sign {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: var(--bbr-docs-text);
+    color: var(--bbr-surface);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.brand__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.brand__name {
+    color: var(--bbr-docs-text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.brand__meta {
+    color: var(--bbr-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.side-nav {
+    --nav-gap: 3px;
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--nav-gap);
+    min-height: 0;
+    padding: 21px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--bbr-border) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+}
+
+.nav-link {
+    @include row;
+    @include row-hover;
+    @include row-focus;
+
+    cursor: pointer;
+}
+
+.nav-link__icon {
+    flex: none;
+    color: var(--bbr-muted);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.nav-link--active,
+.nav-link--active:hover {
+    background-color: var(--bbr-accent-bg);
+    color: var(--bbr-accent-text);
+    font-weight: 750;
+}
+
+.nav-link--active .nav-link__icon {
+    color: var(--bbr-accent-text);
+}
+
+// Without the minimum a flex item stays as wide as its text and is never cut
+.nav-link__caption,
+.nav-item__caption,
+.group__caption {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nav-gap);
+    margin-top: 6px;
+}
+
+// The caption is a link to the page of the group and the chevron is the button of the list; the row tints as one
+.group__head {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+
+    &:hover {
+        background-color: var(--bbr-surface-3);
+    }
+}
+
+.group__link,
+.group__toggle {
+    @include row;
+    @include row-focus;
+
+    cursor: pointer;
+}
+
+// The link takes the row up to the chevron
+.group__link {
+    flex: 1;
+    min-width: 0;
+    padding-right: 5px;
+}
+
+.group__toggle {
+    flex: none;
+    justify-content: center;
+    width: 30px;
+    padding: 0 5px 0 0;
+}
+
+// The page of the group itself is open: the whole row is marked, as a link of the root pages is
+.group--active .group__head,
+.group--active .group__head:hover {
+    background-color: var(--bbr-accent-bg);
+}
+
+.group--active .group__caption {
+    color: var(--bbr-accent-text);
+    font-weight: 750;
+}
+
+// A page of the group is open: its caption reads as text
+.group--current .group__caption {
+    color: var(--bbr-docs-text);
+}
+
+.group__count {
+    flex: none;
+    margin-left: auto;
+    color: var(--bbr-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.group__chevron {
+    flex: none;
+    color: var(--bbr-muted);
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 150ms ease;
+}
+
+.group--active .group__count,
+.group--active .group__chevron {
+    color: var(--bbr-accent-text);
+}
+
+.group--collapsed .group__chevron {
+    transform: rotate(-90deg);
+}
+
+.group__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nav-gap);
+    margin: 0 0 0 10px;
+    padding: 0;
+    list-style: none;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.nav-item {
+    @include row;
+    @include row-hover;
+    @include row-focus;
+
+    min-height: 30px;
+    font-weight: 550;
+}
+
+// The browser stops a focused row this far from the edges of the list. Without it the row comes flush with the edge,
+// and the focus ring outside the row is cut; with a smaller value the ring sticks to the border lines of the brand
+// and of the footer. The browser measures the focused control itself, not its row: a group head holds two
+.nav-link,
+.group__link,
+.group__toggle,
+.nav-item {
+    scroll-margin-block: 12px;
+}
+
+.nav-item--active,
+.nav-item--active:hover {
+    background-color: var(--bbr-accent-bg);
+    color: var(--bbr-accent-text);
+    font-weight: 750;
+}
+
+// Positioned, so that the hidden text below scrolls and clips together with its row
+.label {
+    position: relative;
+    flex: none;
+    margin-left: auto;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+}
+
+.label--new {
+    background-color: var(--bbr-accent-bg);
+    color: var(--bbr-accent-text);
+}
+
+.label--updated {
+    background-color: var(--bbr-surface-3);
+    box-shadow: inset 0 0 0 1px var(--bbr-border-soft);
+    color: var(--bbr-soft);
+}
+
+.nav-item--active .label {
+    background-color: var(--bbr-surface);
+}
+
+// Read instead of the abbreviation by screen readers
+.label__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.footer {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    padding: 10px 12px 10px 14px;
+    border-top: 1px solid var(--bbr-border-soft);
+}
+
+.footer__link {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+
+    &:hover {
+        background-color: var(--bbr-surface-3);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+    }
+}
+
+.footer__icon {
+    width: 18px;
+    height: 18px;
+
+    // One dark tone for every logo; grayscale alone leaves the light React logo invisible
+    filter: grayscale(1) brightness(0.6) contrast(5);
+    opacity: 0.7;
+    transition:
+        filter 150ms ease,
+        opacity 150ms ease;
+}
+
+.footer__link:hover .footer__icon {
+    filter: none;
+    opacity: 1;
+}
+
+@media (max-height: 820px) and (min-width: 931px) {
+    .side-nav {
+        --nav-gap: 2px;
+
+        padding-top: 15px;
+    }
+
+    .nav-link,
+    .group__link,
+    .group__toggle {
+        min-height: 34px;
+    }
+
+    .nav-item {
+        min-height: 28px;
+    }
+
+    .group {
+        margin-top: 4px;
+    }
+}
+
+.nav--drawer {
+    // The padding leaves room for the focus ring at the flush edge of the list, and the negative margin takes it
+    // back. At the bottom the room equals the scroll margin of the rows, so the last row keeps clear of the footer
+    .side-nav {
+        margin: -6px -6px 0;
+        padding: 6px 6px 12px;
+    }
+
+    .nav-link,
+    .group__link {
+        min-height: 42px;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .group__toggle {
+        min-height: 42px;
+    }
+
+    .group__items {
+        margin-left: 12px;
+    }
+
+    .nav-item {
+        min-height: 38px;
+        font-size: 13.5px;
+    }
+
+    .footer {
+        padding: 12px 0 0;
+    }
+}
+
+@media (max-width: 680px) {
+    .nav--drawer {
+        .nav-link,
+        .group__link,
+        .group__toggle {
+            min-height: 37px;
+        }
+
+        .nav-item {
+            min-height: 34px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .group__chevron,
+    .footer__icon {
+        transition: none;
+    }
+}
+
+// A window hardly taller than the chrome of the panel: the footer takes less room, and none at all in a very low one
+@media (max-height: 520px) {
+    .nav--drawer .footer {
+        padding-top: 8px;
+    }
+}
+
+@media (max-height: 300px) {
+    .nav--drawer .footer {
+        display: none;
+    }
+}
+
+// The high contrast scheme takes the backgrounds and the filters away: the current row, the pills and the logos
+// are drawn by lines and silhouettes. The lines are pseudo-elements: there a transparent border is painted over too
+@media (forced-colors: active) {
+    .nav-link--active,
+    .nav-item--active,
+    .group--active .group__head,
+    .label,
+    .brand__sign {
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid CanvasText;
+            border-radius: inherit;
+        }
+    }
+
+    // A hover is a line inside the element: the tint of the normal scheme is not painted here
+    .nav-link,
+    .group__head,
+    .nav-item,
+    .brand,
+    .footer__link {
+        &:hover:not(:focus-visible) {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+    }
+
+    // A mask on the link itself would cut its focus ring
+    .footer__link {
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            background-color: CanvasText;
+            -webkit-mask: var(--logo) no-repeat center / contain;
+            mask: var(--logo) no-repeat center / contain;
+        }
+    }
+
+    .footer__icon {
+        visibility: hidden;
+    }
+}

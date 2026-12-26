@@ -3,16 +3,17 @@ import { createRoot } from "react-dom/client";
 
 import { HashRouter } from "react-router";
 
+import "@fontsource-variable/manrope";
+import "bulma/css/bulma.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
 import "@bodynarf/utils";
 
 import { NotificationContainer } from "@bodynarf/react.components";
 
 import App from "./component";
 
-import "bootstrap-icons/font/bootstrap-icons.css";
-import "bulma/bulma.sass";
-import "bulma-checkradio/dist/css/bulma-checkradio.min.css";
-
+import "./shared/styles/tokens.scss";
 import "./style.scss";
 
 createRoot(

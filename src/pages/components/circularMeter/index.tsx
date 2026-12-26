@@ -8,6 +8,7 @@ import ComponentColorCase from "@app/sharedComponents/colorUse";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** CircularMeter component demo */
 const CircularMeter: FC = () => {
@@ -22,7 +23,7 @@ const CircularMeter: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="CircularMeter"
+                name="Circular Meter"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="SVG circular progress meter with a value template. Read-only by default; can be made interactive (drag / arrow keys)."
@@ -46,13 +47,7 @@ const CircularMeter: FC = () => {
                 <CircularMeterComponent value={64} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

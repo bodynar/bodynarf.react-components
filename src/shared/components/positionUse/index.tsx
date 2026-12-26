@@ -4,9 +4,12 @@ import { Dropdown, ElementPosition } from "@bodynarf/react.components";
 
 import { Positions, usePositionSelection } from "../..";
 import AnchorHeading from "../anchorHeading";
+import ExampleBox from "../exampleBox";
 
-/** Component size use case props type */
-type ComponentSizeCaseProps = {
+import styles from "../useCase/styles.module.scss";
+
+/** Component position use case props type */
+type ComponentPositionCaseProps = {
     /** Caption */
     caption: string;
 
@@ -16,56 +19,57 @@ type ComponentSizeCaseProps = {
     /** Description */
     description: string | ReactNode;
 
-    /** Example of component with current size */
-    componentProvider: (size: ElementPosition) => ReactNode;
+    /** Example of component with current position */
+    componentProvider: (position: ElementPosition) => ReactNode;
 
-    /** Code to represent current size */
+    /** Code to represent current position */
     codeProvider: (id: string) => ReactNode;
+
+    /** The result takes the whole width of the frame */
+    wide?: boolean;
 };
 
 /** Component position variants case */
-const ComponentPositionCase: FC<ComponentSizeCaseProps> = ({
+const ComponentPositionCase: FC<ComponentPositionCaseProps> = ({
     caption, captionIsCode = false,
     description,
     codeProvider, componentProvider,
+    wide = false,
 }) => {
     const hookValues = usePositionSelection();
 
     return (
-        <>
-            <hr />
-            <div className="block">
-                <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
-                <p style={{ whiteSpace: "pre-line" }}>
-                    {description}
-                </p>
+        <div className={styles.example}>
+            <AnchorHeading caption={caption} captionIsCode={captionIsCode} />
+            {typeof description === "string"
+                ? (
+                    <p className={styles.description}>
+                        {description}
+                    </p>
+                )
+                : (
+                    <div className={styles.description}>
+                        {description}
+                    </div>
+                )
+            }
 
-                <div className="columns mt-0">
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Code:
-                        </span>
-                        {codeProvider(Positions.keys[+hookValues.selectedValue!.id])}
-                    </div>
-                    <div className="column is-6">
-                        <span className="mb-2 is-block is-italic has-text-grey">
-                            Result:
-                        </span>
-                        <Dropdown
-                            hideOnOuterClick
-                            items={Positions.selectableItems}
-                            onSelect={hookValues.handleOnSelect}
-                            value={hookValues.selectedValue}
-                            placeholder="Size"
-                            deselectable={false}
-                        />
-                        <div className="block mt-2">
-                            {componentProvider(hookValues.value)}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
+            <ExampleBox
+                wide={wide}
+                code={codeProvider(Positions.keys[+hookValues.selectedValue!.id])}
+                result={componentProvider(hookValues.value)}
+                settings={
+                    <Dropdown
+                        hideOnOuterClick
+                        items={Positions.selectableItems}
+                        onSelect={hookValues.handleOnSelect}
+                        value={hookValues.selectedValue}
+                        placeholder="Position"
+                        deselectable={false}
+                    />
+                }
+            />
+        </div>
     );
 };
 

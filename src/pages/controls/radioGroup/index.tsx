@@ -10,6 +10,7 @@ import ComponentColorCase from "@app/sharedComponents/colorUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const sampleItems: Array<RadioItem> = [
     { id: "1", value: "option1", displayValue: "Option 1" },
@@ -35,7 +36,7 @@ const RadioGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="RadioGroup"
+                name="Radio Group"
                 version="1.14"
                 description={
                     <>
@@ -73,8 +74,7 @@ const RadioGroup: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

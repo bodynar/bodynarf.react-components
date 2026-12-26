@@ -1,8 +1,9 @@
 @use "/src/shared/styles/variables" as vars;
 
+// The block takes the whole width of the frame of the example; the highlighted code fills it
 .code-example {
     position: relative;
-    width: max-content;
+    width: 100%;
     max-width: 100%;
 
     .copy-btn {
@@ -16,17 +17,17 @@
         height: 2.625rem !important;
 
         &:hover {
-            background-color: white !important;
+            background-color: var(--bbr-surface) !important;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus);
+            outline-offset: 3px;
+            opacity: 1;
         }
     }
 
-    .lang-name {
-        top: 0.125rem;
-        transition: vars.$transition opacity;
-    }
-
     .copy-btn,
-    .lang-name,
     .copied-block {
         position: absolute;
         right: 0.625rem;
@@ -39,22 +40,28 @@
 
         top: 0.65rem;
 
-        background-color: white;
+        background-color: var(--bbr-surface);
 
         border: 1px solid vars.$color-gray-lighten;
         border-radius: 4px;
+
+        // The block holds the keyboard focus while the copy button is gone
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus);
+            outline-offset: 3px;
+        }
 
         span {
             padding: 0 calc(0.55rem / 2);
         }
 
-        button {
-            background-color: white !important;
-
+        .copied-icon {
+            display: inline-flex;
+            align-items: center;
+            height: 2.5rem;
+            padding: 0 0.55rem;
             border-left: 1px solid vars.$color-gray-lighten;
-            border-top-left-radius: 0;
-            border-bottom-left-radius: 0;
-            border-right: 0;
+            background-color: var(--bbr-surface);
         }
     }
 
@@ -62,15 +69,46 @@
         .copy-btn {
             opacity: 1;
         }
-
-        .lang-name {
-            opacity: 0;
-        }
     }
 
     .code-container {
         > * {
             padding-right: 3.75rem;
+            margin: 0;
+            max-height: 520px;
+            overflow: auto;
+
+            // The block takes the focus to be scrolled by keyboard: it shows the focus ring
+            &:focus-visible {
+                outline: 2px solid var(--bbr-focus);
+                outline-offset: -2px;
+            }
+        }
+    }
+
+    @media (max-width: 680px) {
+        .copy-btn {
+            opacity: 1;
+        }
+
+        .code-container > pre {
+            padding: 3.75rem 1rem 1rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    // On paper the whole code is printed: no button of copying, no limit of height
+    @media print {
+        .copy-btn,
+        .copied-block {
+            display: none;
+        }
+
+        .code-container > * {
+            padding-right: 0;
+            max-height: none;
+            overflow: visible;
         }
     }
 }

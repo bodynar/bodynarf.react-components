@@ -1,11 +1,12 @@
 ﻿import { FC, useRef } from "react";
 
-import Icon from "@bodynarf/react.components/components/icon";
 import TextComponent from "@bodynarf/react.components/components/primitives/text";
 
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
+import SubHeading from "@app/sharedComponents/subHeading";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
@@ -39,8 +40,7 @@ const Text: FC = () => {
                 <TextComponent />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -64,7 +64,7 @@ const Text: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="defaultValue"
-                description="Sets the initial value of the input. Not set by default."
+                description="Sets the local initial value. For a controlled field, pass value and update it from onValueChange. After a controlled value, undefined clears the field."
                 code={
                     <CodeExample
                         code={[
@@ -313,15 +313,7 @@ const Text: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description={
-                    <>
-                        Sets focus on the input on initial render.
-                        <br />
-                        <Icon name="exclamation-triangle-fill" className="has-text-warning" />
-                        {` `}
-                        Only 1 element on the page can have this flag.
-                    </>
-                }
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -335,10 +327,12 @@ const Text: FC = () => {
                     />
                 }
             >
-                <TextComponent
-                    autoFocus
-                    label={{ caption: "Text demo", horizontal: false }}
-                />
+                <AutoFocusExample>
+                    <TextComponent
+                        autoFocus
+                        label={{ caption: "Text demo", horizontal: false }}
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
 
             <ComponentUseCase

@@ -9,6 +9,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const basicSteps: Array<StepItem> = [
     { id: "step1", title: "Account Setup" },
@@ -123,6 +124,7 @@ const Stepper: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="variant"
+                wide
                 description="Since v1.16: `panel` renders full-width attached flag steps instead of the default separated circles. Compare both variants below."
                 code={
                     <CodeExample
@@ -145,13 +147,7 @@ const Stepper: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -305,7 +301,7 @@ const Stepper: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="vertical"
-                description="Display the stepper in vertical orientation"
+                description="Use vertical with the default variant. The panel variant only supports a horizontal layout."
                 code={
                     <CodeExample
                         code={[
@@ -420,13 +416,7 @@ const Stepper: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Size and color variations
-                </h4>
-            </div>
+            <SubHeading>Size and color variations</SubHeading>
 
             <ComponentSizeCase
                 captionIsCode

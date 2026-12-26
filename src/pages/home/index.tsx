@@ -1,13 +1,17 @@
-import { FC, useMemo, useState } from "react";
+import { FC, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { ElementColor, Tag } from "@bodynarf/react.components";
+import { useClipboard } from "@bodynarf/react.components/hooks";
 
-import CodeExample from "@app/sharedComponents/codeExample";
 import TranslationPanel from "src/components/translation-panel";
-import routeList, { isRootMenuItem, RouteMenuItem } from "@app/pages/routing";
+import routeList, { groups, isRootMenuItem, MenuItem, RouteMenuItem } from "@app/pages/routing";
+
+import { ignoreRepeatClick } from "../../shared/utils";
+import styles from "./styles.module.scss";
 
 const MAX_WHATS_NEW = 3;
+
+const INSTALL_COMMAND = "npm install @bodynarf/react.components@2.0.0 @bodynarf/utils bulma bootstrap-icons && npm install -D sass";
 
 const compareVersionsDesc = (a: string, b: string): number => {
     const [aMaj, aMin] = a.split(".").map(Number);
@@ -16,9 +20,89 @@ const compareVersionsDesc = (a: string, b: string): number => {
     return bMin - aMin;
 };
 
-/** Default page */
-const Home: FC = () => {
+/** A page of the registry with the caption of its group; empty for a page of the root */
+type TaggedPage = RouteMenuItem & { groupCaption: string };
+
+const pagesLabel = (count: number): string => `${count} ${count === 1 ? "page" : "pages"}`;
+
+/** The install command in one bar with a button which copies it; the button confirms for three seconds */
+const InstallBar: FC = () => {
+    const { copy, copied } = useClipboard(3000);
+    const className = `${styles["install__copy"]}${copied ? ` ${styles["install__copy--copied"]}` : ""}`;
+
+    return (
+        <div className={styles["install__bar"]}>
+            <div className={styles["install__command"]}>
+                <span className={styles["install__prompt"]} aria-hidden="true">
+                    $
+                </span>
+                <code className={styles["install__text"]}>{INSTALL_COMMAND}</code>
+            </div>
+            <button type="button" className={className} onClick={() => copy(INSTALL_COMMAND)}>
+                <i className={`bi bi-${copied ? "clipboard-check" : "clipboard"}`} aria-hidden="true" />
+                <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+            </button>
+        </div>
+    );
+};
+
+type ChangeListProps = {
+    /** Look of the label: the tinted one of the menu for additions, the outlined one for updates */
+    kind: "new" | "updated";
+
+    /** Caption of the list */
+    caption: string;
+
+    pages: ReadonlyArray<TaggedPage>;
+};
+
+/** Up to three pages of one kind, then a link to the changelog with the count of the rest */
+const ChangeList: FC<ChangeListProps> = ({ kind, caption, pages }) => {
+    const rest = pages.length - MAX_WHATS_NEW;
+    const label = kind === "new" ? styles["label--new"] : styles["label--updated"];
+
+    if (pages.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.change}>
+            <p className={styles["change__head"]}>
+                <small className={`${styles.label} ${label}`} aria-hidden="true">
+                    {kind === "new" ? "NEW" : "UPD"}
+                </small>
+                {caption}
+            </p>
+            <ul className={styles["change__list"]}>
+                {pages.slice(0, MAX_WHATS_NEW).map(page => (
+                    <li key={page.path}>
+                        <Link to={page.path} className={styles["change__page"]} onClick={ignoreRepeatClick}>
+                            {page.caption}
+                        </Link>
+                        {page.groupCaption ? (
+                            <span className={styles["change__group"]}>
+                                {` `}({page.groupCaption})
+                            </span>
+                        ) : null}
+                    </li>
+                ))}
+                {rest > 0 && (
+                    <li>
+                        <Link to="/changelog" className={styles["change__more"]} onClick={ignoreRepeatClick}>
+                            {`+${rest} more`}
+                        </Link>
+                    </li>
+                )}
+            </ul>
+        </div>
+    );
+};
+
+/** What the latest version added and updated; a dismiss hides the card until the next load of the page */
+const WhatsNew: FC = () => {
+    const titleId = useId();
     const [dismissed, setDismissed] = useState(false);
+
     const whatsNew = useMemo(() => {
         const allFlatItems = routeList.flatMap(item =>
             isRootMenuItem(item)
@@ -45,275 +129,171 @@ const Home: FC = () => {
         return { version: latest, added, updated };
     }, []);
 
+    if (whatsNew == null || dismissed) {
+        return null;
+    }
+
     return (
-        <>
-            {whatsNew != null && !dismissed && (
-                <div
-                    className="block notification"
-                    style={{ borderLeft: "4px solid #485fc7", borderRadius: "0.375rem", paddingLeft: "1.25rem" }}
-                >
-                    <div className="is-flex is-justify-content-space-between is-align-items-flex-start mb-2">
-                        <p className="has-text-weight-semibold">
-                            What&apos;s new in
-                            {` `}
-                            <span style={{ color: "#485fc7" }}>
-                                v{whatsNew.version}
-                            </span>
-                            {` `}
-                            &mdash;
-                            {` `}
-                            <Link to="/changelog" className="is-size-7">
-                                Full changelog
-                            </Link>
-                        </p>
-                        <button
-                            type="button"
-                            className="delete"
-                            title="Dismiss"
-                            onClick={() => setDismissed(true)}
-                        />
-                    </div>
-                    <div className="is-flex" style={{ gap: "2rem", flexWrap: "wrap" }}>
-                        {whatsNew.added.length > 0 && (
-                            <div>
-                                <p className="mb-1 is-flex is-align-items-center" style={{ gap: "0.4rem" }}>
-                                    <Tag content="NEW" style={ElementColor.Danger} />
-                                    <span className="has-text-weight-medium">Added</span>
-                                </p>
-                                <ul style={{ listStyle: "none", paddingLeft: "0.25rem" }}>
-                                    {whatsNew.added.slice(0, MAX_WHATS_NEW).map(item => (
-                                        <li key={item.path}>
-                                            <Link to={item.path} className="has-text-link is-size-7">
-                                                {item.caption}
-                                            </Link>
-                                            {item.groupCaption ? (
-                                                <span className="has-text-grey is-size-7">
-                                                    {` `}({item.groupCaption})
-                                                </span>
-                                            ) : null}
-                                        </li>
-                                    ))}
-                                    {whatsNew.added.length > MAX_WHATS_NEW && (
-                                        <li>
-                                            <Link to="/changelog" className="has-text-grey is-size-7 is-italic">
-                                                +{whatsNew.added.length - MAX_WHATS_NEW} more...
-                                            </Link>
-                                        </li>
-                                    )}
-                                </ul>
-                            </div>
-                        )}
-                        {whatsNew.updated.length > 0 && (
-                            <div>
-                                <p className="mb-1 is-flex is-align-items-center" style={{ gap: "0.4rem" }}>
-                                    <Tag content="UPD" style={ElementColor.Info} />
-                                    <span className="has-text-weight-medium">Updated</span>
-                                </p>
-                                <ul style={{ listStyle: "none", paddingLeft: "0.25rem" }}>
-                                    {whatsNew.updated.slice(0, MAX_WHATS_NEW).map(item => (
-                                        <li key={item.path}>
-                                            <Link to={item.path} className="has-text-link is-size-7">
-                                                {item.caption}
-                                            </Link>
-                                            {item.groupCaption ? (
-                                                <span className="has-text-grey is-size-7">
-                                                    {` `}({item.groupCaption})
-                                                </span>
-                                            ) : null}
-                                        </li>
-                                    ))}
-                                    {whatsNew.updated.length > MAX_WHATS_NEW && (
-                                        <li>
-                                            <Link to="/changelog" className="has-text-grey is-size-7 is-italic">
-                                                +{whatsNew.updated.length - MAX_WHATS_NEW} more...
-                                            </Link>
-                                        </li>
-                                    )}
-                                </ul>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            <div className="block">
-                <h1 className="title is-1">
-                    About
-                </h1>
-                <p>
-                    <code>
-                        @bodynarf/react.components
-                    </code>
-                    {` `}
-                    (also referred to as
-                    {` `}
-                    <code>
-                        BBR.Components
-                    </code>
-                    ) is a library of ready-to-use React components styled with the Bulma CSS framework.
-                    <br />
-                    <br />
-                    Currently, the library is based on Bulma versions
-                    {` `}
-                    <code>
-                        &lt; 1.0.0
-                    </code>
-                    , although this is not explicitly listed in the dependencies. Versions
-                    {` `}
-                    <code>
-                        &gt; 1.0.0
-                    </code>
-                    {` `}
-                    can also be used, but you may encounter minor conflicts that can be easily fixed with simple style overrides.
-                    <br />
-                    <br />
-                    Each component imported from the library comes with a CSS class prefixed with
-                    <code>
-                        bbr
-                    </code>
-                    {` `}
-                    (
-                    <span className="is-italic">
-                        for example
-                        {` `}
-                        <code>
-                            .bbr-icon
-                        </code>
-                    </span>
-                    ).
-                    <br />
-                    <br />
-                    A grouped overview of all public components is provided below.
-                </p>
-            </div>
-
-            <div className="block">
-                <h2 className="subtitle is-2">
-                    Installation & usage
+        <section className={styles.whatsNew} aria-labelledby={titleId}>
+            <div className={styles["whatsNew__head"]}>
+                <h2 id={titleId} className={styles["whatsNew__title"]}>
+                    {`What's new in v${whatsNew.version}`}
                 </h2>
-                <span>
-                    Before installing, make sure the following dependencies are already present:
-                </span>
-                <ul style={{ listStyle: "circle", paddingLeft: "2.5rem", marginBottom: "1rem" }}>
-                    <li>
-                        <a
-                            target="_blank"
-                            rel="noreferrer"
-                            title="View the '@bodynarf/utils' package on npm"
-                            href="https://www.npmjs.com/package/@bodynarf/utils"
-                        >
-                            @bodynarf/utils
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            target="_blank"
-                            rel="noreferrer"
-                            title="View the 'bulma' package on npm"
-                            href="https://www.npmjs.com/package/bulma"
-                        >
-                            bulma
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            target="_blank"
-                            rel="noreferrer"
-                            title="View the 'react' package on npm"
-                            href="https://www.npmjs.com/package/react"
-                        >
-                            react
-                        </a>
-                    </li>
-                </ul>
-                <span>
-                    You can install the component library by running the following command with npm:
-                </span>
-
-                <CodeExample
-                    code="npm install @bodynarf/react.components"
-                    language="sh"
-                />
-
-                <span>
-                    Once installed, you can start using the components in your project. For example:
-                </span>
-                <CodeExample
-                    code={[
-                        `import { ButtonStyle } from "@bodynarf/react.components";`,
-                        `import ButtonComponent from "@bodynarf/react.components/components/button";`,
-                        "",
-                        `<ButtonComponent style={ButtonStyle.Primary} caption="Button caption" />`
-                    ].join("\n")}
-                />
-                <span>
-                    A detailed description of each component can be found on its documentation page.
-                </span>
+                <Link to="/changelog" className={styles["whatsNew__log"]} onClick={ignoreRepeatClick}>
+                    Full changelog
+                </Link>
+                <button
+                    type="button"
+                    className={styles["whatsNew__dismiss"]}
+                    title="Dismiss"
+                    aria-label="Dismiss"
+                    onClick={() => setDismissed(true)}
+                >
+                    <i className="bi bi-x-lg" aria-hidden="true" />
+                </button>
             </div>
-
-            <div className="block">
-                <div className="block">
-                    <h2 className="subtitle is-2">
-                        Contents
-                    </h2>
-                </div>
-
-                <div className="block">
-                    <h3 className="subtitle is-3">
-                        Components
-                    </h3>
-                    <p>
-                        Overview of the basic building blocks provided by the library.
-                    </p>
-                </div>
-
-                <div className="block">
-                    <h3 className="subtitle is-3">
-                        Controls
-                    </h3>
-                    <p>
-                        Input elements and form controls designed for flexible use. Most control props are based on the
-                        {` `}
-                        <code>
-                            BaseInputElementProps
-                        </code>
-                        {` `}
-                        type, which defines common fields and simplifies configuration and interaction.
-                    </p>
-                </div>
-
-                <div className="block">
-                    <h3 className="subtitle is-3">
-                        Common props
-                    </h3>
-                    <p>
-                        Shared properties available across multiple components for consistent customization. This section covers the
-                        {` `}
-                        <code>
-                            BaseInputElementProps
-                        </code>
-                        {` `}
-                        type in detail.
-                    </p>
-                </div>
+            <div className={styles["whatsNew__lists"]}>
+                <ChangeList kind="new" caption="Added" pages={whatsNew.added} />
+                <ChangeList kind="updated" caption="Updated" pages={whatsNew.updated} />
             </div>
-
-            <div className="block">
-                <h3 className="subtitle is-3">
-                    About this documentation
-                </h3>
-                <p className="mb-4">
-                    This documentation site was originally written in Russian and translated to English
-                    with the help of{" "}
-                    <strong>ChatGPT</strong>
-                    {". The panel below is a component that you can use in your own projects to display "}
-                    a similar translation or AI-assistance credit notice.
-                </p>
-                <TranslationPanel />
-            </div>
-        </>
+        </section>
     );
 };
 
-export default Home;
+/** A section of the menu as a card: its sign, its name, the count of its pages and what it holds */
+const SectionCard: FC<{ group: MenuItem }> = ({ group }) => {
+    const count = group.children.length;
 
+    return (
+        <li>
+            <Link to={group.path} className={styles.card} onClick={ignoreRepeatClick}>
+                <span className={styles["card__badge"]} aria-hidden="true">
+                    <i className={`bi ${group.icon}`} aria-hidden="true" />
+                </span>
+                <i className={`bi bi-arrow-up-right ${styles["card__arrow"]}`} aria-hidden="true" />
+                <span className={styles["card__caption"]}>
+                    {group.caption}
+                    <span className={styles["card__count"]}>{pagesLabel(count)}</span>
+                </span>
+                <span className={styles["card__description"]}>{group.description}</span>
+            </Link>
+        </li>
+    );
+};
+
+/** Every section of the menu as a card */
+const Sections: FC = () => {
+    const titleId = useId();
+
+    return (
+        <section className={styles.sections} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.sectionTitle}>
+                Browse by section
+            </h2>
+            <ul className={styles["sections__grid"]}>
+                {groups.map(group => (
+                    <SectionCard key={group.name} group={group} />
+                ))}
+            </ul>
+        </section>
+    );
+};
+
+/** What the rest of the site assumes of the library */
+const LibraryNotes: FC = () => {
+    const titleId = useId();
+
+    return (
+        <section className={styles.about} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.sectionTitle}>
+                About the library
+            </h2>
+            <div className={styles.prose}>
+                <p>
+                    BBR.Components 2.0.0 supports React 18.1 and later, including React 19.
+                    This site uses Bulma 0.9.4. Import Bulma and Bootstrap Icons before your application
+                    and let the bundler compile component SCSS. See the{" "}
+                    <Link to="/installation">installation and upgrade guide</Link>.
+                </p>
+                <p>
+                    Each component imported from the library comes with a CSS class prefixed with
+                    {` `}
+                    <code className={styles.code}>bbr</code>
+                    {` `}
+                    (
+                    <em>
+                        for example
+                        {` `}
+                        <code className={styles.code}>.bbr-icon</code>
+                    </em>).
+                </p>
+            </div>
+        </section>
+    );
+};
+
+/** The credit of the translation and the component which shows it */
+const AboutDocumentation: FC = () => {
+    const titleId = useId();
+
+    return (
+        <section className={styles.about} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.sectionTitle}>
+                About this documentation
+            </h2>
+            <div className={styles.prose}>
+                <p>
+                    This documentation site was originally written in Russian and translated to English with the help
+                    of <strong>ChatGPT</strong>. The panel below is a component that you can use in your own projects
+                    to display a similar translation or AI-assistance credit notice.
+                </p>
+            </div>
+            <div className={styles["about__panel"]}>
+                <TranslationPanel />
+            </div>
+        </section>
+    );
+};
+
+/** Default page */
+const Home: FC = () => (
+    <div className={styles.page}>
+        <header className={styles.head}>
+            <h1 className={styles.title}>React components styled with Bulma</h1>
+            <p className={styles.lead}>
+                <code className={styles.code}>@bodynarf/react.components</code>
+                {` `}
+                (also referred to as
+                {` `}
+                <code className={styles.code}>BBR.Components</code>) is a library of ready-to-use React components
+                styled with the Bulma CSS framework.
+            </p>
+        </header>
+        <section className={styles.install}>
+            <InstallBar />
+            <div className={styles["install__actions"]}>
+                <Link
+                    to="/installation"
+                    className={`${styles["install__action"]} ${styles["install__action--primary"]}`}
+                    onClick={ignoreRepeatClick}
+                >
+                    <span>Get started</span>
+                    <i className="bi bi-arrow-right" aria-hidden="true" />
+                </Link>
+                <Link
+                    to="/components"
+                    className={`${styles["install__action"]} ${styles["install__action--secondary"]}`}
+                    onClick={ignoreRepeatClick}
+                >
+                    Components
+                </Link>
+            </div>
+        </section>
+        <WhatsNew />
+        <Sections />
+        <LibraryNotes />
+        <AboutDocumentation />
+    </div>
+);
+
+export default Home;

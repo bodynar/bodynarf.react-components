@@ -1,0 +1,65 @@
+@use "/src/shared/styles/page" as page;
+
+// Heading of a document: the name with the version label, the description, the note about the base props
+.title {
+    margin-bottom: 6px;
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.name {
+    @include page.title;
+
+    margin: 0;
+    // A long identifier of a hook breaks at 320 px instead of widening the document
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.version {
+    font-size: 13px;
+    font-weight: 650;
+    height: 1.75em;
+}
+
+.description {
+    margin-top: 10px;
+    max-width: 76ch;
+    color: var(--bbr-soft);
+    font-size: 16px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+// The note about the base props is a footnote of the heading: small, muted, with the way to the page
+.footnote {
+    margin-top: 12px;
+    color: var(--bbr-muted);
+    font-size: 13px;
+    line-height: 1.55;
+
+    code {
+        font-size: 0.92em;
+    }
+}
+
+.footnote__link {
+    color: var(--bbr-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}

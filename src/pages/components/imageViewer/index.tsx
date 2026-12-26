@@ -2,14 +2,18 @@ import { FC, useState } from "react";
 
 import ImageViewerComponent from "@bodynarf/react.components/components/imageViewer";
 
+import sunset from "@app/assets/examples/sunset.svg";
+import summit from "@app/assets/examples/summit.svg";
+import valley from "@app/assets/examples/valley.svg";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const images = [
-    { src: "https://picsum.photos/seed/bbr1/800/600", alt: "Image 1", caption: "Caption for image 1" },
-    { src: "https://picsum.photos/seed/bbr2/800/600", alt: "Image 2", caption: "Caption for image 2" },
-    { src: "https://picsum.photos/seed/bbr3/800/600", alt: "Image 3" },
+    { src: sunset, alt: "Sun setting behind the hills", caption: "Sunset" },
+    { src: summit, alt: "Snow-capped mountain", caption: "Summit" },
+    { src: valley, alt: "Rolling green hills" },
 ];
 
 /** ImageViewer component demo */
@@ -20,7 +24,7 @@ const ImageViewer: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ImageViewer"
+                name="Image Viewer"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Lightbox-style fullscreen overlay for viewing single images and galleries. Supports keyboard navigation and closes on Escape. Fully controlled (visible + onClose)."
@@ -57,19 +61,14 @@ const ImageViewer: FC = () => {
                 </button>
                 {openKey === "minimal" ? (
                     <ImageViewerComponent
-                        images={[{ src: "https://picsum.photos/seed/bbr1/800/600", alt: "Sample image" }]}
+                        images={[{ src: sunset, alt: "Sample image" }]}
                         visible
                         onClose={() => setOpenKey(null)}
                     />
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -202,11 +201,12 @@ const ImageViewer: FC = () => {
                             "const [startIndex, setStartIndex] = useState(0);",
                             "",
                             `{images.map((img, i) => (`,
-                            `    <img`,
+                            `    <button type="button"`,
                             `        key={img.src}`,
-                            `        src={img.src}`,
                             `        onClick={() => { setStartIndex(i); setIsOpen(true); }}`,
-                            `    />`,
+                            `    >`,
+                            `        <img src={img.src} alt={img.alt} width={100} />`,
+                            `    </button>`,
                             `))}`,
                             `<ImageViewer`,
                             `    images={images}`,
@@ -218,15 +218,16 @@ const ImageViewer: FC = () => {
                     />
                 }
             >
-                <div className="is-flex" style={{ gap: "8px", flexWrap: "wrap" }}>
+                <div style={{ display: "grid", gap: "8px", gridTemplateColumns: "repeat(3, minmax(0, 100px))" }}>
                     {images.map((img, i) => (
-                        <img
+                        <button
                             key={img.src}
-                            src={img.src}
-                            alt={img.alt}
-                            style={{ width: "100px", height: "75px", objectFit: "cover", cursor: "pointer", borderRadius: "4px" }}
+                            type="button"
+                            className="button p-0"
                             onClick={() => { setGalleryIndex(i); setOpenKey("initialIndex"); }}
-                        />
+                        >
+                            <img src={img.src} alt={img.alt} style={{ width: "100%", borderRadius: "4px" }} />
+                        </button>
                     ))}
                 </div>
                 {openKey === "initialIndex" ? (
@@ -239,12 +240,7 @@ const ImageViewer: FC = () => {
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">
-                    ImageViewerImage props
-                </h4>
-            </div>
+            <SubHeading>ImageViewerImage props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -275,7 +271,7 @@ const ImageViewer: FC = () => {
                 </button>
                 {openKey === "caption" ? (
                     <ImageViewerComponent
-                        images={[{ src: "https://picsum.photos/seed/bbr1/800/600", alt: "Landscape", caption: "A beautiful landscape" }]}
+                        images={[{ src: sunset, alt: "Landscape", caption: "A beautiful landscape" }]}
                         visible
                         onClose={() => setOpenKey(null)}
                     />
@@ -309,7 +305,7 @@ const ImageViewer: FC = () => {
                 </button>
                 {openKey === "alt" ? (
                     <ImageViewerComponent
-                        images={[{ src: "https://picsum.photos/seed/bbr2/800/600", alt: "A scenic mountain view" }]}
+                        images={[{ src: summit, alt: "A scenic mountain view" }]}
                         visible
                         onClose={() => setOpenKey(null)}
                     />

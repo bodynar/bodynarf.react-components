@@ -7,6 +7,7 @@ import ComponentColorCase from "@app/sharedComponents/colorUse";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 type View = "list" | "grid" | "table";
 
@@ -40,10 +41,10 @@ const SegmentedControl: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="SegmentedControl"
+                name="Segmented Control"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Pill-style option selector (tab bar alternative) for switching between a small set of values. Fully controlled."
+                description="Controlled radio group with a single Tab stop. Use the arrow keys, Home and End to change the selection."
             />
 
             <ComponentUseCase
@@ -82,11 +83,7 @@ const SegmentedControl: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentColorCase
                 captionIsCode
@@ -200,11 +197,7 @@ const SegmentedControl: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">SegmentedOption props</h4>
-            </div>
+            <SubHeading>SegmentedOption props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

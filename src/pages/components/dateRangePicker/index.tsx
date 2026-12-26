@@ -9,6 +9,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const today = new Date();
 const minDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
@@ -22,7 +23,7 @@ const DateRangePicker: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DateRangePicker"
+                name="Date Range Picker"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Calendar-based date range selector for booking, reporting and filtering flows. First click sets start, second sets end; live hover preview between dates. Fully controlled."
@@ -30,7 +31,7 @@ const DateRangePicker: FC = () => {
 
             <ComponentUseCase
                 caption="Minimal use"
-                description="Provide value and onChange. First click sets start date, second click sets end date."
+                description="Provide value and onChange. Pick the start and end dates, or select the same day twice for a one-day range. A named range submits fields with -start and -end suffixes."
                 code={
                     <CodeExample
                         code={[
@@ -55,10 +56,7 @@ const DateRangePicker: FC = () => {
                 </p>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -288,10 +286,7 @@ const DateRangePicker: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">DateRangePickerLabelConfig props</h4>
-            </div>
+            <SubHeading>DateRangePickerLabelConfig props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

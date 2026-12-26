@@ -5,6 +5,7 @@ import TableOfContentsComponent from "@bodynarf/react.components/components/tabl
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 // the demo scrolls inside this box, not the whole page
 const scrollBoxStyle: CSSProperties = {
@@ -28,7 +29,7 @@ const TableOfContents: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="TableOfContents"
+                name="Table of Contents"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Scrollspy navigation list: highlights the currently visible section (via IntersectionObserver) and smoothly scrolls to it on click. Nesting levels are configured with the `order` field."
@@ -52,6 +53,7 @@ const TableOfContents: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <div className="columns">
                     <div className="column is-one-quarter">
@@ -79,13 +81,7 @@ const TableOfContents: FC = () => {
                 </div>
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -107,6 +103,7 @@ const TableOfContents: FC = () => {
                         ].join("\n")}
                     />
                 }
+                wide
             >
                 <div className="columns">
                     <div className="column is-one-quarter">

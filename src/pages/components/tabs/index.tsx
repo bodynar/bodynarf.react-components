@@ -12,6 +12,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentEnumCase from "@app/sharedComponents/enumSelectionCase";
 import ComponentPositionCase from "@app/sharedComponents/positionUse";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const tabs: Array<TabItem> = [
     { caption: `Tab Uno`, id: "Uno", },
@@ -310,8 +311,7 @@ const logRef = useRef<LogRef>(null);
                 <Log ref={logRef} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">TabItem props</h4></div>
+            <SubHeading>TabItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

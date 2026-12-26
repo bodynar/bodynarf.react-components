@@ -6,6 +6,7 @@ import { ElementPosition, ButtonStyle } from "@bodynarf/react.components";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
+import SubHeading from "@app/sharedComponents/subHeading";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
 
@@ -17,6 +18,7 @@ const Button: FC = () => {
         <section>
             <DemoComponentTitleInfoMessage
                 name="Button"
+                description="Button with Bulma colors, sizes, icons, light, outlined and rounded"
                 version="0.1"
                 baseTypeName="BaseElementProps"
             />
@@ -38,8 +40,7 @@ const Button: FC = () => {
                 <ButtonComponent caption="Minimal use" style={ButtonStyle.Primary} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -215,7 +216,7 @@ const Button: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="isLoading"
-                description="Show a loading spinner inside the button. The button remains in place but is not interactive."
+                description="Both isLoading and static block activation and remove the button from the Tab order. isLoading also shows a spinner."
                 code={
                     <CodeExample
                         code={[

@@ -8,6 +8,7 @@ import ComponentColorCase from "@app/sharedComponents/colorUse";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** RadioCardGroup component demo */
 const RadioCardGroup: FC = () => {
@@ -22,7 +23,7 @@ const RadioCardGroup: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="RadioCardGroup"
+                name="Radio Card Group"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Card-style single selection laid out in a grid. Card `value` falls back to its `label` when omitted."
@@ -56,13 +57,7 @@ const RadioCardGroup: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

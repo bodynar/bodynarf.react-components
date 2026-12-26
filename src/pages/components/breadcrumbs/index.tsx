@@ -8,6 +8,7 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentPositionCase from "@app/sharedComponents/positionUse";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const items: BreadCrumb[] = [
     { caption: "Source", href: "#/source" },
@@ -61,8 +62,7 @@ const Breadcrumbs: FC = () => {
                 <BreadcrumbsComponent items={items} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -195,8 +195,7 @@ const Breadcrumbs: FC = () => {
                 <BreadcrumbsComponent items={items} elementGenerator={customElementGenerator} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">BreadCrumb props</h4></div>
+            <SubHeading>BreadCrumb props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

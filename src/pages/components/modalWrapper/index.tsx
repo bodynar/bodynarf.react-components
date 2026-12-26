@@ -7,6 +7,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** ModalWrapper component demo */
 const ModalWrapper: FC = () => {
@@ -20,14 +21,14 @@ const ModalWrapper: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ModalWrapper"
+                name="Modal Wrapper"
                 version="1.14"
                 baseTypeName="BaseElementProps"
                 description={
                     <>
                         ModalWrapper - a modal window component for dialogs, confirmations, and forms.
                         <br />
-                        Renders when included in JSX. Use conditional rendering to control visibility.
+                        The dialog renders in a portal under document.body. Mount it conditionally. Any Header, Body or Footer slot activates the compound layout.
                     </>
                 }
             />
@@ -73,8 +74,7 @@ const ModalWrapper: FC = () => {
                 ) : null}
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-medium">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -277,7 +277,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Maximizable Modal"`,
+                            `        title="Resize modal"`,
                             `        showMaximizeButton`,
                             `        onCloseClick={handleClose}`,
                             `        actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: handleClose }]}`,
@@ -296,7 +296,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "showMaximizeButton" ? (
                     <ModalWrapperComponent
-                        title="Maximizable Modal"
+                        title="Resize modal"
                         showMaximizeButton
                         onCloseClick={closeModal}
                         actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: closeModal }]}
@@ -318,7 +318,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Click outside — nothing happens"`,
+                            `        title="Backdrop locked"`,
                             `        closeOnBackgroundClick={false}`,
                             `        onCloseClick={handleClose}`,
                             `        actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: handleClose }]}`,
@@ -337,7 +337,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "closeOnBackgroundClick" ? (
                     <ModalWrapperComponent
-                        title="Click outside — nothing happens"
+                        title="Backdrop locked"
                         closeOnBackgroundClick={false}
                         onCloseClick={closeModal}
                         actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: closeModal }]}
@@ -359,7 +359,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Escape key disabled"`,
+                            `        title="Escape disabled"`,
                             `        closeOnEscape={false}`,
                             `        onCloseClick={handleClose}`,
                             `        actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: handleClose }]}`,
@@ -378,7 +378,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "closeOnEscape" ? (
                     <ModalWrapperComponent
-                        title="Escape key disabled"
+                        title="Escape disabled"
                         closeOnEscape={false}
                         onCloseClick={closeModal}
                         actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: closeModal }]}
@@ -391,7 +391,7 @@ const ModalWrapper: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closeLabel"
-                description='Accessible label for the close (×) button. Default is "close".'
+                description='Accessible label for the close (×) button. Default is "Close".'
                 code={
                     <CodeExample
                         code={[
@@ -400,7 +400,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Custom close label"`,
+                            `        title="Close label"`,
                             `        closeLabel="Dismiss"`,
                             `        onCloseClick={handleClose}`,
                             `        actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: handleClose }]}`,
@@ -419,7 +419,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "closeLabel" ? (
                     <ModalWrapperComponent
-                        title="Custom close label"
+                        title="Close label"
                         closeLabel="Dismiss"
                         onCloseClick={closeModal}
                         actions={[{ caption: "Close", style: ButtonStyle.Light, onClick: closeModal }]}
@@ -441,7 +441,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Custom maximize label"`,
+                            `        title="Maximize label"`,
                             `        showMaximizeButton`,
                             `        maximizeLabel="Expand"`,
                             `        onCloseClick={handleClose}`,
@@ -461,7 +461,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "maximizeLabel" ? (
                     <ModalWrapperComponent
-                        title="Custom maximize label"
+                        title="Maximize label"
                         showMaximizeButton
                         maximizeLabel="Expand"
                         onCloseClick={closeModal}
@@ -484,7 +484,7 @@ const ModalWrapper: FC = () => {
                             "",
                             `{isOpen ? (`,
                             `    <ModalWrapper`,
-                            `        title="Custom restore label"`,
+                            `        title="Restore label"`,
                             `        showMaximizeButton`,
                             `        restoreLabel="Collapse"`,
                             `        onCloseClick={handleClose}`,
@@ -504,7 +504,7 @@ const ModalWrapper: FC = () => {
                 />
                 {openModal === "restoreLabel" ? (
                     <ModalWrapperComponent
-                        title="Custom restore label"
+                        title="Restore label"
                         showMaximizeButton
                         restoreLabel="Collapse"
                         onCloseClick={closeModal}
@@ -613,7 +613,7 @@ const ModalWrapper: FC = () => {
                         actions={[
                             { caption: "Cancel", style: ButtonStyle.Light, onClick: closeModal },
                             {
-                                caption: "Confirm (or press Enter)",
+                                caption: "Confirm",
                                 style: ButtonStyle.Primary,
                                 onClick: () => {
                                     onEnterLogRef.current?.append("onEnterPress fired");
@@ -628,8 +628,7 @@ const ModalWrapper: FC = () => {
                 <Log ref={onEnterLogRef} />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-medium">Sub-components</h4></div>
+            <SubHeading>Sub-components</SubHeading>
 
             <ComponentUseCase
                 caption="Header / Body / Footer sub-components"

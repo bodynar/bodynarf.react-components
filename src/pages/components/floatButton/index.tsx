@@ -8,13 +8,14 @@ import Log, { LogRef } from "@app/sharedComponents/log";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 // nudge the demo button away from the site chrome (gear / back-to-top buttons)
 const playgroundStyle = {
     "--float-button-top": "5rem",
     "--float-button-bottom": "5rem",
-    "--float-button-left": "18rem",
-    "--float-button-right": "5rem",
+    "--float-button-left": "calc(var(--content-left) + 1.5rem)",
+    "--float-button-right": "1.5rem",
 } as CSSProperties;
 
 const positions: FloatPosition[] = ["bottom-right", "bottom-left", "top-right", "top-left"];
@@ -37,7 +38,7 @@ const FloatButton: FC = () => {
     return (
         <section style={playgroundStyle}>
             <DemoComponentTitleInfoMessage
-                name="FloatButton"
+                name="Float Button"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Floating action button pinned to a screen corner. Icon-only round button, or a pill when a caption is provided."
@@ -63,16 +64,11 @@ const FloatButton: FC = () => {
                     />
                 }
             >
+                <p>Click the floating button in the <strong>{position}</strong> corner to log a click here.</p>
                 <Log ref={logRef} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -6,6 +6,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** ContextMenu component demo */
 const ContextMenu: FC = () => {
@@ -18,7 +19,7 @@ const ContextMenu: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ContextMenu"
+                name="Context Menu"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Right-click context menu for any element. Rendered via portal into body, auto-flips when near viewport edges. Closes on outside click, Escape or scroll."
@@ -58,10 +59,7 @@ const ContextMenu: FC = () => {
                 </ContextMenuComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -165,10 +163,7 @@ const ContextMenu: FC = () => {
                 </ContextMenuComponent>
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">ContextMenuItem props</h4>
-            </div>
+            <SubHeading>ContextMenuItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

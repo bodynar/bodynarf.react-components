@@ -74,7 +74,7 @@ const TreeView: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="TreeView"
+                name="Tree View"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Hierarchical tree component for displaying nested data (file explorers, org charts, category trees). Supports expand/collapse, selection and keyboard navigation."

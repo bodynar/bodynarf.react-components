@@ -1,14 +1,15 @@
 import { FC, useRef } from "react";
 
-import Icon from "@bodynarf/react.components/components/icon";
 import PasswordComponent from "@bodynarf/react.components/components/primitives/password";
 
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Password component demo */
 const Password: FC = () => {
@@ -38,8 +39,7 @@ const Password: FC = () => {
                 <PasswordComponent />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -323,15 +323,7 @@ const Password: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description={
-                    <>
-                        Sets focus on the input on initial render.
-                        <br />
-                        <Icon name="exclamation-triangle-fill" className="has-text-warning" />
-                        {` `}
-                        Only 1 element on the page can have this flag.
-                    </>
-                }
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -345,10 +337,12 @@ const Password: FC = () => {
                     />
                 }
             >
-                <PasswordComponent
-                    autoFocus
-                    label={{ caption: "Password demo", horizontal: false }}
-                />
+                <AutoFocusExample>
+                    <PasswordComponent
+                        autoFocus
+                        label={{ caption: "Password demo", horizontal: false }}
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
 
             <ComponentUseCase

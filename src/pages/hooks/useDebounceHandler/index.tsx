@@ -11,7 +11,7 @@ const UseDebounceHandlerPage: FC = () => {
     const handleAsyncAction = useCallback(async () => {
         await new Promise(resolve => setTimeout(resolve, 500));
     }, []);
-    const [debounceActive, debouncedHandler] = useDebounceHandler(handleAsyncAction, 3);
+    const [debounceActive, debouncedHandler] = useDebounceHandler(handleAsyncAction, 3000);
 
     return (
         <section>
@@ -23,7 +23,7 @@ const UseDebounceHandlerPage: FC = () => {
 
             <ComponentUseCase
                 caption="Basic usage"
-                description="The hook accepts an async handler and a cooldown time in seconds. Returns a tuple with the active state and the debounced handler."
+                description="The hook accepts an async handler and a cooldown in milliseconds. It returns the ready flag, the wrapped handler and the last error. The three-second cooldown starts after success. A failure allows an immediate retry."
                 code={
                     <CodeExample
                         code={[
@@ -34,7 +34,7 @@ const UseDebounceHandlerPage: FC = () => {
                             "        await fetchData();",
                             "    };",
                             "",
-                            "    const [isActive, debouncedHandler] = useDebounceHandler(handleAsync, 3);",
+                            "    const [isActive, debouncedHandler] = useDebounceHandler(handleAsync, 3000);",
                             "",
                             "    return (",
                             "        <button",
@@ -56,7 +56,7 @@ const UseDebounceHandlerPage: FC = () => {
                         disabled={!debounceActive}
                         onClick={debouncedHandler}
                     >
-                        {debounceActive ? "Click me (3s debounce)" : "Please wait..."}
+                        {debounceActive ? "Click me (3s cooldown)" : "Please wait..."}
                     </button>
                 </div>
             </ComponentUseCase>

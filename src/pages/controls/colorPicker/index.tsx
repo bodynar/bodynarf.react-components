@@ -10,6 +10,7 @@ import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Color picker component demo */
 const ColorPicker: FC = () => {
@@ -18,7 +19,7 @@ const ColorPicker: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="Color picker"
+                name="Color Picker"
                 version="1.7"
                 description="Control for selecting a color from the RGB palette"
             />
@@ -39,8 +40,7 @@ const ColorPicker: FC = () => {
                 <ColorComponent />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

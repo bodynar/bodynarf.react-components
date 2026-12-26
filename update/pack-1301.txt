@@ -1,0 +1,17 @@
+12-26 13:01:51
+packed 5737 files, 145285 KB uncompressed, into B:\programming\frontend\BBR.Components.Demo\update\harness-backup-mid.tar.gz (29978565 bytes)
+      6  session-read/out
+     19  session-read/scripts
+     18  ui-demo-verify/scripts
+     42  ui-demo-verify/stage3
+   3108  ui-demo-verify/stage4
+   2544  ui-demo-verify/stage5
+left out as too big: 3
+  ui-demo-verify\stage4\wf4\tiles\all-components-grid-320-1320_1330-2560x10-800.json (26261716 bytes)
+  ui-demo-verify\stage4\wf4\tiles\all-controls-grid-320-1320_1330-2560x10-800.json (5488762 bytes)
+  ui-demo-verify\stage4\wf4\tiles\all-hooks-grid-320-1320_1330-2560x10-800.json (9974434 bytes)
+to restore: unpack ui-demo-verify/stage4/harness-restore.mjs from the archive into a new folder, then
+  node <that folder>/harness-restore.mjs "B:\programming\frontend\BBR.Components.Demo\update\harness-backup-mid.tar.gz" "C:\Users\dolphin_dev\AppData\Local"
+
+exit=0
+13:01:56

@@ -1,0 +1,24 @@
+:root {
+    --bbr-surface: #ffffff;
+    --bbr-surface-2: #f9fafb;
+    --bbr-surface-3: #f6f6f8;
+    --bbr-docs-text: #0e1117;
+    --bbr-soft: #445371;
+    --bbr-muted: #596780;
+    --bbr-border: rgba(68, 83, 113, 0.2);
+    --bbr-border-soft: rgba(68, 83, 113, 0.1);
+    --bbr-border-hover: rgba(68, 83, 113, 0.35);
+    // The accent is the mix of the Bulma green #00d1b2 and the React blue #61dafb; text and focus ring are its darker shades
+    --bbr-accent: #42d6d7;
+    --bbr-accent-bg: rgba(66, 214, 215, 0.3);
+    --bbr-accent-text: #007678;
+    --bbr-focus: #009697;
+    --bbr-docs-primary: #000000;
+    --bbr-on-primary: #ffffff;
+    --bbr-overlay: rgba(14, 17, 23, 0.45);
+    --bbr-shadow-sm: 0 2px 4px rgba(68, 83, 113, 0.05), 0 0 8px rgba(68, 83, 113, 0.1);
+    --bbr-shadow-md: 0 4px 8px rgba(68, 83, 113, 0.05), 0 0 16px rgba(68, 83, 113, 0.1);
+    --bbr-shadow-lg: 0 12px 20px rgba(68, 83, 113, 0.05), 0 0 20px rgba(68, 83, 113, 0.1);
+    --bbr-font: "Manrope Variable", system-ui, sans-serif;
+    --bbr-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}

@@ -8,6 +8,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentEnumCase from "@app/sharedComponents/enumSelectionCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const positionNames: Array<string> =
     Object.values(PopoverPosition).map(x => x.capitalize());
@@ -42,7 +43,7 @@ const DropdownMenu: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DropdownMenu"
+                name="Dropdown Menu"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Popover menu rendered over any trigger element: items, separators, headers, icons, disabled entries. Keyboard-activatable."
@@ -74,13 +75,7 @@ const DropdownMenu: FC = () => {
                 <Log ref={logRef} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -144,10 +139,10 @@ const DropdownMenu: FC = () => {
                     />
                 }
             >
-                <div className="is-flex is-justify-content-center" style={{ padding: "3rem 0" }}>
+                <div style={{ padding: "3rem 0" }}>
                     <DropdownMenuComponent
                         position={PopoverPosition.Right}
-                        trigger={<button type="button" className="button is-info">Right menu</button>}
+                        trigger={<button type="button" className="button is-info">Right</button>}
                         items={basicItems}
                     />
                 </div>
@@ -254,11 +249,13 @@ const DropdownMenu: FC = () => {
                     />
                 }
                 componentProvider={position =>
-                    <DropdownMenuComponent
-                        position={position as unknown as PopoverPosition}
-                        trigger={<button type="button" className="button is-primary">Menu</button>}
-                        items={basicItems}
-                    />
+                    <div className={position === PopoverPosition.Left ? "has-text-right" : undefined}>
+                        <DropdownMenuComponent
+                            position={position}
+                            trigger={<button type="button" className="button is-primary">Menu</button>}
+                            items={basicItems}
+                        />
+                    </div>
                 }
             />
         </section>

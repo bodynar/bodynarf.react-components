@@ -8,6 +8,7 @@ import Log, { LogRef } from "@app/sharedComponents/log";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 // nudge the demo panel away from the site chrome (back-to-top button)
 const playgroundStyle = {
@@ -45,7 +46,7 @@ const ActionBar: FC = () => {
     return (
         <section style={playgroundStyle}>
             <DemoComponentTitleInfoMessage
-                name="ActionBar"
+                name="Action Bar"
                 version="1.16"
                 baseTypeName="BaseElementProps"
                 description="Floating panel with actions for the selected items. Pinned to a screen edge — the centered `bottom` / `top` positions, or any FloatButton corner."
@@ -101,13 +102,7 @@ const ActionBar: FC = () => {
                 <Log ref={logRef} />
             </ComponentUseCase>
 
-            <hr />
-
-            <div className="block">
-                <h4 className="subtitle is-4">
-                    Custom component props
-                </h4>
-            </div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -159,7 +154,7 @@ const ActionBar: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closable / onClose"
-                description="The close (×) button is rendered by default; `onClose` is called when it is clicked. Here it clears the selection."
+                description="The close button appears only with onClose and closable enabled. Here it clears the selection."
                 code={
                     <CodeExample
                         code={[

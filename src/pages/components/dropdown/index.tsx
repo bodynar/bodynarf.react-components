@@ -8,6 +8,7 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Dropdown component demo */
 const Dropdown: FC = () => {
@@ -31,7 +32,10 @@ const Dropdown: FC = () => {
                         {' '}
                         <b>the same</b>
                         {' '}
-                        set of items and binding to the selected value.
+                        set of items and binding to the selected value. For local state, omit the value prop.
+                        A named button submits the item code. A searchable field submits its displayed text
+                        or current query. Keep the selected object with onSelect when the server needs its code.
+                        A disabled field is omitted from FormData.
                     </>
                 }
             />
@@ -68,8 +72,7 @@ const Dropdown: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -405,7 +408,7 @@ const Dropdown: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="searchable"
-                description="Enable case-insensitive search filtering inside the list."
+                description="Typing filters the list and keeps the selected item. Emptying the query clears the selection and calls onSelect(undefined)."
                 code={
                     <CodeExample
                         code={[
@@ -462,10 +465,7 @@ const Dropdown: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div>
-                <h4 className="subtitle is-4 has-text-weight-semibold">SelectableItem props</h4>
-            </div>
+            <SubHeading>SelectableItem props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useLayoutEffect, useRef } from "react";
 
 import { Button, ButtonStyle, Dropdown, ElementColor, ElementSize, SelectableItem } from "@bodynarf/react.components";
 
@@ -28,23 +28,39 @@ type ColorSelectorViewProps = {
     onSelect: (item?: SelectableItem) => void;
 };
 
+/** Seven color buttons, one of them is chosen */
+const ColorButtons: FC<{ value: SelectableItem; onSelect: ColorSelectorViewProps["onSelect"] }> = ({ value, onSelect }) => {
+    const box = useRef<HTMLDivElement>(null);
+
+    // The button of the library takes no aria attributes, so the pressed state goes to the rendered buttons
+    useLayoutEffect(() => {
+        const pressed = Colors.selectableItems.map((item: SelectableItem) => item.id === value?.id);
+
+        box.current?.querySelectorAll("button").forEach((button, index) => {
+            button.setAttribute("aria-pressed", String(pressed[index]));
+        });
+    }, [value]);
+
+    return (
+        <div ref={box} className="buttons is-flex-wrap-wrap">
+            {Colors.selectableItems.map((item: SelectableItem) => (
+                <Button
+                    key={item.id}
+                    size={ElementSize.Small}
+                    caption={item.displayValue}
+                    onClick={() => onSelect(item)}
+                    outlined={value?.id !== item.id}
+                    style={elementColorToButtonStyleMap.get(item.value as ElementColor) ?? ButtonStyle.Default}
+                />
+            ))}
+        </div>
+    );
+};
+
 /** Pure color selector — renders either a Dropdown or colored Buttons depending on viewMode */
 const ColorSelectorView: FC<ColorSelectorViewProps> = ({ viewMode, value, onSelect }) => {
     if (viewMode === "buttons") {
-        return (
-            <div className="buttons is-flex-wrap-wrap">
-                {Colors.selectableItems.map((item: SelectableItem) => (
-                    <Button
-                        key={item.id}
-                        size={ElementSize.Small}
-                        caption={item.displayValue}
-                        onClick={() => onSelect(item)}
-                        outlined={value?.id !== item.id}
-                        style={elementColorToButtonStyleMap.get(item.value as ElementColor) ?? ButtonStyle.Default}
-                    />
-                ))}
-            </div>
-        );
+        return <ColorButtons value={value} onSelect={onSelect} />;
     }
 
     return (

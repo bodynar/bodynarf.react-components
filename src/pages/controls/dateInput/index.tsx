@@ -25,10 +25,10 @@ const DateInput: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="DateInput"
+                name="Date Input"
                 version="1.15"
                 baseTypeName="BaseNullableInputElementProps"
-                description="Date input field with masked manual entry and Calendar popover. Supports configurable format, automatic separator insertion, per-character validation, min/max constraints and locale."
+                description="Omit value for local editing. Passing value={undefined} clears the date. If the parent rejects an edit, the field restores the controlled date on blur. Supports configurable format, automatic separator insertion, per-character validation, min/max constraints and locale."
             />
 
             <ComponentUseCase

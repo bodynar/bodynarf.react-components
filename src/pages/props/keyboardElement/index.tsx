@@ -50,7 +50,7 @@ const KeyboardElementDemo: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="KeyboardElement"
+                name="Keyboard Events"
                 description={
                     <>
                         Keyboard event handlers for components that support keyboard interaction.

@@ -32,7 +32,7 @@ const GetSizeClassName: FC = () => {
                             "",
                             `getSizeClassName(ElementSize.Small)  // "is-small"`,
                             `getSizeClassName(ElementSize.Large)  // "is-large"`,
-                            `getSizeClassName(ElementSize.Normal) // ""`,
+                            `getSizeClassName(ElementSize.Normal) // "is-normal"`,
                             `getSizeClassName(undefined)          // ""`,
                             "",
                             `// skip a specific size:`,

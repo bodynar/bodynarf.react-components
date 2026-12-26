@@ -7,6 +7,7 @@ import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
+import SubHeading from "@app/sharedComponents/subHeading";
 
 const elementColors: ElementColor[] = [
     ElementColor.Default,
@@ -48,7 +49,7 @@ const ConfirmDialog: FC = () => {
     return (
         <section>
             <DemoComponentTitleInfoMessage
-                name="ConfirmDialog"
+                name="Confirm Dialog"
                 version="1.15"
                 baseTypeName="BaseElementProps"
                 description="Focused confirmation modal for destructive or important actions. Supports async confirm with loading state."
@@ -89,8 +90,7 @@ const ConfirmDialog: FC = () => {
                 />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-medium">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode
@@ -311,7 +311,7 @@ const ConfirmDialog: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="isLoading"
-                description="When true, the confirm button shows a loading spinner. Use while an async onConfirm is running."
+                description="While confirmation is pending, the confirm button shows a spinner and neither Escape nor the backdrop closes the dialog."
                 code={
                     <CodeExample
                         code={[
@@ -389,15 +389,15 @@ const ConfirmDialog: FC = () => {
 
             <ComponentUseCase
                 captionIsCode
-                caption="cancellable"
-                description="When true, clicking the backdrop or pressing Escape does not close the dialog. The user must click a button."
+                caption="dismissible"
+                description="Set dismissible to false to require an explicit choice. It takes precedence over the deprecated cancellable prop, which has the opposite meaning."
                 code={
                     <CodeExample
                         code={[
                             `import ConfirmDialog from "@bodynarf/react.components/components/confirmDialog";`,
                             "",
                             "<ConfirmDialog",
-                            "    cancellable",
+                            "    dismissible={false}",
                             "    visible={isOpen}",
                             "    onCancel={handleCancel}",
                             "    onConfirm={handleConfirm}",
@@ -409,13 +409,13 @@ const ConfirmDialog: FC = () => {
                 <button
                     type="button"
                     className="button is-warning"
-                    onClick={() => setOpenKey("cancellable")}
+                    onClick={() => setOpenKey("dismissible")}
                 >
-                    Open non-dismissable dialog
+                    Open non-dismissible dialog
                 </button>
                 <ConfirmDialogComponent
-                    visible={openKey === "cancellable"}
-                    cancellable
+                    visible={openKey === "dismissible"}
+                    dismissible={false}
                     title="Required action"
                     message="Backdrop and Escape will not close this dialog."
                     onConfirm={close}

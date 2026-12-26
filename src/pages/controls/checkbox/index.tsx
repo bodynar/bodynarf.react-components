@@ -1,12 +1,12 @@
 ﻿import { FC, useRef } from "react";
 
-import Icon from "@bodynarf/react.components/components/icon";
 import CheckboxComponent from "@bodynarf/react.components/components/primitives/checkbox";
 import { ElementColor } from "@bodynarf/react.components";
 
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
+import SubHeading from "@app/sharedComponents/subHeading";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import Log, { LogRef } from "@app/sharedComponents/log";
@@ -21,78 +21,26 @@ const Checkbox: FC = () => {
                 name="Checkbox"
                 version="1.3"
                 baseTypeName="BaseInputElementProps"
-                description={
-                    <>
-                        Checkbox - an input component for type
-                        {` `}
-                        <code>
-                            boolean
-                        </code>
-                        {` `}
-                        , i.e. a flag value.
-                        <br />
-                        To use the component, you need to install the dependency
-                        {` `}
-                        <a
-                            target="_blank"
-                            rel="noreferrer"
-                            href="https://www.npmjs.com/package/bulma-checkradio"
-                        >
-                            bulma-checkradio
-                        </a>
-                        <br />
-                        <Icon name="exclamation-triangle-fill" />
-                        {` `}
-                        This package is marked as
-                        {` `}
-                        <code>
-                            deprecated
-                        </code>
-                        {` `}
-                        It will be replaced in future releases
-                    </>
-                }
+                description="Checkbox includes its own styles in 2.0. Use checked for a controlled field or defaultValue for a local initial value. Give the input a name to include it in a form."
             />
-
-            <div className="block">
-                <div className="columns">
-                    <div className="column">
-                        <h5>
-                            How to install bulma-checkradio dependency
-                        </h5>
-                    </div>
-                </div>
-
-                <div className="columns">
-                    <div className="column">
-                        <CodeExample
-                            code={[
-                                `// Project root, main.tsx file`,
-                                `import "bulma-checkradio/dist/css/bulma-checkradio.min.css";`,
-                            ].join("\n")}
-                        />
-                    </div>
-                </div>
-            </div>
 
             <ComponentUseCase
                 caption="Minimal use"
-                description="The component can be rendered without any props."
+                description="Give a standalone checkbox an accessible name with ariaLabel."
                 code={
                     <CodeExample
                         code={[
                             `import Checkbox from "@bodynarf/react.components/components/primitives/checkbox";`,
                             "",
-                            "<Checkbox />",
+                            '<Checkbox ariaLabel="Select row" />',
                         ].join("\n")}
                     />
                 }
             >
-                <CheckboxComponent />
+                <CheckboxComponent ariaLabel="Select row" />
             </ComponentUseCase>
 
-            <hr />
-            <div><h4 className="subtitle is-4 has-text-weight-semibold">Custom component props</h4></div>
+            <SubHeading>Custom component props</SubHeading>
 
             <ComponentUseCase
                 captionIsCode

@@ -42,7 +42,9 @@ const TranslationPanel: FC = () => {
                     This documentation was translated to English with the help of
                     {` `}
                     <strong>
-                        ChatGPT (GPT-5 Thinking)
+                        ChatGPT (<span className={styles["tc-nowrap"]}>GPT-5</span>
+                        {` `}
+                        Thinking)
                     </strong>
                     .
                     {` `}
