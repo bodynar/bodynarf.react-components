@@ -1,23 +1,13 @@
 {
-    "status": "proposal",
+    "status": "reviewed",
     "breakpointSource": "EdOps UI · мобильная типографика",
     "mobileMaxWidthPx": 680,
     "base": "@bodynarf/react.components@2.0.0",
     "baseCommit": "30a9f8d",
     "roles": [
         {
-            "source": "--bg-page",
-            "target": "--bbr-page",
-            "kind": "color"
-        },
-        {
             "source": "--bg-surface1",
             "target": "--bbr-surface",
-            "kind": "color"
-        },
-        {
-            "source": "--bg-surface2",
-            "target": "--bbr-surface-subtle",
             "kind": "color"
         },
         {
@@ -58,12 +48,14 @@
         {
             "source": "--btn-accent-text",
             "target": "--bbr-button-primary-text",
-            "kind": "color"
+            "kind": "color",
+            "review": "contrast"
         },
         {
             "source": "--btn-accent-active-text",
             "target": "--bbr-button-primary-active-text",
-            "kind": "color"
+            "kind": "color",
+            "review": "contrast"
         },
         {
             "source": "--btn-primary-bg",
@@ -86,18 +78,8 @@
             "kind": "radius"
         },
         {
-            "source": "--btn-height-s",
-            "target": "--bbr-button-height-small",
-            "kind": "size"
-        },
-        {
             "source": "--btn-height-m",
             "target": "--bbr-button-height-normal",
-            "kind": "size"
-        },
-        {
-            "source": "--btn-height-l",
-            "target": "--bbr-button-height-large",
             "kind": "size"
         },
         {
@@ -127,18 +109,8 @@
             "kind": "color"
         },
         {
-            "source": "--input-height-s",
-            "target": "--bbr-input-height-small",
-            "kind": "size"
-        },
-        {
             "source": "--input-height-m",
             "target": "--bbr-input-height-normal",
-            "kind": "size"
-        },
-        {
-            "source": "--input-height-l",
-            "target": "--bbr-input-height-large",
             "kind": "size"
         },
         {
@@ -169,7 +141,7 @@
         },
         {
             "source": "--selection-fill",
-            "target": "--bbr-checkbox-selected-bg",
+            "target": "--bbr-checkbox-mark",
             "kind": "color",
             "review": "contrast"
         },
@@ -206,7 +178,8 @@
         {
             "source": "--success-on-container",
             "target": "--bbr-tag-success-text",
-            "kind": "color"
+            "kind": "color",
+            "review": "contrast"
         },
         {
             "source": "--neutral-container-default",
@@ -216,7 +189,8 @@
         {
             "source": "--neutral-on-container",
             "target": "--bbr-tag-neutral-text",
-            "kind": "color"
+            "kind": "color",
+            "review": "contrast"
         },
         {
             "source": "--warning-container-default",
@@ -226,7 +200,8 @@
         {
             "source": "--warning-on-container",
             "target": "--bbr-tag-warning-text",
-            "kind": "color"
+            "kind": "color",
+            "review": "contrast"
         },
         {
             "source": "--radius-ui-badge",
