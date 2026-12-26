@@ -118,7 +118,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     const closeList = useCallback((): void => {
         setListVisible(false);
 
-        // The search field shows the caption of a selected item, so a typed search must not outlive the open list
+        // Restore a selected caption. Without a selection the visible query is the form value.
         if (isNotNullish(selected)) {
             setSearchValue("");
         }
@@ -309,8 +309,6 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
     return (
         <>
             <div
-                key={id}
-
                 {...dataAttributes}
 
                 title={title}

@@ -19,7 +19,7 @@ const journal = {
 };
 
 // Run the actual CLI against a disposable journal. Invalid input must leave the published Markdown intact.
-const run = (t, input) => {
+const run = (t, input, previous = "previous\r\n") => {
     const root = mkdtempSync(join(tmpdir(), "bbr-changelog-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     mkdirSync(join(root, "scripts"));
@@ -27,7 +27,7 @@ const run = (t, input) => {
     const target = join(root, "changelog.md");
     copyFileSync(new URL("./generate-changelog-md.mjs", import.meta.url), script);
     writeFileSync(join(root, "changelog.json"), JSON.stringify(input));
-    writeFileSync(target, "previous\r\n");
+    writeFileSync(target, previous);
     const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
     return { ...result, markdown: readFileSync(target, "utf8") };
 };
@@ -40,10 +40,58 @@ test("keeps acronyms and line endings and skips blank migration lines", (t) => {
     assert.doesNotMatch(markdown, /\r\r| {2}- \r/);
 });
 
+test("renders dated releases in order and leaves a second run unchanged", (t) => {
+    const input = {
+        ...journal,
+        versions: [
+            { ...version, date: "2026-03-01" },
+            { ...version, version: "1.9.0", date: "2026-02-28" }
+        ]
+    };
+    const first = run(t, input);
+    assert.equal(first.status, 0, first.stderr);
+    assert.deepEqual(first.markdown.match(/^## v.+$/gm), ["## v2.0.0 (2026-03-01)", "## v1.9.0 (2026-02-28)"]);
+    const second = run(t, input, first.markdown);
+    assert.equal(second.status, 0, second.stderr);
+    assert.equal(second.markdown, first.markdown);
+    assert.match(second.stdout, /up to date/);
+});
+
+test("rejects an empty type reference even for an empty release", (t) => {
+    const result = run(t, { types: [], versions: [{ ...version, changes: [] }] });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /types must contain/);
+    assert.equal(result.markdown, "previous\r\n");
+});
+
+test("starts the item with the first nonblank line and preserves following indentation", (t) => {
+    const input = { ...journal, versions: [{ ...version, changes: [{ ...change, description: " \r\nUpdated.\n    Example" }] }] };
+    const result = run(t, input);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.markdown.includes("**Breaking:** Updated.\r\n      Example"));
+});
+
 for (const [name, versions, error] of [
     ["empty versions", [], /versions/],
     ["invalid calendar date", [{ ...version, date: "2026-02-29" }], /invalid date/],
-    ["duplicate version", [version, { ...version, date: "2026-01-01" }], /must not follow/],
+    [
+        "duplicate version",
+        [
+            { ...version, date: "2026-01-02" },
+            { ...version, date: "2026-01-01" }
+        ],
+        /duplicate version v2\.0\.0/
+    ],
+    ["reversed versions", [version, { ...version, version: "3.0.0", date: "2026-01-01" }], /must not follow/],
+    [
+        "reversed dates",
+        [
+            { ...version, date: "2026-01-01" },
+            { ...version, version: "1.0.0", date: "2026-01-02" }
+        ],
+        /dated after/
+    ],
+    ["multiline name", [{ ...version, changes: [{ ...change, component: "Button\n# Heading" }] }], /single line/],
     ["invalid record", [{ ...version, changes: [null] }], /v2\.0\.0\.changes\[0\] must be an object/],
     ["invalid flag", [{ ...version, changes: [{ ...change, breaking: "false" }] }], /must be a boolean/],
     ["reversed migration", [{ ...version, changes: [{ ...change, breakingDescription: "Reason\nAFTER: new\nBEFORE: old" }] }], /in order/]

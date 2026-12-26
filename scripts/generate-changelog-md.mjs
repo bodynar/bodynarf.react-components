@@ -35,9 +35,11 @@ const checkRecords = (items, name) => {
     });
 };
 
+const isSingleLine = (text) => typeof text === "string" && text.trim() !== "" && !/[\r\n]/.test(text);
+
 const breakingLines = (text) =>
     text
-        .split("\n")
+        .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean);
 
@@ -45,11 +47,12 @@ const data = readChangelog();
 checkRecords(data?.types, "types");
 checkRecords(data?.versions, "versions");
 const { types, versions } = data;
+check(types.length > 0, "types must contain at least one change type");
 check(versions.length > 0, "versions must contain at least one release");
 
 types.forEach(({ type, title, description }) => {
     check(typeof type === "string" && /^\w+$/.test(type), `the reference of the types: "${type}" is not a name`);
-    check(typeof title === "string" && title.trim() !== "", `the type "${type}" of the reference has no title`);
+    check(isSingleLine(title), `the title of type "${type}" must be a nonempty single line`);
     check(typeof description === "string" && description.trim() !== "", `the type "${type}" of the reference has no description`);
 });
 check(new Set(types.map(({ type }) => type)).size === types.length, "the reference of the types names one type twice");
@@ -57,8 +60,8 @@ check(new Set(types.map(({ type }) => type)).size === types.length, "the referen
 const sectionTitles = new Map(types.map(({ type, title }) => [type, title]));
 
 const checkChange = ({ component, tag, type, description, breaking, breakingDescription }) => {
-    check(typeof component === "string" && component.trim() !== "", `a change without a name: ${description}`);
-    check(tag === undefined || (typeof tag === "string" && tag.trim() !== ""), `"${component}": the tag is an empty string`);
+    check(isSingleLine(component), "the component name must be a nonempty single line");
+    check(tag === undefined || isSingleLine(tag), `"${component}": the tag must be a nonempty single line`);
     check(sectionTitles.has(type), `"${component}": the type "${type}" is not one of ${[...sectionTitles.keys()].join(", ")}`);
     check(typeof description === "string" && description.trim() !== "", `"${component}": the description is empty`);
     check(breaking === undefined || typeof breaking === "boolean", `"${component}": "breaking" must be a boolean`);
@@ -133,7 +136,8 @@ const renderVersion = ({ version, date, changes }, index) => {
         lines.push(`### ${title}`, "");
 
         for (const change of items) {
-            const [first, ...rest] = change.description.split(/\r?\n/);
+            const linesOfText = change.description.split(/\r?\n/);
+            const [first, ...rest] = linesOfText.slice(linesOfText.findIndex((line) => line.trim() !== ""));
 
             lines.push(...renderItem(change, [change.breaking ? `**Breaking:** ${first}` : first, ...rest]));
         }
@@ -154,8 +158,9 @@ for (let index = 1; index < versions.length; index++) {
     const current = numbers(versions[index].version);
     const order = previous.findIndex((part, position) => part !== current[position]);
 
+    check(order !== -1, `duplicate version v${versions[index].version}`);
     check(
-        order !== -1 && previous[order] > current[order],
+        previous[order] > current[order],
         `v${versions[index].version} must not follow v${versions[index - 1].version}: the versions go from the newest`
     );
 

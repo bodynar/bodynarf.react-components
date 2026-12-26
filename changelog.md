@@ -349,6 +349,11 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **Dropdown** — Dropdown and Multiselect keep keyboard focus when the field id changes.
+- **AutoComplete** — Changing searchKey cancels queued searches before a previous query can reach the new provider. IME input stays visible during composition, and blur no longer reports a second selection while a controlled value is being applied.
+- **DropdownMenu** — The menu takes its accessible name from the trigger element. For custom components, use the menu title to provide a localized name.
+- **Multiselect** — Repeated item IDs now use the first matching option consistently in the open list, keyboard navigation and chips.
+- **useKeyPress** — Key repeats after focus loss no longer restore a released key until a new press.
 - **AutoComplete** — Inline search callbacks keep pending and visible suggestions across renders. Change the optional searchKey to discard answers when switching data sources. Unfinished and failed searches no longer invalidate text on blur, and cancelled composition preserves the selection.
 - **Dropdown** — Clicks on a dropdown or multiselect trigger ignore clear actions on surrounding elements.
 - **Multiselect** — Arrow keys move focus to the requested option even when the items arrive after the list opens.

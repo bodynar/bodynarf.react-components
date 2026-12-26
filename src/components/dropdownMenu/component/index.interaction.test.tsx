@@ -46,6 +46,23 @@ const tabStops = (): number[] => screen.getAllByRole("menuitem").map((element) =
 afterEach(cleanup);
 
 describe("DropdownMenu (interaction)", () => {
+    it("uses the supplied title for a custom menu trigger", async () => {
+        const CustomTrigger = () => <button type="button">Actions</button>;
+        render(<DropdownMenu title="File actions" items={items} trigger={<CustomTrigger />} />);
+        await userEvent.setup().click(trigger());
+        expect(screen.getByRole("menu", { name: "File actions" })).toBeTruthy();
+    });
+
+    it("names the menu from its trigger, including icon-only buttons", async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Menu onToggle={vi.fn()} />);
+        await user.click(trigger());
+        expect(screen.getByRole("menu", { name: "Actions" })).toBeTruthy();
+        rerender(<DropdownMenu items={items} trigger={<button id="edit-trigger" type="button" aria-label="Edit" />} />);
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        expect(screen.getByRole("menu", { name: "Edit" }).getAttribute("aria-labelledby")).toBe("edit-trigger");
+    });
+
     it("moves focus off an item that becomes disabled", async () => {
         const user = userEvent.setup();
         const control = (options: DropdownMenuItem[]) => <DropdownMenu items={options} trigger={<button type="button">Actions</button>} />;

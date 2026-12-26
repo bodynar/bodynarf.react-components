@@ -61,7 +61,7 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
 
         /**
          * Change this key when switching search sources (e.g. a different account).
-         * This drops pending answers and cached suggestions without resetting the input.
+         * This cancels the debounce and drops pending answers and cached suggestions without resetting the input.
          * Passing a new inline `onSearch` callback alone keeps the current search.
          */
         searchKey?: string | number;

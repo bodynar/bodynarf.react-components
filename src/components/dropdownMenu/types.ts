@@ -39,7 +39,9 @@ export type DropdownMenuProps = BaseElementProps &
         /**
          * Element which toggles the menu.
          * When it is a focusable HTML element (a `button`, an `a` with `href` and so on),
-         * it gets `aria-haspopup`, `aria-expanded` and `aria-controls` of the menu
+         * it gets `aria-haspopup`, `aria-expanded` and `aria-controls` of the menu.
+         * A native trigger labels the menu. For a custom component, set `title` on DropdownMenu
+         * to override the default accessible name ("Actions").
          */
         trigger: ReactNode;
 

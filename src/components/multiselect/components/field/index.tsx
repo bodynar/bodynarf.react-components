@@ -18,7 +18,7 @@ import Search from "@bbr/components/search";
 import { dropdownSelector } from "@bbr/internalComponent/dropdownSelector";
 import InternalHint from "@bbr/components/primitives/internal/hint";
 
-import type { MultiselectItem as MultiselectItemModel, MultiselectProps, MultiselectResultAsChipDisplayConfig } from "../../types";
+import type { MultiselectItem as MultiselectItemModel, MultiselectProps } from "../../types";
 import MultiselectItem from "../item";
 import MultiselectLabel from "../label/component";
 import ChipsLabel from "../label/components/chips";
@@ -75,7 +75,8 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         resultDisplayConfig = "default"
     } = props;
 
-    const isChipsMode = resultDisplayConfig !== "default";
+    const chipConfig = resultDisplayConfig === "default" ? undefined : resultDisplayConfig;
+    const isChipsMode = isNotNullish(chipConfig);
     const isControlled = isNotNullish(value);
 
     const [isListVisible, setListVisible] = useState<boolean>(false);
@@ -97,8 +98,9 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         [isControlled, value, selectedItems]
     );
 
+    const needsIndex = useMemo(() => isChipsMode || isListVisible, [isChipsMode, isListVisible]);
     const itemsById = useMemo(() => {
-        if (!isChipsMode) {
+        if (!needsIndex) {
             return undefined;
         }
 
@@ -112,10 +114,14 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
         }
 
         return index;
-    }, [isChipsMode, items]);
+    }, [needsIndex, items]);
+    const options = useMemo(
+        () => (itemsById && itemsById.size !== items.length ? Array.from(itemsById.values()) : items),
+        [items, itemsById]
+    );
     const selectedItemModels = useMemo(
-        () => (isNullish(itemsById) ? [] : effectiveSelection.map((id) => itemsById.get(id)).filter(isNotNullish)),
-        [effectiveSelection, itemsById]
+        () => (!isChipsMode || isNullish(itemsById) ? [] : effectiveSelection.map((id) => itemsById.get(id)).filter(isNotNullish)),
+        [effectiveSelection, itemsById, isChipsMode]
     );
 
     const setItemSelected = useCallback(
@@ -234,7 +240,8 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
             }
 
             if (event.key === "Enter" || event.key === " ") {
-                const item = items.find(({ id }) => id === focusedItem.dataset["multiselectItemId"]);
+                const itemId = focusedItem.dataset["multiselectItemId"];
+                const item = isNullish(itemId) ? undefined : itemsById?.get(itemId);
 
                 if (isNotNullish(item)) {
                     event.preventDefault();
@@ -251,7 +258,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 closeList();
             }
         },
-        [handleListNavigation, items, onItemClick, closeList, triggerRef, menuRef]
+        [handleListNavigation, itemsById, onItemClick, closeList, triggerRef, menuRef]
     );
 
     // The list is measured as soon as it is shown, before the frame is painted: its real height
@@ -321,13 +328,9 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     const deselectable = isNotNullish(onClear);
 
-    const chipConfig = isChipsMode ? (resultDisplayConfig as MultiselectResultAsChipDisplayConfig) : undefined;
-
     return (
         <>
             <div
-                key={id}
-
                 {...dataAttributes}
 
                 title={title}
@@ -335,7 +338,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 data-dropdown-id={id}
                 className={classNames}
             >
-                {isChipsMode && !isNullish(chipConfig) ? (
+                {isNotNullish(chipConfig) ? (
                     <ChipsLabel
                         id={id}
                         onBlur={onBlur}
@@ -397,7 +400,7 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                     {isListVisible ? (
                         <DropdownContent
                             id={id}
-                            items={items}
+                            items={options}
                             listRef={listRef}
                             required={required}
                             listboxId={listboxId}

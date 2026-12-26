@@ -8,7 +8,7 @@ const createKeyboard = () => {
     const subscribe = (notify: () => void) => {
         const press = (event: KeyboardEvent): void => {
             const id = event.code || event.key;
-            if (!held.has(id)) {
+            if (!event.repeat && !held.has(id)) {
                 held.set(id, event.key);
                 notify();
             }
@@ -53,7 +53,7 @@ const createKeyboard = () => {
 
 /**
  * Tracks whether a specific keyboard key is currently held down.
- * Tracks keys pressed since mount. Losing focus or hiding the page releases them all.
+ * Tracks keys pressed since mount. Losing focus or hiding the page releases them all until a new press, ignoring auto-repeat.
  *
  * @param targetKey - The `KeyboardEvent.key` value to watch (e.g. `"Enter"`, `"Shift"`)
  * @returns `true` while the key is pressed, `false` otherwise

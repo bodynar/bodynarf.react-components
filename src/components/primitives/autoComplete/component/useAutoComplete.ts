@@ -138,6 +138,7 @@ export const useAutoComplete = ({
     const [pending, setPending] = useState<string>();
     const [activeIndex, setActiveIndex] = useState(-1);
     const [selection, setSelection] = useState<{ item: AutoCompleteItem; text: string }>();
+    const [compositionText, setCompositionText] = useState<string>();
     const [invalidText, setInvalidText] = useState<string>();
 
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
@@ -167,6 +168,7 @@ export const useAutoComplete = ({
     useIsomorphicLayoutEffect(
         () => () => {
             searchNumber.current += 1;
+            wantedQueryRef.current = "";
         },
         [source]
     );
@@ -230,7 +232,7 @@ export const useAutoComplete = ({
 
         const timer = setTimeout(() => {
             setSearchRequest(null);
-            search(searchRequest.query);
+            if (wantedQueryRef.current === searchRequest.query) search(searchRequest.query);
         }, debounceMs);
 
         return () => clearTimeout(timer);
@@ -273,7 +275,12 @@ export const useAutoComplete = ({
         (e: ChangeEvent<HTMLInputElement>) => {
             const native = e.nativeEvent as InputEvent;
 
-            if (composingRef.current || native.isComposing === true) {
+            if (composingRef.current) {
+                // Keep the draft visible without publishing or searching individual syllables.
+                setCompositionText(e.target.value);
+                return;
+            }
+            if (native.isComposing === true) {
                 return;
             }
 
@@ -297,6 +304,7 @@ export const useAutoComplete = ({
     const handleCompositionEnd = useCallback(
         (e: CompositionEvent<HTMLInputElement>) => {
             composingRef.current = false;
+            setCompositionText(undefined);
 
             const text = e.currentTarget.value;
             composedQueryRef.current = text;
@@ -385,7 +393,7 @@ export const useAutoComplete = ({
     );
 
     const openDropdown = useCallback(() => {
-        if (isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
+        if (composingRef.current || isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
             return;
         }
 
@@ -407,7 +415,8 @@ export const useAutoComplete = ({
     const handleBlur = useCallback(() => {
         dismissDropdown();
 
-        if (composingRef.current || isNotNullish(selectedItem)) {
+        // A controlled parent can still be applying the choice made before blur.
+        if (composingRef.current || isNotNullish(selection)) {
             return;
         }
         if (!isNotNullOrEmpty(inputValue)) {
@@ -451,7 +460,7 @@ export const useAutoComplete = ({
             setInvalidText(inputValue);
             onSelect?.(undefined);
         }
-    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown, source, results, invalidText]);
+    }, [selection, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown, source, results, invalidText]);
 
     const onDocumentClick = useCallback(
         (event: MouseEvent) => {
@@ -470,6 +479,7 @@ export const useAutoComplete = ({
 
     if (!Object.is(previousSource, source)) {
         setPreviousSource(source);
+        setSearchRequest(null);
         setPending(undefined);
         setResults(undefined);
         setIsOpen(false);
@@ -501,7 +511,7 @@ export const useAutoComplete = ({
     return {
         inputId,
         listboxId,
-        inputValue,
+        inputValue: compositionText ?? inputValue,
         isOpen,
         isSearching,
         isInvalid: invalidText === inputValue,

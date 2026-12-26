@@ -1,8 +1,19 @@
-import { type FC, type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+    cloneElement,
+    isValidElement,
+    type FC,
+    type KeyboardEvent,
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 
 import { getClassName, isNullish } from "@bodynarf/utils";
 
-import { getTabStopIndex, useElementRef, useKeyboardNavigation } from "@bbr/hooks";
+import { getTabStopIndex, useElementRef, useKeyboardNavigation, useStableId } from "@bbr/hooks";
 
 import Icon from "@bbr/components/icon";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
@@ -73,6 +84,7 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         item.onClick?.();
     }, []);
 
+    const generatedId = useStableId();
     const menuRef = useElementRef<HTMLUListElement>();
 
     // Follow the same item across reordering and fall back when it disappears or becomes disabled.
@@ -153,6 +165,13 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         setVisible(false);
     }
 
+    // Reference the control itself so a button with only an aria-label also names the menu.
+    const host =
+        isValidElement<{ id?: string; "aria-labelledby"?: string }>(trigger) && typeof trigger.type === "string" ? trigger : undefined;
+    const triggerId = host?.props.id || generatedId;
+    const labelledBy = host ? host.props["aria-labelledby"] || triggerId : undefined;
+    const menuLabel = typeof trigger === "string" ? trigger : title?.trim() || "Actions";
+
     const tabStop = focusedItem ?? clickableItems[getTabStopIndex(clickableItems)];
 
     const renderItem = (item: DropdownMenuItem): ReactNode => {
@@ -206,11 +225,13 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
             onToggle={onPopoverToggle}
         >
             <Popover.Trigger popupRole="menu" onKeyDown={onTriggerKeyDown}>
-                {trigger}
+                {host ? cloneElement(host, { id: triggerId }) : trigger}
             </Popover.Trigger>
             <Popover.Content className="bbr-dropdown-menu__container">
                 <ul
                     role="menu"
+                    aria-labelledby={labelledBy}
+                    aria-label={host ? undefined : menuLabel}
 
                     ref={menuRef}
                     onKeyDown={handleKeyDown}

@@ -45,6 +45,57 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it("cancels the debounce before it can send old text to a new source", async () => {
+        vi.useFakeTimers();
+        const first = vi.fn(() => items);
+        const second = vi.fn(() => items);
+        const { rerender } = render(<AutoComplete searchKey="first" onSearch={first} />);
+        const input = screen.getByRole("combobox");
+        fireEvent.change(input, { target: { value: "private" } });
+        await advance(299);
+        rerender(<AutoComplete searchKey="second" onSearch={second} />);
+        await advance(301);
+        expect(first).not.toHaveBeenCalled();
+        expect(second).not.toHaveBeenCalled();
+        expect(fieldValue()).toBe("private");
+        fireEvent.change(input, { target: { value: "new" } });
+        await advance(300);
+        expect(second).toHaveBeenCalledExactlyOnceWith("new");
+    });
+
+    it("uses the latest callback for a pending debounce on the same source", async () => {
+        vi.useFakeTimers();
+        const search = vi.fn(() => items);
+        const { rerender } = render(<AutoComplete onSearch={() => []} />);
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "Al" } });
+        await advance(250);
+        rerender(<AutoComplete onSearch={search} />);
+        await advance(50);
+        expect(search).toHaveBeenCalledExactlyOnceWith("Al");
+    });
+
+    it("keeps the IME draft across renders and searches only the committed text", async () => {
+        vi.useFakeTimers();
+        const onSearch = vi.fn(() => []);
+        const onValueChange = vi.fn();
+        const control = () => <AutoComplete value="" onSearch={onSearch} onValueChange={onValueChange} />;
+        const { rerender } = render(control());
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        fireEvent.compositionStart(input);
+        fireEvent.input(input, { isComposing: true, target: { value: "に" } });
+        rerender(control());
+        expect(fieldValue()).toBe("に");
+        await advance(300);
+        expect(onSearch).not.toHaveBeenCalled();
+        expect(onValueChange).not.toHaveBeenCalled();
+        fireEvent.compositionEnd(input, { target: { value: "日" } });
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith("日");
+        rerender(<AutoComplete value="日" onSearch={onSearch} onValueChange={onValueChange} />);
+        await advance(300);
+        expect(onSearch).toHaveBeenCalledExactlyOnceWith("日");
+    });
+
     it("keeps an in-flight answer and the open list across inline callback renders", async () => {
         const { promise, resolve } = Promise.withResolvers<AutoCompleteItem[]>();
         const search = vi.fn(() => promise);
@@ -179,6 +230,8 @@ describe("AutoComplete (interaction)", () => {
         expect(fieldValue()).toBe("Al");
         expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
 
+        fireEvent.blur(screen.getByRole("combobox"));
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[0]);
         rerender(control("Alpha"));
         expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
         rerender(control("Al"));
@@ -381,7 +434,7 @@ describe("AutoComplete (interaction)", () => {
     });
     for (const failure of ["throw", "reject"]) {
         it(`drops options immediately and handles search failure (${failure})`, async () => {
-            useFakeTimers();
+            vi.useFakeTimers();
             const select = vi.fn();
             const search = (query: string) => {
                 if (query === "a") {
@@ -426,7 +479,7 @@ it("accepts a return to the composed text after a different edit", () => {
 });
 
 it("does not start a second search on a click during debounce", async () => {
-    useFakeTimers();
+    vi.useFakeTimers();
     const onSearch = vi.fn(() => items);
     render(<AutoComplete onSearch={onSearch} debounce={1000} />);
     const input = screen.getByRole("combobox");
@@ -440,7 +493,7 @@ it("does not start a second search on a click during debounce", async () => {
 });
 
 it("cancels a pending search on an outside click without blur", async () => {
-    useFakeTimers();
+    vi.useFakeTimers();
     render(<AutoComplete items={items} />);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "al" } });
     fireEvent.click(document.body);

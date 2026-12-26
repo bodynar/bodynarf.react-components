@@ -28,6 +28,16 @@ const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: strin
 afterEach(cleanup);
 
 describe("Dropdown (interaction)", () => {
+    it("keeps keyboard focus when the field id changes", async () => {
+        const control = (id: string) => <Dropdown searchable id={id} items={items} label={LABEL} />;
+        const { rerender } = render(control("old"));
+        await userEvent.setup().tab();
+        expect(document.activeElement).toBe(field());
+        rerender(control("new"));
+        expect(field().id).toBe("new");
+        expect(document.activeElement).toBe(field());
+    });
+
     it("preserves root classes and ignores clear markers outside the trigger", async () => {
         const onSelect = vi.fn();
         render(
@@ -52,6 +62,7 @@ describe("Dropdown (interaction)", () => {
         );
         await user.tab();
         await user.keyboard("{ArrowDown}");
+        expect(document.activeElement).toBe(screen.getByRole("option", { name: "Alpha" }));
         await user.tab();
         expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
     });

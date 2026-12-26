@@ -23,6 +23,29 @@ const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox"
 afterEach(cleanup);
 
 describe("Multiselect (interaction)", () => {
+    it("keeps keyboard focus when the field id changes", async () => {
+        const control = (id: string) => <Multiselect onChange={vi.fn()} id={id} items={items} label={LABEL} />;
+        const { rerender } = render(control("old"));
+        await userEvent.setup().tab();
+        expect(document.activeElement).toBe(trigger());
+        rerender(control("new"));
+        expect(trigger().id).toBe("new");
+        expect(document.activeElement).toBe(trigger());
+    });
+
+    it("uses the first item for a repeated id in both the list and keyboard selection", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const duplicate = { ...items[0]!, displayValue: "Duplicate" };
+        render(<Multiselect items={[...items, duplicate]} label={LABEL} onChange={onChange} />);
+        await user.tab();
+        await user.keyboard("{ArrowDown}");
+        expect(screen.getAllByRole("option")).toHaveLength(items.length);
+        expect(screen.queryByRole("option", { name: "Duplicate" })).toBeNull();
+        await user.keyboard("{Enter}");
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(items[0], true);
+    });
+
     it("preserves root classes and ignores clear markers outside the trigger", async () => {
         const onClear = vi.fn();
         render(

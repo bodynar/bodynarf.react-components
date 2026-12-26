@@ -52,6 +52,23 @@ const renderBeforeField = (rating: ReactElement): ReturnType<typeof render> =>
 afterEach(cleanup);
 
 describe("Rating (interaction)", () => {
+    it("previews, dismisses and selects half stars with the pointer", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const { container } = render(<Control allowHalf onChange={onChange} />);
+        const half = container.querySelectorAll<HTMLElement>(".bbr-rating__half-trigger")[1];
+        if (!half) throw new Error("Missing half-star target");
+        await user.hover(half);
+        expect(star(container, 2).classList.contains("bbr-rating__star--half")).toBe(true);
+        expect(shownValue()).toBe("0");
+        await user.unhover(half);
+        expect(star(container, 2).classList.contains("bbr-rating__star--half")).toBe(false);
+        await user.click(half);
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(1.5);
+        await user.click(star(container, 2));
+        expect(onChange).toHaveBeenLastCalledWith(2);
+    });
+
     it("leaves browser shortcuts alone", () => {
         const onChange = vi.fn();
         render(<Rating value={3} onChange={onChange} />);

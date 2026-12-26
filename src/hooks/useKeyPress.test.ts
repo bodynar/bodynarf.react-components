@@ -73,6 +73,17 @@ it("tracks both Shift keys independently and clears them on pagehide", () => {
     expect(result.current).toBe(false);
 });
 
+it("does not restore a released key on auto-repeat after focus loss", () => {
+    const { result } = renderHook(() => useKeyPress("a"));
+    fireEvent.keyDown(window, { code: "KeyA", key: "a" });
+    fireEvent.blur(window);
+    fireEvent.keyDown(window, { code: "KeyA", key: "a", repeat: true });
+    expect(result.current).toBe(false);
+    fireEvent.keyUp(window, { code: "KeyA", key: "a" });
+    fireEvent.keyDown(window, { code: "KeyA", key: "a" });
+    expect(result.current).toBe(true);
+});
+
 it("unsubscribes every keyboard and page listener on unmount", () => {
     const add = vi.spyOn(window, "addEventListener");
     const remove = vi.spyOn(window, "removeEventListener");
@@ -82,14 +93,17 @@ it("unsubscribes every keyboard and page listener on unmount", () => {
         const { unmount } = renderHook(() => useKeyPress("Enter"));
         unmount();
         for (const type of ["keydown", "keyup", "blur", "pagehide"]) {
-            const listener = add.mock.calls.find(([name]) => name === type)?.[1];
-            expect(listener).toBeTypeOf("function");
-            expect(remove).toHaveBeenCalledWith(type, listener);
+            const listeners = add.mock.calls.filter(([name]) => name === type);
+            expect(listeners).toHaveLength(1);
+            expect(remove.mock.calls.filter(([name]) => name === type)).toEqual(listeners);
         }
-        const visibility = addDocument.mock.calls.find(([name]) => name === "visibilitychange")?.[1];
-        expect(visibility).toBeTypeOf("function");
-        expect(removeDocument).toHaveBeenCalledWith("visibilitychange", visibility);
+        const visibility = addDocument.mock.calls.filter(([name]) => name === "visibilitychange");
+        expect(visibility).toHaveLength(1);
+        expect(removeDocument.mock.calls.filter(([name]) => name === "visibilitychange")).toEqual(visibility);
     } finally {
-        vi.restoreAllMocks();
+        add.mockRestore();
+        remove.mockRestore();
+        addDocument.mockRestore();
+        removeDocument.mockRestore();
     }
 });

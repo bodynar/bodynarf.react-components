@@ -26,6 +26,31 @@
             "version": "2.0.0",
             "changes": [
                 {
+                    "component": "Dropdown",
+                    "type": "fix",
+                    "description": "Dropdown and Multiselect keep keyboard focus when the field id changes."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "Changing searchKey cancels queued searches before a previous query can reach the new provider. IME input stays visible during composition, and blur no longer reports a second selection while a controlled value is being applied."
+                },
+                {
+                    "component": "DropdownMenu",
+                    "type": "fix",
+                    "description": "The menu takes its accessible name from the trigger element. For custom components, use the menu title to provide a localized name."
+                },
+                {
+                    "component": "Multiselect",
+                    "type": "fix",
+                    "description": "Repeated item IDs now use the first matching option consistently in the open list, keyboard navigation and chips."
+                },
+                {
+                    "component": "useKeyPress",
+                    "type": "fix",
+                    "description": "Key repeats after focus loss no longer restore a released key until a new press."
+                },
+                {
                     "component": "AutoComplete",
                     "type": "fix",
                     "description": "Inline search callbacks keep pending and visible suggestions across renders. Change the optional searchKey to discard answers when switching data sources. Unfinished and failed searches no longer invalidate text on blur, and cancelled composition preserves the selection."
