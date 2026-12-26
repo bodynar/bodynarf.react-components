@@ -154,7 +154,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
 
     const onTagRemove = useCallback((item: MultiselectItemModel) => onItemSelectChange(item, false), [onItemSelectChange]);
 
-    const closeList = useCallback((): void => setListVisible(false), []);
+    const closeList = useCallback((): void => {
+        setListVisible(false);
+        setFocusRequest(null);
+    }, []);
 
     const openList = useCallback((): void => setListVisible(true), []);
 
@@ -176,9 +179,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 return;
             }
 
-            if (event.target instanceof Element && event.target.closest('[data-dropdown-action="clear"]')) {
+            if (event.target instanceof Element && event.currentTarget.contains(event.target.closest('[data-dropdown-action="clear"]'))) {
                 clearSelection();
             } else {
+                setFocusRequest(null);
                 setListVisible((state) => !state);
             }
         },
@@ -264,7 +268,10 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
             return;
         }
 
-        handledFocusRequestRef.current = focusRequest;
+        if (document.activeElement !== triggerRef.current) {
+            handledFocusRequestRef.current = focusRequest;
+            return;
+        }
 
         const elements = listRef.current === null ? [] : Array.from(listRef.current.querySelectorAll<HTMLElement>(itemSelector));
 
@@ -273,8 +280,11 @@ const MultiselectField = forwardRef<HTMLElement, MultiselectFieldProps>(function
                 ? elements[elements.length - 1]
                 : (elements.find((element) => element.getAttribute("aria-selected") === "true") ?? elements[0]);
 
-        target?.focus();
-    }, [isListVisible, focusRequest, listRef]);
+        if (target) {
+            handledFocusRequestRef.current = focusRequest;
+            target.focus();
+        }
+    }, [isListVisible, focusRequest, listRef, triggerRef, items]);
 
     useComponentOutsideClick({
         selector: dropdownSelector(id),

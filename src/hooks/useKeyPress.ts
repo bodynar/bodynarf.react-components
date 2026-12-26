@@ -17,6 +17,7 @@ const createKeyboard = () => {
             if (held.delete(event.code || event.key)) notify();
         };
         const clear = (): void => {
+            if (held.size === 0) return;
             held.clear();
             notify();
         };
@@ -40,7 +41,14 @@ const createKeyboard = () => {
         };
     };
 
-    return { subscribe, has: (key: string) => Array.from(held.values()).includes(key) };
+    const has = (key: string): boolean => {
+        for (const value of held.values()) {
+            if (value === key) return true;
+        }
+        return false;
+    };
+
+    return { subscribe, has };
 };
 
 /**

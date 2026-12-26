@@ -28,6 +28,20 @@ const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: strin
 afterEach(cleanup);
 
 describe("Dropdown (interaction)", () => {
+    it("preserves root classes and ignores clear markers outside the trigger", async () => {
+        const onSelect = vi.fn();
+        render(
+            <div data-dropdown-action="clear">
+                <Dropdown defaultValue={items[0]} items={items} label={LABEL} className="foo bar" onSelect={onSelect} />
+            </div>
+        );
+        const button = screen.getByRole("button", { name: LABEL.caption });
+        expect(button.closest(".foo.bar")).not.toBeNull();
+        await userEvent.setup().click(button);
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
     it("moves past the trigger and options when tabbing out of a focused option", async () => {
         const user = userEvent.setup();
         render(

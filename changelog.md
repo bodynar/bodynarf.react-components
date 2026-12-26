@@ -349,6 +349,11 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **AutoComplete** — Inline search callbacks keep pending and visible suggestions across renders. Change the optional searchKey to discard answers when switching data sources. Unfinished and failed searches no longer invalidate text on blur, and cancelled composition preserves the selection.
+- **Dropdown** — Clicks on a dropdown or multiselect trigger ignore clear actions on surrounding elements.
+- **Multiselect** — Arrow keys move focus to the requested option even when the items arrive after the list opens.
+- **DropdownMenu** — Focus moves to an enabled item when the focused item becomes disabled.
+- **Rating** — Modified navigation shortcuts remain available to the browser. Shrinking the scale or disabling half steps clears incompatible hover previews.
 - **Multiselect / Dropdown / DropdownMenu** — Tab moves past the option list. Multiselect submits unique identifiers in selection order. Required lists expose their status on the listbox. DropdownMenu restores focus after the active item is removed and reports closure when disabled during opening.
 - **AutoComplete** — Suggestions respect updated items, search provider and limit. Replacing controlled text clears the previous validation error. An IME commit after blur updates the text without reopening suggestions.
 - **useKeyPress** — Switching targets recognizes keys already held since mount. Physical keys release independently even across modifier changes, and hiding the page clears held keys.

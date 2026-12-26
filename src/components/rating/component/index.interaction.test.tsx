@@ -52,6 +52,24 @@ const renderBeforeField = (rating: ReactElement): ReturnType<typeof render> =>
 afterEach(cleanup);
 
 describe("Rating (interaction)", () => {
+    it("leaves browser shortcuts alone", () => {
+        const onChange = vi.fn();
+        render(<Rating value={3} onChange={onChange} />);
+        for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+            expect(fireEvent.keyDown(slider(), { key: "ArrowLeft", [modifier]: true })).toBe(true);
+        }
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("drops the hover preview when its star disappears", async () => {
+        const onChange = vi.fn();
+        const { container, rerender } = render(<Rating value={1} onChange={onChange} />);
+        await userEvent.setup().hover(star(container, 5));
+        expect(fullStars(container)).toBe(5);
+        rerender(<Rating value={1} max={3} onChange={onChange} />);
+        expect(fullStars(container)).toBe(1);
+    });
+
     it("uses the displayed step for the accessible value, arrows and clearing", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

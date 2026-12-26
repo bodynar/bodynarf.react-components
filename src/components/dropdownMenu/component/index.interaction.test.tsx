@@ -46,6 +46,17 @@ const tabStops = (): number[] => screen.getAllByRole("menuitem").map((element) =
 afterEach(cleanup);
 
 describe("DropdownMenu (interaction)", () => {
+    it("moves focus off an item that becomes disabled", async () => {
+        const user = userEvent.setup();
+        const control = (options: DropdownMenuItem[]) => <DropdownMenu items={options} trigger={<button type="button">Actions</button>} />;
+        const { rerender } = render(control(items));
+        await user.click(trigger());
+        await user.keyboard("{End}");
+        expect(document.activeElement).toBe(item("Delete"));
+        rerender(control(items.map((entry) => ({ ...entry, disabled: entry.key === "delete" }))));
+        expect(document.activeElement).toBe(item("Rename"));
+    });
+
     it("reports closure when the opening callback immediately disables the menu", async () => {
         const user = userEvent.setup();
         const onToggle = vi.fn();

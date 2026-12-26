@@ -89,6 +89,7 @@ export type UseAutoCompleteOptions = Pick<
     | "value"
     | "items"
     | "onSearch"
+    | "searchKey"
     | "debounce"
     | "onSelect"
     | "onValueChange"
@@ -119,6 +120,7 @@ export const useAutoComplete = ({
     value,
     items: staticItems,
     onSearch,
+    searchKey,
     debounce: debounceMs = 300,
     onSelect,
     onValueChange,
@@ -128,9 +130,12 @@ export const useAutoComplete = ({
     defaultValue = "",
     loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
-    const [results, setResults] = useState<{ query: string; provider?: typeof onSearch; items?: AutoCompleteItem[] }>();
+    // Static lists use null. An unkeyed search uses undefined.
+    const source = useMemo(() => (isNullish(onSearch) ? null : searchKey), [onSearch, searchKey]);
+    const [previousSource, setPreviousSource] = useState(source);
+    const [results, setResults] = useState<{ query: string; items?: AutoCompleteItem[] }>();
     const [open, setIsOpen] = useState(false);
-    const [pending, setPending] = useState<{ provider: typeof onSearch; query: string }>();
+    const [pending, setPending] = useState<string>();
     const [activeIndex, setActiveIndex] = useState(-1);
     const [selection, setSelection] = useState<{ item: AutoCompleteItem; text: string }>();
     const [invalidText, setInvalidText] = useState<string>();
@@ -153,13 +158,18 @@ export const useAutoComplete = ({
     /** Number of the latest started search; a response to any other search is outdated */
     const searchNumber = useRef(0);
 
-    // Changing the provider invalidates outstanding answers without repeating a request
-    // every time the parent supplies a new inline callback.
     const provider = useRef(onSearch);
     useIsomorphicLayoutEffect(() => {
         provider.current = onSearch;
-        searchNumber.current += 1;
     }, [onSearch]);
+
+    // Invalidate pending answers on a source switch or unmount, not on every inline callback.
+    useIsomorphicLayoutEffect(
+        () => () => {
+            searchNumber.current += 1;
+        },
+        [source]
+    );
 
     /** Cancels the search in flight and the request waiting for the debounce */
     const cancelSearch = useCallback(() => {
@@ -181,7 +191,7 @@ export const useAutoComplete = ({
             return;
         }
 
-        setPending({ provider: searchFn, query });
+        setPending(query);
 
         Promise.resolve()
             .then(() => searchFn(query))
@@ -190,7 +200,7 @@ export const useAutoComplete = ({
                     return;
                 }
 
-                setResults({ query, provider: searchFn, items: matches });
+                setResults({ query, items: matches });
                 setIsOpen(true);
             })
             .catch(() => {
@@ -228,19 +238,13 @@ export const useAutoComplete = ({
 
     const inputValue = useMemo(() => shownValue ?? "", [shownValue]);
     const selectedItem = useMemo(() => (selection?.item.label === inputValue ? selection.item : undefined), [selection, inputValue]);
-    const isInternalSearching = useMemo(
-        () => pending?.query === inputValue && pending.provider === onSearch,
-        [pending, inputValue, onSearch]
-    );
-    const isOpen = useMemo(
-        () => open && results?.query === inputValue && results.provider === onSearch,
-        [open, results, inputValue, onSearch]
-    );
+    const isInternalSearching = useMemo(() => pending === inputValue, [pending, inputValue]);
+    const isOpen = useMemo(() => open && results?.query === inputValue, [open, results, inputValue]);
     const suggestions = useMemo(() => {
-        if (results?.query !== inputValue || results.provider !== onSearch) return [];
+        if (results?.query !== inputValue) return [];
 
         return results.items?.slice(0, maxSuggestions) ?? filterStaticItems(staticItems, inputValue, maxSuggestions);
-    }, [results, inputValue, onSearch, staticItems, maxSuggestions]);
+    }, [results, inputValue, staticItems, maxSuggestions]);
 
     /** A composition is in progress: the intermediate syllables are not searched for */
     const composingRef = useRef(false);
@@ -297,12 +301,12 @@ export const useAutoComplete = ({
             const text = e.currentTarget.value;
             composedQueryRef.current = text;
 
+            if (text === inputValue) return;
+
             // Some IMEs commit after blur. Keep the edit without opening a new search.
             if (document.activeElement !== e.currentTarget) {
-                if (text !== inputValue) {
-                    setValue(text);
-                    setSelection(undefined);
-                }
+                setValue(text);
+                setSelection(undefined);
                 return;
             }
 
@@ -410,7 +414,12 @@ export const useAutoComplete = ({
             return;
         }
 
-        if (isNotNullish(staticItems)) {
+        // A cancelled or failed request says nothing about whether the text matches.
+        if (source !== null && results?.query !== inputValue) {
+            return;
+        }
+
+        if (source === null && isNotNullish(staticItems)) {
             const lower = inputValue.toLowerCase();
             const exactMatch = staticItems.find((item) => item.label.toLowerCase() === lower);
 
@@ -438,10 +447,11 @@ export const useAutoComplete = ({
         }
 
         // Text that matches nothing is left in the field as invalid
-        setInvalidText(inputValue);
-
-        onSelect?.(undefined);
-    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown]);
+        if (invalidText !== inputValue) {
+            setInvalidText(inputValue);
+            onSelect?.(undefined);
+        }
+    }, [selectedItem, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown, source, results, invalidText]);
 
     const onDocumentClick = useCallback(
         (event: MouseEvent) => {
@@ -458,12 +468,13 @@ export const useAutoComplete = ({
 
     useEventListener("click", onDocumentClick, "document");
 
-    if (pending && pending.provider !== onSearch) {
+    if (!Object.is(previousSource, source)) {
+        setPreviousSource(source);
         setPending(undefined);
-    }
-    if (results && results.provider !== onSearch) {
         setResults(undefined);
         setIsOpen(false);
+        setActiveIndex(-1);
+        setInvalidText(undefined);
     }
 
     if (invalidText !== undefined && invalidText !== inputValue) {

@@ -48,7 +48,10 @@ const DropdownLabelWithSearch = forwardRef<HTMLInputElement, DropdownLabelProps>
             event.stopPropagation();
 
             // The input keeps the list open. Only the clear and toggle targets act on it.
-            if (isListVisible && !(event.target instanceof Element && event.target.closest("[data-dropdown-action]"))) {
+            if (
+                isListVisible &&
+                !(event.target instanceof Element && event.currentTarget.contains(event.target.closest("[data-dropdown-action]")))
+            ) {
                 return;
             }
 

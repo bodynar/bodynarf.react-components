@@ -41,6 +41,7 @@ test("keeps acronyms and line endings and skips blank migration lines", (t) => {
 });
 
 for (const [name, versions, error] of [
+    ["empty versions", [], /versions/],
     ["invalid calendar date", [{ ...version, date: "2026-02-29" }], /invalid date/],
     ["duplicate version", [version, { ...version, date: "2026-01-01" }], /must not follow/],
     ["invalid record", [{ ...version, changes: [null] }], /v2\.0\.0\.changes\[0\] must be an object/],

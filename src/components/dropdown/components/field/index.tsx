@@ -163,7 +163,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 return;
             }
 
-            if (event.target instanceof Element && event.target.closest('[data-dropdown-action="clear"]')) {
+            if (event.target instanceof Element && event.currentTarget.contains(event.target.closest('[data-dropdown-action="clear"]'))) {
                 selectItem(undefined);
                 setSearchValue("");
             } else if (isListVisible) {

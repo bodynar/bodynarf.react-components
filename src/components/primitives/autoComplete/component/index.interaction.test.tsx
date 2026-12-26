@@ -45,6 +45,58 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it("keeps an in-flight answer and the open list across inline callback renders", async () => {
+        const { promise, resolve } = Promise.withResolvers<AutoCompleteItem[]>();
+        const search = vi.fn(() => promise);
+        const parent = () => <AutoComplete defaultValue="Al" onSearch={() => search()} />;
+        const { rerender } = render(parent());
+        await userEvent.setup().click(screen.getByRole("combobox"));
+        rerender(parent());
+        resolve(items.slice(0, 2));
+        await settle();
+        expect(options()).toEqual(["Alpha", "Alps"]);
+        rerender(parent());
+        expect(options()).toEqual(["Alpha", "Alps"]);
+        expect(search).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not invalidate text on blur before a search completes", async () => {
+        const onSelect = vi.fn();
+        const { promise, resolve } = Promise.withResolvers<AutoCompleteItem[]>();
+        render(<AutoComplete defaultValue="Al" onSearch={() => promise} onSelect={onSelect} />);
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        await settle();
+        act(() => input.blur());
+        resolve(items);
+        await settle();
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(input.getAttribute("aria-invalid")).not.toBe("true");
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("reports a completed empty result only once on repeated blur", async () => {
+        const onSelect = vi.fn();
+        render(<AutoComplete defaultValue="Al" onSearch={() => []} onSelect={onSelect} />);
+        const input = screen.getByRole("combobox");
+        act(() => input.focus());
+        await settle();
+        fireEvent.blur(input);
+        fireEvent.blur(input);
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(undefined);
+        expect(input.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("keeps a confirmed selection when composition is cancelled", () => {
+        render(<AutoComplete clearable items={items} defaultValue="Alpha" />);
+        const input = screen.getByRole("combobox");
+        fireEvent.blur(input);
+        act(() => input.focus());
+        fireEvent.compositionStart(input);
+        fireEvent.compositionEnd(input);
+        expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+    });
+
     it("uses the current items and limit for an open list", async () => {
         const user = userEvent.setup();
         const { rerender } = render(<AutoComplete items={items} defaultValue="Al" />);
@@ -61,14 +113,26 @@ describe("AutoComplete (interaction)", () => {
     it("drops a pending answer when the search provider changes", async () => {
         const user = userEvent.setup();
         const { promise, resolve } = Promise.withResolvers<AutoCompleteItem[]>();
-        const { rerender } = render(<AutoComplete defaultValue="Al" onSearch={() => promise} />);
+        const { rerender } = render(<AutoComplete searchKey="first" defaultValue="Al" onSearch={() => promise} />);
         await user.click(screen.getByRole("combobox"));
-        rerender(<AutoComplete defaultValue="Al" onSearch={() => [items[1]!]} />);
+        rerender(<AutoComplete searchKey="second" defaultValue="Al" onSearch={() => [items[1]!]} />);
         resolve(items);
         await settle();
         expect(screen.queryByRole("option", { name: "Alpha" })).toBeNull();
         await user.click(screen.getByRole("combobox"));
         expect(options()).toEqual(["Alps"]);
+    });
+
+    it("discards cached options on a source switch without remounting the input", async () => {
+        const inputFor = (searchKey: number) => <AutoComplete searchKey={searchKey} defaultValue="Al" onSearch={() => items} />;
+        const { rerender } = render(inputFor(1));
+        const input = screen.getByRole("combobox");
+        await userEvent.setup().click(input);
+        expect(options()).toContain("Alpha");
+        rerender(inputFor(2));
+        expect(screen.queryByRole("listbox")).toBeNull();
+        expect(document.activeElement).toBe(input);
+        expect(fieldValue()).toBe("Al");
     });
 
     it("keeps the final composition text after blur without starting a search", async () => {
@@ -344,7 +408,7 @@ describe("AutoComplete (interaction)", () => {
             await advance(1000);
             expect(screen.queryByRole("option")).toBeNull();
             fireEvent.blur(input);
-            expect(select).not.toHaveBeenCalledWith(items[0]);
+            expect(select).not.toHaveBeenCalled();
             expect(fieldValue()).toBe("al");
         });
     }

@@ -60,6 +60,13 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
         clearTitle?: string;
 
         /**
+         * Change this key when switching search sources (e.g. a different account).
+         * This drops pending answers and cached suggestions without resetting the input.
+         * Passing a new inline `onSearch` callback alone keeps the current search.
+         */
+        searchKey?: string | number;
+
+        /**
          * Searches for suggestions: called after the debounce when the user types, and at once
          * when the field gets the focus with text in it and no suggestions yet.
          * Use this for async/server-side search.
@@ -71,7 +78,8 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
 
         /**
          * Called when the user selects a suggestion or picks the matching one by leaving the field,
-         * and with `undefined` when the selection is cleared or the typed text matches nothing
+         * and with `undefined` when the selection is cleared or the typed text matches nothing.
+         * A pending or failed search does not establish a mismatch on blur.
          */
         onSelect?: (item: AutoCompleteItem | undefined) => void;
 

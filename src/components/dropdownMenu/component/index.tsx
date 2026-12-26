@@ -138,10 +138,15 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
         [clickableItems, focusedKey]
     );
     useEffect(() => {
-        if (visible && focusedKey !== undefined && !focusedItem && document.activeElement === document.body) {
+        if (
+            visible &&
+            focusedKey !== undefined &&
+            !focusedItem &&
+            (document.activeElement === document.body || menuRef.current?.contains(document.activeElement))
+        ) {
             focusItem("first");
         }
-    }, [visible, focusedKey, focusedItem, focusItem]);
+    }, [visible, focusedKey, focusedItem, focusItem, menuRef]);
 
     // Do not reopen the menu when the lock is lifted.
     if (disabled && visible) {

@@ -45,6 +45,7 @@ ruleTester.run("jsx-props-per-line", jsxPropsPerLine, {
     ],
 
     invalid: [
+        { code: 'const x = <div\n    longName="x"\n    a="y" /* keep this with a */\n/>;', output: null, errors: 1 },
         {
             name: "a comment alone does not separate key from props",
             code: 'const x = <div\n    key="k"\n    // title\n    title="a"\n/>;',

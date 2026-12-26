@@ -23,6 +23,39 @@ const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox"
 afterEach(cleanup);
 
 describe("Multiselect (interaction)", () => {
+    it("preserves root classes and ignores clear markers outside the trigger", async () => {
+        const onClear = vi.fn();
+        render(
+            <div data-dropdown-action="clear">
+                <Multiselect defaultValue={["1"]} onChange={vi.fn()} items={items} label={LABEL} className="foo bar" onClear={onClear} />
+            </div>
+        );
+        const button = screen.getByRole("button", { name: LABEL.caption });
+        expect(button.closest(".foo.bar")).not.toBeNull();
+        await userEvent.setup().click(button);
+        expect(onClear).not.toHaveBeenCalled();
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
+    it("completes keyboard navigation when the options arrive", async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Multiselect items={[]} label={LABEL} onChange={vi.fn()} />);
+        await user.tab();
+        await user.keyboard("{ArrowUp}");
+        rerender(<Multiselect items={items} label={LABEL} onChange={vi.fn()} />);
+        expect(document.activeElement).toBe(option("Gamma"));
+    });
+
+    it("discards deferred focus after Escape", async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Multiselect items={[]} label={LABEL} onChange={vi.fn()} />);
+        await user.tab();
+        await user.keyboard("{ArrowUp}{Escape}");
+        rerender(<Multiselect items={items} label={LABEL} onChange={vi.fn()} />);
+        await user.click(trigger());
+        expect(document.activeElement).toBe(trigger());
+    });
+
     it.each(["{Delete}", "{Backspace}"])("clears the initial selection with %s", async (key) => {
         const user = userEvent.setup();
         const onClear = vi.fn();

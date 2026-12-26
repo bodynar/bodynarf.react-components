@@ -6,6 +6,21 @@ import { useKeyPress } from "./useKeyPress";
 
 afterEach(cleanup);
 
+it("clears held keys only when the document becomes hidden", () => {
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+        const { result } = renderHook(() => useKeyPress("a"));
+        fireEvent.keyDown(window, { key: "a" });
+        fireEvent(document, new Event("visibilitychange"));
+        expect(result.current).toBe(true);
+        hidden.mockReturnValue(true);
+        fireEvent(document, new Event("visibilitychange"));
+        expect(result.current).toBe(false);
+    } finally {
+        hidden.mockRestore();
+    }
+});
+
 it("tracks the requested key across target changes, key releases and window blur", () => {
     const { result, rerender } = renderHook((key: string) => useKeyPress(key), { initialProps: "a" });
 

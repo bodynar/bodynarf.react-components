@@ -45,6 +45,7 @@ const data = readChangelog();
 checkRecords(data?.types, "types");
 checkRecords(data?.versions, "versions");
 const { types, versions } = data;
+check(versions.length > 0, "versions must contain at least one release");
 
 types.forEach(({ type, title, description }) => {
     check(typeof type === "string" && /^\w+$/.test(type), `the reference of the types: "${type}" is not a name`);

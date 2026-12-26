@@ -251,7 +251,7 @@ export default {
                 // Комментарий между атрибутами пропал бы при пересборке блока — тогда правило только сообщает.
                 // Атрибуты в одну строку правило тоже не раскладывает по строкам: только сообщает
                 const hasCommentInside = comments.some(
-                    (comment) => comment.range[0] >= blockStart && comment.range[1] <= attributes[attributes.length - 1].range[1]
+                    (comment) => comment.range[0] >= blockStart && comment.range[1] <= openingElement.range[1]
                 );
 
                 // A spread can override any explicit prop, including key. Never move it across a prop.

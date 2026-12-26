@@ -60,7 +60,7 @@ const Rating: FC<RatingProps> = ({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent<HTMLDivElement>) => {
-            if (!isInteractive) {
+            if (!isInteractive || event.altKey || event.ctrlKey || event.metaKey) {
                 return;
             }
 
@@ -109,7 +109,7 @@ const Rating: FC<RatingProps> = ({
         setHovered(undefined);
     }, []);
 
-    if (!isInteractive && hovered !== undefined) {
+    if (hovered !== undefined && (!isInteractive || hovered > max || (!allowHalf && !Number.isInteger(hovered)))) {
         setHovered(undefined);
     }
 
