@@ -113,7 +113,11 @@ const Animations: FC = () => {
                         <span>Restart animations</span>
                     </button>
                 </div>
-                <div key={oneTimeKey} className="is-flex" style={{ gap: "12px", flexWrap: "wrap" }}>
+                <div
+                    key={oneTimeKey}
+                    className="is-flex"
+                    style={{ gap: "12px", flexWrap: "wrap", overflow: "clip", overflowClipMargin: "12px" }}
+                >
                     {(["bbr-shake", "bbr-fade-in", "bbr-pop", "bbr-flip", "bbr-rubber-band", "bbr-tada", "bbr-zoom-in", "bbr-slide-in-left", "bbr-slide-in-right", "bbr-slide-in-down"] as const).map(cls => (
                         <span
                             key={cls}

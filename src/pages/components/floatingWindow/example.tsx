@@ -12,6 +12,7 @@ const FloatingWindowExample = () => {
             {!!open && (
                 <FloatingWindow
                     title="Notes"
+                    initialPosition={{ top: 84, right: 16 }}
                     constrainToViewport
                     width="min(20rem, 90vw)"
                     closeLabel="Close notes"

@@ -18,7 +18,7 @@ export const viewModes: ReadonlyArray<ViewMode> = ["dropdown", "buttons"];
 
 /** Preview options for customization */
 export const previewOptions = [
-    { value: "a", label: "Option A" },
-    { value: "b", label: "Option B" },
-    { value: "c", label: "Option C" },
+    { value: "a", label: "A" },
+    { value: "b", label: "B" },
+    { value: "c", label: "C" },
 ];

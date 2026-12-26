@@ -16,7 +16,7 @@ html:has(dialog[open]) {
 // The first colour is the mix written out for the browsers without color-mix()
 html:has(dialog[open][data-variant="modal"]) {
     background-color: #939497;
-    background-color: color-mix(in srgb, var(--bbr-surface) 55%, var(--bbr-text) 45%);
+    background-color: color-mix(in srgb, var(--bbr-surface) 55%, var(--bbr-docs-text) 45%);
 }
 
 body,
@@ -29,6 +29,6 @@ textarea {
 }
 
 body {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     background-color: var(--bbr-surface);
 }

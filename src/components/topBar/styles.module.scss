@@ -118,7 +118,7 @@
 // Hover and focus belong to links only: Home and the group of the page
 .crumb--link {
     &:hover {
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 
     &:focus-visible {
@@ -134,7 +134,7 @@
 }
 
 .crumb--current {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-weight: 650;
 }
 

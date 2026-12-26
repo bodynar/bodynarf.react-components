@@ -30,7 +30,7 @@
     border: 1px solid var(--bbr-border);
     border-radius: 8px;
     background-color: var(--bbr-surface);
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 14px;
     line-height: 1.2;
 
@@ -68,14 +68,14 @@
     min-height: 40px;
     padding: 8px 10px;
     border-radius: 7px;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     // The browser brings a focused row flush with the edge of the list; without this the focus ring outside it is cut
     scroll-margin-block: 6px;
 
     &:hover,
     &:focus-visible {
         background-color: var(--bbr-surface-3);
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 
     &:focus-visible {

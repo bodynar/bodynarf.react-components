@@ -175,7 +175,7 @@ $prose-width: 780px;
 }
 
 .requirement__version {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-family: var(--bbr-mono);
     font-size: 13px;
     font-weight: 600;
@@ -242,7 +242,7 @@ $prose-width: 780px;
 
 .next__caption {
     grid-column: 1;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 16px;
     font-weight: 750;
     letter-spacing: -0.02em;

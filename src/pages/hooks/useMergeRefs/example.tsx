@@ -14,7 +14,7 @@ const Field = () => {
     return (
         <div>
             <input ref={ref} aria-label="Search" className="input" />
-            <button type="button" onClick={() => input.current?.focus()}>
+            <button type="button" className="button is-small mt-2" onClick={() => input.current?.focus()}>
                 Focus field (initial width {width}px)
             </button>
         </div>

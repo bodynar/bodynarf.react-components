@@ -9,8 +9,6 @@ import ToolbarExample from "./toolbar/example";
 import DataListExample from "./dataList/example";
 import ListExample from "./list/example";
 import SemiCircleMeterExample from "./semiCircleMeter/example";
-import FloatingPanelExample from "./floatingPanel/example";
-import FloatingWindowExample from "./floatingWindow/example";
 
 import { getClassName } from "@bodynarf/utils";
 import {
@@ -30,7 +28,6 @@ import {
     MenuButtonAction,
     MenuItemConfig,
     MultiselectItem,
-    PopoverPosition,
     RadioCardItem,
     SelectableItem,
     SortColumn,
@@ -42,7 +39,6 @@ import {
     TagGroupProps,
     TagProps,
     TimelineItem,
-    TooltipPosition,
     TreeNode,
 } from "@bodynarf/react.components";
 import Accordion from "@bodynarf/react.components/components/accordion";
@@ -61,7 +57,6 @@ import Center from "@bodynarf/react.components/components/center";
 import Chip from "@bodynarf/react.components/components/chip";
 import CircularMeter from "@bodynarf/react.components/components/circularMeter";
 import ComplexTable from "@bodynarf/react.components/components/complexTable";
-import ConfirmDialog from "@bodynarf/react.components/components/confirmDialog";
 import DateRangePicker from "@bodynarf/react.components/components/dateRangePicker";
 import DndList from "@bodynarf/react.components/components/dndList";
 import Dropdown from "@bodynarf/react.components/components/dropdown";
@@ -74,13 +69,11 @@ import Menu from "@bodynarf/react.components/components/menu";
 import MenuButton from "@bodynarf/react.components/components/menuButton";
 import Multiselect from "@bodynarf/react.components/components/multiselect";
 import Paginator from "@bodynarf/react.components/components/paginator";
-import Popover from "@bodynarf/react.components/components/popover";
 import Progress from "@bodynarf/react.components/components/progress";
 import RadioCardGroup from "@bodynarf/react.components/components/radioCardGroup";
 import Rating from "@bodynarf/react.components/components/rating";
 import Search from "@bodynarf/react.components/components/search";
 import SegmentedControl from "@bodynarf/react.components/components/segmentedControl";
-import SidePanel from "@bodynarf/react.components/components/sidePanel";
 import Skeleton from "@bodynarf/react.components/components/skeleton";
 import Spinner from "@bodynarf/react.components/components/spinner";
 import SplitButton from "@bodynarf/react.components/components/splitButton";
@@ -95,7 +88,6 @@ import TagGroup from "@bodynarf/react.components/components/tagGroup";
 import Timeline from "@bodynarf/react.components/components/timeline";
 import Toast from "@bodynarf/react.components/components/toast";
 import ToggleButton from "@bodynarf/react.components/components/toggleButton";
-import Tooltip from "@bodynarf/react.components/components/tooltip";
 import TreeView from "@bodynarf/react.components/components/treeView";
 
 // The styles of the animations and of the components a scene draws as markup: those components are not rendered here
@@ -463,19 +455,20 @@ const ComplexTablePreview: FC = () => (
     </Scaled>
 );
 
+// An open overlay mounts under document.body, outside the inert tile. Keep its illustration inside the scene.
 const ConfirmDialogPreview: FC = () => (
     <div className={`${styles.scene} ${styles.confirmDialog__scene}`}>
-        <i className={styles.scene__line} />
-        <i className={styles.scene__line} />
-        <i className={styles.scene__line} />
-        <ConfirmDialog
-            visible
-            title={confirmTitle}
-            message={confirmMessage}
-            confirmLabel={confirmLabel}
-            onConfirm={noop}
-            onCancel={noop}
-        />
+        <div className={styles.modalWrapper__backdrop} />
+        <div className="modal-card">
+            <div className="modal-card-head">
+                <p className="modal-card-title"><Icon name="exclamation-triangle" /> {confirmTitle}</p>
+            </div>
+            <div className="modal-card-body">{confirmMessage}</div>
+            <div className="modal-card-foot">
+                <Button style={ButtonStyle.Light} caption="Cancel" />
+                <Button style={ButtonStyle.Danger} caption={confirmLabel} />
+            </div>
+        </div>
     </div>
 );
 
@@ -617,42 +610,28 @@ const DropdownPreview: FC = () => (
 );
 
 const DropdownMenuEntry: FC<{ entry: MenuEntry }> = ({ entry }) => (
-    <a role="menuitem" tabIndex={0} className="bbr-dropdown-menu__item">
+    <span className="bbr-dropdown-menu__item">
         <span className="icon">
             <Icon name={entry.icon} />
         </span>
         <span>{entry.label}</span>
-    </a>
+    </span>
 );
 
 const DropdownMenuPreview: FC = () => (
     <div className={`${styles.scene} ${styles.dropdownMenu__scene}`}>
         <span className={styles.scene__text} />
-        <Popover
-            className={styles.dropdownMenu__root}
-            visible
-            onToggle={noop}
-            hideOnOuterClick={false}
-            position={PopoverPosition.Bottom}
-        >
-            <Popover.Trigger>
-                <Button
-                    style={ButtonStyle.White}
-                    size={ElementSize.Small}
-                    caption="Actions"
-                    icon={{ name: "chevron-down", position: ElementPosition.Right }}
-                />
-            </Popover.Trigger>
-            <Popover.Content className={`bbr-dropdown-menu__container ${styles.dropdownMenu__content}`}>
-                <ul role="menu" className={`bbr-dropdown-menu ${styles.dropdownMenu__list}`}>
-                    {fileActions.map(entry => (
-                        <li key={entry.key}>
-                            <DropdownMenuEntry entry={entry} />
-                        </li>
-                    ))}
-                </ul>
-            </Popover.Content>
-        </Popover>
+        <Button
+            style={ButtonStyle.White}
+            size={ElementSize.Small}
+            caption="Actions"
+            icon={{ name: "chevron-down", position: ElementPosition.Right }}
+        />
+        <ul className={`dropdown-content ${styles.dropdownMenu__list}`}>
+            {fileActions.map(entry => (
+                <li key={entry.key}><DropdownMenuEntry entry={entry} /></li>
+            ))}
+        </ul>
     </div>
 );
 
@@ -871,27 +850,15 @@ const PaginatorPreview: FC = () => (
 const PopoverPreview: FC = () => (
     <div className={`${styles.scene} ${styles.popover__scene}`}>
         <span className={styles.scene__text} />
-        <Popover
-            className={styles.popover__root}
-            visible
-            onToggle={noop}
-            hideOnOuterClick={false}
-            position={PopoverPosition.Top}
-        >
-            <Popover.Trigger>
-                <Button
-                    style={ButtonStyle.White}
-                    size={ElementSize.Small}
-                    caption="Details"
-                    icon={{ name: "info-circle", position: ElementPosition.Left }}
-                />
-            </Popover.Trigger>
-            <Popover.Content className={styles.popover__content}>
-                <p>
-                    <strong>Tip:</strong> drag a column header to group the rows.
-                </p>
-            </Popover.Content>
-        </Popover>
+        <div className={styles.popover__content}>
+            <strong>Tip:</strong> drag a column header to group the rows.
+        </div>
+        <Button
+            style={ButtonStyle.White}
+            size={ElementSize.Small}
+            caption="Details"
+            icon={{ name: "info-circle", position: ElementPosition.Left }}
+        />
     </div>
 );
 
@@ -935,7 +902,6 @@ const periodOptions = [
 ];
 
 // A panel of the viewport width would cover the whole frame: the frame gets a panel of its own scale
-const sidePanelWidth = "120px";
 
 const sidePanelLines = ["Status", "Assignee", "Due date"];
 
@@ -1060,20 +1026,39 @@ const SegmentedControlPreview: FC = () => (
 );
 
 const SidePanelPreview: FC = () => (
-    <div className={`${styles.scene} ${styles.sidePanel__scene}`}>
-        <span className={styles.scene__line} />
-        <span className={styles.scene__line} />
-        <span className={styles.scene__line} />
-        <SidePanel isOpen onClose={noop} position={ElementPosition.Right} customWidth={sidePanelWidth}>
-            <SidePanel.Title>Filters</SidePanel.Title>
-            <SidePanel.Body>
-                {sidePanelLines.map(line => (
-                    <p key={line} className={styles.sidePanel__text}>
-                        {line}
-                    </p>
-                ))}
-            </SidePanel.Body>
-        </SidePanel>
+    <div className={styles.scene}>
+        <span className={styles.scene__text} />
+        <div className={styles.modalWrapper__backdrop} />
+        <div className={styles.sidePanel__sheet}>
+            <div className={styles.sidePanel__title}>
+                Filters <span className="delete is-small" />
+            </div>
+            {sidePanelLines.map(line => (
+                <p key={line} className={styles.sidePanel__text}>{line}</p>
+            ))}
+        </div>
+    </div>
+);
+
+const FloatingPanelPreview: FC = () => (
+    <div className={styles.scene}>
+        <span className={styles.scene__text} />
+        <div className={styles.floatingPanel}>
+            3 of 5 files uploaded <span className="delete is-small" />
+        </div>
+    </div>
+);
+
+const FloatingWindowPreview: FC = () => (
+    <div className={styles.scene}>
+        <span className={styles.scene__text} />
+        <div className={styles.floatingWindow}>
+            <div className={styles.sidePanel__title}>
+                <span><i className="bi bi-grip-vertical" /> Notes</span>
+                <span className="delete is-small" />
+            </div>
+            <p className={styles.sidePanel__text}>Drag the header to move this window.</p>
+        </div>
     </div>
 );
 
@@ -1255,12 +1240,10 @@ const TooltipPreview: FC = () => (
         <span className={styles.tooltip__line} />
         <div className={styles.tooltip__actions}>
             <Button caption={tooltipCancel} style={ButtonStyle.White} />
-            <Tooltip visible position={TooltipPosition.Top}>
-                <Tooltip.Hint>{tooltipHint}</Tooltip.Hint>
-                <Tooltip.Target>
-                    <Button caption={tooltipSave} style={ButtonStyle.Primary} />
-                </Tooltip.Target>
-            </Tooltip>
+            <div className={styles.tooltip__target}>
+                <span className={styles.tooltip__hint}>{tooltipHint}</span>
+                <Button caption={tooltipSave} style={ButtonStyle.Primary} />
+            </div>
         </div>
     </div>
 );
@@ -1280,8 +1263,8 @@ const previews: Readonly<Record<string, FC>> = {
     "/components/dataList": DataListExample,
     "/components/list": ListExample,
     "/components/semiCircleMeter": SemiCircleMeterExample,
-    "/components/floatingPanel": FloatingPanelExample,
-    "/components/floatingWindow": FloatingWindowExample,
+    "/components/floatingPanel": FloatingPanelPreview,
+    "/components/floatingWindow": FloatingWindowPreview,
     "/components/accordion": AccordionPreview,
     "/components/actionBar": ActionBarPreview,
     "/components/alert": AlertPreview,

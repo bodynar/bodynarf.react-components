@@ -91,7 +91,7 @@ $canvas-height: 170px;
     border: 1px solid var(--bbr-border);
     border-radius: 9px;
     background-color: var(--bbr-surface);
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-family: inherit;
     font-size: 13px;
     font-weight: 500;
@@ -144,13 +144,13 @@ $canvas-height: 170px;
     cursor: pointer;
 
     &:hover {
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 
     &[aria-pressed="true"] {
         background-color: var(--bbr-surface);
         box-shadow: var(--bbr-shadow-sm);
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 
     &:focus-visible {
@@ -282,7 +282,7 @@ $canvas-height: 170px;
     border-radius: 8px;
     background-color: var(--bbr-surface);
     box-shadow: var(--bbr-shadow-sm);
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-family: var(--bbr-mono);
     font-size: 12.5px;
     font-weight: 600;
@@ -321,7 +321,7 @@ $canvas-height: 170px;
 
 .name {
     grid-column: 1;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 16px;
     font-weight: 750;
     letter-spacing: -0.02em;
@@ -427,7 +427,7 @@ $canvas-height: 170px;
 }
 
 .empty__title {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 16px;
     font-weight: 750;
     letter-spacing: -0.02em;
@@ -448,7 +448,7 @@ $canvas-height: 170px;
     padding: 0 16px;
     border: none;
     border-radius: 8px;
-    background-color: var(--bbr-primary);
+    background-color: var(--bbr-docs-primary);
     color: var(--bbr-on-primary);
     font-family: inherit;
     font-size: 13px;

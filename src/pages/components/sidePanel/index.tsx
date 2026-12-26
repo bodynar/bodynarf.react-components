@@ -8,6 +8,8 @@ import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 import SubHeading from "@app/sharedComponents/subHeading";
 
+import styles from "./styles.module.scss";
+
 /** SidePanel component demo */
 const SidePanel: FC = () => {
     const [isMinimalOpen, setIsMinimalOpen] = useState(false);
@@ -34,7 +36,7 @@ const SidePanel: FC = () => {
 
             <ComponentUseCase
                 caption="Minimal use"
-                description="Minimal setup — isOpen and onClose are required."
+                description="Control the panel with isOpen and onClose. The title provides a close button on small screens."
                 code={
                     <CodeExample
                         code={[
@@ -48,6 +50,7 @@ const SidePanel: FC = () => {
                             `    isOpen={isOpen}`,
                             `    onClose={() => setIsOpen(false)}`,
                             `>`,
+                            `    <SidePanel.Title>Details</SidePanel.Title>`,
                             `    <SidePanel.Body>`,
                             `        <p>Side panel content.</p>`,
                             `    </SidePanel.Body>`,
@@ -61,6 +64,7 @@ const SidePanel: FC = () => {
                         Open side panel
                     </button>
                     <SidePanelComponent isOpen={isMinimalOpen} onClose={() => setIsMinimalOpen(false)}>
+                        <SidePanelComponent.Title>Details</SidePanelComponent.Title>
                         <SidePanelComponent.Body>
                             <p>Side panel content.</p>
                         </SidePanelComponent.Body>
@@ -73,7 +77,7 @@ const SidePanel: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="size"
-                description="Controls the panel width via predefined SidePanelSize values (percentage of viewport width): Small=10%, Normal=15%, Medium=25%, Large=40%."
+                description="Small, Normal, Medium and Large use 10%, 15%, 25% and 40% of the viewport width. These examples set a minimum width of 10rem to keep the title and close button visible."
                 code={
                     <CodeExample
                         code={[
@@ -83,6 +87,7 @@ const SidePanel: FC = () => {
                             `<SidePanel`,
                             `    isOpen={isOpen}`,
                             `    onClose={onClose}`,
+                            `    className="demo-panel" // .demo-panel { min-width: min(10rem, 100%) }`,
                             `    size={SidePanelSize.Small}`,
                             `>`,
                             `    <SidePanel.Body>`,
@@ -99,28 +104,28 @@ const SidePanel: FC = () => {
                     <button type="button" className="button" onClick={() => setIsSizeMediumOpen(true)}>Medium</button>
                     <button type="button" className="button" onClick={() => setIsSizeLargeOpen(true)}>Large</button>
                 </div>
-                <SidePanelComponent isOpen={isSizeSmallOpen} onClose={() => setIsSizeSmallOpen(false)} size={SidePanelSize.Small}>
+                <SidePanelComponent isOpen={isSizeSmallOpen} onClose={() => setIsSizeSmallOpen(false)} className={styles.sizedPanel} size={SidePanelSize.Small}>
                     <SidePanelComponent.Title>Small</SidePanelComponent.Title>
-                    <SidePanelComponent.Body><p>SidePanelSize.Small — 10% viewport width</p></SidePanelComponent.Body>
+                    <SidePanelComponent.Body><p>10% of the viewport, at least 10rem.</p></SidePanelComponent.Body>
                 </SidePanelComponent>
-                <SidePanelComponent isOpen={isSizeNormalOpen} onClose={() => setIsSizeNormalOpen(false)} size={SidePanelSize.Normal}>
+                <SidePanelComponent isOpen={isSizeNormalOpen} onClose={() => setIsSizeNormalOpen(false)} className={styles.sizedPanel} size={SidePanelSize.Normal}>
                     <SidePanelComponent.Title>Normal</SidePanelComponent.Title>
-                    <SidePanelComponent.Body><p>SidePanelSize.Normal — 15% viewport width</p></SidePanelComponent.Body>
+                    <SidePanelComponent.Body><p>15% of the viewport, at least 10rem.</p></SidePanelComponent.Body>
                 </SidePanelComponent>
-                <SidePanelComponent isOpen={isSizeMediumOpen} onClose={() => setIsSizeMediumOpen(false)} size={SidePanelSize.Medium}>
+                <SidePanelComponent isOpen={isSizeMediumOpen} onClose={() => setIsSizeMediumOpen(false)} className={styles.sizedPanel} size={SidePanelSize.Medium}>
                     <SidePanelComponent.Title>Medium</SidePanelComponent.Title>
-                    <SidePanelComponent.Body><p>SidePanelSize.Medium — 25% viewport width</p></SidePanelComponent.Body>
+                    <SidePanelComponent.Body><p>25% of the viewport, at least 10rem.</p></SidePanelComponent.Body>
                 </SidePanelComponent>
-                <SidePanelComponent isOpen={isSizeLargeOpen} onClose={() => setIsSizeLargeOpen(false)} size={SidePanelSize.Large}>
+                <SidePanelComponent isOpen={isSizeLargeOpen} onClose={() => setIsSizeLargeOpen(false)} className={styles.sizedPanel} size={SidePanelSize.Large}>
                     <SidePanelComponent.Title>Large</SidePanelComponent.Title>
-                    <SidePanelComponent.Body><p>SidePanelSize.Large — 40% viewport width</p></SidePanelComponent.Body>
+                    <SidePanelComponent.Body><p>40% of the viewport, at least 10rem.</p></SidePanelComponent.Body>
                 </SidePanelComponent>
             </ComponentUseCase>
 
             <ComponentUseCase
                 captionIsCode
                 caption="customWidth"
-                description="Override the predefined size with an exact pixel width."
+                description="Set a custom width. The panel still fits within the viewport."
                 code={
                     <CodeExample
                         code={[
@@ -132,7 +137,7 @@ const SidePanel: FC = () => {
                             `    customWidth="320px"`,
                             `>`,
                             `    <SidePanel.Body>`,
-                            `        <p>Exactly 320px wide.</p>`,
+                            `        <p>Up to 320px wide.</p>`,
                             `    </SidePanel.Body>`,
                             `</SidePanel>`,
                         ].join("\n")}
@@ -148,7 +153,7 @@ const SidePanel: FC = () => {
                     </div>
                     <SidePanelComponent isOpen={isCustomWidthOpen} onClose={() => setIsCustomWidthOpen(false)} customWidth={customWidth}>
                         <SidePanelComponent.Title>Custom width</SidePanelComponent.Title>
-                        <SidePanelComponent.Body><p>This panel is exactly {customWidth} wide.</p></SidePanelComponent.Body>
+                        <SidePanelComponent.Body><p>This panel is up to {customWidth} wide.</p></SidePanelComponent.Body>
                     </SidePanelComponent>
                 </div>
             </ComponentUseCase>
@@ -168,6 +173,7 @@ const SidePanel: FC = () => {
                             `    onClose={onClose}`,
                             `    position={ElementPosition.Right}`,
                             `>`,
+                            `    <SidePanel.Title>Right panel</SidePanel.Title>`,
                             `    <SidePanel.Body>`,
                             `        <p>Slides from the right.</p>`,
                             `    </SidePanel.Body>`,
@@ -201,6 +207,7 @@ const SidePanel: FC = () => {
                             `    onClose={onClose}`,
                             `    closeOnOverlayClick={false}`,
                             `>`,
+                            `    <SidePanel.Title showCloseButton>Details</SidePanel.Title>`,
                             `    <SidePanel.Body>`,
                             `        <p>Clicking backdrop won't close this.</p>`,
                             `    </SidePanel.Body>`,
@@ -247,7 +254,7 @@ const SidePanel: FC = () => {
                     <button type="button" className="button" onClick={() => setIsTitleOpen(true)}>
                         Open with title
                     </button>
-                    <SidePanelComponent isOpen={isTitleOpen} onClose={() => setIsTitleOpen(false)} size={SidePanelSize.Medium}>
+                    <SidePanelComponent isOpen={isTitleOpen} onClose={() => setIsTitleOpen(false)}>
                         <SidePanelComponent.Title>Panel title</SidePanelComponent.Title>
                         <SidePanelComponent.Body><p>Panel body.</p></SidePanelComponent.Body>
                     </SidePanelComponent>
@@ -282,7 +289,7 @@ const SidePanel: FC = () => {
                     <button type="button" className="button" onClick={() => setIsCloseButtonOpen(true)}>
                         Open with close button
                     </button>
-                    <SidePanelComponent isOpen={isCloseButtonOpen} onClose={() => setIsCloseButtonOpen(false)} size={SidePanelSize.Medium}>
+                    <SidePanelComponent isOpen={isCloseButtonOpen} onClose={() => setIsCloseButtonOpen(false)}>
                         <SidePanelComponent.Title showCloseButton>Panel with close button</SidePanelComponent.Title>
                         <SidePanelComponent.Body><p>Click the ✕ button in the header to close.</p></SidePanelComponent.Body>
                     </SidePanelComponent>
@@ -320,7 +327,7 @@ const SidePanel: FC = () => {
                     <button type="button" className="button" onClick={() => setIsCloseLabelOpen(true)}>
                         Open
                     </button>
-                    <SidePanelComponent isOpen={isCloseLabelOpen} onClose={() => setIsCloseLabelOpen(false)} size={SidePanelSize.Medium}>
+                    <SidePanelComponent isOpen={isCloseLabelOpen} onClose={() => setIsCloseLabelOpen(false)}>
                         <SidePanelComponent.Title showCloseButton closeLabel="Dismiss panel">Custom close label</SidePanelComponent.Title>
                         <SidePanelComponent.Body><p>The close button has a custom accessible label.</p></SidePanelComponent.Body>
                     </SidePanelComponent>

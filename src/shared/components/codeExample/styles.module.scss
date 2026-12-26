@@ -86,6 +86,18 @@
         }
     }
 
+    @media (max-width: 680px) {
+        .copy-btn {
+            opacity: 1;
+        }
+
+        .code-container > pre {
+            padding: 3.75rem 1rem 1rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
     // On paper the whole code is printed: no button of copying, no limit of height
     @media print {
         .copy-btn,

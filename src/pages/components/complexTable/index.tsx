@@ -843,7 +843,6 @@ Both types require `}
                             '    { caption: "Department",   sortable: true,  name: "department" },',
                             '    { caption: "Role",         sortable: false, name: "role" },',
                             '    { caption: "Salary (USD)", sortable: true,  name: "salary" },',
-                            '    { caption: "Actions",      sortable: false, name: "actions" },',
                             "];",
                             "",
                             "const [items, setItems] = useState(firstPage);",

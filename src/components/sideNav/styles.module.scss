@@ -45,11 +45,11 @@
     height: 66px;
     padding: 0 16px 0 14px;
     border-bottom: 1px solid var(--bbr-border-soft);
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
 
     &:hover {
         background-color: var(--bbr-surface-2);
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 
     &:focus-visible {
@@ -65,7 +65,7 @@
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background-color: var(--bbr-text);
+    background-color: var(--bbr-docs-text);
     color: var(--bbr-surface);
     font-size: 20px;
     font-weight: 800;
@@ -80,7 +80,7 @@
 }
 
 .brand__name {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -200,7 +200,7 @@
 
 // A page of the group is open: its caption reads as text
 .group--current .group__caption {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
 }
 
 .group__count {

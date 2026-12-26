@@ -15,6 +15,7 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
     --head: 66px;
     --pad: clamp(24px, 3.3vw, 60px);
     --rail-edge: var(--rail);
+    --content-left: var(--rail);
 
     min-height: 100vh;
     padding-left: var(--rail-edge);
@@ -26,6 +27,7 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
 
     @media (max-width: 930px) {
         --head: 58px;
+        --content-left: 0px;
         --pad: 22px;
         padding-left: 0;
         transition: none;
@@ -37,6 +39,7 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .shell--thin {
+    --content-left: 0px;
     --rail-edge: 0px;
 }
 
@@ -110,7 +113,7 @@ $edge-motion: $edge-motion-duration cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 60;
     padding: 10px 16px;
     border-radius: 8px;
-    background-color: var(--bbr-primary);
+    background-color: var(--bbr-docs-primary);
     color: var(--bbr-on-primary);
     font-size: 13px;
     font-weight: 650;

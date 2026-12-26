@@ -23,13 +23,6 @@ const headings: Array<TableHeading> = [
     { caption: "Department", sortable: true, name: "department" },
     { caption: "Role", sortable: false, name: "role" },
     { caption: "Salary (USD)", sortable: true, name: "salary" },
-    { caption: "Actions", sortable: false, name: "actions" },
-];
-
-const simpleHeadings: Array<TableHeading> = [
-    { caption: "Name", sortable: true, name: "name" },
-    { caption: "Department", sortable: true, name: "department" },
-    { caption: "Role", sortable: false, name: "role" },
 ];
 
 const searchConfig: ComplexTableSearchConfig = {
@@ -281,7 +274,7 @@ const UseComplexTablePage: FC = () => {
                 <ComplexTable
                     {...optionsTableProps}
                     items={optionsItems}
-                    headings={simpleHeadings}
+                    headings={headings}
                     itemComponent={EmployeeRow}
                     noItemsCaption="No employees found"
                 />
@@ -329,7 +322,7 @@ const UseComplexTablePage: FC = () => {
                     <ComplexTable
                         {...resultTableProps}
                         items={resultItems}
-                        headings={simpleHeadings}
+                        headings={headings}
                         itemComponent={EmployeeRow}
 
                         selectionBarConfig={resultSelectionBarConfig}
@@ -374,7 +367,7 @@ const UseComplexTablePage: FC = () => {
                     <ComplexTable
                         {...afterPageLoadTableProps}
                         items={afterPageLoadItems}
-                        headings={simpleHeadings}
+                        headings={headings}
                         itemComponent={EmployeeRow}
                         noItemsCaption="No employees found"
                     />

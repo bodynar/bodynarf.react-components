@@ -14,8 +14,8 @@ import SubHeading from "@app/sharedComponents/subHeading";
 const playgroundStyle = {
     "--float-button-top": "5rem",
     "--float-button-bottom": "5rem",
-    "--float-button-left": "18rem",
-    "--float-button-right": "5rem",
+    "--float-button-left": "calc(var(--content-left) + 1.5rem)",
+    "--float-button-right": "1.5rem",
 } as CSSProperties;
 
 const positions: FloatPosition[] = ["bottom-right", "bottom-left", "top-right", "top-left"];
@@ -64,6 +64,7 @@ const FloatButton: FC = () => {
                     />
                 }
             >
+                <p>Click the floating button in the <strong>{position}</strong> corner to log a click here.</p>
                 <Log ref={logRef} />
             </ComponentUseCase>
 

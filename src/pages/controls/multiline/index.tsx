@@ -1,8 +1,8 @@
 import { FC, useRef } from "react";
 
-import Icon from "@bodynarf/react.components/components/icon";
 import MultilineComponent from "@bodynarf/react.components/components/primitives/multiline";
 
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
@@ -321,15 +321,7 @@ const Multiline: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description={
-                    <>
-                        Sets focus on the textarea on initial render.
-                        <br />
-                        <Icon name="exclamation-triangle-fill" className="has-text-warning" />
-                        {` `}
-                        Only 1 element on the page can have this flag.
-                    </>
-                }
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -343,10 +335,12 @@ const Multiline: FC = () => {
                     />
                 }
             >
-                <MultilineComponent
-                    autoFocus
-                    label={{ caption: "Multiline demo", horizontal: false }}
-                />
+                <AutoFocusExample>
+                    <MultilineComponent
+                        autoFocus
+                        label={{ caption: "Multiline demo", horizontal: false }}
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
 
             <ComponentUseCase

@@ -6,11 +6,16 @@ const ToolbarExample = () => {
 
     return (
         <Toolbar ariaLabel="Text format" variant="boxed">
-            <button type="button" aria-pressed={bold} onClick={() => setBold(!bold)}>
+            <button
+                type="button"
+                className={bold ? "button is-small is-primary" : "button is-small"}
+                aria-pressed={bold}
+                onClick={() => setBold(!bold)}
+            >
                 Bold
             </button>
             <Toolbar.Divider />
-            <button type="button" onClick={() => setBold(false)}>Reset</button>
+            <button type="button" className="button is-small" onClick={() => setBold(false)}>Reset</button>
             <span style={{ fontWeight: bold ? "bold" : "normal" }}>Sample</span>
         </Toolbar>
     );

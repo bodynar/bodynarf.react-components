@@ -12,7 +12,7 @@
 }
 
 .title {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 20px;
     font-weight: 750;
     letter-spacing: -0.02em;
@@ -38,7 +38,7 @@
     padding: 0 16px;
     border: 1px solid transparent;
     border-radius: 8px;
-    background-color: var(--bbr-primary);
+    background-color: var(--bbr-docs-primary);
     color: var(--bbr-on-primary);
     font-family: inherit;
     font-size: 13px;
@@ -59,10 +59,10 @@
 .action--quiet {
     border-color: var(--bbr-border-hover);
     background-color: transparent;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
 
     &:hover {
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
     }
 }
 

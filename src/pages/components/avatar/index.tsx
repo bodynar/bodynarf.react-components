@@ -3,6 +3,7 @@ import { FC, useRef } from "react";
 import AvatarComponent from "@bodynarf/react.components/components/avatar";
 import { AvatarShape, AvatarStatus } from "@bodynarf/react.components";
 
+import avatar from "@app/assets/examples/avatar.svg";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
@@ -31,12 +32,12 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="User" />`,
+                            `<Avatar src="/avatar.svg" alt="User" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="User" />
+                <AvatarComponent src={avatar} alt="User" />
             </ComponentUseCase>
 
             <SubHeading>Custom component props</SubHeading>
@@ -50,12 +51,12 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="User" />`,
+                            `<Avatar src="/avatar.svg" alt="User" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="User" />
+                <AvatarComponent src={avatar} alt="User" />
             </ComponentUseCase>
 
             <ComponentUseCase
@@ -67,12 +68,12 @@ const Avatar: FC = () => {
                         code={[
                             `import Avatar from "@bodynarf/react.components/components/avatar";`,
                             "",
-                            `<Avatar src="https://i.pravatar.cc/80" alt="Jane Doe" />`,
+                            `<Avatar src="/avatar.svg" alt="Jane Doe" />`,
                         ].join("\n")}
                     />
                 }
             >
-                <AvatarComponent src="https://i.pravatar.cc/80" alt="Jane Doe" />
+                <AvatarComponent src={avatar} alt="Jane Doe" />
             </ComponentUseCase>
 
             <ComponentUseCase

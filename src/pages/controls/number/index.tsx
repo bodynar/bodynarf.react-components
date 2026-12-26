@@ -1,8 +1,8 @@
 import { FC, useRef } from "react";
 
-import Icon from "@bodynarf/react.components/components/icon";
 import NumberComponent from "@bodynarf/react.components/components/primitives/number";
 
+import AutoFocusExample from "@app/sharedComponents/autoFocusExample";
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import ComponentSizeCase from "@app/sharedComponents/sizeUse";
 import ComponentColorCase from "@app/sharedComponents/colorUse";
@@ -365,15 +365,7 @@ const Number: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="autoFocus"
-                description={
-                    <>
-                        Sets focus on the input on initial render.
-                        <br />
-                        <Icon name="exclamation-triangle-fill" className="has-text-warning" />
-                        {` `}
-                        Only 1 element on the page can have this flag.
-                    </>
-                }
+                description="The field receives focus when it mounts. Use the button to try it."
                 code={
                     <CodeExample
                         code={[
@@ -387,10 +379,12 @@ const Number: FC = () => {
                     />
                 }
             >
-                <NumberComponent
-                    autoFocus
-                    label={{ caption: "Number demo", horizontal: false }}
-                />
+                <AutoFocusExample>
+                    <NumberComponent
+                        autoFocus
+                        label={{ caption: "Number demo", horizontal: false }}
+                    />
+                </AutoFocusExample>
             </ComponentUseCase>
 
             <ComponentUseCase

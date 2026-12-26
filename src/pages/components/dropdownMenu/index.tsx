@@ -139,10 +139,10 @@ const DropdownMenu: FC = () => {
                     />
                 }
             >
-                <div className="is-flex is-justify-content-center" style={{ padding: "3rem 0" }}>
+                <div style={{ padding: "3rem 0" }}>
                     <DropdownMenuComponent
                         position={PopoverPosition.Right}
-                        trigger={<button type="button" className="button is-info">Right menu</button>}
+                        trigger={<button type="button" className="button is-info">Right</button>}
                         items={basicItems}
                     />
                 </div>
@@ -249,11 +249,13 @@ const DropdownMenu: FC = () => {
                     />
                 }
                 componentProvider={position =>
-                    <DropdownMenuComponent
-                        position={position as unknown as PopoverPosition}
-                        trigger={<button type="button" className="button is-primary">Menu</button>}
-                        items={basicItems}
-                    />
+                    <div className={position === PopoverPosition.Left ? "has-text-right" : undefined}>
+                        <DropdownMenuComponent
+                            position={position}
+                            trigger={<button type="button" className="button is-primary">Menu</button>}
+                            items={basicItems}
+                        />
+                    </div>
                 }
             />
         </section>

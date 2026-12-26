@@ -33,12 +33,13 @@ const Details = () => {
                         position: "fixed",
                         top: position?.top,
                         left: position?.left,
-                        visibility: position ? "visible" : "hidden",
+                        opacity: position ? 1 : 0,
+                        pointerEvents: position ? "auto" : "none",
                         zIndex: 200,
                     }}
                 >
                     <p>Updated today</p>
-                    <button type="button" onClick={() => setOpen(false)}>Close details</button>
+                    <button type="button" className="button is-small mt-2" onClick={() => setOpen(false)}>Close details</button>
                 </div>
             ) : null}
         </>

@@ -98,7 +98,7 @@
     border: none;
     border-radius: 10px;
     background-color: transparent;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-family: inherit;
     text-align: left;
     cursor: pointer;
@@ -131,7 +131,7 @@
 }
 
 .card__version {
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 17px;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
@@ -182,7 +182,7 @@
         padding: 1px 5px;
         border-radius: 5px;
         background-color: var(--bbr-surface-3);
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
         font-family: var(--bbr-mono);
         font-size: 12.5px;
         font-weight: 500;
@@ -190,7 +190,7 @@
     }
 
     strong {
-        color: var(--bbr-text);
+        color: var(--bbr-docs-text);
         font-weight: 700;
     }
 }
@@ -203,7 +203,7 @@
 
 .breaking {
     margin-bottom: 8px;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
@@ -214,7 +214,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 8px;
-    color: var(--bbr-text);
+    color: var(--bbr-docs-text);
     font-size: 14px;
     font-weight: 700;
     line-height: 1.5;
