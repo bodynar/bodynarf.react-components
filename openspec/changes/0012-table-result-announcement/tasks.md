@@ -13,4 +13,4 @@
 
 ## 3. Проверка изменения
 
-- [ ] 3.1 Выполнить `npm run build`, `npm run format:check`, `openspec validate 0012-table-result-announcement --strict`, `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. Отдельно зафиксировать результаты Vitest, SSR и гидратации для React 18 и 19. Проверить чтение повторного текста диктором и указать его версию. Записать результаты и пропуски в отчёт этапа. _после 2.3_
+- [ ] 3.1 Выполнить `npm run build`, `npm run format:check`, `openspec validate 0012-table-result-announcement --strict`, `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. Отдельно зафиксировать результаты Vitest, SSR и гидратации для React 18 и 19. В NVDA с Chrome на Windows записать версии ОС, браузера и диктора. При новом ключе тот же текст должен прозвучать ровно один раз, при прежнем ключе повторов быть не должно. Записать результаты и пропуски в отчёт этапа. _после 2.3_
