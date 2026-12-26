@@ -42,6 +42,7 @@ const options = ["Draft", "Published", "Archived", "OneLongUninterruptedLabelTha
 }));
 const noop = () => {};
 const variant = query.get("case");
+const compact = variant === "compact";
 const selection = { type: "Button list", selectedCountPlaceholder: (count) => count + " selected", actions: [{ caption: "Review" }] };
 
 function Registry() {
@@ -76,7 +77,7 @@ function Registry() {
                     <DataList.Value>Workshop</DataList.Value>
                 </DataList.Item>
             </DataList>
-            <Table headings={headings} narrow={variant === "compact"}>
+            <Table headings={headings} narrow={compact}>
                 <tr>
                     <td>Interface design</td>
                 </tr>
@@ -89,7 +90,7 @@ function Registry() {
                 currentPage={1}
                 onPageChange={noop}
                 onSortChange={noop}
-                tableConfig={{ narrow: variant === "compact", hoverable: true }}
+                tableConfig={{ narrow: compact, hoverable: true }}
                 selectedRows={variant === "selected" ? ["1"] : []}
                 onSelectionChange={noop}
                 selectionBarConfig={selection}

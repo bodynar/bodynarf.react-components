@@ -1,7 +1,9 @@
 import { defineConfig } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { profile } from "./profile.js";
 
-const profile = JSON.parse(readFileSync("baseline.json", "utf8"));
+const host = "127.0.0.1";
+const port = 4173;
+const baseURL = "http://" + host + ":" + port;
 const { locale, timezoneId, colorScheme, deviceScaleFactor } = profile;
 
 export default defineConfig({
@@ -13,7 +15,7 @@ export default defineConfig({
     outputDir: "artifacts/results",
     expect: { toHaveScreenshot: { animations: "disabled", caret: "hide", threshold: 0, maxDiffPixels: 0, timeout: 5000 } },
     use: {
-        baseURL: "http://127.0.0.1:4173",
+        baseURL,
         locale,
         timezoneId,
         colorScheme,
@@ -23,8 +25,8 @@ export default defineConfig({
     },
     projects: profile.bulma.map((version) => ({ name: "bulma-" + version, metadata: { version } })),
     webServer: {
-        command: "node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort",
-        url: "http://127.0.0.1:4173",
+        command: "npm run preview -- --host " + host + " --port " + port + " --strictPort",
+        url: baseURL,
         reuseExistingServer: false
     }
 });

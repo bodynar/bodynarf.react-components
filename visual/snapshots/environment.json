@@ -11,6 +11,6 @@
     "font": "5.2.8",
     "platform": "linux",
     "arch": "x64",
-    "os": "\"Ubuntu 24.04.5 LTS\"",
+    "os": "Ubuntu 24.04.5 LTS",
     "node": "v26.15.1"
 }

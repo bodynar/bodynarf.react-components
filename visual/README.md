@@ -1,24 +1,29 @@
 # Registry visual tests
 
-Use Node.js 22 or 24 and Docker with Linux containers (amd64). From the repository root, build a candidate with `npm run dryrun`, then compare its archive.
+Use Node.js 22 or 24 and Docker with Linux containers (amd64). Build a trusted candidate locally from the repository root. Save its digest at build time. For a transferred archive, get the digest separately from the trusted build job. Computing a digest on an untrusted download does not establish its origin.
 
 ```sh
-node visual/check.mjs dist/bodynarf-react.components-2.1.0.tgz
+npm run dryrun
+archive=dist/bodynarf-react.components-2.1.0.tgz
+digest=$(sha256sum "$archive" | cut -d " " -f 1)
+node visual/check.mjs "$archive" "$digest"
 ```
+
+The host launches Docker. Inside the pinned image, `pwuser` installs the locked tools, runs the archive tests and launches the browser. The image includes Chromium. The runner checks SHA-256 before extraction and verifies the package name and version before building the page. Only regular files under `package/` are accepted. Use paths without commas, quotes or equals signs. On Linux the mounted output directory must be writable by the container user (UID 1001).
 
 This runs the same page against two independent Bulma stylesheets. Each case opens a clean browser context. Vite resolves the public imports from the extracted archive. Inter and Bootstrap Icons are local, with the versions fixed in the visual lockfile. The page loads fonts, one Bulma stylesheet and the library, in that order. No theme is enabled. The image build needs npm access. The browser run has no external network.
 
-The environment and archive hash are in `visual/artifacts/environment.json`. On failure, inspect `visual/artifacts/results` for screenshots, pixel differences and traces. Missing references, a mismatched rendering environment or a changed pixel fail comparison. Check the original and the candidate in the same container before attributing a difference to a component.
+The environment and archive hash are in `visual/artifacts/run-*/output/environment.json`. On failure, inspect `results/` in the printed output directory for screenshots, pixel differences and traces. Missing references, a mismatched rendering environment or a changed pixel fail comparison. Check the original and the candidate in the same container before attributing a difference to a component.
 
-In GitHub Actions, open the failed CI run and download the `registry-diff-<sha>` artifact within seven days. The comparison uses the archive from the consumer check. CI never calls the update command.
+In GitHub Actions, open the failed CI run and download the `registry-diff-<run-id>-<attempt>` artifact within seven days. The comparison uses the archive from the consumer check. CI never calls the update command.
 
 ## Baseline maintenance
 
-Only a reviewed original archive may replace the reference images. To reproduce the source, extract the commit in `baseline.json` with `git archive --format=zip` in a fresh directory, run `npm ci` and `npm run dryrun` there and verify the SHA-256, package name and version. Keep this archive separate from the candidate build. Line endings and build tools can change archive bytes. Investigate any mismatch before changing the manifest.
+Only a reviewed original archive may replace the reference images. For byte-for-byte reproduction use Windows, Node.js 24.12.0 and npm 11.12.1 as recorded under `build` in the profile. The Linux browser container renders that archive. CI only builds the current candidate and checks its own digest. To reproduce the source, extract the commit in `baseline.json` with `git archive --format=zip` in a fresh directory, run `npm ci` and `npm run dryrun` there and verify the SHA-256, package name and version. Keep this archive separate from the candidate build. Line endings and build tools can change archive bytes. Investigate any mismatch before changing the manifest.
 
 ```sh
 node visual/check.mjs /path/to/bodynarf-react.components-2.0.0.tgz update
-node visual/check.mjs /path/to/bodynarf-react.components-2.0.0.tgz
+node visual/check.mjs /path/to/bodynarf-react.components-2.0.0.tgz baseline
 ```
 
-Review the snapshot diff and the rendering profile together. A candidate comparison mounts the references read-only. Do not update them in CI. The browser tests complement the interaction tests in `src`. Animation timing, screen-reader output and the designer's approval are separate checks.
+Updates run in a staging directory. After a successful run the previous set is retained under the run directory as `previous-snapshots`. Review the snapshot diff and the rendering profile together. A candidate comparison mounts the references read-only. Do not update them in CI. The browser tests complement the interaction tests in `src`. Animation timing, screen-reader output and the designer's approval are separate checks.

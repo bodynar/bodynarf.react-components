@@ -1,26 +1,36 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { unpack } from "./archive.mjs";
+import { profile } from "./profile.js";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
-const profile = json("baseline.json");
-const mode = process.argv[2] ?? "check";
+const [mode, sha256, versionExpected] = process.argv.slice(2);
 assert.ok(["check", "update"].includes(mode), "Choose check or update");
-const sha256 = createHash("sha256").update(readFileSync("/input.tgz")).digest("hex");
-if (mode === "update") assert.equal(sha256, profile.archiveSHA256, "Only the reviewed 2.0.0 archive can update baselines");
-
+assert.notEqual(process.getuid(), 0, "The runner must not be root");
+if (mode === "update" || versionExpected === profile.version) assert.equal(sha256, profile.archiveSHA256, "Expected the reviewed baseline");
+else assert.equal(versionExpected, profile.candidateVersion);
 const destination = "node_modules/@bodynarf/react.components";
-mkdirSync(destination, { recursive: true });
-execFileSync("tar", ["-xzf", "/input.tgz", "--strip-components=1", "-C", destination]);
+mkdirSync("node_modules/@bodynarf", { recursive: true });
+mkdirSync("artifacts", { recursive: true });
+assert.ok(statSync("/input.tgz").size <= 16 * 1024 * 1024, "Compressed package exceeds 16 MiB");
+await unpack(readFileSync("/input.tgz"), sha256, destination);
 const manifest = json(destination + "/package.json");
 assert.equal(manifest.name, profile.package);
-if (mode === "update") assert.equal(manifest.version, profile.version);
+assert.equal(manifest.version, versionExpected);
 const version = (pkg) => json("node_modules/" + pkg + "/package.json").version;
+const os = readFileSync("/etc/os-release", "utf8").match(/^PRETTY_NAME="([^"]+)"$/m)?.[1];
+assert.ok(os, "The pinned Linux image must provide PRETTY_NAME");
 const browser = await chromium.launch();
+let chromiumVersion;
+try {
+    chromiumVersion = browser.version();
+} finally {
+    await browser.close();
+}
 const environment = {
-    chromium: browser.version(),
+    chromium: chromiumVersion,
     playwright: version("@playwright/test"),
     react: version("react"),
     reactDom: version("react-dom"),
@@ -29,17 +39,16 @@ const environment = {
     font: version("@fontsource/inter"),
     platform: process.platform,
     arch: process.arch,
-    os: readFileSync("/etc/os-release", "utf8").match(/^PRETTY_NAME=(.+)$/m)[1],
+    os,
     node: process.version
 };
-await browser.close();
 writeFileSync("artifacts/environment.json", JSON.stringify({ environment, sha256, version: manifest.version, profile }, null, 4));
-console.log(environment, manifest.version, sha256);
+console.log("Verified", manifest.name, manifest.version, sha256);
 for (const key of ["playwright", "react", "reactDom", "bulma", "icons"]) assert.deepEqual(environment[key], profile[key], key);
 const reference = "snapshots/environment.json";
 if (mode === "check") assert.deepEqual(environment, json(reference), "Rendering environment differs from the baseline");
 
-const run = (...args) => execFileSync(process.execPath, args, { stdio: "inherit" });
-run("node_modules/vite/bin/vite.js", "build");
-run("node_modules/@playwright/test/cli.js", "test", "--max-failures=1", "--update-snapshots=" + (mode === "update" ? "all" : "none"));
+const run = (...args) => execFileSync("npm", args, { stdio: "inherit", timeout: 270000 });
+run("run", "build");
+run("test", "--", "--max-failures=1", "--update-snapshots=" + (mode === "update" ? "all" : "none"));
 if (mode === "update") writeFileSync(reference, JSON.stringify(environment, null, 4) + "\n");
