@@ -14,6 +14,10 @@ import Slider from "./slider";
 import RadioGroup from "./radioGroup";
 import TimePicker from "./timePicker";
 
+import ExamplePage from "@app/sharedComponents/examplePage";
+import MaskInputExample from "./maskInput/example";
+import maskInputSource from "./maskInput/example.tsx?raw";
+
 const controls: MenuItem = {
     name: "control-group",
     caption: "Controls",
@@ -22,6 +26,21 @@ const controls: MenuItem = {
     description: "Fields of a form: text, number, date, time, color, check box, slider",
     keywords: ["form field"],
     children: [
+        {
+            path: "/controls/maskInput",
+            caption: "Mask Input",
+            description: "Text field with a token mask and raw value",
+            component: (
+                <ExamplePage
+                    name="MaskInput"
+                    caption="Four-digit code"
+                    description="Each 9 accepts a digit. The hyphen is a literal. Compare the formatted text with the raw digits below. Use defaultValue for local edits or value and onValueChange for controlled text."
+                    example={MaskInputExample}
+                    source={maskInputSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
         {
             path: "/controls/color",
             caption: "Color Picker",
@@ -36,7 +55,8 @@ const controls: MenuItem = {
             description: "Boolean flag input with an indeterminate dash, Bulma colors and sizes",
             component: <Checkbox />,
             createVersion: "1.3",
-            updateVersion: "1.14",
+            previousUpdates: ["1.14"],
+            updateVersion: "2.0",
         },
         {
             path: "/controls/text",
@@ -45,7 +65,8 @@ const controls: MenuItem = {
             keywords: ["textbox", "textfield", "text field", "input"],
             component: <Text />,
             createVersion: "0.1",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/controls/multiline",
@@ -114,7 +135,8 @@ const controls: MenuItem = {
             keywords: ["autocomplete", "combobox", "typeahead", "input"],
             component: <AutoComplete />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/controls/dateInput",
@@ -123,7 +145,8 @@ const controls: MenuItem = {
             keywords: ["dateinput", "datepicker"],
             component: <DateInput />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/controls/otpInput",

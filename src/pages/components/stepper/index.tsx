@@ -301,7 +301,7 @@ const Stepper: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="vertical"
-                description="Display the stepper in vertical orientation"
+                description="Use vertical with the default variant. The panel variant only supports a horizontal layout."
                 code={
                     <CodeExample
                         code={[

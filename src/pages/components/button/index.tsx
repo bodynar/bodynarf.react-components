@@ -216,7 +216,7 @@ const Button: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="isLoading"
-                description="Show a loading spinner inside the button. The button remains in place but is not interactive."
+                description="Both isLoading and static block activation and remove the button from the Tab order. isLoading also shows a spinner."
                 code={
                     <CodeExample
                         code={[

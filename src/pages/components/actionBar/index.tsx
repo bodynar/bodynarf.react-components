@@ -154,7 +154,7 @@ const ActionBar: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closable / onClose"
-                description="The close (×) button is rendered by default; `onClose` is called when it is clicked. Here it clears the selection."
+                description="The close button appears only with onClose and closable enabled. Here it clears the selection."
                 code={
                     <CodeExample
                         code={[

@@ -57,6 +57,9 @@ export type RouteMenuItem = RegistryEntry & {
 
     /** Version when component was last updated */
     updateVersion?: string;
+
+    /** Earlier documentation updates retained in the changelog */
+    previousUpdates?: ReadonlyArray<string>;
 };
 
 const routeList: Array<RouteMenuItem | MenuItem> = [
@@ -71,8 +74,9 @@ const routeList: Array<RouteMenuItem | MenuItem> = [
         caption: "Installation",
         path: "/installation",
         description: "Requirements, the install command, styles, the first component and import advice",
-        keywords: ["setup", "gettingstarted", "dependencies", "imports", "bootstrap icons", "checkradio"],
+        keywords: ["setup", "gettingstarted", "dependencies", "imports", "bootstrap icons", "sass", "migration", "upgrade"],
         component: <Installation />,
+        updateVersion: "2.0",
     },
     {
         caption: "Changelog",

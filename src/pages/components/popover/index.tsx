@@ -25,7 +25,7 @@ const Popover: FC = () => {
                 name="Popover"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Lightweight floating panel anchored to a trigger element. Compound component: Popover.Trigger + Popover.Content. Uncontrolled by default; becomes controlled with visible + onToggle."
+                description="The panel renders in a portal with fixed positioning anchored to its trigger. Compound component: Popover.Trigger + Popover.Content. Uncontrolled by default; becomes controlled with visible + onToggle."
             />
 
             <ComponentUseCase

@@ -1,6 +1,7 @@
 // The file exports the map of the previews, not one component: fast refresh does not apply to it
 /* eslint-disable react-refresh/only-export-components */
 import { FC } from "react";
+import MaskInputExample from "./maskInput/example";
 
 import { AutoCompleteItem, ElementPosition, InputAddon, RadioItem } from "@bodynarf/react.components";
 
@@ -203,6 +204,7 @@ const TimePickerPreview: FC = () => (
 );
 
 const previews: Readonly<Record<string, FC>> = {
+    "/controls/maskInput": MaskInputExample,
     "/controls/autoComplete": AutoCompletePreview,
     "/controls/checkbox": CheckboxPreview,
     "/controls/color": ColorPickerPreview,

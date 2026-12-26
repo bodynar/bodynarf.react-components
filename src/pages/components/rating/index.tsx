@@ -55,7 +55,7 @@ const Rating: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="max"
-                description="Maximum number of stars. Defaults to 5."
+                description="Use 1 to 1000 stars. The default is 5. Values above 1000 after rounding down fall back to 5. For larger scales, convert the value and map onChange back to the original range."
                 code={
                     <CodeExample
                         code={[

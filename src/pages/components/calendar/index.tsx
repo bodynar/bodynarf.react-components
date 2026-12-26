@@ -26,7 +26,7 @@ const Calendar: FC = () => {
                 name="Calendar"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Standalone date-picker panel with day-grid, month-picker and year-picker views. Supports locale, min/max date range, optional Today and Clear footer buttons."
+                description="Tab enters the day grid once. Use the arrow keys to navigate dates. Switch to the month or year view for larger jumps. Supports locale, min/max date range, optional Today and Clear footer buttons."
             />
 
             <ComponentUseCase

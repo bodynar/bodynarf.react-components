@@ -1,4 +1,4 @@
-import { FC, useRef } from "react";
+import { FC, useRef, useState } from "react";
 
 import AlertComponent from "@bodynarf/react.components/components/alert";
 import { ElementColor } from "@bodynarf/react.components";
@@ -12,6 +12,8 @@ import SubHeading from "@app/sharedComponents/subHeading";
 
 /** Alert component demo */
 const Alert: FC = () => {
+    const [closed, setClosed] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
     const onCloseLogRef = useRef<LogRef>(null);
 
     return (
@@ -119,7 +121,7 @@ const Alert: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closable"
-                description="Show a close button in the header. Requires header to be set. Defaults to true."
+                description="The header shows a close button when onClose is provided and closable is true. Set closable to false to hide it."
                 code={
                     <CodeExample
                         code={[
@@ -129,6 +131,7 @@ const Alert: FC = () => {
                             `// closable: true (default)`,
                             "<Alert",
                             "    closable",
+                            '    onClose={() => console.log("Closed")}',
                             "    header=\"Notice\"",
                             "    style={ElementColor.Info}",
                             ">",
@@ -150,9 +153,13 @@ const Alert: FC = () => {
                 <div className="is-flex is-flex-direction-column" style={{ gap: "0.75rem" }}>
                     <div>
                         <p className="mb-1 has-text-grey">closable: true (default)</p>
-                        <AlertComponent header="Notice" style={ElementColor.Info} closable>
-                            Closable alert — close button is visible in the header.
-                        </AlertComponent>
+                        {closed ? (
+                            <button type="button" className="button" onClick={() => setClosed(false)}>Show alert</button>
+                        ) : (
+                            <AlertComponent header="Notice" style={ElementColor.Info} closable onClose={() => setClosed(true)}>
+                                Close this alert with the header button.
+                            </AlertComponent>
+                        )}
                     </div>
                     <div>
                         <p className="mb-1 has-text-grey">closable: false</p>
@@ -166,7 +173,7 @@ const Alert: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closeLabel"
-                description="Accessible aria-label for the close button. Defaults to &quot;close&quot;."
+                description="Accessible aria-label for the close button. Defaults to &quot;Close&quot;."
                 code={
                     <CodeExample
                         code={[
@@ -176,6 +183,7 @@ const Alert: FC = () => {
                             "<Alert",
                             `    header="Notice"`,
                             `    closeLabel="Dismiss"`,
+                            '    onClose={() => console.log("Dismissed")}',
                             `    style={ElementColor.Info}`,
                             ">",
                             "    Alert with custom close button label.",
@@ -184,9 +192,13 @@ const Alert: FC = () => {
                     />
                 }
             >
-                <AlertComponent header="Notice" style={ElementColor.Info} closeLabel="Dismiss">
-                    Alert with custom close button aria-label.
-                </AlertComponent>
+                {dismissed ? (
+                    <button type="button" className="button" onClick={() => setDismissed(false)}>Show alert</button>
+                ) : (
+                    <AlertComponent header="Notice" style={ElementColor.Info} closeLabel="Dismiss" onClose={() => setDismissed(true)}>
+                        Alert with custom close button aria-label.
+                    </AlertComponent>
+                )}
             </ComponentUseCase>
 
             <ComponentUseCase

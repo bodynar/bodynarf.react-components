@@ -32,7 +32,10 @@ const Dropdown: FC = () => {
                         {' '}
                         <b>the same</b>
                         {' '}
-                        set of items and binding to the selected value.
+                        set of items and binding to the selected value. For local state, omit the value prop.
+                        A named button submits the item code. A searchable field submits its displayed text
+                        or current query. Keep the selected object with onSelect when the server needs its code.
+                        A disabled field is omitted from FormData.
                     </>
                 }
             />
@@ -405,7 +408,7 @@ const Dropdown: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="searchable"
-                description="Enable case-insensitive search filtering inside the list."
+                description="Typing filters the list and keeps the selected item. Emptying the query clears the selection and calls onSelect(undefined)."
                 code={
                     <CodeExample
                         code={[

@@ -311,7 +311,7 @@ const ConfirmDialog: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="isLoading"
-                description="When true, the confirm button shows a loading spinner. Use while an async onConfirm is running."
+                description="While confirmation is pending, the confirm button shows a spinner and neither Escape nor the backdrop closes the dialog."
                 code={
                     <CodeExample
                         code={[
@@ -389,15 +389,15 @@ const ConfirmDialog: FC = () => {
 
             <ComponentUseCase
                 captionIsCode
-                caption="cancellable"
-                description="When true, clicking the backdrop or pressing Escape does not close the dialog. The user must click a button."
+                caption="dismissible"
+                description="Set dismissible to false to require an explicit choice. It takes precedence over the deprecated cancellable prop, which has the opposite meaning."
                 code={
                     <CodeExample
                         code={[
                             `import ConfirmDialog from "@bodynarf/react.components/components/confirmDialog";`,
                             "",
                             "<ConfirmDialog",
-                            "    cancellable",
+                            "    dismissible={false}",
                             "    visible={isOpen}",
                             "    onCancel={handleCancel}",
                             "    onConfirm={handleConfirm}",
@@ -409,13 +409,13 @@ const ConfirmDialog: FC = () => {
                 <button
                     type="button"
                     className="button is-warning"
-                    onClick={() => setOpenKey("cancellable")}
+                    onClick={() => setOpenKey("dismissible")}
                 >
-                    Open non-dismissable dialog
+                    Open non-dismissible dialog
                 </button>
                 <ConfirmDialogComponent
-                    visible={openKey === "cancellable"}
-                    cancellable
+                    visible={openKey === "dismissible"}
+                    dismissible={false}
                     title="Required action"
                     message="Backdrop and Escape will not close this dialog."
                     onConfirm={close}

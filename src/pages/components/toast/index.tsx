@@ -69,7 +69,7 @@ const Toast: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closable"
-                description="Show or hide the close (×) button. Defaults to true. Set to false to render a non-dismissible banner."
+                description="The close button requires onClose. Set closable to false to hide the button even when a handler is supplied."
                 code={
                     <CodeExample
                         code={[
@@ -84,7 +84,7 @@ const Toast: FC = () => {
             >
                 <div className="is-flex" style={{ gap: "12px", flexDirection: "column" }}>
                     <ToastComponent style={ElementColor.Info}>
-                        closable (default — button is visible)
+                        No onClose handler — no close button
                     </ToastComponent>
                     <ToastComponent style={ElementColor.Info} closable={false}>
                         closable=false — no close button

@@ -33,7 +33,7 @@ const File: FC = () => {
 
             <ComponentUseCase
                 caption="Minimal use"
-                description="To use the component, you need to specify the placeholder prop and a handler for the file selection event"
+                description="Provide a placeholder and a file selection handler. Right alignment is incompatible with the boxed style."
                 code={
                     <CodeExample
                         code={[
@@ -187,7 +187,7 @@ const File: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="accept"
-                description="File types/extensions allowed for selection. Not defined by default. Accepts MIME types (image/png), file extensions (.png), or audio/*, video/*, image/*. See the MDN accept attribute documentation for details."
+                description="The field rejects files that do not match accept and calls onValueChange(undefined). Accepts MIME types (image/png), file extensions (.png), or audio/*, video/*, image/*. See the MDN accept attribute documentation for details."
                 code={
                     <CodeExample
                         code={[

@@ -332,7 +332,7 @@ const ToggleButton: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="vertical"
-                description="Lay the group out vertically."
+                description="Vertical buttons are attached. A single-choice group uses radio semantics with aria-checked. Keep the mode fixed so value and onChange have matching types."
                 code={
                     <CodeExample
                         code={[

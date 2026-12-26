@@ -59,6 +59,28 @@ import Dropzone from "./dropzone";
 import TableOfContents from "./tableOfContents";
 import ActionBar from "./actionBar";
 
+import ExamplePage from "@app/sharedComponents/examplePage";
+import GroupExample from "./group/example";
+import groupSource from "./group/example.tsx?raw";
+import FlexboxExample from "./flexbox/example";
+import flexboxSource from "./flexbox/example.tsx?raw";
+import SpaceExample from "./space/example";
+import spaceSource from "./space/example.tsx?raw";
+import BurgerExample from "./burger/example";
+import burgerSource from "./burger/example.tsx?raw";
+import ToolbarExample from "./toolbar/example";
+import toolbarSource from "./toolbar/example.tsx?raw";
+import DataListExample from "./dataList/example";
+import dataListSource from "./dataList/example.tsx?raw";
+import ListExample from "./list/example";
+import listSource from "./list/example.tsx?raw";
+import SemiCircleMeterExample from "./semiCircleMeter/example";
+import semiCircleMeterSource from "./semiCircleMeter/example.tsx?raw";
+import FloatingPanelExample from "./floatingPanel/example";
+import floatingPanelSource from "./floatingPanel/example.tsx?raw";
+import FloatingWindowExample from "./floatingWindow/example";
+import floatingWindowSource from "./floatingWindow/example.tsx?raw";
+
 const components: MenuItem = {
     name: "component-group",
     caption: "Components",
@@ -67,6 +89,156 @@ const components: MenuItem = {
     description: "Ready-made React components styled with Bulma, from a button to a table",
     keywords: ["react"],
     children: [
+        {
+            path: "/components/group",
+            caption: "Group",
+            description: "Horizontal rows with wrapping and shared space",
+            component: (
+                <ExamplePage
+                    name="Group"
+                    caption="Row alignment"
+                    description={"Items are centered vertically and wrap by default. Numeric gaps use rem. Use gap=\"8px\" to keep the old spacing. Enable grow for equal shares and set preventGrowOverflow={false} to let content widths influence them."}
+                    example={GroupExample}
+                    source={groupSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/flexbox",
+            caption: "Flexbox",
+            description: "Flex layout with separate row and column gaps",
+            component: (
+                <ExamplePage
+                    name="Flexbox"
+                    caption="Wrapping labels"
+                    description="Use direction to change the axis. The defaults are row, stretch and nowrap, with no gap. Resize the container to see the labels wrap. Numeric gaps use rem."
+                    example={FlexboxExample}
+                    source={flexboxSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/space",
+            caption: "Space",
+            description: "An empty block with explicit height or width",
+            component: (
+                <ExamplePage
+                    name="Space"
+                    caption="Vertical space"
+                    description="Set h for height and w for width. A number means pixels here. Use a CSS string for rem or a percentage. Use Stack or Group for even spacing between all siblings."
+                    example={SpaceExample}
+                    source={spaceSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/burger",
+            caption: "Burger",
+            description: "Menu toggle with a controlled open state",
+            component: (
+                <ExamplePage
+                    name="Burger"
+                    caption="Toggle navigation"
+                    description="Pass opened to reflect the state in aria-expanded. Choose a stable accessible name with ariaLabel. The parent decides what to show when the button is pressed."
+                    example={BurgerExample}
+                    source={burgerSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/toolbar",
+            caption: "Toolbar",
+            description: "Group related controls with dividers",
+            component: (
+                <ExamplePage
+                    name="Toolbar"
+                    caption="Formatting tools"
+                    description="Give the toolbar an accessible name. Toolbar.Divider separates actions. Switch orientation to vertical for a column. Use Tab and the arrow keys to navigate the controls."
+                    example={ToolbarExample}
+                    source={toolbarSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/dataList",
+            caption: "Data List",
+            description: "Label and value pairs with optional dividers",
+            component: (
+                <ExamplePage
+                    name="DataList"
+                    caption="Record summary"
+                    description={"Each Item contains a Label and a Value. For a narrow column, use orientation=\"vertical\" to place each label above its value."}
+                    example={DataListExample}
+                    source={dataListSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/list",
+            caption: "List",
+            description: "Ordered and unordered lists with optional icons",
+            component: (
+                <ExamplePage
+                    name="List"
+                    caption="Continue numbering"
+                    description={"Use List.Item for each entry. An ordered list can start from a given number. Use type=\"unordered\" for a bulleted list or nest a List inside an item."}
+                    example={ListExample}
+                    source={listSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/semiCircleMeter",
+            caption: "Semi Circle Meter",
+            description: "Read-only progress on a half circle",
+            component: (
+                <ExamplePage
+                    name="SemiCircleMeter"
+                    caption="Custom range"
+                    description={"The arc maps value to the range between min and max. The step controls precision. Place {value} in the caption and reverse the arc with fillDirection=\"right-to-left\"."}
+                    example={SemiCircleMeterExample}
+                    source={semiCircleMeterSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/floatingPanel",
+            caption: "Floating Panel",
+            description: "Non-modal panel fixed near a screen edge",
+            component: (
+                <ExamplePage
+                    name="FloatingPanel"
+                    caption="Open a panel"
+                    description="The parent controls opened. Pass onClose to handle Escape and enable withCloseButton for a visible close action. Set position to a corner or offsets in pixels."
+                    example={FloatingPanelExample}
+                    source={floatingPanelSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
+        {
+            path: "/components/floatingWindow",
+            caption: "Floating Window",
+            description: "Draggable window with viewport constraints",
+            component: (
+                <ExamplePage
+                    name="FloatingWindow"
+                    caption="Drag the header"
+                    description="Drag the title bar and try moving beyond the viewport. Set axis to x or y for one direction. Unmount the window on close. A custom FloatingWindow.Header can include FloatingWindow.Close."
+                    example={FloatingWindowExample}
+                    source={floatingWindowSource}
+                />
+            ),
+            createVersion: "2.0",
+        },
         {
             path: "/components/icon",
             caption: "Icon",
@@ -90,6 +262,7 @@ const components: MenuItem = {
             description: "Button with Bulma colors, sizes, icons, light, outlined and rounded",
             component: <Button />,
             createVersion: "0.1",
+            updateVersion: "2.0",
         },
         {
             path: "/components/tag",
@@ -97,7 +270,8 @@ const components: MenuItem = {
             description: "Category label with colors, light, outlined, icons and onRemove",
             component: <Tag />,
             createVersion: "1.5",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/dropdown",
@@ -106,6 +280,7 @@ const components: MenuItem = {
             keywords: ["listbox", "select"],
             component: <Dropdown />,
             createVersion: "0.1",
+            updateVersion: "2.0",
         },
         {
             path: "/components/multiselect",
@@ -114,7 +289,8 @@ const components: MenuItem = {
             keywords: ["multiple selection", "dropdown"],
             component: <Multiselect />,
             createVersion: "1.10",
-            updateVersion: "1.15",
+            previousUpdates: ["1.15"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/tabs",
@@ -157,6 +333,7 @@ const components: MenuItem = {
             keywords: ["upload"],
             component: <File />,
             createVersion: "1.11",
+            updateVersion: "2.0",
         },
         {
             path: "/components/table",
@@ -165,7 +342,8 @@ const components: MenuItem = {
             keywords: ["grid", "datagrid"],
             component: <Table />,
             createVersion: "1.8",
-            updateVersion: "1.14",
+            previousUpdates: ["1.14"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/modalWrapper",
@@ -174,7 +352,8 @@ const components: MenuItem = {
             keywords: ["modalwrapper", "popup", "overlay"],
             component: <ModalWrapper />,
             createVersion: "1.14",
-            updateVersion: "1.15",
+            previousUpdates: ["1.15"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/stepper",
@@ -182,7 +361,8 @@ const components: MenuItem = {
             description: "Step indicator for wizards with numbers, icons, panel variant, vertical layout",
             component: <Stepper />,
             createVersion: "1.14",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/timeline",
@@ -218,7 +398,8 @@ const components: MenuItem = {
             keywords: ["callout"],
             component: <Alert />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/animations",
@@ -227,7 +408,8 @@ const components: MenuItem = {
             keywords: ["css", "keyframes"],
             component: <Animations />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/avatar",
@@ -253,6 +435,7 @@ const components: MenuItem = {
             keywords: ["datepicker"],
             component: <Calendar />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/card",
@@ -284,6 +467,7 @@ const components: MenuItem = {
             keywords: ["confirmdialog"],
             component: <ConfirmDialog />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/contextMenu",
@@ -300,6 +484,7 @@ const components: MenuItem = {
             keywords: ["daterangepicker", "period"],
             component: <DateRangePicker />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/emptyState",
@@ -342,6 +527,7 @@ const components: MenuItem = {
             keywords: ["popup"],
             component: <Popover />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/rating",
@@ -349,6 +535,7 @@ const components: MenuItem = {
             description: "Star rating input with half stars, custom max, clearable and read-only mode",
             component: <Rating />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/segmentedControl",
@@ -357,7 +544,8 @@ const components: MenuItem = {
             keywords: ["segmentedcontrol", "tabs", "tab bar", "tabbar"],
             component: <SegmentedControl />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/sidePanel",
@@ -408,7 +596,8 @@ const components: MenuItem = {
             keywords: ["snackbar", "notification"],
             component: <Toast />,
             createVersion: "1.15",
-            updateVersion: "1.16",
+            previousUpdates: ["1.16"],
+            updateVersion: "2.0",
         },
         {
             path: "/components/tooltip",
@@ -416,6 +605,7 @@ const components: MenuItem = {
             description: "Hover hint with position, animation, delay, close on leave or outside click",
             component: <Tooltip />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/treeView",
@@ -432,6 +622,7 @@ const components: MenuItem = {
             keywords: ["complextable", "datagrid", "data grid", "sorting"],
             component: <ComplexTable />,
             createVersion: "1.15",
+            updateVersion: "2.0",
         },
         {
             path: "/components/menuButton",
@@ -453,9 +644,10 @@ const components: MenuItem = {
         {
             path: "/components/stack",
             caption: "Stack",
-            description: "Flexbox container with a gap: direction, align, justify, wrap, HStack, VStack",
+            description: "Vertical column with rem or CSS gaps, alignment and reverse order",
             component: <Stack />,
             createVersion: "1.16",
+            updateVersion: "2.0",
         },
         {
             path: "/components/buttonGroup",
@@ -472,6 +664,7 @@ const components: MenuItem = {
             keywords: ["togglebutton", "togglebuttongroup", "togglegroup"],
             component: <ToggleButton />,
             createVersion: "1.16",
+            updateVersion: "2.0",
         },
         {
             path: "/components/floatButton",
@@ -520,6 +713,7 @@ const components: MenuItem = {
             keywords: ["dnd", "sortable", "dndlist", "dragdroplist"],
             component: <DndList />,
             createVersion: "1.16",
+            updateVersion: "2.0",
         },
         {
             path: "/components/dropzone",
@@ -544,6 +738,7 @@ const components: MenuItem = {
             keywords: ["actionbar"],
             component: <ActionBar />,
             createVersion: "1.16",
+            updateVersion: "2.0",
         },
     ].sort((x, y) => x.caption.localeCompare(y.caption))
 };

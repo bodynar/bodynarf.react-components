@@ -17,7 +17,7 @@ const Tooltip: FC = () => {
                 name="Tooltip"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Hover/click-triggered popup for contextual hints and help text. Compound component: Tooltip.Hint (content) + Tooltip.Target (anchor)."
+                description="The hint renders in a fixed-position portal. Apply styles directly to the tooltip instead of relying on the trigger’s ancestry. Compound component: Tooltip.Hint (content) + Tooltip.Target (anchor)."
             />
 
             <ComponentUseCase

@@ -56,7 +56,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `const items = [`,
                             `    { id: "1", label: "Apple" },`,
@@ -88,11 +88,11 @@ const AutoComplete: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="onSearch"
-                description="Provide onSearch for server-side lookup. The returned array becomes the suggestion list."
+                description="Typing starts a search after the debounce delay. Only the latest result is shown. Change searchKey when the data source changes to discard pending responses, cached results and the old selection while keeping the query."
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `const handleSearch = async (query: string) => {`,
                             `    const results = await fetchSuggestions(query);`,
@@ -124,12 +124,12 @@ const AutoComplete: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="onSelect"
-                description="Called when the user clicks a suggestion. Receives the selected AutoCompleteItem."
+                description="Choose a suggestion with the pointer or press Enter on the highlighted option. Arrow Down reopens the list. Clearing a selection calls onSelect(undefined)."
                 code={
                     <CodeExample
                         code={[
                             `import { AutoCompleteItem } from "@bodynarf/react.components";`,
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -155,11 +155,11 @@ const AutoComplete: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="onValueChange"
-                description="Called on every keystroke with the current raw text value, before a suggestion is confirmed."
+                description="Receives the text as you type, the label after selection and an empty string after clearing."
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -186,7 +186,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -216,7 +216,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    debounce={600}`,
@@ -248,7 +248,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -274,7 +274,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -300,7 +300,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={[]}`,
@@ -326,7 +326,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    clearable`,
@@ -358,7 +358,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    clearable`,
@@ -392,7 +392,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -427,7 +427,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    disabled`,
@@ -453,7 +453,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -480,7 +480,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    readonly`,
@@ -508,7 +508,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    rounded`,
@@ -535,7 +535,7 @@ const AutoComplete: FC = () => {
                 code={
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    loading`,
@@ -562,7 +562,7 @@ const AutoComplete: FC = () => {
                     <CodeExample
                         code={[
                             `import { ElementSize } from "@bodynarf/react.components";`,
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,
                             `    items={items}`,
@@ -589,7 +589,7 @@ const AutoComplete: FC = () => {
                 codeProvider={id =>
                     <CodeExample
                         code={[
-                            `import AutoComplete from "@bodynarf/react.components/components/autoComplete";`,
+                            `import { AutoComplete } from "@bodynarf/react.components";`,
                             `import { ElementColor } from "@bodynarf/react.components";`,
                             "",
                             `<AutoComplete`,

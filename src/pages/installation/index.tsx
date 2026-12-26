@@ -24,55 +24,31 @@ type Requirement = {
 };
 
 const requirements: ReadonlyArray<Requirement> = [
-    { packages: ["react", "react-dom"], version: ">=18.1.0" },
-    { packages: ["bulma"], version: ">=0.9.4", note: "Import the styles in the parent container." },
+    { packages: ["react", "react-dom"], version: ">=18.1.0", note: "Use matching versions of React and React DOM." },
+    { packages: ["bulma"], version: ">=0.9.4" },
+    { packages: ["bootstrap-icons"], version: ">=1.11.3", note: "Also supplies the icons inside controls." },
     { packages: ["@bodynarf/utils"], version: "latest" },
-];
-
-/** A style package which one component needs */
-type StylePackage = {
-    /** Name of the component and the page which documents it */
-    component: string;
-    path: string;
-
-    /** Name of the package */
-    name: string;
-
-    /** Page of the package */
-    href: string;
-
-    /** Command which installs the package */
-    command: string;
-};
-
-const stylePackages: ReadonlyArray<StylePackage> = [
-    {
-        component: "Icon",
-        path: "/components/icon",
-        name: "Bootstrap Icons",
-        href: "https://icons.getbootstrap.com/",
-        command: "npm install bootstrap-icons",
-    },
-    {
-        component: "Checkbox",
-        path: "/controls/checkbox",
-        name: "bulma-checkradio",
-        href: "https://www.npmjs.com/package/bulma-checkradio",
-        command: "npm install bulma-checkradio",
-    },
+    { packages: ["sass"], version: ">=1.23.0", note: "The application compiles the component styles." },
 ];
 
 const npmPage = (name: string): string => `https://www.npmjs.com/package/${name}`;
 
 const firstComponent = [
-    `import { ButtonStyle } from "@bodynarf/react.components";`,
-    `import ButtonComponent from "@bodynarf/react.components/components/button";`,
+    'import { Button, ButtonStyle } from "@bodynarf/react.components";',
     "",
-    `<ButtonComponent style={ButtonStyle.Primary} caption="Button caption" />`,
+    'export const Save = () => <Button style={ButtonStyle.Primary} caption="Save" />;',
 ].join("\n");
 
-const barrelImport = `import { AutoComplete } from "@bodynarf/react.components";`;
-const directImport = `import AutoComplete from "@bodynarf/react.components/components/primitives/autoComplete";`;
+const install = [
+    "npm install @bodynarf/react.components@2.0.0 @bodynarf/utils bulma bootstrap-icons",
+    "npm install -D sass",
+].join("\n");
+
+const entryPoint = [
+    'import "bulma/css/bulma.min.css";',
+    'import "bootstrap-icons/font/bootstrap-icons.css";',
+    'import App from "./App";',
+].join("\n");
 
 /** Pages to go to from here, with the descriptions of the registry */
 const nextPages: ReadonlyArray<{ path: string; caption: string; description: string }> = [
@@ -133,91 +109,35 @@ const Requirements: FC = () => (
     </dl>
 );
 
-/** A style package: the component which needs it and the command which installs it */
-const StyleCard: FC<StylePackage> = ({ component, path, name, href, command }) => (
-    <li className={styles.package}>
-        <div className={styles.package__head}>
-            <p className={styles.package__for}>
-                {"For the "}
-                <Link to={path} className={styles.link}>
-                    {component}
-                </Link>
-                {" component"}
-            </p>
-            <p className={styles.package__name}>
-                <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${name} (opens in a new tab)`}
-                    className={styles["package__link"]}
-                >
-                    {name}
-                </a>
-            </p>
-        </div>
-        <div className={styles.package__code}>
-            <CodeExample code={command} language="sh" />
-        </div>
-    </li>
-);
-
-/** Props of `LabelledCode` */
-type LabelledCodeProps = {
-    /** One line above the block */
-    label: string;
-
-    /** Class of `bootstrap-icons` before the label */
-    icon: string;
-
-    /** The form the page recommends */
-    good?: boolean;
-
-    code: string;
-};
-
-/** A code block with a one-line label above it */
-const LabelledCode: FC<LabelledCodeProps> = ({ label, icon, good = false, code }) => {
-    const labelClass = good ? `${styles.example__label} ${styles["example__label--good"]}` : styles.example__label;
-
-    return (
-        <div className={styles.example}>
-            <p className={labelClass}>
-                <i className={`bi ${icon} ${styles.example__icon}`} aria-hidden="true" />
-                {label}
-            </p>
-            <div className={styles.frame}>
-                <CodeExample code={code} />
-            </div>
-        </div>
-    );
-};
-
-/** Installation: requirements, the install command, optional styles, the first component and import advice */
 const Installation: FC = () => (
     <div className={styles.page}>
         <PageHead title="Installation" lead={lead} />
         <div className={styles.steps}>
             <Step number={1} title="Requirements">
                 <p className={styles.text}>
-                    The package needs React, Bulma and <Code>@bodynarf/utils</Code>.
+                    BBR.Components 2.0.0 supports React 18.1+ and React 19. The styles use <Code>color-mix()</Code>
+                    {" "}and <Code>:has()</Code>. Target Chrome 111+, Firefox 121+ or Safari 16.2+.
                 </p>
                 <Requirements />
             </Step>
             <Step number={2} title="Install">
-                <p className={styles.text}>Install the package with npm.</p>
+                <p className={styles.text}>Run these commands in your React project.</p>
                 <div className={styles.frame}>
-                    <CodeExample code="npm install @bodynarf/react.components" language="sh" />
+                    <CodeExample code={install} language="sh" />
                 </div>
             </Step>
-            <Step number={3} title="Optional styles">
+            <Step number={3} title="Load styles">
                 <p className={styles.text}>
-                    Two components need styles of their own. To use them, install the package and import its styles
-                    in the parent container.
+                    Import both stylesheets before the application. Each component imports its own SCSS.
+                    Enable compilation of styles from dependencies in your bundler. Vite does this by default.
                 </p>
-                <ul className={styles.packages}>
-                    {stylePackages.map(stylePackage => <StyleCard key={stylePackage.path} {...stylePackage} />)}
-                </ul>
+                <div className={styles.frame}>
+                    <CodeExample code={entryPoint} />
+                </div>
+                <p className={styles.text}>
+                    Load <Code>@bodynarf/react.components/animations.scss</Code> separately for the{" "}
+                    <Link to="/components/animations" className={styles.link}>animation classes</Link>.
+                </p>
             </Step>
             <Step number={4} title="First component">
                 <p className={styles.text}>Once installed, use the components in your project. For example:</p>
@@ -234,18 +154,30 @@ const Installation: FC = () => (
             </Step>
             <Step number={5} title="Import recommendations">
                 <p className={styles.text}>
-                    Import components from their folder, not from the package barrel file. Direct imports keep the
-                    entire library out of the bundle and give bundlers such as Vite and webpack a clear tree-shaking
-                    boundary.
+                    Named imports from the package root and documented component entries both work.
+                    For a direct import, use the default export of the component folder.
                 </p>
-                <LabelledCode label="Bad — barrel import" icon="bi-x-circle" code={barrelImport} />
-                <LabelledCode label="Good — direct import" icon="bi-check-circle" good code={directImport} />
-                <p className={styles.note}>
-                    <i className="bi bi-info-circle" aria-hidden="true" />
-                    <span>
-                        For types only, a barrel import is acceptable: types are erased at compile time and have no
-                        runtime cost.
-                    </span>
+                <div className={styles.frame}>
+                    <CodeExample code='import Button from "@bodynarf/react.components/components/button";' />
+                </div>
+                <p className={styles.text}>
+                    For Vite SSR, add <Code>{'ssr: { noExternal: ["@bodynarf/react.components"] }'}</Code>
+                    {" "}to the Vite config so the server build processes SCSS too.
+                </p>
+            </Step>
+            <Step number={6} title="Upgrade from 1.16.2">
+                <p className={styles.text}>
+                    Remove imports of compiled component CSS and the old checkbox stylesheet.
+                    Use <Link to="/components/group" className={styles.link}>Group</Link> for rows and{" "}
+                    <Link to="/components/stack" className={styles.link}>Stack</Link> for columns.
+                    To keep an eight-pixel gap, use <Code>gap=&quot;8px&quot;</Code>. Numeric gaps now use rem.
+                </p>
+                <p className={styles.text}>
+                    Check submitted field names, controlled values and async callbacks in the{" "}
+                    <a className={styles.link} href="https://github.com/bodynar/bodynarf.react-components/blob/aaa0ed6/MIGRATION.md">
+                        migration guide
+                    </a>. Review all 53 breaking changes in the{" "}
+                    <Link to="/changelog" className={styles.link}>changelog</Link>.
                 </p>
             </Step>
         </div>

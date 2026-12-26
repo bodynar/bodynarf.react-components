@@ -11,7 +11,7 @@ import styles from "./styles.module.scss";
 
 const MAX_WHATS_NEW = 3;
 
-const INSTALL_COMMAND = "npm install @bodynarf/react.components";
+const INSTALL_COMMAND = "npm install @bodynarf/react.components@2.0.0 @bodynarf/utils bulma bootstrap-icons && npm install -D sass";
 
 const compareVersionsDesc = (a: string, b: string): number => {
     const [aMaj, aMin] = a.split(".").map(Number);
@@ -210,15 +210,10 @@ const LibraryNotes: FC = () => {
             </h2>
             <div className={styles.prose}>
                 <p>
-                    Currently, the library is based on Bulma versions
-                    {` `}
-                    <code className={styles.code}>&lt; 1.0.0</code>, although this is not explicitly listed in the
-                    dependencies. Versions
-                    {` `}
-                    <code className={styles.code}>&gt; 1.0.0</code>
-                    {` `}
-                    can also be used, but you may encounter minor conflicts that can be easily fixed with simple style
-                    overrides.
+                    BBR.Components 2.0.0 supports React 18.1 and later, including React 19.
+                    This site uses Bulma 0.9.4. Import Bulma and Bootstrap Icons before your application
+                    and let the bundler compile component SCSS. See the{" "}
+                    <Link to="/installation">installation and upgrade guide</Link>.
                 </p>
                 <p>
                     Each component imported from the library comes with a CSS class prefixed with

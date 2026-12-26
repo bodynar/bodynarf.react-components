@@ -1,6 +1,16 @@
 // The file exports a registry of preview components (the map of the tiles), not one component
 /* eslint-disable react-refresh/only-export-components */
 import { FC } from "react";
+import GroupExample from "./group/example";
+import FlexboxExample from "./flexbox/example";
+import SpaceExample from "./space/example";
+import BurgerExample from "./burger/example";
+import ToolbarExample from "./toolbar/example";
+import DataListExample from "./dataList/example";
+import ListExample from "./list/example";
+import SemiCircleMeterExample from "./semiCircleMeter/example";
+import FloatingPanelExample from "./floatingPanel/example";
+import FloatingWindowExample from "./floatingWindow/example";
 
 import { getClassName } from "@bodynarf/utils";
 import {
@@ -74,7 +84,8 @@ import SidePanel from "@bodynarf/react.components/components/sidePanel";
 import Skeleton from "@bodynarf/react.components/components/skeleton";
 import Spinner from "@bodynarf/react.components/components/spinner";
 import SplitButton from "@bodynarf/react.components/components/splitButton";
-import Stack, { HStack, VStack } from "@bodynarf/react.components/components/stack";
+import Group from "@bodynarf/react.components/components/group";
+import Stack from "@bodynarf/react.components/components/stack";
 import Stat from "@bodynarf/react.components/components/stat";
 import Stepper from "@bodynarf/react.components/components/stepper";
 import Table from "@bodynarf/react.components/components/table";
@@ -88,7 +99,7 @@ import Tooltip from "@bodynarf/react.components/components/tooltip";
 import TreeView from "@bodynarf/react.components/components/treeView";
 
 // The styles of the animations and of the components a scene draws as markup: those components are not rendered here
-import "@bodynarf/react.components/animations.css";
+import "@bodynarf/react.components/animations.scss";
 import "@bodynarf/react.components/components/dropdownMenu";
 import "@bodynarf/react.components/components/imageViewer";
 import "@bodynarf/react.components/components/modal";
@@ -111,7 +122,7 @@ const actionBarActions: Array<ActionBarAction> = [
 ];
 
 const alertUpdateHeader = "Update available";
-const alertUpdateBody = "Version 1.16.2 is ready.";
+const alertUpdateBody = "Version 2.0.0 is ready.";
 const alertSavedBody = "Your profile was updated.";
 
 type AnimationCard = { cardClassName: string; icon: string; iconClassName: string; label: string };
@@ -982,7 +993,7 @@ const tagRows: ReadonlyArray<ReadonlyArray<TagProps>> = [
     [
         { content: "react", style: ElementColor.Primary },
         { content: "typescript", style: ElementColor.Link, light: true },
-        { content: "v1.16", style: ElementColor.Success, outlined: true },
+        { content: "v2.0", style: ElementColor.Success, outlined: true },
     ],
     [
         { content: "beta", style: ElementColor.Warning, light: true },
@@ -1105,19 +1116,19 @@ const SplitButtonPreview: FC = () => (
 );
 
 const StackPreview: FC = () => (
-    <Stack gap={12} className={styles.stack__card}>
-        <HStack gap={10} align="center">
+    <Stack gap="12px" className={styles.stack__card}>
+        <Group gap="10px" align="center">
             <Avatar initials={stackInitials} />
-            <VStack gap={2}>
+            <Stack gap="2px">
                 <span className={styles.stack__name}>{stackName}</span>
                 <span className={styles.stack__role}>{stackRole}</span>
-            </VStack>
+            </Stack>
             <Tag content={stackVersion} style={ElementColor.Primary} light />
-        </HStack>
-        <HStack gap={8} justify="flex-end">
+        </Group>
+        <Group gap="8px" justify="flex-end">
             <Button caption="Message" style={ButtonStyle.White} />
             <Button caption="Invite" style={ButtonStyle.Primary} />
-        </HStack>
+        </Group>
     </Stack>
 );
 
@@ -1261,6 +1272,16 @@ const TreeViewPreview: FC = () => (
 );
 
 const previews: Readonly<Record<string, FC>> = {
+    "/components/group": GroupExample,
+    "/components/flexbox": FlexboxExample,
+    "/components/space": SpaceExample,
+    "/components/burger": BurgerExample,
+    "/components/toolbar": ToolbarExample,
+    "/components/dataList": DataListExample,
+    "/components/list": ListExample,
+    "/components/semiCircleMeter": SemiCircleMeterExample,
+    "/components/floatingPanel": FloatingPanelExample,
+    "/components/floatingWindow": FloatingWindowExample,
     "/components/accordion": AccordionPreview,
     "/components/actionBar": ActionBarPreview,
     "/components/alert": AlertPreview,

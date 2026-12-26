@@ -28,7 +28,7 @@ const ModalWrapper: FC = () => {
                     <>
                         ModalWrapper - a modal window component for dialogs, confirmations, and forms.
                         <br />
-                        Renders when included in JSX. Use conditional rendering to control visibility.
+                        The dialog renders in a portal under document.body. Mount it conditionally. Any Header, Body or Footer slot activates the compound layout.
                     </>
                 }
             />
@@ -391,7 +391,7 @@ const ModalWrapper: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="closeLabel"
-                description='Accessible label for the close (×) button. Default is "close".'
+                description='Accessible label for the close (×) button. Default is "Close".'
                 code={
                     <CodeExample
                         code={[

@@ -1,13 +1,13 @@
 import { CSSProperties, FC, useState } from "react";
 
-import "@bodynarf/react.components/animations.css";
+import "@bodynarf/react.components/animations.scss";
 
 import ComponentUseCase from "@app/sharedComponents/useCase";
 import DemoComponentTitleInfoMessage from "@app/sharedComponents/title";
 import CodeExample from "@app/sharedComponents/codeExample";
 
 // the beam ring keeps its own stacking context since v1.16.1 (isolation: isolate
-// in the package css) — no local workarounds needed
+// in the package SCSS) — no local workarounds needed
 const beamStyle: CSSProperties = {
     padding: "12px 16px",
     borderRadius: "8px",
@@ -38,7 +38,7 @@ const Animations: FC = () => {
                     <CodeExample
                         code={[
                             `// main.tsx`,
-                            `import "@bodynarf/react.components/animations.css";`,
+                            `import "@bodynarf/react.components/animations.scss";`,
                             "",
                             `// Then apply className on any element:`,
                             `<div className="bbr-pulse">Pulsing element</div>`,

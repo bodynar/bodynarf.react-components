@@ -31,7 +31,7 @@ const DateRangePicker: FC = () => {
 
             <ComponentUseCase
                 caption="Minimal use"
-                description="Provide value and onChange. First click sets start date, second click sets end date."
+                description="Provide value and onChange. Pick the start and end dates, or select the same day twice for a one-day range. A named range submits fields with -start and -end suffixes."
                 code={
                     <CodeExample
                         code={[

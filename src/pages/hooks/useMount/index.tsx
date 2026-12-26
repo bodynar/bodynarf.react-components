@@ -19,12 +19,12 @@ const UseMountPage: FC = () => {
         <section>
             <DemoComponentTitleInfoMessage
                 name="useMount"
-                description="Executes a function only once during the component's initial render (mount). Similar to useEffect with empty dependency array."
+                description="Runs an effect after mounting. Use useMountWithUnsubscribe when the effect needs cleanup."
             />
 
             <ComponentUseCase
                 caption="Basic usage"
-                description="The callback runs only once when the component mounts."
+                description="React Strict Mode can run mount effects twice during development."
                 code={
                     <CodeExample
                         code={[

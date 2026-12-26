@@ -32,24 +32,7 @@ const Multiselect: FC = () => {
                 name="Multiselect"
                 version="1.10"
                 baseTypeName="BaseElementProps"
-                description={
-                    <>
-                        On this page, instances of the component use
-                        {' '}
-                        <b>
-                            the same
-                        </b>
-                        {' '}
-                        set of items and binding to the selected value
-                        <br />
-                        Information about the selected items is stored inside the component. After the list of selected items is updated, the
-                        {' '}
-                        <code>
-                            onChange
-                        </code>
-                        {' '}
-                        event is triggered
-                    </>}
+                description="Multiselect keeps its own selection and leaves items unchanged. Use onChange for updates and FormData.getAll(name) to read the repeated identifiers of a named field. Remove duplicate hidden inputs from older forms."
             />
 
             <ComponentUseCase
@@ -335,7 +318,7 @@ const Multiselect: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="searchable"
-                description="Option to enable case-insensitive search. Enabled by default"
+                description="Search is off by default in 2.0. Set searchable to filter the list without matching case."
                 code={
                     <CodeExample
                         code={[
@@ -345,7 +328,7 @@ const Multiselect: FC = () => {
                             "",
                             '<MultiselectComponent',
                             '    items={cities}',
-                            '    searchable={false}',
+                            '    searchable',
                             '    onChange={onChangeHandler}',
                             '/>',
                         ].join("\n")}
@@ -354,7 +337,7 @@ const Multiselect: FC = () => {
             >
                 <MultiselectComponent
                     items={cities}
-                    searchable={false}
+                    searchable
                     onChange={emptyFn}
 
                     placeholder="placeholder"

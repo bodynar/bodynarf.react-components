@@ -265,7 +265,7 @@ const Tag: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="onClick"
-                description="Click handler. When provided, the tag becomes interactive."
+                description="With onClick the tag renders a button. Use icon alone, or content with optional iconLeft and iconRight."
                 code={
                     <CodeExample
                         code={[

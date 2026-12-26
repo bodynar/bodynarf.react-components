@@ -201,6 +201,14 @@
     }
 }
 
+.breaking {
+    margin-bottom: 8px;
+    color: var(--bbr-text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .group__title {
     display: flex;
     align-items: center;
@@ -229,6 +237,7 @@
 
 // The measure of the lead: a line does not run across a wide window. The text column of a row keeps to it too
 .item {
+    overflow-wrap: anywhere;
     max-width: 780px;
     color: var(--bbr-soft);
     font-size: 14px;

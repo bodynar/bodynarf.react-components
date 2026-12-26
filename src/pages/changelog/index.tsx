@@ -12,7 +12,7 @@ import { ignoreHeldEnter } from "../../shared/utils";
 import styles from "./styles.module.scss";
 
 /** Library changelog on GitHub */
-const CHANGELOG_URL = "https://github.com/bodynar/bodynarf.react-components/blob/master/changelog.md";
+const CHANGELOG_URL = "https://github.com/bodynar/bodynarf.react-components/blob/aaa0ed6/changelog.md";
 
 /** The lead of the page: what the lists are and how they are ordered */
 const INTRO_LEAD = "All additions and updates to the documentation, grouped by library version. "
@@ -40,6 +40,7 @@ interface ChangelogSection {
 /** Single `## vX.Y.Z` block of the library changelog */
 interface ChangelogVersion {
     version: string;
+    anchor: string;
     sections: ChangelogSection[];
 }
 
@@ -58,9 +59,10 @@ const parseChangelog = (raw: string): ChangelogVersion[] => {
     let currentSection: ChangelogSection | undefined;
 
     for (const line of raw.split(/\r?\n/)) {
-        const versionMatch = line.match(/^## v(\d+(?:\.\d+)+)$/);
+        const versionMatch = line.match(/^## v(\d+(?:\.\d+)+)(?: \(\d{4}-\d{2}-\d{2}\))?$/);
         if (versionMatch !== null) {
-            currentVersion = { version: versionMatch[1], sections: [] };
+            const anchor = line.slice(3).replace(/[.()]/g, "").replace(" ", "-");
+            currentVersion = { version: versionMatch[1], anchor, sections: [] };
             result.push(currentVersion);
             currentSection = undefined;
             continue;
@@ -236,6 +238,7 @@ const specificsForItem = (demoVersion: string, caption: string): string[] => {
 
     for (const block of sectionsForVersion(demoVersion)) {
         for (const section of block.sections) {
+            if (section.caption === "BREAKING CHANGES") continue;
             for (const item of section.items) {
                 const name = bulletName(item.line);
 
@@ -357,6 +360,9 @@ const VersionCard: FC<VersionCardProps> = ({ entry, index, isOpen, onToggle }) =
     const panelId = useId();
 
     const official = sectionsForVersion(entry.version);
+    const breaking = official.flatMap(block =>
+        block.sections.filter(section => section.caption === "BREAKING CHANGES").flatMap(section => section.items)
+    );
     const removed = official.flatMap(block =>
         block.sections
             .filter(section => section.caption === "Removed")
@@ -364,7 +370,7 @@ const VersionCard: FC<VersionCardProps> = ({ entry, index, isOpen, onToggle }) =
     );
     const { added, updated } = entry;
     const count = countOf(added.length, updated.length, removed.length);
-    const hasLists = removed.length > 0 || added.length > 0 || updated.length > 0;
+    const hasLists = breaking.length > 0 || removed.length > 0 || added.length > 0 || updated.length > 0;
     const showPanel = isOpen && hasLists;
 
     return (
@@ -397,7 +403,7 @@ const VersionCard: FC<VersionCardProps> = ({ entry, index, isOpen, onToggle }) =
                 {official.length > 0 && (
                     <a
                         className={styles["card__link"]}
-                        href={`${CHANGELOG_URL}#v${official[0].version.replace(/\./g, "")}`}
+                        href={`${CHANGELOG_URL}#${official[0].anchor}`}
                         target="_blank"
                         rel="noreferrer"
                         title="Open this version in the library changelog on GitHub"
@@ -409,6 +415,16 @@ const VersionCard: FC<VersionCardProps> = ({ entry, index, isOpen, onToggle }) =
             </div>
             {showPanel ? (
                 <div id={panelId} role="region" aria-labelledby={titleId} className={styles["card__panel"]}>
+                    {breaking.length > 0 ? (
+                        <details className={styles.group}>
+                            <summary className={styles.breaking}>
+                                Breaking changes ({breaking.length})
+                            </summary>
+                            <ul className={`${styles.list} ${styles["list--removed"]}`}>
+                                {breaking.map(item => <ChangelogItem key={item.line} item={item} />)}
+                            </ul>
+                        </details>
+                    ) : null}
                     {removed.length > 0 ? <RemovedList items={removed} /> : null}
                     {updated.length > 0 ? <UpdatedList entry={entry} /> : null}
                     {added.length > 0 ? <AddedList entry={entry} /> : null}
@@ -457,6 +473,9 @@ const Changelog: FC = () => {
         for (const item of allFlatItems) {
             if (item.createVersion) {
                 ensure(item.createVersion).added.push(item);
+            }
+            for (const version of item.previousUpdates ?? []) {
+                ensure(version).updated.push(item);
             }
             if (item.updateVersion) {
                 ensure(item.updateVersion).updated.push(item);

@@ -44,7 +44,7 @@ const SegmentedControl: FC = () => {
                 name="Segmented Control"
                 version="1.15"
                 baseTypeName="BaseElementProps"
-                description="Pill-style option selector (tab bar alternative) for switching between a small set of values. Fully controlled."
+                description="Controlled radio group with a single Tab stop. Use the arrow keys, Home and End to change the selection."
             />
 
             <ComponentUseCase

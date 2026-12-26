@@ -87,12 +87,13 @@ const UseComplexTablePage: FC = () => {
         async (params: PagedRequest): Promise<number> => {
             await new Promise<void>(r => setTimeout(r, 300));
             const { items, total } = runQuery(params);
+            params.signal?.throwIfAborted();
             setOverviewItems(items);
             return total;
         },
         []
     );
-    const { tableProps: overviewTableProps, selectedRows: overviewSelectedRows } = useComplexTable({
+    const { tableProps: overviewTableProps } = useComplexTable({
         totalCount: ALL_EMPLOYEES.length,
         pageSize: PAGE_SIZE,
         loadPage: overviewLoadPage,
@@ -106,6 +107,7 @@ const UseComplexTablePage: FC = () => {
         async (params: PagedRequest): Promise<number> => {
             await new Promise<void>(r => setTimeout(r, 300));
             const { items, total } = runQuery(params);
+            params.signal?.throwIfAborted();
             setOptionsItems(items);
             return total;
         },
@@ -125,6 +127,7 @@ const UseComplexTablePage: FC = () => {
         async (params: PagedRequest): Promise<number> => {
             await new Promise<void>(r => setTimeout(r, 300));
             const { items, total } = runQuery(params);
+            params.signal?.throwIfAborted();
             setResultItems(items);
             return total;
         },
@@ -145,6 +148,7 @@ const UseComplexTablePage: FC = () => {
         async (params: PagedRequest): Promise<number> => {
             await new Promise<void>(r => setTimeout(r, 300));
             const { items, total } = runQuery(params);
+            params.signal?.throwIfAborted();
             setAfterPageLoadItems(items);
             return total;
         },
@@ -186,15 +190,16 @@ const UseComplexTablePage: FC = () => {
                             "    // loadPage is called by the hook whenever the user",
                             "    // changes page, types in search, or clicks a sortable column",
                             "    const loadPage = useCallback(",
-                            "        async ({ offset, limit, search, sortBy, sortOrder }: PagedRequest): Promise<number> => {",
-                            "            const result = await api.getEmployees({ offset, limit, search, sortBy, sortOrder });",
+                            "        async ({ offset, limit, search, sortBy, sortOrder, signal }: PagedRequest): Promise<number> => {",
+                            "            const result = await api.getEmployees({ offset, limit, search, sortBy, sortOrder, signal });",
+                            "            signal?.throwIfAborted();",
                             "            setItems(result.items);",
                             "            return result.total; // total matching count",
                             "        },",
                             "        [setItems]",
                             "    );",
                             "",
-                            "    const { tableProps, selectedRows } = useComplexTable({",
+                            "    const { tableProps } = useComplexTable({",
                             "        totalCount: 100, // total count known at mount time",
                             "        pageSize: 10,    // optional, default: 30",
                             "        loadPage,",
@@ -207,7 +212,6 @@ const UseComplexTablePage: FC = () => {
                             "            headings={headings}",
                             '            noItemsCaption="No items found"',
                             "            itemComponent={MyRow}",
-                            "            selectedRows={selectedRows}",
                             "        />",
                             "    );",
                             "};",
@@ -221,7 +225,6 @@ const UseComplexTablePage: FC = () => {
                     items={overviewItems}
                     headings={headings}
                     itemComponent={EmployeeRow}
-                    selectedRows={overviewSelectedRows}
                     searchConfig={searchConfig}
                     actions={rowActions}
                     noItemsCaption="No employees found"
@@ -241,6 +244,8 @@ const UseComplexTablePage: FC = () => {
                             "",
                             "    // Number of items per page. Default: 30",
                             "    pageSize?: number;",
+                            "    initialSearch?: string;",
+                            "    onError?: (error: unknown) => void;",
                             "",
                             "    // Called on page change, search, and sort.",
                             "    // Must fetch/filter data, update items state, and return the",
@@ -259,6 +264,7 @@ const UseComplexTablePage: FC = () => {
                             "    search?: string;     // active search query",
                             "    sortBy?: string;     // column name from TableHeading.name",
                             '    sortOrder?: "asc" | "desc";',
+                            "    signal?: AbortSignal;",
                             "};",
                             "",
                             "// pageSize: 3 -- 3 rows per page, 35 total => 12 pages",
@@ -291,6 +297,8 @@ const UseComplexTablePage: FC = () => {
                             "type UseComplexTableResult = {",
                             "    // Currently selected row identifiers (item.id values)",
                             "    selectedRows: Array<string>;",
+                            "    error: unknown;",
+                            "    clearSelection: () => void;",
                             "",
                             "    // Spread onto ComplexTable to wire up all managed state",
                             "    tableProps: {",
@@ -303,6 +311,7 @@ const UseComplexTablePage: FC = () => {
                             "        onPageChange: (page: number) => void;",
                             "        onSearch: (query: string) => void;",
                             "        onSortChange: (sortColumn?: SortColumn) => void;",
+                            "        selectedRows: Array<string>;",
                             "        onSelectionChange: (selectedIds: Array<string>) => void;",
                             "    };",
                             "};",
@@ -322,7 +331,7 @@ const UseComplexTablePage: FC = () => {
                         items={resultItems}
                         headings={simpleHeadings}
                         itemComponent={EmployeeRow}
-                        selectedRows={resultSelectedRows}
+
                         selectionBarConfig={resultSelectionBarConfig}
                         noItemsCaption="No employees found"
                     />
@@ -387,12 +396,13 @@ const UseComplexTablePage: FC = () => {
                             It does not call <code>loadPage</code> on mount.
                         </li>
                         <li>
-                            <code>loadPage</code> must be stable (wrapped in <code>useCallback</code>)
-                            to avoid infinite re-renders.
+                            Pass <code>params.signal</code> to the request and check it before setting rows.
+                            Return a non-negative safe integer total and use a positive integer page size.
                         </li>
                         <li>
-                            Always pass <code>selectedRows</code> from the hook result back to{" "}
-                            <code>ComplexTable</code> to keep selection state in sync.
+                            Spread <code>tableProps</code> to preserve selection across pages. Use
+                            {" "}<code>clearSelection()</code> to reset it and <code>error</code> or
+                            {" "}<code>onError</code> to handle failed requests.
                         </li>
                         <li>
                             See the <Link to="/components/complexTable"><strong>ComplexTable</strong></Link> demo page for a full live example

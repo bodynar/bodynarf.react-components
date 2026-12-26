@@ -79,7 +79,7 @@ const DndList: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="withHandle"
-                description="Show a dedicated drag handle icon — the item body keeps the default cursor, so text selection inside items stays usable."
+                description="Drag only from the handle. The rest of the item stays available for text selection."
                 code={
                     <CodeExample
                         code={[

@@ -64,7 +64,7 @@ const Text: FC = () => {
             <ComponentUseCase
                 captionIsCode
                 caption="defaultValue"
-                description="Sets the initial value of the input. Not set by default."
+                description="Sets the local initial value. For a controlled field, pass value and update it from onValueChange. After a controlled value, undefined clears the field."
                 code={
                     <CodeExample
                         code={[
