@@ -3,7 +3,9 @@ All changes will be published here in reverse chronological order
 
 A change has one of 4 types. **Added** — what did not exist before: a component, a hook, a prop, a class or a token. **Updated** — what existed and worked as intended, changed on purpose: behaviour, look, names, types, defaults, the documentation. **Removed** — what existed and is gone. **Fixed** — what existed but did not do what it was meant to do, and does now.
 
-## v2.0.0
+## v2.1.0
+
+## v2.0.0 (2026-12-26)
 
 ### BREAKING CHANGES
 

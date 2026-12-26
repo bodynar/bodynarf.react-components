@@ -13,7 +13,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **Color** — color picking with an optional preview element
  - **DateInput** — masked manual date entry with a calendar popover, configurable format and min/max bounds
  - **DateRangePicker** — calendar-based date range selector with a live hover preview; a range of one day can be picked
- - **MaskInput** *(new in v2.0)* — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
+ - **MaskInput** — text input with a mask (tokens `9`, `a`, `A`, `*`, literals, an optional part, or an array of RegExp); controlled (`value`) or uncontrolled
  - **Multiline** — textarea with fixed/autosized height; controlled (`value`) or uncontrolled
  - **NumberInput** — numeric input with step, min / max and reset-on-blur
  - **Password** — password input with an optional visibility toggle
@@ -36,7 +36,7 @@ Every field takes a stable `id` and `name`, `required`, and gives its `<input>` 
  - **ToggleButtonGroup** — attached toggle buttons with single (radio) or multiple (checkbox) selection; optional deselection in the single mode, keyboard navigation (arrows, `Home` / `End`) and the group `disabled`
  - **FloatButton** — floating action button pinned to a screen corner; `ariaLabel` names the button
  - **ActionBar** — floating panel with actions for selected items; `closeLabel` names the close (×) button
- - **Burger** *(new in v2.0)* — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button
+ - **Burger** — «burger ↔ cross» toggle button (the Bulma `navbar-burger`): sizes; the state is set from the parent with `opened`; `ariaLabel` names the button
 
 <!-- COMPONENTS.json:navigation -->
 ## Navigation
@@ -60,8 +60,8 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
  - **ConfirmDialog** — confirmation modal with configured buttons; the focus stays inside, Escape calls `onCancel` while `dismissible` is `true` and `isLoading` is `false`
    - deprecated: `cancellable` — use `dismissible` (since v2.0, removed in v3.0)
  - **SidePanel** — sliding side panel; `ariaLabel` names it without a title, Escape calls `onClose`
- - **FloatingWindow** *(new in v2.0)* — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay
- - **FloatingPanel** *(new in v2.0)* — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay
+ - **FloatingWindow** — draggable card fixed on the viewport (drag handle, axis lock, viewport constraints, stacking order, `width`); compound: `FloatingWindow.Header` / `FloatingWindow.Body` slots, the default header and body without them; `FloatingWindow.Close`; Escape calls `onClose` while the window is the top overlay
+ - **FloatingPanel** — card with any content fixed near a screen edge, without an overlay: `opened`, `position` (a corner name or offsets in px), `size` as the width, an optional close (×) button; Escape calls `onClose` while the panel is the top overlay
  - **Popover** — floating panel anchored to a trigger, opened by a click or by hovering it (compound: `Popover.Trigger` / `Popover.Content`); the trigger carries `aria-expanded` / `aria-controls` / `aria-haspopup`, `popupRole` tells what the panel is; Escape and Tab leaving the panel close it
  - **Tooltip** — hint on hover and on keyboard focus with open / close delays (compound: `Tooltip.Hint` slot)
  - **ContextMenu** — context menu invoked by a trigger, by Shift+F10 or by the context menu key; `role="menu"` with the arrow-key navigation; `ariaLabel` names it
@@ -75,11 +75,11 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
 
  - **Card** — Bulma card wrapper
  - **Center** — absolute centering of content relative to a positioned parent
- - **Stack** *(new in v2.0)* — flexbox column with a gap: an item is as wide as the stack; `align`, `justify` (works when the stack is taller than its items), `reverse` (the column from the bottom edge), `gap` (a number is rem)
- - **Toolbar** *(new in v2.0)* — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border; `align`, `gap` and `justify` like the other containers, `ariaLabel` names the toolbar; `role="toolbar"` with one Tab stop and arrow-key navigation between the controls
- - **Space** *(new in v2.0)* — empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value
- - **Group** *(new in v2.0)* — flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)
- - **Flexbox** *(new in v2.0)* — generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)
+ - **Stack** — flexbox column with a gap: an item is as wide as the stack; `align`, `justify` (works when the stack is taller than its items), `reverse` (the column from the bottom edge), `gap` (a number is rem)
+ - **Toolbar** — flex container for controls of different kinds (compound: `Toolbar.Divider`): a row or a column with a gap between the items and divider lines between the groups; sizes, a `boxed` variant, an optional border; `align`, `gap` and `justify` like the other containers, `ariaLabel` names the toolbar; `role="toolbar"` with one Tab stop and arrow-key navigation between the controls
+ - **Space** — empty block of a given height (`h`) and width (`w`): a gap of its own size between the neighbouring elements; a named size (the size of Bulma with that name), a number of pixels or any CSS value
+ - **Group** — flexbox row with a gap: the items are centered and wrap by default; `align`, `justify`, `wrap`, `reverse` (the row from the right edge), `gap` (a number is rem), `grow` with `preventGrowOverflow` (equal shares of the row)
+ - **Flexbox** — generic flexbox container without a gap of its own: `direction` (a row by default), `align` (`stretch`), `justify`, `wrap` (`nowrap`), `gap`, `rowGap`, `columnGap` (a number is rem)
  - **Accordion** — collapsible panel with the `Accordion.Header` slot; keyboard-operable header
    - deprecated: `caption` — use `Accordion.Header` (since v1.16, removed in v3.0)
  - **Carousel** — sliding carousel of arbitrary content
@@ -124,14 +124,14 @@ The overlays are drawn from a portal at the end of `body` and stacked: a key goe
    - deprecated: `color` — use `style` (since v1.16, removed in v3.0)
  - **Stat** — compact statistic tile: value with label, optional trend and icon badge; `box` or no wrapper, sizes, prefix / suffix, value color, loading state, icon as a name or a React node
    - deprecated: `color` — use `style` (since v1.16, removed in v3.0)
- - **DataList** *(new in v2.0)* — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
- - **List** *(new in v2.0)* — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
+ - **DataList** — list of «label — value» pairs (compound: `DataList.Item` / `DataList.Label` / `DataList.Value`); horizontal or vertical, with optional dividers and sizes
+ - **List** — ordered or unordered list (compound: `List` + `List.Item`) with optional icons instead of the markers, sizes and nesting
  - **Rating** — star rating (half stars, clearable, readonly)
  - **SegmentedControl** — segmented single-choice control: a radio group with one Tab stop and arrow-key navigation, named by `ariaLabel`; the option values keep their type in `onChange`
    - deprecated: `color` — use `style` (since v1.16, removed in v3.0)
  - **CircularMeter** — SVG circular progress meter, optionally interactive; a read-only ring can be divided into colored sections with tooltips
    - deprecated: `color` — use `style` (since v1.16, removed in v3.0)
- - **SemiCircleMeter** *(new in v2.0)* — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) and `transitionDuration` are configurable
+ - **SemiCircleMeter** — read-only SVG half-ring (semi-circle progress meter): the arc, sizes and colors of `CircularMeter`, the caption outside the SVG; the fill direction, the range and the `step` (digits of the value in the caption) and `transitionDuration` are configurable
  - **Avatar** — user avatar (image, initials or icon) with a status dot; `ariaLabel` names a clickable avatar, `textColor` recolors the text on a custom `color`
  - **AvatarGroup** — overlapping avatar stack with a `+N` overflow popover; a member is named in it by its `label`, `alt` or `initials`
  - **ImageViewer** — image with a fullscreen viewer
