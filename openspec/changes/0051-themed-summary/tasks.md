@@ -13,4 +13,4 @@
 
 ## 3. Проверка изменения
 
-- [ ] 3.1 Выполнить `npm run build`, `npm run format:check`, `openspec validate 0051-themed-summary --strict`, `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. Сверить SSR, гидратацию и поведение на React 18 и 19. Записать результаты и пропуски в отчёт этапа. _после 2.3_
+- [ ] 3.1 Выполнить `npm run build`, `npm run format:check`, `openspec validate 0051-themed-summary --strict`, `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. Сверить SSR, гидратацию и поведение на React 18 и 19. Проверить прохождение Vitest в составе сборки, выполнить Playwright для тематических сценариев и сравнение снимков без темы на свежем архиве 2.1.0. Записать результаты и пропуски в отчёт этапа. _после 2.3_

@@ -41,7 +41,7 @@
 
 ### Подтверждение выпуска
 
-27.12.2026 сверены [CI последней редакции PR](https://github.com/bodynar/bodynarf.react-components/actions/runs/51979536816) и [CI после слияния](https://github.com/bodynar/bodynarf.react-components/actions/runs/51980492852). Оба запуска успешны. Деревья `30a9f8d` и `aaa0ed6` совпадают. На файлах из `aaa0ed6` команда `node .claude/skills/release-finish/scripts/check-plan.mjs --finish` подтвердила структуру плана. В npm доступна [версия 2.0.0](https://www.npmjs.com/package/@bodynarf/react.components/v/2.0.0). Локально и в origin тег `v2.0.0` на момент проверки отсутствовал.
+27.12.2026 (UTC+03:00) сверены [CI последней редакции PR](https://github.com/bodynar/bodynarf.react-components/actions/runs/51979536816) и [CI после слияния](https://github.com/bodynar/bodynarf.react-components/actions/runs/51980492852). Оба запуска успешны. Деревья `30a9f8d` и `aaa0ed6` совпадают. На файлах из `aaa0ed6` команда `node .claude/skills/release-finish/scripts/check-plan.mjs --finish` подтвердила структуру плана. В npm доступна [версия 2.0.0](https://www.npmjs.com/package/@bodynarf/react.components/v/2.0.0). Локально и в origin тег `v2.0.0` на момент проверки отсутствовал.
 
 ### После четырнадцатого ревью PR #39
 
