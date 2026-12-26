@@ -37,7 +37,7 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
         noResultsText?: string;
 
         /**
-         * Maximum number of suggestions to display.
+         * Maximum number of suggestions to display. Fractions round down, negative limits become zero and non-finite limits use the default.
          * @default 8
          */
         maxSuggestions?: number;
@@ -61,7 +61,7 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
 
         /**
          * Change this key when switching search sources (e.g. a different account).
-         * This cancels the debounce and drops pending answers and cached suggestions without resetting the input.
+         * This cancels the debounce and drops pending answers, cached suggestions and the previous selection without resetting the text.
          * Passing a new inline `onSearch` callback alone keeps the current search.
          */
         searchKey?: string | number;

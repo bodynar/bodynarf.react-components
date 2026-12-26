@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -26,11 +26,35 @@ const run = (t, input, previous = "previous\r\n") => {
     const script = join(root, "scripts", "generate-changelog-md.mjs");
     const target = join(root, "changelog.md");
     copyFileSync(new URL("./generate-changelog-md.mjs", import.meta.url), script);
-    writeFileSync(join(root, "changelog.json"), JSON.stringify(input));
+    const source = join(root, "changelog.json");
+    const text = typeof input === "string" ? input : JSON.stringify(input);
+    if (text !== undefined) writeFileSync(source, text);
     writeFileSync(target, previous);
     const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
+    if (text === undefined) assert.equal(existsSync(source), false);
+    else assert.equal(readFileSync(source, "utf8"), text);
     return { ...result, markdown: readFileSync(target, "utf8") };
 };
+
+for (const [name, input] of [
+    ["missing", undefined],
+    ["malformed", "{"]
+]) {
+    test("preserves Markdown when the journal is " + name, (t) => {
+        const { status, stderr, markdown } = run(t, input);
+        assert.equal(status, 1);
+        assert.match(stderr, /changelog\.json:/);
+        assert.equal(markdown, "previous\r\n");
+    });
+}
+
+test("rejects duplicate section titles", (t) => {
+    const types = [...journal.types, { ...journal.types[0], type: "other", title: "Fixed " }];
+    const result = run(t, { ...journal, types });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /duplicate section title/);
+    assert.equal(result.markdown, "previous\r\n");
+});
 
 test("keeps acronyms and line endings and skips blank migration lines", (t) => {
     const { status, stderr, markdown } = run(t, journal);
@@ -65,13 +89,16 @@ test("rejects an empty type reference even for an empty release", (t) => {
 });
 
 test("starts the item with the first nonblank line and preserves following indentation", (t) => {
-    const input = { ...journal, versions: [{ ...version, changes: [{ ...change, description: " \r\nUpdated.\n    Example" }] }] };
+    const input = { ...journal, versions: [{ ...version, changes: [{ ...change, description: " \r\nUpdated.\n  \n    Example\n  " }] }] };
     const result = run(t, input);
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(result.markdown.includes("**Breaking:** Updated.\r\n      Example"));
+    assert.ok(result.markdown.includes("**Breaking:** Updated.\r\n\r\n      Example"));
 });
 
 for (const [name, versions, error] of [
+    ["leading zero", [{ ...version, version: "2.01.0" }], /not a version/],
+    ["non-string version", [{ ...version, version: ["2.0.0"] }], /not a version/],
+    ["migration without flag", [{ ...version, changes: [{ ...change, breaking: undefined }] }], /requires "breaking": true/],
     ["empty versions", [], /versions/],
     ["invalid calendar date", [{ ...version, date: "2026-02-29" }], /invalid date/],
     [

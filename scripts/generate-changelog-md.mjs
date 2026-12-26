@@ -57,6 +57,8 @@ types.forEach(({ type, title, description }) => {
 });
 check(new Set(types.map(({ type }) => type)).size === types.length, "the reference of the types names one type twice");
 
+check(new Set(types.map(({ title }) => title.trim())).size === types.length, "duplicate section title");
+
 const sectionTitles = new Map(types.map(({ type, title }) => [type, title]));
 
 const checkChange = ({ component, tag, type, description, breaking, breakingDescription }) => {
@@ -66,7 +68,7 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     check(typeof description === "string" && description.trim() !== "", `"${component}": the description is empty`);
     check(breaking === undefined || typeof breaking === "boolean", `"${component}": "breaking" must be a boolean`);
     check(!breaking || typeof breakingDescription === "string", `"${component}": a breaking change without "breakingDescription"`);
-    check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" is set while "breaking" is false`);
+    check(breaking || breakingDescription === undefined, `"${component}": "breakingDescription" requires "breaking": true`);
 
     if (breaking) {
         const lines = breakingLines(breakingDescription);
@@ -84,13 +86,16 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
 
 const renderItem = ({ component, tag }, lines) => [
     `- **${component}**${tag ? ` *(${tag})*` : ""} — ${lines[0]}`,
-    ...lines.slice(1).map((line) => (line === "" ? "" : `  ${line}`))
+    ...lines.slice(1).map((line) => (line.trim() === "" ? "" : `  ${line}`))
 ];
 
 const renderVersion = ({ version, date, changes }, index) => {
-    check(/^\d+\.\d+\.\d+$/.test(version), `"${version}" is not a version number`);
+    check(typeof version === "string" && /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version), `"${version}" is not a version number`);
     check(date !== undefined || index === 0, `"${version}": the date is missing`);
-    check(date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(date), `"${version}": the date "${date}" is not a YYYY-MM-DD day`);
+    check(
+        date === undefined || (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)),
+        `"${version}": the date "${date}" is not a YYYY-MM-DD day`
+    );
     if (date !== undefined) {
         const parsed = new Date(date);
         check(!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date, `"${version}": invalid date "${date}"`);
@@ -137,7 +142,8 @@ const renderVersion = ({ version, date, changes }, index) => {
 
         for (const change of items) {
             const linesOfText = change.description.split(/\r?\n/);
-            const [first, ...rest] = linesOfText.slice(linesOfText.findIndex((line) => line.trim() !== ""));
+            const nonblank = (line) => line.trim() !== "";
+            const [first, ...rest] = linesOfText.slice(linesOfText.findIndex(nonblank), linesOfText.findLastIndex(nonblank) + 1);
 
             lines.push(...renderItem(change, [change.breaking ? `**Breaking:** ${first}` : first, ...rest]));
         }

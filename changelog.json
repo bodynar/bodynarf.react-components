@@ -26,6 +26,21 @@
             "version": "2.0.0",
             "changes": [
                 {
+                    "component": "AutoComplete",
+                    "type": "fix",
+                    "description": "Switching search sources clears the previous selection while keeping the text. If a controlled field declines a choice, blur validation resumes on the next visit. Negative suggestion limits show no items and non-finite limits use the default."
+                },
+                {
+                    "component": "Dropdown",
+                    "type": "fix",
+                    "description": "Typing in a searchable dropdown opens the list and resumes the query after arrow navigation. Opening and closing the list reuses unchanged options."
+                },
+                {
+                    "component": "useKeyPress",
+                    "type": "fix",
+                    "description": "Key releases are tracked even if a child stops propagation or only one event provides a physical key code and the logical key is unambiguous."
+                },
+                {
                     "component": "Dropdown",
                     "type": "fix",
                     "description": "Dropdown and Multiselect keep keyboard focus when the field id changes."

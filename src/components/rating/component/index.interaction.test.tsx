@@ -66,6 +66,7 @@ describe("Rating (interaction)", () => {
         await user.click(half);
         expect(onChange).toHaveBeenCalledExactlyOnceWith(1.5);
         await user.click(star(container, 2));
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(2);
     });
 
@@ -94,12 +95,13 @@ describe("Rating (interaction)", () => {
         expect(shownValue()).toBe("3");
         await user.tab();
         await user.keyboard("{ArrowRight}");
-        expect(onChange).toHaveBeenLastCalledWith(4);
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(4);
         await user.click(star(container, 3));
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(0);
         rerender(<Rating allowHalf value={3.7} onChange={onChange} />);
         expect(shownValue()).toBe("3.5");
-        rerender(<Rating max={1001} />);
+        rerender(<Rating max={1001} onChange={onChange} />);
         expect(slider().getAttribute("aria-valuemax")).toBe("5");
         expect(container.querySelectorAll(".bbr-rating__star")).toHaveLength(5);
     });
@@ -167,6 +169,7 @@ describe("Rating (interaction)", () => {
 
         await user.keyboard("{ArrowRight}");
 
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(4);
         expect(shownValue()).toBe("4");
     });
@@ -185,6 +188,7 @@ describe("Rating (interaction)", () => {
 
         await user.keyboard("{ArrowLeft}");
 
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(1);
         expect(shownValue()).toBe("1");
     });
@@ -203,6 +207,7 @@ describe("Rating (interaction)", () => {
 
         await user.keyboard("{Home}");
 
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(0);
         expect(shownValue()).toBe("0");
     });
@@ -221,6 +226,7 @@ describe("Rating (interaction)", () => {
 
         await user.keyboard("{ArrowUp}");
 
+        expect(onChange).toHaveBeenCalledTimes(2);
         expect(onChange).toHaveBeenLastCalledWith(3);
     });
 

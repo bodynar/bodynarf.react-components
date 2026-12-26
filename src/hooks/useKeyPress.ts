@@ -7,14 +7,31 @@ const createKeyboard = () => {
 
     const subscribe = (notify: () => void) => {
         const press = (event: KeyboardEvent): void => {
-            const id = event.code || event.key;
+            const id = event.code || `key:${event.key}`;
             if (!event.repeat && !held.has(id)) {
                 held.set(id, event.key);
                 notify();
             }
         };
         const release = (event: KeyboardEvent): void => {
-            if (held.delete(event.code || event.key)) notify();
+            if (held.delete(event.code || `key:${event.key}`)) {
+                notify();
+                return;
+            }
+
+            // Some keyboards provide a code for only one half of a press.
+            if (event.code) {
+                if (held.delete(`key:${event.key}`)) notify();
+                return;
+            }
+
+            let match: string | undefined;
+            for (const [id, key] of held) {
+                if (key !== event.key) continue;
+                if (match !== undefined) return; // Cannot distinguish two physical keys.
+                match = id;
+            }
+            if (match !== undefined && held.delete(match)) notify();
         };
         const clear = (): void => {
             if (held.size === 0) return;
@@ -25,15 +42,15 @@ const createKeyboard = () => {
             if (document.hidden) clear();
         };
 
-        window.addEventListener("keydown", press);
-        window.addEventListener("keyup", release);
+        window.addEventListener("keydown", press, true);
+        window.addEventListener("keyup", release, true);
         window.addEventListener("blur", clear);
         window.addEventListener("pagehide", clear);
         document.addEventListener("visibilitychange", onVisibilityChange);
 
         return () => {
-            window.removeEventListener("keydown", press);
-            window.removeEventListener("keyup", release);
+            window.removeEventListener("keydown", press, true);
+            window.removeEventListener("keyup", release, true);
             window.removeEventListener("blur", clear);
             window.removeEventListener("pagehide", clear);
             document.removeEventListener("visibilitychange", onVisibilityChange);

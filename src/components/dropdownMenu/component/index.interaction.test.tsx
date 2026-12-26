@@ -176,14 +176,22 @@ describe("DropdownMenu (interaction)", () => {
 
     it("runs the handler of a clicked item once and closes the menu", async () => {
         const onCopy = vi.fn();
+        const onToggle = vi.fn();
         const user = userEvent.setup();
 
-        render(<DropdownMenu items={[{ key: "copy", label: "Copy", onClick: onCopy }]} trigger={<button type="button">Actions</button>} />);
+        render(
+            <DropdownMenu
+                onToggle={onToggle}
+                trigger={<button type="button">Actions</button>}
+                items={[{ key: "copy", label: "Copy", onClick: onCopy }]}
+            />
+        );
 
         await user.click(trigger());
         await user.click(screen.getByRole("menuitem", { name: "Copy" }));
 
         expect(onCopy).toHaveBeenCalledTimes(1);
+        expect(onToggle.mock.calls).toEqual([[true]]);
         expect(menu()).toBeNull();
         expect(document.activeElement).toBe(trigger());
     });

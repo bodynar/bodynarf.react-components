@@ -76,7 +76,7 @@ export type UseAutoCompleteResult = {
     handleClear: () => void;
 
     /** Opens the dropdown on focus / click */
-    openDropdown: () => void;
+    openDropdown: (event: { type: string }) => void;
 
     /** Confirms selection of a suggestion item */
     selectItem: (item: AutoCompleteItem) => void;
@@ -124,12 +124,14 @@ export const useAutoComplete = ({
     debounce: debounceMs = 300,
     onSelect,
     onValueChange,
-    maxSuggestions = 8,
+    maxSuggestions: limit = 8,
     isSearching: externalSearching = false,
     clearable = false,
     defaultValue = "",
     loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
+    const maxSuggestions = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 8;
+
     // Static lists use null. An unkeyed search uses undefined.
     const source = useMemo(() => (isNullish(onSearch) ? null : searchKey), [onSearch, searchKey]);
     const [previousSource, setPreviousSource] = useState(source);
@@ -392,25 +394,33 @@ export const useAutoComplete = ({
         [isOpen, suggestions, activeIndex, selectItem, dismissDropdown]
     );
 
-    const openDropdown = useCallback(() => {
-        if (composingRef.current || isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
-            return;
-        }
+    const openDropdown = useCallback(
+        (event: { type: string }) => {
+            // A new visit ends the grace period for a controlled choice that was never applied.
+            if (event.type === "focus" && selection && !selectedItem) {
+                setSelection(undefined);
+            }
 
-        if (suggestions.length > 0) {
-            setIsOpen(true);
+            if (composingRef.current || isOpen || isInternalSearching || !isNotNullOrEmpty(inputValue)) {
+                return;
+            }
 
-            return;
-        }
+            if (suggestions.length > 0) {
+                setIsOpen(true);
 
-        // A click in the focused field must not bypass a pending debounce.
-        if (searchRequest?.query === inputValue) {
-            return;
-        }
+                return;
+            }
 
-        wantedQueryRef.current = inputValue;
-        search(inputValue);
-    }, [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest]);
+            // A click in the focused field must not bypass a pending debounce.
+            if (searchRequest?.query === inputValue) {
+                return;
+            }
+
+            wantedQueryRef.current = inputValue;
+            search(inputValue);
+        },
+        [isOpen, isInternalSearching, inputValue, suggestions, search, searchRequest, selection, selectedItem]
+    );
 
     const handleBlur = useCallback(() => {
         dismissDropdown();
@@ -428,8 +438,8 @@ export const useAutoComplete = ({
             return;
         }
 
+        const lower = inputValue.toLowerCase();
         if (source === null && isNotNullish(staticItems)) {
-            const lower = inputValue.toLowerCase();
             const exactMatch = staticItems.find((item) => item.label.toLowerCase() === lower);
 
             if (isNotNullish(exactMatch)) {
@@ -439,7 +449,7 @@ export const useAutoComplete = ({
             }
         }
 
-        const exactInSuggestions = suggestions.find((item) => item.label.toLowerCase() === inputValue.toLowerCase());
+        const exactInSuggestions = suggestions.find((item) => item.label.toLowerCase() === lower);
 
         if (isNotNullish(exactInSuggestions)) {
             selectItem(exactInSuggestions);
@@ -449,7 +459,7 @@ export const useAutoComplete = ({
 
         const onlySuggestion = suggestions.length === 1 ? suggestions[0] : undefined;
 
-        if (isNotNullish(onlySuggestion) && onlySuggestion.label.toLowerCase().startsWith(inputValue.toLowerCase())) {
+        if (isNotNullish(onlySuggestion) && onlySuggestion.label.toLowerCase().startsWith(lower)) {
             selectItem(onlySuggestion);
 
             return;
@@ -485,6 +495,10 @@ export const useAutoComplete = ({
         setIsOpen(false);
         setActiveIndex(-1);
         setInvalidText(undefined);
+        setSelection(undefined);
+    } else if (selection && selection.text !== inputValue) {
+        // Confirm a delayed label or forget the choice before a later edit can revive it.
+        setSelection(selectedItem ? { item: selectedItem, text: inputValue } : undefined);
     }
 
     if (invalidText !== undefined && invalidText !== inputValue) {
@@ -493,12 +507,6 @@ export const useAutoComplete = ({
 
     if (activeIndex >= suggestions.length) {
         setActiveIndex(-1);
-    }
-
-    // A controlled parent can apply the label later. Keep the pending choice only until the text changes,
-    // then confirm it or forget it so a later return to the same label cannot revive a stale choice.
-    if (selection && selection.text !== inputValue) {
-        setSelection(selectedItem ? { item: selectedItem, text: inputValue } : undefined);
     }
 
     const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;

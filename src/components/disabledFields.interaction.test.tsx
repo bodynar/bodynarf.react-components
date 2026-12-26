@@ -14,17 +14,20 @@ const date = new Date(2026, 0, 2);
 const city = { id: "1", value: "MSK", displayValue: "Moscow", selected: true };
 
 it("omits disabled controls from FormData and restores all six values on re-enable", () => {
+    const range = { start: date, end: date };
+    const items = [city];
+    const onChange = vi.fn();
     const form = (disabled: boolean) => (
-        <form>
+        <form aria-label="Profile">
             <Calendar name="date" disabled={disabled} value={date} />
-            <DateRangePicker name="range" disabled={disabled} value={{ start: date, end: date }} />
-            <Multiselect name="multiple" disabled={disabled} items={[city]} onChange={vi.fn()} />
-            <Dropdown name="single" disabled={disabled} items={[city]} value={city} />
+            <DateRangePicker name="range" disabled={disabled} value={range} />
+            <Multiselect name="multiple" disabled={disabled} items={items} onChange={onChange} />
+            <Dropdown name="single" disabled={disabled} items={items} value={city} />
             <OtpInput name="code" disabled={disabled} value="1234" />
         </form>
     );
-    const { container, rerender } = render(form(false));
-    const read = () => Array.from(new FormData(container.querySelector("form")!).entries()).sort(([a], [b]) => a.localeCompare(b));
+    const { rerender } = render(form(false));
+    const read = () => Array.from(new FormData(screen.getByRole<HTMLFormElement>("form")).entries()).sort(([a], [b]) => a.localeCompare(b));
 
     const enabled = read();
     expect(enabled).toEqual([
@@ -72,8 +75,10 @@ it("closes Multiselect and prevents edits from the keyboard, list and chips whil
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
     fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenNthCalledWith(1, city, false);
     expect(onChange).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenNthCalledWith(2, city, true);
     expect(onChange).toHaveBeenCalledTimes(2);
     fireEvent.keyDown(trigger(), { key: "Escape" });
     fireEvent.keyDown(trigger(), { key: "Delete" });

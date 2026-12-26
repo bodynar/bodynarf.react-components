@@ -18,13 +18,14 @@ const trigger = (): HTMLElement => screen.getByRole("button", { name: LABEL.capt
 
 const option = (name: string): HTMLElement => screen.getByRole("option", { name });
 
-const checkbox = (name: string): HTMLInputElement => screen.getByRole("checkbox", { name }) as HTMLInputElement;
+const checkbox = (name: string): HTMLInputElement => screen.getByRole<HTMLInputElement>("checkbox", { name });
 
 afterEach(cleanup);
 
 describe("Multiselect (interaction)", () => {
     it("keeps keyboard focus when the field id changes", async () => {
-        const control = (id: string) => <Multiselect onChange={vi.fn()} id={id} items={items} label={LABEL} />;
+        const onChange = vi.fn();
+        const control = (id: string) => <Multiselect id={id} items={items} label={LABEL} onChange={onChange} />;
         const { rerender } = render(control("old"));
         await userEvent.setup().tab();
         expect(document.activeElement).toBe(trigger());

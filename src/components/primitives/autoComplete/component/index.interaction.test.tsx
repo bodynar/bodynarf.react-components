@@ -16,7 +16,7 @@ const items: AutoCompleteItem[] = [
 const options = (): Array<string | null> => screen.getAllByRole("option").map((option) => option.textContent);
 
 /** Text of the field */
-const fieldValue = (): string => (screen.getByRole("combobox") as HTMLInputElement).value;
+const fieldValue = (): string => screen.getByRole<HTMLInputElement>("combobox").value;
 
 /** `id` of the option the keyboard is on, through `aria-activedescendant` of the field */
 const activeOptionId = (): string | null => screen.getByRole("combobox").getAttribute("aria-activedescendant");
@@ -45,6 +45,62 @@ afterEach(() => {
 });
 
 describe("AutoComplete (interaction)", () => {
+    it("does not confirm a delayed label from the old provider after switching to static items", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const { rerender } = render(<AutoComplete clearable value="Al" onSelect={onSelect} onSearch={() => items} />);
+        await user.click(screen.getByRole("combobox"));
+        await user.click(await screen.findByRole("option", { name: "Alpha" }));
+        rerender(<AutoComplete clearable items={items} value="Alpha" onSelect={onSelect} />);
+        expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[0]);
+    });
+
+    it("keeps the query but drops the selected identity when switching sources", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const control = (key: string) => (
+            <AutoComplete clearable searchKey={key} defaultValue="Al" onSelect={onSelect} onSearch={() => [{ id: key, label: "Alpha" }]} />
+        );
+        const { rerender } = render(control("old"));
+        const input = screen.getByRole("combobox");
+        await user.click(input);
+        await user.click(await screen.findByRole("option", { name: "Alpha" }));
+        rerender(control("old"));
+        expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+        rerender(control("new"));
+        expect(fieldValue()).toBe("Alpha");
+        expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith({ id: "old", label: "Alpha" });
+        await user.click(input);
+        await screen.findByRole("option", { name: "Alpha" });
+        await user.tab();
+        expect(onSelect).toHaveBeenNthCalledWith(2, { id: "new", label: "Alpha" });
+    });
+
+    it("validates again on the next visit if the parent declined the choice", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<AutoComplete value="Al" items={items} onSelect={onSelect} />);
+        const input = screen.getByRole("combobox");
+        await user.click(input);
+        await user.click(screen.getByRole("option", { name: "Alpha" }));
+        await user.tab();
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(items[0]);
+        await user.click(input);
+        await user.tab();
+        expect(input.getAttribute("aria-invalid")).toBe("true");
+        expect(onSelect).toHaveBeenNthCalledWith(2, undefined);
+    });
+
+    it("clamps negative limits and defaults non-finite limits", async () => {
+        const { rerender } = render(<AutoComplete items={items} defaultValue="Al" maxSuggestions={-1} />);
+        await userEvent.setup().click(screen.getByRole("combobox"));
+        expect(screen.queryByRole("option")).toBeNull();
+        rerender(<AutoComplete items={items} defaultValue="Al" maxSuggestions={NaN} />);
+        expect(options()).toEqual(["Alpha", "Alps"]);
+    });
+
     it("cancels the debounce before it can send old text to a new source", async () => {
         vi.useFakeTimers();
         const first = vi.fn(() => items);
@@ -485,6 +541,8 @@ it("does not start a second search on a click during debounce", async () => {
     const input = screen.getByRole("combobox");
 
     fireEvent.change(input, { target: { value: "al" } });
+    act(() => input.focus());
+    expect(document.activeElement).toBe(input);
     fireEvent.click(input);
     await settle();
     expect(onSearch).not.toHaveBeenCalled();

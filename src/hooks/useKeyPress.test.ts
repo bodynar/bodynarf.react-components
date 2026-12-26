@@ -6,6 +6,35 @@ import { useKeyPress } from "./useKeyPress";
 
 afterEach(cleanup);
 
+it.each([
+    ["KeyA", ""],
+    ["", "KeyA"]
+])("releases a key with inconsistent codes '%s' and '%s'", (down, up) => {
+    const { result } = renderHook(() => useKeyPress("a"));
+    fireEvent.keyDown(window, { code: down, key: "a" });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { code: up, key: "a" });
+    expect(result.current).toBe(false);
+});
+
+it("does not release Enter on an unrelated numpad keyup", () => {
+    const { result } = renderHook(() => useKeyPress("Enter"));
+    fireEvent.keyDown(window, { code: "Enter", key: "Enter" });
+    fireEvent.keyUp(window, { code: "NumpadEnter", key: "Enter" });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { code: "Enter", key: "Enter" });
+    expect(result.current).toBe(false);
+});
+
+it("tracks keys even if a child stops propagation", () => {
+    const { result } = renderHook(() => useKeyPress("a"));
+    document.body.addEventListener("keyup", (event) => event.stopPropagation(), { once: true });
+    fireEvent.keyDown(document.body, { key: "a" });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(document.body, { key: "a" });
+    expect(result.current).toBe(false);
+});
+
 it("clears held keys only when the document becomes hidden", () => {
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     try {

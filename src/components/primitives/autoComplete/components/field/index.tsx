@@ -73,7 +73,7 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
             onFocus?.(event);
 
             if (!readonly) {
-                openDropdown();
+                openDropdown(event);
             }
         },
         [onFocus, readonly, openDropdown]

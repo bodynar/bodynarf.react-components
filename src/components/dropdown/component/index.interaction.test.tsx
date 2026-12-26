@@ -14,7 +14,7 @@ const items: Array<SelectableItem> = [
     { id: "3", value: "gamma", displayValue: "Gamma" }
 ];
 
-const field = (): HTMLInputElement => screen.getByRole("combobox", { name: LABEL.caption }) as HTMLInputElement;
+const field = (): HTMLInputElement => screen.getByRole<HTMLInputElement>("combobox", { name: LABEL.caption });
 
 const optionNames = (): Array<string | null> => screen.getAllByRole("option").map((option) => option.textContent);
 
@@ -28,6 +28,39 @@ const openAndType = async (user: ReturnType<typeof userEvent.setup>, text: strin
 afterEach(cleanup);
 
 describe("Dropdown (interaction)", () => {
+    it("hides closed options and searches on typing after Tab", async () => {
+        const user = userEvent.setup();
+        render(<Dropdown searchable label={LABEL} items={items} />);
+        expect(screen.queryByRole("option")).toBeNull();
+        await user.tab();
+        await user.keyboard("Ga");
+        expect(optionNames()).toEqual(["Gamma"]);
+        await user.keyboard("{Escape}");
+        expect(field().value).toBe("Ga");
+        expect(screen.queryByRole("option")).toBeNull();
+    });
+
+    it("resumes typing in the search field from a focused option", async () => {
+        const user = userEvent.setup();
+        render(<Dropdown searchable label={LABEL} items={items} />);
+        await user.tab();
+        await user.keyboard("{ArrowDown}");
+        expect(document.activeElement).toBe(screen.getByRole("option", { name: "Alpha" }));
+        await user.keyboard("Ga");
+        expect(document.activeElement).toBe(field());
+        expect(field().value).toBe("Ga");
+        expect(optionNames()).toEqual(["Gamma"]);
+    });
+
+    it.each(["Delete", "Backspace"])("clears a deselectable button with %s", async (key) => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        render(<Dropdown deselectable items={items} label={LABEL} defaultValue={items[0]} onSelect={onSelect} />);
+        await user.tab();
+        await user.keyboard("{" + key + "}");
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(undefined);
+    });
+
     it("keeps keyboard focus when the field id changes", async () => {
         const control = (id: string) => <Dropdown searchable id={id} items={items} label={LABEL} />;
         const { rerender } = render(control("old"));
@@ -84,12 +117,12 @@ describe("Dropdown (interaction)", () => {
     it("submits one field with the selected code or the visible search text", async () => {
         const user = userEvent.setup();
         const form = (searchable: boolean, disabled = false) => (
-            <form>
+            <form aria-label="Profile">
                 <Dropdown name="language" label={LABEL} items={items} value={items[1]} searchable={searchable} disabled={disabled} />
             </form>
         );
-        const { container, rerender } = render(form(false));
-        const submitted = () => new FormData(container.querySelector("form")!).getAll("language");
+        const { rerender } = render(form(false));
+        const submitted = () => new FormData(screen.getByRole<HTMLFormElement>("form")).getAll("language");
 
         expect(submitted()).toEqual(["beta"]);
         rerender(form(true));

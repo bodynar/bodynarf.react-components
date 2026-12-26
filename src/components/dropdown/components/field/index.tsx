@@ -128,13 +128,14 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
 
     const onSearchChange = useCallback(
         (value: string): void => {
+            openList();
             setSearchValue(value);
 
             if (isNullOrEmpty(value)) {
                 selectItem(undefined);
             }
         },
-        [selectItem]
+        [selectItem, openList]
     );
 
     const onItemClick = useCallback(
@@ -155,6 +156,22 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
             triggerRef.current?.focus();
         },
         [disabled, isSelected, selectItem, closeList, triggerRef]
+    );
+
+    // Opening and closing the menu alone should not rebuild every option.
+    const options = useMemo(
+        () =>
+            filteredItems.map((item, index) => (
+                <DropdownItem
+                    key={item.id}
+
+                    item={item}
+                    onSelect={onItemClick}
+                    selected={isSelected(item)}
+                    tabStop={index === tabStopIndex}
+                />
+            )),
+        [filteredItems, onItemClick, isSelected, tabStopIndex]
     );
 
     const onTriggerClick = useCallback(
@@ -181,11 +198,12 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                 return;
             }
 
-            if (searchable && event.key === "Enter" && isListVisible && filteredItems.length > 0) {
+            const firstMatch = filteredItems[0];
+            if (searchable && event.key === "Enter" && isListVisible && isNotNullish(firstMatch)) {
                 // The list is open and the focus is in the search field: Enter takes the first match
                 event.preventDefault();
 
-                onItemClick(filteredItems[0]!);
+                onItemClick(firstMatch);
             } else if (event.key === "ArrowDown" || event.key === "ArrowUp" || (searchable && event.key === "Enter")) {
                 event.preventDefault();
 
@@ -243,9 +261,21 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
             } else if (event.key === "Tab") {
                 moveFocusByTabFrom(triggerRef.current, event, menuRef.current);
                 closeList();
+            } else if (
+                searchable &&
+                !event.nativeEvent.isComposing &&
+                !event.ctrlKey &&
+                !event.altKey &&
+                !event.metaKey &&
+                event.key.length === 1
+            ) {
+                // Arrow navigation moves focus to an option. Resume the query on the first printable key.
+                event.preventDefault();
+                triggerRef.current?.focus();
+                onSearchChange(searchValue + event.key);
             }
         },
-        [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef, menuRef]
+        [handleListNavigation, filteredItems, onItemClick, closeList, triggerRef, menuRef, searchable, searchValue, onSearchChange]
     );
 
     // The list is measured as soon as it is shown, before the frame is painted: its real height
@@ -342,7 +372,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                     className={labelComponentClassName}
                     fieldAriaAttributes={fieldAriaAttributes}
                 />
-                <div ref={menuRef} className="dropdown-menu">
+                <div ref={menuRef} hidden={!isListVisible} className="dropdown-menu">
                     {filteredItems.length > 0 ? (
                         <ul
                             ref={listRef}
@@ -353,16 +383,7 @@ const DropdownField = forwardRef<HTMLElement, DropdownFieldProps>(function Dropd
                             style={{ maxHeight: listMaxHeight }}
                             aria-required={required || undefined}
                         >
-                            {filteredItems.map((item, index) => (
-                                <DropdownItem
-                                    key={item.id}
-
-                                    item={item}
-                                    onSelect={onItemClick}
-                                    selected={isSelected(item)}
-                                    tabStop={index === tabStopIndex}
-                                />
-                            ))}
+                            {options}
                         </ul>
                     ) : (
                         <span className="dropdown-content dropdown-item is-italic has-text-grey">
