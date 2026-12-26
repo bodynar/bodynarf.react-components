@@ -46,18 +46,19 @@ const breakingLines = (text) =>
 const data = readChangelog();
 checkRecords(data?.types, "types");
 checkRecords(data?.versions, "versions");
-const { types, versions } = data;
-check(types.length > 0, "types must contain at least one change type");
+const { versions } = data;
+check(data.types.length > 0, "types must contain at least one change type");
 check(versions.length > 0, "versions must contain at least one release");
 
-types.forEach(({ type, title, description }) => {
+const types = data.types.map(({ type, title, description }) => {
     check(typeof type === "string" && /^\w+$/.test(type), `the reference of the types: "${type}" is not a name`);
     check(isSingleLine(title), `the title of type "${type}" must be a nonempty single line`);
     check(typeof description === "string" && description.trim() !== "", `the type "${type}" of the reference has no description`);
+    return { type, title: title.trim(), description };
 });
 check(new Set(types.map(({ type }) => type)).size === types.length, "the reference of the types names one type twice");
 
-check(new Set(types.map(({ title }) => title.trim())).size === types.length, "duplicate section title");
+check(new Set(types.map(({ title }) => title)).size === types.length, "duplicate section title");
 
 const sectionTitles = new Map(types.map(({ type, title }) => [type, title]));
 
@@ -73,10 +74,8 @@ const checkChange = ({ component, tag, type, description, breaking, breakingDesc
     if (breaking) {
         const lines = breakingLines(breakingDescription);
 
-        check(
-            lines.length > 0 && !/^(BEFORE|AFTER):/.test(lines[0]),
-            `"${component}": "breakingDescription" does not start with the reason`
-        );
+        check(lines.length > 0, `"${component}": empty "breakingDescription"`);
+        check(!/^(BEFORE|AFTER):/.test(lines[0]), `"${component}": "breakingDescription" does not start with the reason`);
         check(
             lines.length === 3 && /^BEFORE:\s*\S/.test(lines[1]) && /^AFTER:\s*\S/.test(lines[2]),
             `"${component}": expected the reason, BEFORE: and AFTER: in order`

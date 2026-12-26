@@ -1,41 +1,56 @@
 import { useState, useSyncExternalStore } from "react";
 
-// Keep physical keys separate: two Shift keys have the same key, and a modifier
-// or a layout change may alter the character between keydown and keyup.
+type HeldKey = {
+    key: string;
+    code: string;
+    location: number;
+};
+
+// Prefer physical identity. A browser may omit the code on one or both events.
+const releaseKey = (held: HeldKey[], event: KeyboardEvent): boolean => {
+    const index = event.code ? held.findIndex(({ code }) => code === event.code) : -1;
+    if (index >= 0) {
+        held.splice(index, 1);
+        return true;
+    }
+
+    const candidates = held.filter(
+        ({ code, location }) => (!code || !event.code) && (!location || !event.location || location === event.location)
+    );
+    const exact = candidates.filter(({ key }) => key === event.key);
+    const matches = exact.length ? exact : candidates.filter(({ key }) => key.toLowerCase() === event.key.toLowerCase());
+    const released = matches[0];
+    if (!released) return false;
+
+    held.splice(held.indexOf(released), 1);
+    // An anonymous release of one of two Shift keys leaves one Shift held, of unknown side.
+    for (const other of matches.slice(1)) {
+        other.code = "";
+        other.location = 0;
+    }
+    return true;
+};
+
 const createKeyboard = () => {
-    const held = new Map<string, string>();
+    const held: HeldKey[] = [];
 
     const subscribe = (notify: () => void) => {
-        const press = (event: KeyboardEvent): void => {
-            const id = event.code || `key:${event.key}`;
-            if (!event.repeat && !held.has(id)) {
-                held.set(id, event.key);
-                notify();
-            }
+        const press = ({ code, key, location, repeat }: KeyboardEvent): void => {
+            if (
+                repeat ||
+                held.some((entry) => (code ? entry.code === code : !entry.code && entry.key === key && entry.location === location))
+            )
+                return;
+
+            held.push({ code, key, location });
+            notify();
         };
         const release = (event: KeyboardEvent): void => {
-            if (held.delete(event.code || `key:${event.key}`)) {
-                notify();
-                return;
-            }
-
-            // Some keyboards provide a code for only one half of a press.
-            if (event.code) {
-                if (held.delete(`key:${event.key}`)) notify();
-                return;
-            }
-
-            let match: string | undefined;
-            for (const [id, key] of held) {
-                if (key !== event.key) continue;
-                if (match !== undefined) return; // Cannot distinguish two physical keys.
-                match = id;
-            }
-            if (match !== undefined && held.delete(match)) notify();
+            if (releaseKey(held, event)) notify();
         };
         const clear = (): void => {
-            if (held.size === 0) return;
-            held.clear();
+            if (held.length === 0) return;
+            held.length = 0;
             notify();
         };
         const onVisibilityChange = (): void => {
@@ -54,16 +69,11 @@ const createKeyboard = () => {
             window.removeEventListener("blur", clear);
             window.removeEventListener("pagehide", clear);
             document.removeEventListener("visibilitychange", onVisibilityChange);
-            held.clear();
+            held.length = 0;
         };
     };
 
-    const has = (key: string): boolean => {
-        for (const value of held.values()) {
-            if (value === key) return true;
-        }
-        return false;
-    };
+    const has = (key: string): boolean => held.some((entry) => entry.key === key);
 
     return { subscribe, has };
 };

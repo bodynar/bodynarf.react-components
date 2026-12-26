@@ -210,7 +210,7 @@ describe("Multiselect (interaction)", () => {
 
     it("keeps the selection order, skips missing chips and uses the first match for duplicate ids", () => {
         const duplicate = { ...items[0]!, displayValue: "Duplicate" };
-        const { container } = render(
+        render(
             <Multiselect
                 onChange={vi.fn()}
                 items={[...items, duplicate]}
@@ -218,7 +218,7 @@ describe("Multiselect (interaction)", () => {
                 resultDisplayConfig={{ position: "label" }}
             />
         );
-        expect(Array.from(container.querySelectorAll(".bbr-chip"), (chip) => chip.textContent)).toEqual(["Beta", "Alpha"]);
+        expect(screen.getAllByText(/^(Alpha|Beta|Duplicate|missing)$/).map((chip) => chip.textContent)).toEqual(["Beta", "Alpha"]);
     });
 });
 

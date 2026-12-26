@@ -10,10 +10,10 @@ import OtpInput from "./otpInput";
 
 afterEach(cleanup);
 
-const date = new Date(2026, 0, 2);
-const city = { id: "1", value: "MSK", displayValue: "Moscow", selected: true };
+const city = Object.freeze({ id: "1", value: "MSK", displayValue: "Moscow", selected: true });
 
 it("omits disabled controls from FormData and restores all six values on re-enable", () => {
+    const date = new Date(2026, 0, 2);
     const range = { start: date, end: date };
     const items = [city];
     const onChange = vi.fn();
@@ -42,6 +42,7 @@ it("omits disabled controls from FormData and restores all six values on re-enab
     expect(read()).toEqual([]);
     rerender(form(false));
     expect(read()).toEqual(enabled);
+    expect(onChange).not.toHaveBeenCalled();
 });
 
 const trigger = () => screen.getByRole<HTMLButtonElement>("button", { name: "City" });

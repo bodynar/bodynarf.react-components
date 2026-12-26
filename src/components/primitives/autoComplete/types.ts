@@ -79,7 +79,9 @@ export type AutoCompleteProps = BaseInputElementProps<string> &
         /**
          * Called when the user selects a suggestion or picks the matching one by leaving the field,
          * and with `undefined` when the selection is cleared or the typed text matches nothing.
-         * A pending or failed search does not establish a mismatch on blur.
+         * Static items are checked immediately on blur, even during debounce. An exact label wins,
+         * otherwise only a single matching suggestion starting with the query can be selected.
+         * A pending or failed remote search does not establish a mismatch on blur.
          */
         onSelect?: (item: AutoCompleteItem | undefined) => void;
 

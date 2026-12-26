@@ -17,6 +17,38 @@ it.each([
     expect(result.current).toBe(false);
 });
 
+it.each([
+    ["KeyA", ""],
+    ["", "KeyA"],
+    ["", ""]
+])("handles a case change with codes '%s' and '%s'", (down, up) => {
+    const { result } = renderHook(() => useKeyPress("a"));
+    fireEvent.keyDown(window, { code: down, key: "a" });
+    fireEvent.keyDown(window, { code: "ShiftLeft", key: "Shift" });
+    fireEvent.keyUp(window, { code: up, key: "A" });
+    expect(result.current).toBe(false);
+});
+
+it.each(["", "ShiftLeft", "ShiftRight"])("counts an anonymous Shift release followed by '%s'", (code) => {
+    const { result } = renderHook(() => useKeyPress("Shift"));
+    fireEvent.keyDown(window, { code: "ShiftLeft", key: "Shift" });
+    fireEvent.keyDown(window, { code: "ShiftRight", key: "Shift" });
+    fireEvent.keyUp(window, { key: "Shift" });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { code, key: "Shift" });
+    expect(result.current).toBe(false);
+});
+
+it("uses the key location when neither Shift has a code", () => {
+    const { result } = renderHook(() => useKeyPress("Shift"));
+    fireEvent.keyDown(window, { key: "Shift", location: 1 });
+    fireEvent.keyDown(window, { key: "Shift", location: 2 });
+    fireEvent.keyUp(window, { key: "Shift", location: 2 });
+    expect(result.current).toBe(true);
+    fireEvent.keyUp(window, { key: "Shift", location: 1 });
+    expect(result.current).toBe(false);
+});
+
 it("does not release Enter on an unrelated numpad keyup", () => {
     const { result } = renderHook(() => useKeyPress("Enter"));
     fireEvent.keyDown(window, { code: "Enter", key: "Enter" });
@@ -28,11 +60,16 @@ it("does not release Enter on an unrelated numpad keyup", () => {
 
 it("tracks keys even if a child stops propagation", () => {
     const { result } = renderHook(() => useKeyPress("a"));
-    document.body.addEventListener("keyup", (event) => event.stopPropagation(), { once: true });
-    fireEvent.keyDown(document.body, { key: "a" });
-    expect(result.current).toBe(true);
-    fireEvent.keyUp(document.body, { key: "a" });
-    expect(result.current).toBe(false);
+    const stop = (event: KeyboardEvent): void => event.stopPropagation();
+    document.body.addEventListener("keyup", stop);
+    try {
+        fireEvent.keyDown(document.body, { key: "a" });
+        expect(result.current).toBe(true);
+        fireEvent.keyUp(document.body, { key: "a" });
+        expect(result.current).toBe(false);
+    } finally {
+        document.body.removeEventListener("keyup", stop);
+    }
 });
 
 it("clears held keys only when the document becomes hidden", () => {

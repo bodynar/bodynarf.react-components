@@ -1,14 +1,4 @@
-import {
-    type ChangeEvent,
-    type CompositionEvent,
-    type KeyboardEvent,
-    useCallback,
-    useEffect,
-    useId,
-    useMemo,
-    useRef,
-    useState
-} from "react";
+import { type ChangeEvent, type CompositionEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { isNotNullish, isNullish, isNotNullOrEmpty } from "@bodynarf/utils";
 
@@ -24,12 +14,6 @@ type SearchRequest = {
 
 /** Return type of {@link useAutoComplete} */
 export type UseAutoCompleteResult = {
-    /** Unique HTML `id` for the `<input>` element */
-    inputId: string;
-
-    /** Unique HTML `id` for the suggestions listbox */
-    listboxId: string;
-
     /** Current text inside the input */
     inputValue: string;
 
@@ -85,7 +69,6 @@ export type UseAutoCompleteResult = {
 /** Options accepted by {@link useAutoComplete} — a subset of {@link AutoCompleteProps} */
 export type UseAutoCompleteOptions = Pick<
     AutoCompleteProps,
-    | "id"
     | "value"
     | "items"
     | "onSearch"
@@ -100,23 +83,16 @@ export type UseAutoCompleteOptions = Pick<
     | "loading"
 >;
 
-const filterStaticItems = (items: AutoCompleteItem[] | undefined, query: string, maxSuggestions: number): AutoCompleteItem[] => {
-    if (isNullish(items)) {
-        return [];
-    }
+const defaultMaxSuggestions = 8;
 
-    if (!isNotNullOrEmpty(query)) {
-        return items.slice(0, maxSuggestions);
-    }
-
+const filterStaticItems = (items: AutoCompleteItem[] | undefined, query: string): AutoCompleteItem[] => {
     const lower = query.toLowerCase();
 
-    return items.filter((item) => item.label.toLowerCase().includes(lower)).slice(0, maxSuggestions);
+    return items?.filter((item) => item.label.toLowerCase().includes(lower)) ?? [];
 };
 
 /** Shared logic for AutoComplete variants */
 export const useAutoComplete = ({
-    id,
     value,
     items: staticItems,
     onSearch,
@@ -124,13 +100,13 @@ export const useAutoComplete = ({
     debounce: debounceMs = 300,
     onSelect,
     onValueChange,
-    maxSuggestions: limit = 8,
+    maxSuggestions: limit = defaultMaxSuggestions,
     isSearching: externalSearching = false,
     clearable = false,
     defaultValue = "",
     loading
 }: UseAutoCompleteOptions): UseAutoCompleteResult => {
-    const maxSuggestions = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 8;
+    const maxSuggestions = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : defaultMaxSuggestions;
 
     // Static lists use null. An unkeyed search uses undefined.
     const source = useMemo(() => (isNullish(onSearch) ? null : searchKey), [onSearch, searchKey]);
@@ -146,8 +122,6 @@ export const useAutoComplete = ({
     const [shownValue, setValue] = useControllableState<string>({ value, defaultValue, onValueChange });
 
     const containerRef = useElementRef<HTMLDivElement>();
-
-    const generatedId = useId();
 
     // New object per keystroke: searching for the same text again must trigger the debounced effect
     const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
@@ -204,8 +178,9 @@ export const useAutoComplete = ({
                     return;
                 }
 
-                setResults({ query, items: matches });
-                setIsOpen(true);
+                const valid = Array.isArray(matches);
+                setResults(valid ? { query, items: matches } : undefined);
+                setIsOpen(valid);
             })
             .catch(() => {
                 if (currentSearchNumber === searchNumber.current) {
@@ -244,11 +219,13 @@ export const useAutoComplete = ({
     const selectedItem = useMemo(() => (selection?.item.label === inputValue ? selection.item : undefined), [selection, inputValue]);
     const isInternalSearching = useMemo(() => pending === inputValue, [pending, inputValue]);
     const isOpen = useMemo(() => open && results?.query === inputValue, [open, results, inputValue]);
-    const suggestions = useMemo(() => {
-        if (results?.query !== inputValue) return [];
+    // Only the displayed list is truncated. Blur must distinguish a unique match from a hidden second one.
+    const matches = useMemo(() => {
+        if (results?.query !== inputValue) return undefined;
 
-        return results.items?.slice(0, maxSuggestions) ?? filterStaticItems(staticItems, inputValue, maxSuggestions);
-    }, [results, inputValue, staticItems, maxSuggestions]);
+        return source === null ? filterStaticItems(staticItems, inputValue) : results.items;
+    }, [results, source, inputValue, staticItems]);
+    const suggestions = useMemo(() => matches?.slice(0, maxSuggestions) ?? [], [matches, maxSuggestions]);
 
     /** A composition is in progress: the intermediate syllables are not searched for */
     const composingRef = useRef(false);
@@ -275,16 +252,17 @@ export const useAutoComplete = ({
 
     const handleInputChange = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
-            const native = e.nativeEvent as InputEvent;
+            const native = e.nativeEvent;
+            const composing = "isComposing" in native && native.isComposing === true;
 
-            if (composingRef.current) {
+            if (composingRef.current || composing) {
+                // A composition may already be in progress when this field starts receiving events.
+                if (!composingRef.current) resetDropdown();
                 // Keep the draft visible without publishing or searching individual syllables.
                 setCompositionText(e.target.value);
                 return;
             }
-            if (native.isComposing === true) {
-                return;
-            }
+            setCompositionText(undefined);
 
             const composed = composedQueryRef.current;
             composedQueryRef.current = undefined;
@@ -295,7 +273,7 @@ export const useAutoComplete = ({
 
             applyQuery(e.target.value);
         },
-        [applyQuery]
+        [applyQuery, resetDropdown]
     );
 
     const handleCompositionStart = useCallback(() => {
@@ -426,7 +404,7 @@ export const useAutoComplete = ({
         dismissDropdown();
 
         // A controlled parent can still be applying the choice made before blur.
-        if (composingRef.current || isNotNullish(selection)) {
+        if (composingRef.current || compositionText !== undefined || isNotNullish(selection)) {
             return;
         }
         if (!isNotNullOrEmpty(inputValue)) {
@@ -434,33 +412,17 @@ export const useAutoComplete = ({
         }
 
         // A cancelled or failed request says nothing about whether the text matches.
-        if (source !== null && results?.query !== inputValue) {
-            return;
-        }
+        if (source !== null && isNullish(matches)) return;
 
+        // A static query can be resolved even if the debounce has not fired yet.
+        const candidates = matches ?? filterStaticItems(staticItems, inputValue);
         const lower = inputValue.toLowerCase();
-        if (source === null && isNotNullish(staticItems)) {
-            const exactMatch = staticItems.find((item) => item.label.toLowerCase() === lower);
+        const exact = candidates.find((item) => item.label.toLowerCase() === lower);
+        const only = maxSuggestions > 0 && candidates.length === 1 ? candidates[0] : undefined;
+        const match = exact ?? (only?.label.toLowerCase().startsWith(lower) ? only : undefined);
 
-            if (isNotNullish(exactMatch)) {
-                selectItem(exactMatch);
-
-                return;
-            }
-        }
-
-        const exactInSuggestions = suggestions.find((item) => item.label.toLowerCase() === lower);
-
-        if (isNotNullish(exactInSuggestions)) {
-            selectItem(exactInSuggestions);
-
-            return;
-        }
-
-        const onlySuggestion = suggestions.length === 1 ? suggestions[0] : undefined;
-
-        if (isNotNullish(onlySuggestion) && onlySuggestion.label.toLowerCase().startsWith(lower)) {
-            selectItem(onlySuggestion);
+        if (isNotNullish(match)) {
+            selectItem(match);
 
             return;
         }
@@ -470,7 +432,19 @@ export const useAutoComplete = ({
             setInvalidText(inputValue);
             onSelect?.(undefined);
         }
-    }, [selection, inputValue, suggestions, staticItems, selectItem, onSelect, dismissDropdown, source, results, invalidText]);
+    }, [
+        selection,
+        compositionText,
+        inputValue,
+        maxSuggestions,
+        staticItems,
+        selectItem,
+        onSelect,
+        dismissDropdown,
+        source,
+        matches,
+        invalidText
+    ]);
 
     const onDocumentClick = useCallback(
         (event: MouseEvent) => {
@@ -509,16 +483,11 @@ export const useAutoComplete = ({
         setActiveIndex(-1);
     }
 
-    const inputId = id ?? `autocomplete-input-${generatedId.replace(/:/g, "")}`;
-    const listboxId = `${inputId}-listbox`;
-
     const isSearching = externalSearching || isInternalSearching;
 
     const showClearButton = clearable && isNotNullish(selectedItem) && !isSearching && !loading;
 
     return {
-        inputId,
-        listboxId,
         inputValue: compositionText ?? inputValue,
         isOpen,
         isSearching,

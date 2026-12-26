@@ -28,6 +28,16 @@
                 {
                     "component": "AutoComplete",
                     "type": "fix",
+                    "description": "The label now focuses the input, and the hint and list IDs follow the field ID. Static matches are checked on blur before debounce expires, without treating a truncated list as a unique match. Composing text stays visible even when the initial composition event was missed."
+                },
+                {
+                    "component": "useKeyPress",
+                    "type": "fix",
+                    "description": "When a keyboard event omits its physical code, releasing a key after a case change or releasing two Shift keys in sequence no longer leaves the key pressed."
+                },
+                {
+                    "component": "AutoComplete",
+                    "type": "fix",
                     "description": "Switching search sources clears the previous selection while keeping the text. If a controlled field declines a choice, blur validation resumes on the next visit. Negative suggestion limits show no items and non-finite limits use the default."
                 },
                 {

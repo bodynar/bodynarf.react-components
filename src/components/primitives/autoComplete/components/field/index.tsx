@@ -48,8 +48,6 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
     } = props;
 
     const {
-        inputId,
-        listboxId,
         inputValue,
         isOpen,
         isSearching,
@@ -102,6 +100,7 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
 
     const dataAttributes = mapDataAttributes(data);
 
+    const listboxId = `${id}-listbox`;
     const fieldAriaAttributes = getFieldAriaAttributes(id, { hint, validationState });
 
     const inputControl = (
@@ -109,9 +108,9 @@ const AutoCompleteField = forwardRef<HTMLInputElement, AutoCompleteFieldProps>(f
             <input
                 {...fieldAriaAttributes}
 
+                id={id}
                 ref={ref}
                 type="text"
-                id={inputId}
                 title={title}
                 role="combobox"
                 name={name ?? id}

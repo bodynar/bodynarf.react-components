@@ -53,12 +53,16 @@ describe("DropdownMenu (interaction)", () => {
         expect(screen.getByRole("menu", { name: "File actions" })).toBeTruthy();
     });
 
-    it("names the menu from its trigger, including icon-only buttons", async () => {
+    it("names the menu from its trigger text", async () => {
         const user = userEvent.setup();
-        const { rerender } = render(<Menu onToggle={vi.fn()} />);
+        render(<Menu onToggle={vi.fn()} />);
         await user.click(trigger());
         expect(screen.getByRole("menu", { name: "Actions" })).toBeTruthy();
-        rerender(<DropdownMenu items={items} trigger={<button id="edit-trigger" type="button" aria-label="Edit" />} />);
+    });
+
+    it("uses the accessible name and existing id of an icon-only trigger", async () => {
+        const user = userEvent.setup();
+        render(<DropdownMenu items={items} trigger={<button id="edit-trigger" type="button" aria-label="Edit" />} />);
         await user.click(screen.getByRole("button", { name: "Edit" }));
         expect(screen.getByRole("menu", { name: "Edit" }).getAttribute("aria-labelledby")).toBe("edit-trigger");
     });

@@ -349,6 +349,8 @@ What an application has to change when it updates to v2.0.0. Each item points at
 
 ### Fixed
 
+- **AutoComplete** — The label now focuses the input, and the hint and list IDs follow the field ID. Static matches are checked on blur before debounce expires, without treating a truncated list as a unique match. Composing text stays visible even when the initial composition event was missed.
+- **useKeyPress** — When a keyboard event omits its physical code, releasing a key after a case change or releasing two Shift keys in sequence no longer leaves the key pressed.
 - **AutoComplete** — Switching search sources clears the previous selection while keeping the text. If a controlled field declines a choice, blur validation resumes on the next visit. Negative suggestion limits show no items and non-finite limits use the default.
 - **Dropdown** — Typing in a searchable dropdown opens the list and resumes the query after arrow navigation. Opening and closing the list reuses unchanged options.
 - **useKeyPress** — Key releases are tracked even if a child stops propagation or only one event provides a physical key code and the logical key is unambiguous.
