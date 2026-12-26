@@ -32,6 +32,8 @@ const target = update ? resolve(run, "new-snapshots") : snapshots;
 if (update) mkdirSync(target);
 const mounts = [
     "--mount",
+    bind(resolve(snapshots, "environment.json"), "/reference-environment.json"),
+    "--mount",
     bind(input, "/input.tgz"),
     "--mount",
     bind(target, "/home/pwuser/suite/snapshots", !update),
