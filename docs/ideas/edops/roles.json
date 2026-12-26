@@ -1,10 +1,6 @@
 {
     "status": "proposal",
-    "sourcePackage": "@edops/ui",
-    "version": "2.5.0-experimental.17",
-    "commit": "4ede8d038faf6770a19d8e83d1bc2cd738f78478",
-    "sourceExport": "@edops/ui/tokens.json",
-    "breakpointSource": "src/tokens.json · measures.breakpoints.single.px",
+    "breakpointSource": "EdOps UI · мобильная типографика",
     "mobileMaxWidthPx": 680,
     "base": "@bodynarf/react.components@2.0.0",
     "baseCommit": "30a9f8d",
@@ -62,14 +58,12 @@
         {
             "source": "--btn-accent-text",
             "target": "--bbr-button-primary-text",
-            "kind": "color",
-            "proposedLightOverride": "#0E1117"
+            "kind": "color"
         },
         {
             "source": "--btn-accent-active-text",
             "target": "--bbr-button-primary-active-text",
-            "kind": "color",
-            "proposedLightOverride": "#FFFFFF"
+            "kind": "color"
         },
         {
             "source": "--btn-primary-bg",
@@ -275,5 +269,6 @@
             "kind": "font",
             "mobileSource": "--mobile-font-description-l-strong"
         }
-    ]
+    ],
+    "colorPolicy": "preserve-source"
 }

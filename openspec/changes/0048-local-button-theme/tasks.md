@@ -8,9 +8,14 @@
 ## 2. Соседние области
 
 - [ ] 2.1 Добавить в пример Button исходную кнопку и две независимо оформленные области. Проверить клавиатуру, иконку, submit, переключение без перемонтирования и сохранение фокуса. _после 1.2_
-- [ ] 2.2 Сравнить Playwright и вычисленные стили на обеих Bulma с эталонами, включая прежние переопределения, соседнее поле, диалог и фон. Проверить контраст, переходы и отключение темы. Проверить reduce. В `docs/release/2.1.0/button.md` записать версии, SHA архива из манифеста IDEA-0030, значения до и после и результат каждой проверки. _после 2.1_
-- [ ] 2.3 Описать локальные переменные и границы поддержки в английском readme, обновить таблицу через `node scripts/generate-readme-tokens.mjs`. Проверить примеры и журнал. В `changelog.json` для 2.1.0 добавить `{"component":"Button","type":"add","description":"Support scoped theme variables for button states without changing the default appearance."}` и сверить `node scripts/generate-changelog-md.mjs`. _после 2.2_
+- [ ] 2.2 Сравнить снимки и вычисленные стили на обеих Bulma с базой 0030, включая прежние переопределения, соседнее поле, диалог и фон. Проверить отключение темы. _после 2.1_
+- [ ] 2.3 Проверить контраст и переходы при обычных настройках и при `prefers-reduced-motion: reduce`. _после 2.1_
+- [ ] 2.4 В `docs/release/2.1.0/button.md` записать версии, SHA архива из манифеста IDEA-0030, значения до и после и результат каждой проверки. _после 2.2, 2.3_
+- [ ] 2.5 Описать локальные переменные и границы поддержки в английском readme, обновить таблицу через `node scripts/generate-readme-tokens.mjs`. Проверить примеры и журнал. В `changelog.json` для 2.1.0 добавить `{"component":"Button","type":"add","description":"Support scoped theme variables for button states without changing the default appearance."}` и сверить `node scripts/generate-changelog-md.mjs`. _после 2.4_
 
 ## 3. Проверка изменения
 
-- [ ] 3.1 Выполнить `npm run build`, `npm run format:check`, `openspec validate 0048-local-button-theme --strict`, `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. Сверить SSR, гидратацию и поведение на React 18 и 19. Проверить прохождение Vitest в составе сборки, выполнить Playwright для тематических сценариев и сравнение снимков без темы на свежем архиве 2.1.0. Записать результаты и пропуски в отчёт этапа. _после 2.3_
+- [ ] 3.1 Выполнить `npm run build` с Vitest, `npm run format:check` и `openspec validate 0048-local-button-theme --strict`. _после 2.5_
+- [ ] 3.2 Проверить типы через `npx tsc -p tsconfig.react19.json` и `npx tsc --noEmit -p tsconfig.test.json`. _после 3.1_
+- [ ] 3.3 Сверить SSR, гидратацию и поведение на React 18 и 19. _после 3.1_
+- [ ] 3.4 Выполнить Playwright для тематических сценариев и сравнить снимки без темы на свежем архиве 2.1.0. Записать результаты и пропуски в отчёт этапа. _после 3.2, 3.3_
