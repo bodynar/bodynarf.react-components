@@ -10,7 +10,7 @@
 
 ## Маршрут релиза
 
-Текущий план найди через [индекс](docs/release/list.md). Сверь версию с `package.json`, обеими корневыми версиями в `package-lock.json` и первой записью `changelog.json`. Ветка и тег указаны в плане отдельно. Релиз [2.0.0](docs/release/2.0.0/_PLAN.md) уже начат на `v1.17`. Тег для него — `v2.0.0`. Исторический `v2.0` сохраняется.
+Текущий план найди через [индекс](docs/release/list.md). Сверь версию с `package.json`, обеими корневыми версиями в `package-lock.json` и первой записью `changelog.json`. Ветка и тег указаны в плане отдельно. Релиз [2.0.0](docs/release/2.0.0/_PLAN.md) из `v1.17` слит в `master`. Тег для него — `v2.0.0`. Исторический `v2.0` сохраняется.
 
 1. [release-start](.claude/skills/release-start/SKILL.md) ведёт от списка идей к плану и спецификациям. Одна новая идея соответствует одному изменению OpenSpec.
 2. [release-idea-implement](.claude/skills/release-idea-implement/SKILL.md) проверяет зависимости и вызывает [spec-review](.claude/skills/spec-review/SKILL.md) до реализации. Это обязательно и при прямом вызове `/opsx:apply` для идеи релиза.
