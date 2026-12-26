@@ -60,7 +60,25 @@ jobs:
             - name: Test the packed library in a consumer
               run: |
                   npm pack ./dist --pack-destination dist
+                  sha256sum dist/bodynarf-react.components-*.tgz > "$RUNNER_TEMP/visual-package.sha256"
                   npm run check:package
+
+            - name: Check the registry role map
+              run: node scripts/check-registry-roles.mjs
+
+            - name: Compare unthemed controls against 2.0.0
+              id: snapshots
+              run: |
+                  read -r digest archive < "$RUNNER_TEMP/visual-package.sha256"
+                  node visual/check.mjs "$archive" "$digest"
+
+            - name: Save visual differences
+              if: failure() && steps.snapshots.outcome == 'failure'
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: registry-diff-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: visual/artifacts/
+                  retention-days: 7
 
     react19:
         name: React 19 runtime

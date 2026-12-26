@@ -1,0 +1,10 @@
+*
+!package*.json
+!baseline.json
+!playwright.config.js
+!registry.jsx
+!index.html
+!registry.spec.js
+!run.mjs
+!archive*.mjs
+!profile.js
