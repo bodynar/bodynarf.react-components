@@ -1,53 +1,60 @@
 .bbr-calendar {
-    --bbr-calendar-accent: hsl(217, 71%, 53%);
-    --bbr-calendar-accent-light: hsla(217, 71%, 53%, 0.12);
-    --bbr-calendar-border: #dbdbdb;
-    --bbr-calendar-hover-bg: rgba(0, 0, 0, 0.05);
-    --bbr-calendar-other-month: #c0c0c0;
+    --bbr-calendar-accent: var(--bbr-link);
+    --bbr-calendar-accent-invert: var(--bbr-link-invert);
+    --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-link) 12%, transparent);
+    --bbr-calendar-border: var(--bbr-grey-lighter);
+    --bbr-calendar-hover-bg: color-mix(in srgb, var(--bbr-black) 5%, transparent);
+    --bbr-calendar-selected-hover-bg: color-mix(in srgb, var(--bbr-calendar-accent) 85%, var(--bbr-white));
+    --bbr-calendar-other-month: var(--bbr-grey-light);
 
     display: inline-flex;
     flex-direction: column;
     border: 1px solid var(--bbr-calendar-border);
-    border-radius: 4px;
-    background-color: #fff;
+    border-radius: var(--bbr-radius);
+    background-color: var(--bbr-white);
     user-select: none;
     min-width: 16rem;
 
     // ─── Color modifiers (Bulma palette) ─────────────────────────────────────
     &.is-primary {
-        --bbr-calendar-accent: hsl(171, 100%, 41%);
-        --bbr-calendar-accent-light: hsla(171, 100%, 41%, 0.12);
-        border-color: hsl(171, 100%, 41%);
+        --bbr-calendar-accent: var(--bbr-primary);
+        --bbr-calendar-accent-invert: var(--bbr-primary-invert);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-primary) 12%, transparent);
+        border-color: var(--bbr-primary);
     }
 
     &.is-link {
-        --bbr-calendar-accent: hsl(217, 71%, 53%);
-        --bbr-calendar-accent-light: hsla(217, 71%, 53%, 0.12);
-        border-color: hsl(217, 71%, 53%);
+        --bbr-calendar-accent: var(--bbr-link);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-link) 12%, transparent);
+        border-color: var(--bbr-link);
     }
 
     &.is-info {
-        --bbr-calendar-accent: hsl(207, 61%, 53%);
-        --bbr-calendar-accent-light: hsla(207, 61%, 53%, 0.12);
-        border-color: hsl(207, 61%, 53%);
+        --bbr-calendar-accent: var(--bbr-info);
+        --bbr-calendar-accent-invert: var(--bbr-info-invert);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-info) 12%, transparent);
+        border-color: var(--bbr-info);
     }
 
     &.is-success {
-        --bbr-calendar-accent: hsl(153, 53%, 53%);
-        --bbr-calendar-accent-light: hsla(153, 53%, 53%, 0.12);
-        border-color: hsl(153, 53%, 53%);
+        --bbr-calendar-accent: var(--bbr-success);
+        --bbr-calendar-accent-invert: var(--bbr-success-invert);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-success) 12%, transparent);
+        border-color: var(--bbr-success);
     }
 
     &.is-warning {
-        --bbr-calendar-accent: hsl(44, 100%, 55%);
-        --bbr-calendar-accent-light: hsla(44, 100%, 55%, 0.14);
-        border-color: hsl(44, 100%, 55%);
+        --bbr-calendar-accent: var(--bbr-warning);
+        --bbr-calendar-accent-invert: var(--bbr-warning-invert);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-warning) 14%, transparent);
+        border-color: var(--bbr-warning);
     }
 
     &.is-danger {
-        --bbr-calendar-accent: hsl(348, 86%, 61%);
-        --bbr-calendar-accent-light: hsla(348, 86%, 61%, 0.12);
-        border-color: hsl(348, 86%, 61%);
+        --bbr-calendar-accent: var(--bbr-danger);
+        --bbr-calendar-accent-invert: var(--bbr-danger-invert);
+        --bbr-calendar-accent-light: color-mix(in srgb, var(--bbr-danger) 12%, transparent);
+        border-color: var(--bbr-danger);
     }
 
     // ─── Size modifiers ───────────────────────────────────────────────────────
@@ -84,7 +91,7 @@
         height: 1.75rem;
         padding: 0;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         background: transparent;
         cursor: pointer;
         color: inherit;
@@ -96,7 +103,12 @@
         }
 
         &:active {
-            background-color: rgba(0, 0, 0, 0.1);
+            background-color: color-mix(in srgb, var(--bbr-black) 10%, transparent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
         }
 
         &:disabled {
@@ -115,18 +127,36 @@
 
     &__title--clickable {
         cursor: pointer;
+        border: none;
         border-radius: 3px;
         padding: 0.2rem 0.35rem;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
         transition: 0.15s ease-in-out background-color;
 
         &:hover {
             background-color: var(--bbr-calendar-hover-bg);
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.35;
+        }
     }
 
     &__title-part {
+        border: none;
         border-radius: 3px;
         padding: 0.2rem 0.25rem;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
         transition: 0.15s ease-in-out background-color;
 
         & + & {
@@ -138,6 +168,16 @@
 
             &:hover {
                 background-color: var(--bbr-calendar-hover-bg);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--bbr-focus-ring);
+                outline-offset: 2px;
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.35;
             }
         }
     }
@@ -157,14 +197,22 @@
     &__weekday {
         text-align: center;
         font-size: 0.7em;
-        color: #888;
+        color: var(--bbr-grey);
         padding: 0.15rem 0;
         font-weight: 600;
         text-transform: uppercase;
     }
 
     // ─── Days grid ────────────────────────────────────────────────────────────
+
+    /* Rows of the grid: each one is a 7-column grid of its own, so a row can be a row of the ARIA grid */
+
     &__days {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__row {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         gap: 0; // must be 0 so range band is continuous
@@ -218,6 +266,11 @@
             pointer-events: none;
             opacity: 0.45;
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
+        }
     }
 
     // The circle rendered inside each day button
@@ -236,32 +289,30 @@
             font-weight: 600;
         }
 
-        // Hover (non-selected states)
-        .bbr-calendar__day:hover:not(:disabled) & {
+        // Hover. It has the specificity of the selected circles and stands before them:
+        // they keep their color under the pointer, as a click on a selected day changes nothing by default
+        .bbr-calendar__day:hover & {
             background-color: var(--bbr-calendar-hover-bg);
         }
 
         // Single-selection and range endpoints — solid accent circle
-        .bbr-calendar__day--selected &,
-        .bbr-calendar__day--range-start &,
-        .bbr-calendar__day--range-end &,
-        .bbr-calendar__day--range-anchor & {
-            background-color: var(--bbr-calendar-accent) !important;
-            color: #fff !important;
+        .bbr-calendar__day.bbr-calendar__day--selected &,
+        .bbr-calendar__day.bbr-calendar__day--range-start &,
+        .bbr-calendar__day.bbr-calendar__day--range-end &,
+        .bbr-calendar__day.bbr-calendar__day--range-anchor & {
+            background-color: var(--bbr-calendar-accent);
+            color: var(--bbr-calendar-accent-invert);
             font-weight: 600;
         }
 
-        // Keep accent circle on hover for selected/anchor states
-        .bbr-calendar__day--selected:hover:not(:disabled) &,
-        .bbr-calendar__day--range-start:hover:not(:disabled) &,
-        .bbr-calendar__day--range-end:hover:not(:disabled) &,
-        .bbr-calendar__day--range-anchor:hover:not(:disabled) & {
-            background-color: var(--bbr-calendar-accent) !important;
+        // In-range cells: no circle over the band and no hover circle, just the band from the parent button
+        .bbr-calendar__day.bbr-calendar__day--in-range & {
+            background-color: transparent;
         }
 
-        // In-range cells: no circle, just the band from the parent button
-        .bbr-calendar__day--in-range & {
-            background-color: transparent !important;
+        // `allowSameDaySelect`: the selected day can be picked again, so it answers the hover with a faded circle
+        .bbr-calendar--same-day-select .bbr-calendar__day.bbr-calendar__day--selected:hover & {
+            background-color: var(--bbr-calendar-selected-hover-bg);
         }
     }
 
@@ -279,25 +330,22 @@
         justify-content: center;
         padding: 0.45rem 0.2rem;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         background: transparent;
         cursor: pointer;
         font-size: inherit;
         color: inherit;
         transition: 0.15s ease-in-out background-color, 0.15s ease-in-out color;
 
-        &:hover:not(:disabled) {
-            background-color: var(--bbr-calendar-hover-bg);
-        }
-
         &--current {
             font-weight: 600;
             color: var(--bbr-calendar-accent);
         }
 
-        &--selected {
-            background-color: var(--bbr-calendar-accent) !important;
-            color: #fff !important;
+        // The second class outranks the `disabled` color: a selected item stays readable when disabled
+        &.bbr-calendar__picker-item--selected {
+            background-color: var(--bbr-calendar-accent);
+            color: var(--bbr-calendar-accent-invert);
             font-weight: 600;
         }
 
@@ -307,6 +355,16 @@
             cursor: not-allowed;
             pointer-events: none;
             opacity: 0.45;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: -2px;
+        }
+
+        // The selected item keeps its accent on hover
+        &:hover:not(:disabled):not(.bbr-calendar__picker-item--selected) {
+            background-color: var(--bbr-calendar-hover-bg);
         }
     }
 

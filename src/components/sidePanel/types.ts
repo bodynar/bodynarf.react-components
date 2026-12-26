@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { ActionFn } from "@bodynarf/utils";
+import type { ActionFn } from "@bodynarf/utils";
 
-import { BaseElementProps, ElementFloatPosition } from "@bbr/types";
+import type { BaseElementProps, HorizontalPosition } from "@bbr/types";
 
 /** SidePanel preset width in vw units */
 export enum SidePanelSize {
@@ -16,7 +16,7 @@ export enum SidePanelSize {
     Medium = 25,
 
     /** 40vw */
-    Large = 40,
+    Large = 40
 }
 
 /** SidePanel root component props */
@@ -26,6 +26,8 @@ export type SidePanelProps = BaseElementProps & {
 
     /**
      * Whether the panel is visible.
+     * A closed panel is not unmounted, so the slide-out is played to the end and the content keeps its state;
+     * it leaves the Tab order and the accessibility tree.
      */
     isOpen: boolean;
 
@@ -33,12 +35,12 @@ export type SidePanelProps = BaseElementProps & {
      * Side from which the panel slides in.
      * @default Left
      */
-    position?: ElementFloatPosition;
+    position?: HorizontalPosition;
 
     /**
      * Panel width as a preset size (in vw).
-     * Ignored when `customWidth` is provided.
-     * @default Normal (15vw)
+     * The default is the larger of 20vw and 22rem. Every width is capped at the viewport.
+     * An explicit customWidth overrides the preset.
      */
     size?: SidePanelSize;
 
@@ -50,17 +52,44 @@ export type SidePanelProps = BaseElementProps & {
 
     /**
      * Close the panel when the overlay background is clicked.
+     * Only then the overlay is a button: it closes the panel by Enter and Space once it has the focus.
+     * The Tab key stays inside the panel and does not reach the overlay: Escape and the close button
+     * are the keyboard way to close the panel
      * @default true
      */
     closeOnOverlayClick?: boolean;
 
-    /** Called when the overlay or close button is clicked */
+    /**
+     * Accessible name of the overlay button and the default accessible label of the close (×) button
+     * of `SidePanel.Title`.
+     * The overlay is a button only with `closeOnOverlayClick`; the close (×) button is rendered only
+     * with `SidePanel.Title` and its `showCloseButton`.
+     * @default "Close panel"
+     */
+    closeLabel?: string;
+
+    /**
+     * Accessible name of the panel.
+     * Used only when there is no `SidePanel.Title`: otherwise the title names the panel.
+     * Without it and without a title the HTML `title` attribute names the panel
+     */
+    ariaLabel?: string;
+
+    /**
+     * Close handler.
+     * Called by the close (×) button of `SidePanel.Title`, by the overlay click (see `closeOnOverlayClick`)
+     * and by the Escape key. The key closes only the top layer: a menu or a dialog opened from
+     * the panel takes it first.
+     */
     onClose: ActionFn;
 };
 
 /** SidePanel.Title sub-component props */
 export type SidePanelTitleProps = BaseElementProps & {
-    /** Title content */
+    /**
+     * Title content.
+     * Also the accessible name of the panel
+     */
     children: ReactNode;
 
     /**
@@ -70,8 +99,8 @@ export type SidePanelTitleProps = BaseElementProps & {
     showCloseButton?: boolean;
 
     /**
-     * Accessible label for the close button.
-     * @default "Close panel"
+     * Accessible label of the close button.
+     * Without it the `closeLabel` of the panel is used.
      */
     closeLabel?: string;
 };

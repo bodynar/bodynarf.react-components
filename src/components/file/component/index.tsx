@@ -1,133 +1,35 @@
-import { ChangeEvent, FC, useCallback, useRef, useState } from "react";
+import { type ForwardRefExoticComponent, type RefAttributes, forwardRef } from "react";
 
-import { emptyFn, generateGuid, getClassName, isNotNullish, Optional } from "@bodynarf/utils";
+import { ElementPosition } from "@bbr/types";
+import { warnInDevelopment } from "@bbr/utils";
+import { createFieldRouter } from "@bbr/internalComponent/fieldRouter";
 
-import { ElementSize, ElementPosition } from "@bbr/types";
-import { getSizeClassName, getStyleClassName, mapDataAttributes } from "@bbr/utils";
-import Icon from "@bbr/components/icon";
+import "../../../styles/tokens.scss";
+import "./style.scss";
 
-import "./styles.scss";
+import type { FileUploadProps } from "../types";
+import FileUploadField from "../components/field";
 
-import { FileUploadProps } from "..";
+const RoutedFileUpload = createFieldRouter<FileUploadProps, HTMLInputElement>(FileUploadField, "FileUploadField", {
+    wrapperClassName: "bbr-field field"
+});
 
-/** Component for selecting files */
-const FileUpload: FC<FileUploadProps> = ({
-    onValueChange = emptyFn,
-    placeholder,
-    name = generateGuid(),
-    disabled = false,
-    size = ElementSize.Normal, style,
-    displayFileName = true, boxed = false,
-    alignment = ElementPosition.Left,
-    clearSelectionTitle = "Remove file selection",
-    accept,
+/** Untyped callers can supply a combination excluded by the public union. */
+const invalidLayout = ({ boxed, alignment }: Pick<FileUploadProps, "boxed" | "alignment">): boolean =>
+    boxed === true && alignment === ElementPosition.Right;
 
-    className, title, data,
-}) => {
-    if (boxed && alignment === ElementPosition.Right) {
-        throw new Error("Boxed style cannot be used with Right alignment");
+/** File upload component. The ref points to the native file input. */
+const FileUpload: ForwardRefExoticComponent<FileUploadProps & RefAttributes<HTMLInputElement>> = forwardRef<
+    HTMLInputElement,
+    FileUploadProps
+>(function FileUpload(props, ref) {
+    if (invalidLayout(props)) {
+        warnInDevelopment("[FileUpload] Boxed style cannot be used with the Right alignment");
+
+        return null;
     }
 
-    const [selectedFileName, setSelectedFileName] = useState<Optional<string>>(undefined);
-    const inputRef = useRef<HTMLInputElement>(null);
-
-    const onChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => {
-            const firstFile = event.target.files?.[0];
-            onValueChange(firstFile);
-
-            if (displayFileName && isNotNullish(firstFile)) {
-                const fileName = firstFile.name;
-
-                setSelectedFileName(fileName);
-            }
-        },
-        [displayFileName, onValueChange]
-    );
-
-    const onClearClick = useCallback(() => {
-        inputRef.current!.value = "";
-
-        onValueChange(undefined);
-        setSelectedFileName(undefined);
-    }, [onValueChange]);
-
-    const containerClassName = getClassName([
-        "bbr-fileUpload",
-        "file",
-        displayFileName ? "has-name" : "",
-        alignment === ElementPosition.Right ? "is-right" : "",
-        boxed ? "is-boxed" : "",
-        getStyleClassName(style),
-        getSizeClassName(size),
-        disabled ? "is-disabled" : "",
-        className,
-    ]);
-
-    const dataAttributes = mapDataAttributes(data);
-
-    const shouldDisplayFileName = displayFileName && isNotNullish(selectedFileName);
-
-    return (
-        <div className={containerClassName}>
-            {!!shouldDisplayFileName && alignment === ElementPosition.Right
-                &&
-                <Icon
-                    name="x-lg"
-                    size={size}
-                    className="file-clear"
-                    onClick={onClearClick}
-                    title={clearSelectionTitle}
-                />
-            }
-            <label className="file-label">
-                <input
-                    {...dataAttributes}
-
-                    id={name}
-                    type="file"
-                    name={name}
-                    title={title}
-                    ref={inputRef}
-                    accept={accept}
-                    disabled={disabled}
-                    onChange={onChange}
-                    className="file-input"
-                    placeholder={placeholder}
-                />
-                <span className="file-cta">
-                    <span className="file-icon">
-                        <Icon
-                            size={size}
-                            name="upload"
-                        />
-                    </span>
-                    <span className="file-label">
-                        {placeholder}
-                    </span>
-                </span>
-                {!!shouldDisplayFileName
-                    &&
-                    <span
-                        className="file-name"
-                        title={selectedFileName}
-                    >
-                        {selectedFileName}
-                    </span>
-                }
-            </label>
-            {!!shouldDisplayFileName && alignment === ElementPosition.Left
-                &&
-                <Icon
-                    name="x-lg"
-                    size={size}
-                    className="file-clear"
-                    onClick={onClearClick}
-                    title={clearSelectionTitle}
-                />
-            }
-        </div>
-    );
-};
+    return <RoutedFileUpload {...props} ref={ref} />;
+});
 
 export default FileUpload;

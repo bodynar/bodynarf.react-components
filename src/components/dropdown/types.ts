@@ -1,6 +1,16 @@
-import { Optional } from "@bodynarf/utils";
+import type { Optional } from "@bodynarf/utils";
 
-import { BaseElementProps, DisableableElement, HintConfiguration, ValidationState, LabelConfiguration, ElementIcon } from "@bbr/types";
+import type {
+    BaseElementProps,
+    BaseInputElementProps,
+    BlurableElement,
+    DisableableElement,
+    HintConfiguration,
+    ValidationState,
+    LabelConfiguration,
+    ElementIcon,
+    StylableElement
+} from "@bbr/types";
 
 /** Dropdown item */
 export interface SelectableItem {
@@ -21,23 +31,42 @@ export interface SelectableItem {
 }
 
 /** Dropdown component props type */
-export interface DropdownProps extends BaseElementProps, DisableableElement {
+export interface DropdownProps
+    extends
+        BaseElementProps,
+        StylableElement,
+        DisableableElement,
+        Omit<Pick<BaseInputElementProps<SelectableItem>, "id" | "name" | "required" | "autoFocus" | "onFocus">, "required">,
+        Pick<BlurableElement, "onBlur"> {
     /** Items which can be selected */
     items: Array<SelectableItem>;
 
     /**
-     * Selected value.
-     * Must be stored outside
-    */
-    value: Optional<SelectableItem>;
+     * Marks the field as required. With `searchable` the browser blocks the form submit while the search field is empty;
+     * with the button trigger the requirement is only reported to assistive technologies, the submit is not blocked
+     */
+    required?: boolean;
 
-    /** Input element placeholder */
+    /**
+     * Selected item kept by the parent. When the prop is passed, even as `undefined`, the selection
+     * is controlled: it follows the prop and changes only when the prop does, picks are reported through `onSelect`.
+     * Without it the selection is kept inside the component, starting from `defaultValue`
+     */
+    value?: Optional<SelectableItem>;
+
+    /** Selected item at the first render when `value` is not passed */
+    defaultValue?: Optional<SelectableItem>;
+
+    /** Text of the trigger when nothing is selected */
     placeholder?: string;
 
     /** Hide component list when its opened and user click outside */
     hideOnOuterClick?: boolean;
 
-    /** Can user deselect */
+    /**
+     * Allow clearing the selection when an item is selected: by the (×) icon of the trigger
+     * or, in a non-`searchable` component, by Delete or Backspace on the focused trigger
+     */
     deselectable?: boolean;
 
     /** Custom component list max-height property */
@@ -66,7 +95,11 @@ export interface DropdownProps extends BaseElementProps, DisableableElement {
     /** Caption for component list when there's no data to display */
     noDataText?: string;
 
-    /** Is search through items enabled */
+    /**
+     * With search, the form submits the visible text (query or selected displayValue).
+     * Without search, the form submits the selected item's value under the same name.
+     * A disabled dropdown is omitted in both modes. Keep the item from onSelect if a code is required.
+     */
     searchable?: boolean;
 
     /**
@@ -75,7 +108,9 @@ export interface DropdownProps extends BaseElementProps, DisableableElement {
     noDataByQuery?: string;
 
     /**
-     * Action to update selected value, which stored outside
-    */
-    onSelect: (item?: SelectableItem) => void;
+     * Called with the picked item and with `undefined` when the selection is cleared:
+     * by the (×) icon of a `deselectable` component or by an emptied search field of a `searchable` one.
+     * Typing in the search field keeps the current selection
+     */
+    onSelect?: (item?: SelectableItem) => void;
 }

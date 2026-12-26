@@ -1,4 +1,4 @@
-import { BaseInputElementProps, ElementWithAddons } from "@bbr/types";
+import type { BaseInputElementProps, ElementWithAddons, TextFieldElement } from "@bbr/types";
 
 /** A single suggestion item in the AutoComplete dropdown */
 export type AutoCompleteItem = {
@@ -13,9 +13,17 @@ export type AutoCompleteItem = {
 };
 
 /** AutoComplete component props */
-export type AutoCompleteProps =
-    & BaseInputElementProps<string>
-    & {
+export type AutoCompleteProps = BaseInputElementProps<string> &
+    TextFieldElement & {
+        /**
+         * Text of the field kept by the parent. When it is set, the field is controlled: the shown text
+         * follows it and changes only when it does; edits are reported through `onValueChange`.
+         * Without it the text is kept inside the field from `defaultValue`.
+         * Once controlled, the field stays controlled when this prop becomes `undefined` again:
+         * it shows an empty text then, not `defaultValue`
+         */
+        value?: string;
+
         /** Static list of suggestion items. Used when not providing `onSearch`. */
         items?: AutoCompleteItem[];
 
@@ -29,13 +37,14 @@ export type AutoCompleteProps =
         noResultsText?: string;
 
         /**
-         * Maximum number of suggestions to display.
+         * Maximum number of suggestions to display. Fractions round down, negative limits become zero and non-finite limits use the default.
          * @default 8
          */
         maxSuggestions?: number;
 
         /**
          * Show a loading indicator while `onSearch` is in progress.
+         * While true, focusing or clicking the field skips a new remote request. Typing still searches after the debounce.
          * Controlled externally or automatically when using async `onSearch`.
          */
         isSearching?: boolean;
@@ -43,32 +52,43 @@ export type AutoCompleteProps =
         /**
          * Show a clear (×) button when an item is confirmed selected.
          * Clicking it resets the input and calls `onSelect(undefined)`.
+         * Hidden while the field is `disabled` or `readonly`
          * @default false
          */
         clearable?: boolean;
 
-        /**
-         * Title attribute for the clear (×) button.
-         * @default "Clear"
-         */
+        /** Title and accessible name of the clear (×) button. @default "Clear" */
         clearTitle?: string;
 
         /**
-         * Called when the user types (after debounce).
+         * Change this key when switching search sources (e.g. a different account).
+         * This cancels the debounce and drops pending answers, cached suggestions and the previous selection without resetting the text.
+         * Passing a new inline `onSearch` callback alone keeps the current search.
+         */
+        searchKey?: string | number;
+
+        /**
+         * Searches for suggestions: called after the debounce when the user types, and at once
+         * when the field gets the focus with text in it and no suggestions yet.
          * Use this for async/server-side search.
          * Return value is set as the suggestion list.
+         * Only the result of the latest call is shown: a response that comes when its text
+         * is no longer in the field, or after the field is left or cleared, is dropped.
          */
         onSearch?: (query: string) => Promise<AutoCompleteItem[]> | AutoCompleteItem[];
 
         /**
-         * Called when the user selects a suggestion.
-         * Receives the selected item.
+         * Called when the user selects a suggestion or picks the matching one by leaving the field,
+         * and with `undefined` when the selection is cleared or the typed text matches nothing.
+         * Static items are checked immediately on blur, even during debounce. An exact label wins,
+         * otherwise only a single matching suggestion starting with the query can be selected.
+         * A pending or failed remote search does not establish a mismatch on blur.
          */
         onSelect?: (item: AutoCompleteItem | undefined) => void;
 
         /**
-         * Called when the input value changes (raw text, before selection).
-         * Compatible with the standard `onValueChange` from BaseInputElementProps.
+         * Called when the input value changes: raw text while typing, the label of the selected item,
+         * an empty string when the field is cleared
          */
         onValueChange?: (value: string) => void;
     } & ElementWithAddons;

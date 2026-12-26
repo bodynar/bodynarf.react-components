@@ -2,11 +2,66 @@
     transition: 0.15s ease-in-out;
     transition-property: background-color, border-color;
 
-    &--icon-only {
-        padding: 0.55rem !important;
+    // Match all three classes on the same button to override the size modifiers.
+    // The padding grows with the size, so an icon-only button is as tall as a text button of the same size
+    --bbr-icon-button-padding: 0.5rem;
+
+    &.is-small {
+        --bbr-icon-button-padding: 0.375rem;
+    }
+
+    &.is-medium {
+        --bbr-icon-button-padding: 0.625rem;
+    }
+
+    &.is-large {
+        --bbr-icon-button-padding: 0.75rem;
+    }
+
+    &.button.bbr-toggle-button--icon-only {
+        padding: var(--bbr-icon-button-padding);
+
+        .bbr-icon {
+            line-height: 1;
+        }
     }
 
     &.is-warning.is-outlined:not([disabled]):hover {
-        color: #000 !important;
+        color: var(--bbr-black);
+    }
+
+    // A button blocked by `isLoading` or `static` keeps its look: the Bulma rules of `[disabled]`
+    // (half transparency, other colors) are cancelled for it.
+    // Together with the `disabled` prop the class is not set — such a button looks disabled
+    &.bbr-toggle-button--locked[disabled] {
+        opacity: 1;
+
+        // the border is transparent in every variant but the default one
+        &.is-loading:not(.is-outlined):not(.is-default:not(.is-light)) {
+            border-color: transparent;
+        }
+
+        &.is-loading.is-ghost:not(.is-light) {
+            background: none;
+            border-color: transparent;
+        }
+
+        &.is-static:not(.is-outlined),
+        &.is-static.is-text:not(.is-light) {
+            background-color: var(--bbr-white-ter);
+            border-color: var(--bbr-grey-lighter);
+        }
+
+        @each $name in "primary", "link", "info", "success", "warning", "danger" {
+            &.is-#{$name}.is-light {
+                background-color: var(--bbr-#{$name}-light);
+
+                &.is-outlined {
+                    color: var(--bbr-#{$name}-dark);
+                }
+            }
+        }
     }
 }
+
+// TODO: this file repeats the rules of the Button styles. A shared mixin file is not introduced yet

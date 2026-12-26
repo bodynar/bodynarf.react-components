@@ -9,12 +9,12 @@ const CenterExamples: FC = () => (
         <div className="container">
             <h1 className="title is-3">Center</h1>
             <p className="subtitle is-6">
-                Centers its content relative to the nearest parent with <code>position: relative</code>.
-                Has no intrinsic size — sized by content.
+                Centers its content relative to the nearest parent with <code>position: relative</code>. Has no intrinsic size — sized by
+                content.
             </p>
 
             {/* Axes */}
-            {AXES.map(axis => (
+            {AXES.map((axis) => (
                 <div key={axis} className="box">
                     <p className="subtitle is-5">axis = &quot;{axis}&quot;</p>
                     <div className="card" style={{ position: "relative", height: "160px" }}>

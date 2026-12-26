@@ -1,0 +1,13 @@
+// The rules are plain (no `!important`) so that Bulma helpers passed in `className`
+// (`is-flex-direction-column`, `is-flex-wrap-wrap`, `is-justify-content-center`, …) keep the
+// priority. The props are set inline as the `--bbr-flexbox-*` variables, the values here are
+// the defaults
+.bbr-flexbox {
+    display: flex;
+    flex-direction: var(--bbr-flexbox-direction, row);
+    flex-wrap: var(--bbr-flexbox-wrap, nowrap);
+    align-items: var(--bbr-flexbox-align, stretch);
+    justify-content: var(--bbr-flexbox-justify, flex-start);
+    row-gap: var(--bbr-flexbox-row-gap, var(--bbr-flexbox-gap, 0));
+    column-gap: var(--bbr-flexbox-column-gap, var(--bbr-flexbox-gap, 0));
+}

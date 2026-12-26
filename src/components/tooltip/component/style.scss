@@ -1,40 +1,54 @@
-﻿.bbr-tooltip {
+// The box is rendered in a portal at the end of <body>: its coordinates come from the component,
+// and the side modifiers on it name the side the box has really taken
+.bbr-tooltip {
     position: relative;
     display: inline-block;
 
+    // The target that is a button of its own: nothing inside it takes the focus
+    &[role="button"] {
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
     &__content {
-        position: absolute;
-        z-index: 1000;
-        background-color: #363636;
-        color: #fff;
-        border-radius: 4px;
+        position: fixed;
+        background-color: var(--bbr-grey-darker);
+        color: var(--bbr-white);
+        border-radius: var(--bbr-radius);
         padding: 0.4em 0.75em;
-        white-space: nowrap;
+
+        // A long text wraps instead of running over the viewport
+        max-width: min(20rem, calc(100vw - 16px));
+        white-space: normal;
+        overflow-wrap: anywhere;
         font-size: 0.85rem;
         pointer-events: none;
         opacity: 0;
 
+        // The arrow: a border triangle
         &::after {
             content: "";
             position: absolute;
             border: 5px solid transparent;
         }
 
+        // The gap between the target and the box is a part of the box: the cursor crosses it
+        // without leaving the tooltip
         &::before {
             content: "";
             position: absolute;
         }
 
         &--top {
-            bottom: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%);
-
             &::after {
                 top: 100%;
-                left: 50%;
+                left: clamp(10px, var(--bbr-tooltip-arrow-offset, 50%), calc(100% - 10px));
                 transform: translateX(-50%);
-                border-top-color: #363636;
+                border-top-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -46,15 +60,11 @@
         }
 
         &--bottom {
-            top: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%);
-
             &::after {
                 bottom: 100%;
-                left: 50%;
+                left: clamp(10px, var(--bbr-tooltip-arrow-offset, 50%), calc(100% - 10px));
                 transform: translateX(-50%);
-                border-bottom-color: #363636;
+                border-bottom-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -66,15 +76,11 @@
         }
 
         &--left {
-            right: calc(100% + 6px);
-            top: 50%;
-            transform: translateY(-50%);
-
             &::after {
                 left: 100%;
-                top: 50%;
+                top: clamp(10px, var(--bbr-tooltip-arrow-offset, 50%), calc(100% - 10px));
                 transform: translateY(-50%);
-                border-left-color: #363636;
+                border-left-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -86,15 +92,11 @@
         }
 
         &--right {
-            left: calc(100% + 6px);
-            top: 50%;
-            transform: translateY(-50%);
-
             &::after {
                 right: 100%;
-                top: 50%;
+                top: clamp(10px, var(--bbr-tooltip-arrow-offset, 50%), calc(100% - 10px));
                 transform: translateY(-50%);
-                border-right-color: #363636;
+                border-right-color: var(--bbr-grey-darker);
             }
 
             &::before {
@@ -105,32 +107,43 @@
             }
         }
 
+        // Not enough room for the whole box: its content scrolls, and the arrow would be cut off
+        &--limited {
+            overflow-y: auto;
+
+            &::after,
+            &::before {
+                display: none;
+            }
+        }
+
         &--visible {
             opacity: 1;
             pointer-events: auto;
         }
 
+        // The box is hidden by `visibility` once it is faded out, not before
         &--fade {
-            transition: opacity 0.15s ease-in-out;
+            transition: opacity 0.15s ease-in-out, visibility 0.15s;
         }
 
         &--slide {
-            transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out;
+            transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out, visibility 0.15s;
 
             &.bbr-tooltip__content--top:not(.bbr-tooltip__content--visible) {
-                transform: translateX(-50%) translateY(6px);
+                transform: translateY(6px);
             }
 
             &.bbr-tooltip__content--bottom:not(.bbr-tooltip__content--visible) {
-                transform: translateX(-50%) translateY(-6px);
+                transform: translateY(-6px);
             }
 
             &.bbr-tooltip__content--left:not(.bbr-tooltip__content--visible) {
-                transform: translateX(6px) translateY(-50%);
+                transform: translateX(6px);
             }
 
             &.bbr-tooltip__content--right:not(.bbr-tooltip__content--visible) {
-                transform: translateX(-6px) translateY(-50%);
+                transform: translateX(-6px);
             }
         }
     }

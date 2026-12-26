@@ -1,27 +1,22 @@
 @use "sass:list";
 
-// Bulma variables - compatible with v0.9.x and v1.x
-// Uses CSS variables with fallbacks matching Bulma 0.9.4 defaults
-// v1.x: CSS variables (--bulma-*) will be used if defined
-// v0.9.x: Fallback values will be used (no CSS variables in 0.9.x)
-
 // Colors
-$primary: var(--bulma-primary, #00d1b2);
-$white: var(--bulma-white, #fff);
-$black: var(--bulma-black, #0a0a0a);
-$grey-lighter: var(--bulma-grey-lighter, #dbdbdb);
-$grey-light: var(--bulma-grey-light, #b5b5b5);
-$grey: var(--bulma-grey, #7a7a7a);
-$grey-darker: var(--bulma-grey-darker, #363636);
+$primary: var(--bbr-primary);
+$white: var(--bbr-white);
+$black: var(--bbr-black);
+$grey-lighter: var(--bbr-grey-lighter);
+$grey-light: var(--bbr-grey-light);
+$grey: var(--bbr-grey);
+$grey-darker: var(--bbr-grey-darker);
 
 // Color map for variations
 $colors: (
     "primary": ($primary, $white),
-    "link": (var(--bulma-link, #485fc7), $white),
-    "info": (var(--bulma-info, #3e8ed0), $white),
-    "success": (var(--bulma-success, #48c78e), $white),
-    "warning": (var(--bulma-warning, #ffe08a), rgba(0, 0, 0, 0.7)),
-    "danger": (var(--bulma-danger, #f14668), $white)
+    "link": (var(--bbr-link), $white),
+    "info": (var(--bbr-info), $white),
+    "success": (var(--bbr-success), $white),
+    "warning": (var(--bbr-warning), color-mix(in srgb, var(--bbr-black) 70%, transparent)),
+    "danger": (var(--bbr-danger), $white)
 );
 
 $timeline-marker-size: 1.5rem !default;
@@ -40,7 +35,7 @@ $timeline-marker-hollow-bg: $white !default;
 
 $timeline-content-bg: $white !default;
 $timeline-content-border: 1px solid $grey-lighter !default;
-$timeline-content-shadow: 0 2px 4px rgba($black, 0.05) !default;
+$timeline-content-shadow: 0 2px 4px color-mix(in srgb, $black 5%, transparent) !default;
 
 $timeline-title-color: $grey-darker !default;
 $timeline-text-color: $grey !default;
@@ -56,7 +51,7 @@ $timeline-item-spacing: 2rem !default;
     }
     to {
         opacity: 1;
-        transform: translateX(0);
+        transform: none;
     }
 }
 
@@ -67,7 +62,7 @@ $timeline-item-spacing: 2rem !default;
     }
     to {
         opacity: 1;
-        transform: translateX(0);
+        transform: none;
     }
 }
 
@@ -76,22 +71,6 @@ $timeline-item-spacing: 2rem !default;
     display: flex;
     flex-direction: column;
     width: 100%;
-
-    // Timeline item
-    .bbr-timeline-item {
-        position: relative;
-        display: flex;
-        align-items: flex-start;
-        padding-bottom: $timeline-item-spacing;
-
-        &:last-child {
-            padding-bottom: 0;
-
-            .bbr-timeline-connector {
-                display: none;
-            }
-        }
-    }
 
     // Marker (circle with optional icon/content)
     .bbr-timeline-marker {
@@ -119,24 +98,12 @@ $timeline-item-spacing: 2rem !default;
         font-size: 0.65rem;
     }
 
-    // Text marker - pill shape with auto width
-    .bbr-timeline-marker.has-text-marker {
-        width: auto;
-        min-width: $timeline-marker-size;
-        padding: 0 0.5rem;
-        border-radius: 999px;
-
-        .bbr-timeline-marker-content {
-            white-space: nowrap;
-        }
-    }
-
     // Content box
     .bbr-timeline-content {
         flex: 1;
         background: $timeline-content-bg;
         border: $timeline-content-border;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         padding: 1rem;
         margin-left: 1rem;
         box-shadow: $timeline-content-shadow;
@@ -171,136 +138,6 @@ $timeline-item-spacing: 2rem !default;
         height: calc(100% - $timeline-marker-size);
         background: $timeline-connector-color;
         z-index: 0;
-    }
-
-    // Left aligned mode (default)
-    &.is-left-aligned {
-        .bbr-timeline-item {
-            padding-left: 0;
-        }
-    }
-
-    // Centered mode (alternating left/right)
-    &.is-centered {
-        .bbr-timeline-item {
-            width: 50%;
-            margin-left: 50%;
-
-            &:nth-child(odd) {
-                margin-left: 0;
-                flex-direction: row-reverse;
-                text-align: right;
-
-                .bbr-timeline-content {
-                    margin-left: 0;
-                    margin-right: 1rem;
-                }
-
-                .bbr-timeline-connector {
-                    left: auto;
-                    right: calc($timeline-marker-size / 2 - $timeline-connector-width / 2);
-                }
-            }
-        }
-
-        .bbr-timeline-marker {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .bbr-timeline-item:nth-child(odd) .bbr-timeline-marker {
-            left: auto;
-            right: 0;
-            transform: translateX(50%);
-        }
-
-        .bbr-timeline-item:nth-child(even) .bbr-timeline-marker {
-            left: 0;
-            transform: translateX(-50%);
-        }
-
-        .bbr-timeline-connector {
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .bbr-timeline-item:nth-child(odd) .bbr-timeline-connector {
-            left: auto;
-            right: 0;
-            transform: translateX(50%);
-        }
-
-        .bbr-timeline-item:nth-child(even) .bbr-timeline-connector {
-            left: 0;
-            transform: translateX(-50%);
-        }
-
-        // Separate timestamps
-        &.has-separate-timestamps {
-            .bbr-timeline-timestamp {
-                position: absolute;
-                width: 100%;
-                margin-bottom: 0;
-
-                &.is-left {
-                    right: calc(50% + $timeline-marker-size / 2 + 1rem);
-                    left: auto;
-                    text-align: right;
-                }
-
-                &.is-right {
-                    left: calc(50% + $timeline-marker-size / 2 + 1rem);
-                    right: auto;
-                    text-align: left;
-                }
-            }
-
-            .bbr-timeline-item:nth-child(odd) {
-                .bbr-timeline-timestamp.is-left {
-                    display: none;
-                }
-            }
-
-            .bbr-timeline-item:nth-child(even) {
-                .bbr-timeline-timestamp.is-right {
-                    display: none;
-                }
-            }
-        }
-    }
-
-    // Hollow markers
-    &.is-hollow {
-        .bbr-timeline-marker {
-            background: $timeline-marker-hollow-bg;
-        }
-
-        @each $name, $pair in $colors {
-            $color: list.nth($pair, 1);
-
-            .bbr-timeline-item.is-#{$name} .bbr-timeline-marker {
-                background: $timeline-marker-hollow-bg;
-                border-color: $color;
-                color: $color;
-            }
-        }
-    }
-
-    // Animation
-    &.is-animated {
-        .bbr-timeline-item {
-            opacity: 0;
-
-            &.is-animated-left {
-                animation: timeline-fade-in-left 0.5s ease forwards;
-            }
-
-            &.is-animated-right {
-                animation: timeline-fade-in-right 0.5s ease forwards;
-            }
-
-        }
     }
 
     // Size variations
@@ -412,6 +249,160 @@ $timeline-item-spacing: 2rem !default;
             left: calc($timeline-marker-size-large / 2 - $timeline-connector-width / 2);
             top: $timeline-marker-size-large;
             height: calc(100% - $timeline-marker-size-large);
+        }
+    }
+
+    // Text marker - pill shape with auto width
+// stylelint-disable-next-line no-descending-specificity -- stands after the size blocks on purpose: their rule for the content of a marker (0,3,0) must precede the text-marker rule below (0,4,0), and this rule (0,3,0) loses to the size rules of the same marker (0,4,0) by specificity in any order
+    .bbr-timeline-marker.has-text-marker {
+        width: auto;
+        min-width: $timeline-marker-size;
+        padding: 0 0.5rem;
+        border-radius: var(--bbr-radius-pill);
+
+        .bbr-timeline-marker-content {
+            white-space: nowrap;
+        }
+    }
+
+    // Timeline item
+    .bbr-timeline-item {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        padding-bottom: $timeline-item-spacing;
+
+        &:last-child {
+            padding-bottom: 0;
+
+            .bbr-timeline-connector {
+                display: none;
+            }
+        }
+    }
+
+    // Left aligned mode (default)
+    &.is-left-aligned {
+        .bbr-timeline-item {
+            padding-left: 0;
+        }
+    }
+
+    // Hollow markers
+    &.is-hollow {
+        .bbr-timeline-marker {
+            background: $timeline-marker-hollow-bg;
+        }
+
+        @each $name, $pair in $colors {
+            $color: list.nth($pair, 1);
+
+            .bbr-timeline-item.is-#{$name} .bbr-timeline-marker {
+                background: $timeline-marker-hollow-bg;
+                border-color: $color;
+                color: $color;
+            }
+        }
+    }
+
+    // Centered mode (alternating left/right)
+    &.is-centered {
+        .bbr-timeline-item {
+            width: 50%;
+            margin-left: 50%;
+
+            &:nth-child(odd) {
+                margin-left: 0;
+                flex-direction: row-reverse;
+                text-align: right;
+
+                .bbr-timeline-content {
+                    margin-left: 0;
+                    margin-right: 1rem;
+                }
+            }
+        }
+
+        .bbr-timeline-marker {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bbr-timeline-item:nth-child(odd) .bbr-timeline-marker {
+            left: auto;
+            right: 0;
+            transform: translateX(50%);
+        }
+
+        .bbr-timeline-item:nth-child(even) .bbr-timeline-marker {
+            left: 0;
+            transform: translateX(-50%);
+        }
+
+    // stylelint-disable-next-line no-descending-specificity -- the centered mode stays after the timeline item: the item rules above (0,2,0 and 0,3,0) must precede the odd-item rule below (0,4,0), while the connector of the last item (0,4,0) must follow every connector rule; this one sets only left and transform, which that rule does not set
+        .bbr-timeline-connector {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bbr-timeline-item:nth-child(odd) .bbr-timeline-connector {
+            left: auto;
+            right: 0;
+            transform: translateX(50%);
+        }
+
+        .bbr-timeline-item:nth-child(even) .bbr-timeline-connector {
+            left: 0;
+            transform: translateX(-50%);
+        }
+
+        // Separate timestamps
+        &.has-separate-timestamps {
+            .bbr-timeline-timestamp {
+                position: absolute;
+                width: 100%;
+                margin-bottom: 0;
+
+                &.is-left {
+                    right: calc(50% + $timeline-marker-size / 2 + 1rem);
+                    left: auto;
+                    text-align: right;
+                }
+
+                &.is-right {
+                    left: calc(50% + $timeline-marker-size / 2 + 1rem);
+                    right: auto;
+                    text-align: left;
+                }
+            }
+
+            .bbr-timeline-item:nth-child(odd) {
+                .bbr-timeline-timestamp.is-left {
+                    display: none;
+                }
+            }
+
+            .bbr-timeline-item:nth-child(even) {
+                .bbr-timeline-timestamp.is-right {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    // Animation
+    &.is-animated {
+        .bbr-timeline-item {
+            // The start state lives in the keyframes (`both` keeps it during a delay), so an item
+            // stays visible when animations are off: reduced motion or the styles of the application
+            &.is-animated-left {
+                animation: timeline-fade-in-left 0.5s ease both;
+            }
+
+            &.is-animated-right {
+                animation: timeline-fade-in-right 0.5s ease both;
+            }
         }
     }
 

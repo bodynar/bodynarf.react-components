@@ -6,8 +6,6 @@
         "scss/no-global-function-names": null,
         "declaration-empty-line-before": null,
         "declaration-block-no-redundant-longhand-properties": null,
-        "no-descending-specificity": null,
-        "no-duplicate-selectors": null,
         "selector-class-pattern": null,
         "selector-not-notation": null,
         "selector-no-vendor-prefix": null,
@@ -15,6 +13,22 @@
         "color-function-notation": null,
         "alpha-value-notation": null,
         "hue-degree-notation": null,
-        "custom-property-pattern": null
-    }
+        "custom-property-pattern": null,
+        "declaration-no-important": true,
+
+        "no-descending-specificity": true,
+        "no-duplicate-selectors": true,
+
+        "color-no-hex": true,
+        "color-named": "never"
+    },
+    "overrides": [
+        {
+            "files": ["src/styles/tokens.scss", "src/animations.scss"],
+            "rules": {
+                "color-no-hex": null,
+                "color-named": null
+            }
+        }
+    ]
 }

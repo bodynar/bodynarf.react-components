@@ -1,15 +1,16 @@
-import { FC, useCallback, useMemo, useRef, useState } from "react";
+import { type FC, useMemo } from "react";
 
-import { generateGuid, getClassName } from "@bodynarf/utils";
+import { getClassName } from "@bodynarf/utils";
 
 import { ElementSize } from "@bbr/types";
-import { mapDataAttributes, shouldOpenUpward } from "@bbr/utils";
+import { mapDataAttributes } from "@bbr/utils";
 import Avatar, { AvatarShape } from "@bbr/components/avatar";
 import Popover, { PopoverPosition } from "@bbr/components/popover";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { AvatarGroupProps } from "..";
+import type { AvatarGroupProps } from "../types";
 
 /** Group of overlapping avatars with a `+N` overflow indicator */
 const AvatarGroup: FC<AvatarGroupProps> = ({
@@ -19,42 +20,32 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
     shape = AvatarShape.Circle,
     overflowPopoverTitle = "More",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
-    const overflowCount = Math.max(items.length - maxVisible, 0);
+    // The key tells one avatar from another and stays the same while the array holds the same avatars:
+    // an array written inline in JSX does not remount the avatars on every render of the parent.
+    // Equal keys of different items would confuse React, so such a list is keyed by position
+    const itemsWithKeys = useMemo(() => {
+        const sources = items.map((item) => item.src ?? item.icon ?? item.initials ?? "");
+        const isUnique = new Set(sources).size === sources.length;
 
-    // AvatarProps has no id field — generate a stable unique key per item,
-    // recomputed when the items array identity changes
-    const itemsWithKeys = useMemo(
-        () => items.map(item => ({ item, key: generateGuid() })),
-        [items]
-    );
-
-    const [isOpenUp, setIsOpenUp] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const onPopoverToggle = useCallback((next: boolean) => {
-        if (next && containerRef.current) {
-            setIsOpenUp(shouldOpenUpward(containerRef.current, overflowCount));
-        }
-    }, [overflowCount]);
+        return items.map((item, index) => ({ item, key: isUnique ? sources[index] : index }));
+    }, [items]);
 
     const visibleItems = itemsWithKeys.slice(0, maxVisible);
     const overflowItems = itemsWithKeys.slice(maxVisible);
 
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-avatar-group",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-avatar-group", className]);
 
     return (
         <div
             {...dataAttributes}
 
             title={title}
-            ref={containerRef}
             className={elClassName}
         >
             {visibleItems.map(({ item, key }) => (
@@ -67,49 +58,41 @@ const AvatarGroup: FC<AvatarGroupProps> = ({
                     shape={item.shape ?? shape}
                 />
             ))}
-            {overflowItems.length > 0
-                ? (
-                    <Popover
+            {overflowItems.length > 0 ? (
+                // The panel flips to the top by itself when there is no room below.
+                // `bbr-avatar-group__more` is a styling hook for the application: the library sets no rule for it
+                <Popover position={PopoverPosition.Bottom}>
+                    <Popover.Trigger>
+                        <Avatar
+                            initials={`+${overflowItems.length}`}
 
-                        onToggle={onPopoverToggle}
-                        position={isOpenUp ? PopoverPosition.Top : PopoverPosition.Bottom}
+                            size={size}
+                            shape={shape}
+                            title={overflowPopoverTitle}
+                            className="bbr-avatar-group__more"
+                        />
+                    </Popover.Trigger>
+                    <Popover.Content title={overflowPopoverTitle}>
+                        <div className="bbr-avatar-group__overflow">
+                            {overflowItems.map(({ item, key }) => (
+                                <div
+                                    key={key}
 
-                    >
-                        <Popover.Trigger>
-                            <Avatar
-                                initials={`+${overflowItems.length}`}
+                                    className="bbr-avatar-group__overflow-item"
+                                >
+                                    <Avatar
+                                        {...item}
 
-                                size={size}
-                                shape={shape}
-                                title={overflowPopoverTitle}
-                                className="bbr-avatar-group__more"
-                            />
-                        </Popover.Trigger>
-                        <Popover.Content title={overflowPopoverTitle}>
-                            <div className="bbr-avatar-group__overflow">
-                                {overflowItems.map(({ item, key }) => (
-                                    <div
-                                        key={key}
-
-                                        className="bbr-avatar-group__overflow-item"
-                                    >
-                                        <Avatar
-                                            {...item}
-
-                                            size={size}
-                                            shape={item.shape ?? shape}
-                                        />
-                                        <span>
-                                            {item.alt ?? item.initials ?? ""}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </Popover.Content>
-                    </Popover>
-                )
-                : null
-            }
+                                        size={size}
+                                        shape={item.shape ?? shape}
+                                    />
+                                    <span>{item.label ?? item.alt ?? item.initials ?? ""}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </Popover.Content>
+                </Popover>
+            ) : null}
         </div>
     );
 };

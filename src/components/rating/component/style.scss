@@ -1,8 +1,16 @@
 .bbr-rating {
+    --bbr-rating-star-empty: var(--bbr-grey-lighter);
+    --bbr-rating-star-full: var(--bbr-rating-star);
+
     display: inline-flex;
     align-items: center;
     gap: 0.1em;
     line-height: 1;
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
 
     &__star-wrap {
         position: relative;
@@ -22,11 +30,11 @@
     &__star {
         cursor: pointer;
         transition: color 0.12s, transform 0.1s;
-        color: #d4d4d4;
+        color: var(--bbr-rating-star-empty);
 
         &--full,
         &--half {
-            color: #f5a623;
+            color: var(--bbr-rating-star-full);
         }
 
         &:hover {
@@ -49,6 +57,13 @@
             &:hover {
                 transform: none;
             }
+        }
+    }
+
+    // The user asked the system for less motion: a star changes its color at once and does not grow under the pointer
+    @media (prefers-reduced-motion: reduce) {
+        &__star {
+            transition: none;
         }
     }
 }

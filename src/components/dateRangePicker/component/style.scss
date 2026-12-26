@@ -8,16 +8,16 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.4rem 0.75rem;
-        border: 1px solid #dbdbdb;
-        border-radius: 4px;
+        border: 1px solid var(--bbr-grey-lighter);
+        border-radius: var(--bbr-radius);
         min-height: 2.25rem;
         font-size: 1rem;
         cursor: pointer;
         transition: border-color 0.15s ease, background-color 0.15s ease;
 
         &:hover {
-            border-color: #b5b5b5;
-            background-color: #f9f9f9;
+            border-color: var(--bbr-grey-light);
+            background-color: var(--bbr-white-bis);
         }
 
         &.is-small {
@@ -41,6 +41,32 @@
 
     &__label-text {
         flex: 1;
-        color: #363636;
+        color: var(--bbr-text-strong);
+    }
+
+    /* The label of the popover variant is a real button inside the popover wrappers: they give it the whole width */
+    &__label .bbr-popover,
+    &__label .bbr-popover__trigger {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__trigger {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 }

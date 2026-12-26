@@ -1,7 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { type RefCallback, useCallback, useRef, useState } from "react";
+
+import { type ActionFn, isNullish } from "@bodynarf/utils";
 
 /**
  * Tracks the focus state of a DOM element.
+ * The listeners follow the element: when it is replaced or removed, they move to the new one or are taken away
  *
  * @template T - Element type (defaults to `HTMLElement`)
  * @returns A tuple `[ref, isFocused]` — attach `ref` to the target element
@@ -10,25 +13,33 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  * const [ref, focused] = useFocus<HTMLInputElement>();
  * <input ref={ref} className={focused ? "is-focused" : ""} />
  */
-export const useFocus = <T extends HTMLElement = HTMLElement>(): [React.RefObject<T>, boolean] => {
-    const ref = useRef<T>(null);
+export const useFocus = <T extends HTMLElement = HTMLElement>(): [RefCallback<T>, boolean] => {
     const [focused, setFocused] = useState(false);
+    const unsubscribeRef = useRef<ActionFn | null>(null);
 
-    const onFocus = useCallback(() => setFocused(true),  []);
-    const onBlur  = useCallback(() => setFocused(false), []);
+    // The listeners are taken away by the ref itself: React calls it with `null` before an unmount.
+    // A cleanup of an effect would run in the remount of StrictMode too and leave a mounted element deaf
+    const ref = useCallback((element: T | null): void => {
+        unsubscribeRef.current?.();
+        unsubscribeRef.current = null;
 
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) { return undefined; }
+        if (isNullish(element)) {
+            setFocused(false);
 
-        el.addEventListener("focus", onFocus);
-        el.addEventListener("blur",  onBlur);
+            return;
+        }
 
-        return () => {
-            el.removeEventListener("focus", onFocus);
-            el.removeEventListener("blur",  onBlur);
+        const onFocus = (): void => setFocused(true);
+        const onBlur = (): void => setFocused(false);
+
+        element.addEventListener("focus", onFocus);
+        element.addEventListener("blur", onBlur);
+
+        unsubscribeRef.current = () => {
+            element.removeEventListener("focus", onFocus);
+            element.removeEventListener("blur", onBlur);
         };
-    }, [onFocus, onBlur]);
+    }, []);
 
     return [ref, focused];
 };

@@ -1,8 +1,8 @@
-import { FC, MouseEvent } from "react";
+import type { FC, MouseEvent } from "react";
 
-import { ActionFn, getClassName, isNotNullish } from "@bodynarf/utils";
+import { type ActionFn, getClassName, isNotNullish } from "@bodynarf/utils";
 
-import { PaginatorProps } from "@bbr/components/paginator";
+import type { PaginatorProps } from "../../types";
 import Button from "@bbr/components/button";
 import { ElementSize } from "@bbr/types";
 
@@ -13,18 +13,15 @@ const paginatorInternalNavButtonSizeToMarginSizeMap: Map<ElementSize, 1 | 2 | 3 
     [ElementSize.Small, 1],
     [ElementSize.Normal, 2],
     [ElementSize.Medium, 3],
-    [ElementSize.Large, 4],
+    [ElementSize.Large, 4]
 ]);
 
 /** Props for {@link PaginatorNavButtons} */
-export type PaginatorNavButtonsProps =
-    & Pick<
-        PaginatorProps,
-        | "currentPage" | "count" | "resources"
-        | "nextButtonsConfig" | "pageButtonsConfig" | "rounded"
-    >
-    & Required<Pick<PaginatorProps, "size">>
-    & {
+export type PaginatorNavButtonsProps = Pick<
+    PaginatorProps,
+    "currentPage" | "count" | "resources" | "nextButtonsConfig" | "pageButtonsConfig" | "rounded"
+> &
+    Required<Pick<PaginatorProps, "size">> & {
         /** Array of page numbers to be displayed */
         pageNumbers: Array<number>;
 
@@ -46,22 +43,31 @@ export type PaginatorNavButtonsProps =
 
 /** Component for rendering paginator navigation buttons */
 const PaginatorNavButtons: FC<PaginatorNavButtonsProps> = ({
-    canGoBack, canGoForward, goBack, goForward,
-    currentPage, count, resources,
-    pageNumbers, pageChange, nextButtonsConfig, pageButtonsConfig,
-    size, rounded,
+    canGoBack,
+    canGoForward,
+    goBack,
+    goForward,
+    currentPage,
+    count,
+    resources,
+    pageNumbers,
+    pageChange,
+    nextButtonsConfig,
+    pageButtonsConfig,
+    size,
+    rounded
 }) => {
     const shouldNextButtonsBeShown = isNotNullish(nextButtonsConfig) && nextButtonsConfig.style === "inline";
 
     if (shouldNextButtonsBeShown) {
         const backButtonClassName = getClassName([
             nextButtonsConfig.previousButtonConfig.className,
-            `mr-${paginatorInternalNavButtonSizeToMarginSizeMap.get(size) ?? 2}`,
+            `mr-${paginatorInternalNavButtonSizeToMarginSizeMap.get(size) ?? 2}`
         ]);
 
         const beforeButtonClassName = getClassName([
             nextButtonsConfig.nextButtonConfig.className,
-            `ml-${paginatorInternalNavButtonSizeToMarginSizeMap.get(size) ?? 2}`,
+            `ml-${paginatorInternalNavButtonSizeToMarginSizeMap.get(size) ?? 2}`
         ]);
 
         return (
@@ -123,23 +129,26 @@ const PaginatorNavButtons: FC<PaginatorNavButtonsProps> = ({
 export default PaginatorNavButtons;
 
 /** Props for {@link PaginatorInternalNavButtons} */
-type PaginatorInternalNavButtonsProps =
-    & Pick<
-        PaginatorNavButtonsProps,
-        | "currentPage" | "count" | "resources"
-        | "pageNumbers" | "pageChange" | "pageButtonsConfig"
-        | "rounded"
-    >
-    & Required<Pick<PaginatorProps, "size">>;
+type PaginatorInternalNavButtonsProps = Pick<
+    PaginatorNavButtonsProps,
+    "currentPage" | "count" | "resources" | "pageNumbers" | "pageChange" | "pageButtonsConfig" | "rounded"
+> &
+    Required<Pick<PaginatorProps, "size">>;
 
 // Internal reusable component
 const PaginatorInternalNavButtons: FC<PaginatorInternalNavButtonsProps> = ({
-    currentPage, count, resources,
-    pageNumbers, pageChange, size, rounded, pageButtonsConfig,
+    currentPage,
+    count,
+    resources,
+    pageNumbers,
+    pageChange,
+    size,
+    rounded,
+    pageButtonsConfig
 }) => {
     return (
         <>
-            {currentPage !== 1 && !pageNumbers.includes(1) &&
+            {currentPage !== 1 && !pageNumbers.includes(1) && (
                 <>
                     <li>
                         <PaginatorInternalNavButton
@@ -155,16 +164,17 @@ const PaginatorInternalNavButtons: FC<PaginatorInternalNavButtonsProps> = ({
                         />
                     </li>
                     <li>
-                        <span className="pagination-ellipsis">
-                            &hellip;
-                        </span>
+                        <span className="pagination-ellipsis">&hellip;</span>
                     </li>
                 </>
-            }
+            )}
 
-            {pageNumbers.map((x, i) =>
+            {pageNumbers.map((x, i) => (
                 <li
                     key={x}
+
+                    // The button component does not pass `aria-*` to the element, so the list item reports the current page
+                    aria-current={currentPage === x && isNotNullish(pageButtonsConfig) ? "page" : undefined}
                 >
                     <PaginatorInternalNavButton
                         page={x}
@@ -178,14 +188,12 @@ const PaginatorInternalNavButtons: FC<PaginatorInternalNavButtonsProps> = ({
                         className={`pagination-link${currentPage === x ? " is-current" : ""}`}
                     />
                 </li>
-            )}
+            ))}
 
-            {currentPage !== count && !pageNumbers.includes(count) &&
+            {currentPage !== count && !pageNumbers.includes(count) && (
                 <>
                     <li>
-                        <span className="pagination-ellipsis">
-                            &hellip;
-                        </span>
+                        <span className="pagination-ellipsis">&hellip;</span>
                     </li>
                     <li>
                         <PaginatorInternalNavButton
@@ -200,7 +208,7 @@ const PaginatorInternalNavButtons: FC<PaginatorInternalNavButtonsProps> = ({
                         />
                     </li>
                 </>
-            }
+            )}
         </>
     );
 };

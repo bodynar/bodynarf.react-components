@@ -1,29 +1,47 @@
-import { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
-import { CheckBoxProps } from "@bbr/components/primitives/checkbox";
+import type { BaseElementProps } from "@bbr/types";
+import type { CheckBoxProps } from "@bbr/components/primitives/checkbox";
 
-/** Checkbox visual configuration for table selection column */
-export type TableCheckBoxConfig = Pick<CheckBoxProps,
-    | "size" | "style"
-    | "rounded" | "block"
-    | "withoutBorder"
-    | "hasBackgroundColor" | "fixBackgroundColor"
+/**
+ * Checkbox configuration for the selection column of the table.
+ * `name` names the checkboxes in the form, `ariaLabel` names them for assistive technology: the checkboxes have no label
+ */
+export type TableCheckBoxConfig = Pick<
+    CheckBoxProps,
+    "size" | "style" | "rounded" | "block" | "withoutBorder" | "hasBackgroundColor" | "fixBackgroundColor" | "name" | "ariaLabel"
 >;
 
-export interface TableHeading {
+/**
+ * Table heading.
+ * A column that can be sorted must have a `name`: the current sort is stored by it
+ */
+export type TableHeading = {
     /** Caption to display */
     caption: string;
 
-    /** Is column sortable  */
-    sortable: boolean;
-
     /** Class names */
     className?: string;
+} & (
+    | {
+          /**
+           * Is column sortable.
+           * A sortable column is a `<button>` inside the heading: it is reached by Tab, activated by Enter / Space,
+           * and the cell reports the order with `aria-sort`
+           */
+          sortable: boolean;
 
-    /** Name of model column*/
-    name?: string;
-}
+          /** Name of model column. Required when the column can be sorted */
+          name: string;
+      }
+    | {
+          /** Is column sortable. Only `false` is allowed for a column without `name` */
+          sortable: false;
+
+          /** Name of model column */
+          name?: string;
+      }
+);
 
 /** Generic sort column model */
 export interface SortColumn {
@@ -58,9 +76,9 @@ export type TableProps = BaseElementProps & {
     hasStickyHeader?: boolean;
 
     /**
-     * Header has border.
-     * @description Applied only with `hasStickyHeader` sets as `true`. Adds border effect
-    */
+     * Header has no borders and gets an inner shadow outline around every heading cell.
+     * Works with and without `hasStickyHeader`; `headerBorderless` adds nothing to it
+     */
     headerWithBorder?: boolean;
 
     /** Header has no borders */
@@ -69,7 +87,7 @@ export type TableProps = BaseElementProps & {
     /**
      * Should rows be stripped.
      * @description Even rows will have gray background
-    */
+     */
     zebra?: boolean;
 
     /** Current sort column */
@@ -88,16 +106,28 @@ export type TableProps = BaseElementProps & {
      */
     selectedRows?: Array<string>;
 
-    /** Visual configuration for the "select all" checkbox in the header */
+    /**
+     * Configuration for the "select all" checkbox in the header.
+     * Visual settings, the form `name` and the `ariaLabel` for assistive technology
+     */
     headerCheckBoxConfig?: TableCheckBoxConfig;
 
-    /** Visual configuration for row selection checkboxes */
+    /**
+     * Configuration for the row selection checkboxes.
+     * Visual settings, the form `name` and the `ariaLabel` for assistive technology
+     */
     rowCheckBoxConfig?: TableCheckBoxConfig;
 
-    /** Header click handler */
+    /**
+     * Sort handler of a column heading.
+     * Receives the heading whose sort button was activated: by a click or by Enter / Space on the focused button
+     */
     onHeaderClick?: (columnName: TableHeading) => void;
 
-    /** Callback when selected rows change */
+    /**
+     * Row selection change handler.
+     * Receives the keys of the currently selected rows
+     */
     onSelectedRowsChange?: (selectedRows: Array<string>) => void;
 };
 

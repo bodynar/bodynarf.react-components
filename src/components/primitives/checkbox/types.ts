@@ -1,14 +1,15 @@
-import { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/types";
+import type { BaseNotNullableInputElementProps, LabelConfiguration } from "@bbr/types";
 
 /** Checkbox component props type */
-export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
-    | "readonly" | "validationState"
-    | "loading" | "placeholder"
-    | "hint" | "autofocus"
-    | "label"
-> & {
-    /** Label configuration */
-    label?: Omit<LabelConfiguration, "horizontal"> & Partial<Pick<LabelConfiguration, "horizontal">>;
+export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>, "readonly" | "loading" | "placeholder" | "label"> & {
+    /**
+     * Label configuration.
+     *
+     * Without `isFormLabel` the label stands right after the box and takes `caption`, `title` and `data`;
+     * `horizontal`, `className`, `horizontalContainerClassName` and `horizontalFieldContainerClassName`
+     * work with `isFormLabel` only
+     */
+    label?: LabelConfiguration;
 
     /** Is full colored checkbox */
     block?: boolean;
@@ -17,16 +18,17 @@ export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
     withoutBorder?: boolean;
 
     /**
-     * Checkbox has background color.
-     * Only works if style is set
-    */
+     * Background of the box. Without `style`: a light grey tint when unchecked, a light tint
+     * of the primary color when checked. With `style`: the box is filled with the `style` color
+     * and the checkmark inside is of the opposite color
+     */
     hasBackgroundColor?: boolean;
 
     /**
-     * Set unchecked background as transparent.
-     * Only used with `hasBackgroundColor` set as `true`
-     * @example `{ style: ElementColor.Info, hasBackgroundColor: true, fixBackgroundColor: true }` -
-    */
+     * The background appears only in the checked box, the unchecked one stays transparent.
+     * Works with `hasBackgroundColor` only, with and without `style`
+     * @example `{ style: ElementColor.Info, hasBackgroundColor: true, fixBackgroundColor: true }` - the box is outlined until it is checked
+     */
     fixBackgroundColor?: boolean;
 
     /**
@@ -34,6 +36,12 @@ export type CheckBoxProps = Omit<BaseNotNullableInputElementProps<boolean>,
      * Label will be placed at left
      */
     isFormLabel?: boolean;
+
+    /**
+     * Accessible name of the box when it has no `label`. Without it the name comes from `title`;
+     * without both the box has no accessible name
+     */
+    ariaLabel?: string;
 
     /**
      * Controlled checked state.

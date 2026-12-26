@@ -1,24 +1,23 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 
-import { SkeletonTextProps } from "../..";
+import type { SkeletonTextProps } from "../../types";
 
 /** One or more text-line skeleton placeholders */
 const SkeletonText: FC<SkeletonTextProps> = ({
     lines = 1,
     lastLineWidth = "70%",
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const dataAttributes = mapDataAttributes(data);
 
-    const elClassName = getClassName([
-        "bbr-skeleton__text",
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-skeleton__text", className]);
 
     if (lines <= 1) {
         return (
@@ -45,10 +44,7 @@ const SkeletonText: FC<SkeletonTextProps> = ({
                     className="bbr-skeleton__text"
                 />
             ))}
-            <div
-                className="bbr-skeleton__text"
-                style={{ width: lastLineWidth }}
-            />
+            <div className="bbr-skeleton__text" style={{ width: lastLineWidth }} />
         </div>
     );
 };

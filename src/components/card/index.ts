@@ -8,5 +8,5 @@ export * from "./types";
 export default Object.assign(Card, {
     Header: CardHeader,
     Body: CardBody,
-    Footer: CardFooter,
+    Footer: CardFooter
 });

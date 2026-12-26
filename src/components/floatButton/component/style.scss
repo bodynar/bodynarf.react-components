@@ -2,17 +2,22 @@
     z-index: 1000;
     padding: 0;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--bbr-black) 20%, transparent);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 
     // the size class fully determines the actual box
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 50%;
 
     &:hover {
         transform: scale(1.05);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--bbr-black) 25%, transparent);
+    }
+
+    // Bulma removes the outline of every `.button`; the ring marks the keyboard focus
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 
     &.is-small {
@@ -30,18 +35,30 @@
         height: 4.5rem;
     }
 
-    // Bulma's .button.is-small narrows the border-radius (2px) — outrank it deterministically
-    &.button.is-small {
-        border-radius: 50%;
-    }
-
     // placed after the size blocks: a caption expands any size into a pill,
     // while the size keeps defining the height
     &.button.has-caption {
         width: auto;
         padding: 0 1.25rem;
         gap: 0.5rem;
-        border-radius: 9999px;
+    }
+
+    // The caption grows with the size of the button, as the icon does
+    &__caption {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    &.is-small .bbr-float-button__caption {
+        font-size: 0.75rem;
+    }
+
+    &.is-medium .bbr-float-button__caption {
+        font-size: 1rem;
+    }
+
+    &.is-large .bbr-float-button__caption {
+        font-size: 1.25rem;
     }
 
     &--bottom-right {
@@ -63,11 +80,6 @@
         left: var(--float-button-left, 1.5rem);
         top: var(--float-button-top, 1.5rem);
     }
-
-    &__caption {
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
 }
 
 // Bulma's shared control rule (`.button { position: relative }`) has the same
@@ -77,3 +89,26 @@
 .bbr-float-button.button {
     position: fixed;
 }
+
+// The shape outranks the radius that Bulma gives to a small button (`.button.is-small:not(.is-rounded)`)
+// regardless of the cascade order: the element makes the selector more specific.
+// A round button with a caption is a pill: `50%` would turn it into an oval
+button.bbr-float-button {
+    &.button.bbr-float-button--circle {
+        border-radius: 50%;
+
+        &.has-caption {
+            border-radius: var(--bbr-radius-pill);
+        }
+    }
+
+    &.button.bbr-float-button--rounded {
+        border-radius: var(--bbr-radius);
+    }
+
+    &.button.bbr-float-button--square {
+        border-radius: 0;
+    }
+}
+
+// TODO: the variables `--float-button-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

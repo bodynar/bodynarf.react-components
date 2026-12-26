@@ -2,7 +2,6 @@
     position: relative;
     overflow: hidden;
     border-radius: 6px;
-    user-select: none;
 
     &__track {
         width: 100%;
@@ -48,30 +47,55 @@
         top: 50%;
         transform: translateY(-50%);
         z-index: 10;
-        background: rgba(0, 0, 0, 0.4);
+        background: color-mix(in srgb, var(--bbr-black) 40%, transparent);
         border: none;
         border-radius: 50%;
         width: 2.25rem;
         height: 2.25rem;
-        color: #fff;
+        color: var(--bbr-white);
         font-size: 1.1rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
+        user-select: none;
         transition: background 0.15s;
-
-        &:hover:not(:disabled) {
-            background: rgba(0, 0, 0, 0.65);
-        }
 
         &:disabled {
             opacity: 0.35;
             cursor: not-allowed;
         }
 
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--bbr-black) 65%, transparent);
+        }
+
         &--prev { left: 0.6rem; }
         &--next { right: 0.6rem; }
+    }
+
+    &__playback {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        z-index: 10;
+        width: 2rem;
+        height: 2rem;
+        border: none;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--bbr-black) 40%, transparent);
+        color: var(--bbr-white);
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        transition: background 0.15s;
+
+        &:hover {
+            background: color-mix(in srgb, var(--bbr-black) 65%, transparent);
+        }
     }
 
     &__dots {
@@ -88,14 +112,15 @@
         width: 0.55rem;
         height: 0.55rem;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.55);
+        background: color-mix(in srgb, var(--bbr-white) 55%, transparent);
         border: none;
         cursor: pointer;
         padding: 0;
+        user-select: none;
         transition: background 0.2s, transform 0.2s;
 
         &--active {
-            background: #fff;
+            background: var(--bbr-white);
             transform: scale(1.3);
         }
     }

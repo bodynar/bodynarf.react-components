@@ -1,4 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+
+// History is sampled only when the owner renders. Recording a commit must not schedule another render.
+const subscribe = (): (() => void) => () => {};
 
 /**
  * Stores and returns the previous value of a state or prop.
@@ -11,9 +14,22 @@ import { useEffect, useRef } from "react";
  * const prevCount = usePrevious(count);
  */
 export const usePrevious = <T>(value: T): T | undefined => {
-    const ref = useRef<T>();
+    const ref = useRef<T | undefined>(undefined);
+
+    const getSnapshot = useCallback(() => ref.current, []);
+    const previous = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+    // Advance history after React has checked the snapshot for this commit.
     useEffect(() => {
         ref.current = value;
     }, [value]);
-    return ref.current;
+
+    useEffect(
+        () => () => {
+            ref.current = undefined;
+        },
+        []
+    );
+
+    return previous;
 };

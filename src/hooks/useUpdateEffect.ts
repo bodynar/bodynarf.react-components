@@ -1,4 +1,4 @@
-import { useEffect, useRef, EffectCallback, DependencyList } from "react";
+import { type DependencyList, type EffectCallback, useEffect, useRef } from "react";
 
 /**
  * A custom hook that works like `useEffect`, but skips execution on the initial render.
@@ -13,19 +13,25 @@ import { useEffect, useRef, EffectCallback, DependencyList } from "react";
  * }, [someState]);
  * ```
  */
-export const useUpdateEffect = (
-    effect: EffectCallback,
-    deps?: DependencyList
-) => {
+export const useUpdateEffect = (effect: EffectCallback, deps?: DependencyList) => {
     const isFirstRender = useRef(true);
+
+    useEffect(() => {
+        // Every mount is a first render, the StrictMode re-mount included
+        isFirstRender.current = true;
+    }, []);
 
     useEffect(() => {
         if (isFirstRender.current) {
             isFirstRender.current = false;
-            return;
+
+            return undefined;
         }
 
-        return effect();
+        const destroy = effect();
+
+        // `() => onChange(value)` hands the handler result to React, which calls it as a cleanup
+        return typeof destroy === "function" ? destroy : undefined;
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps);
 };

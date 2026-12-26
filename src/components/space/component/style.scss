@@ -1,0 +1,20 @@
+// The named sizes are the sizes of Bulma. Each token follows the Bulma CSS variable (Bulma v1.x)
+// and falls back to the Bulma 0.9.4 value when it is not defined.
+// `:where()` keeps the rule at zero specificity, so a consumer's `:root { --bbr-space-*: … }` or a
+// value set on a wrapper element always wins.
+:where(:root) {
+    --bbr-space-small: var(--bulma-size-small, 0.75rem);
+    --bbr-space-normal: var(--bulma-size-normal, 1rem);
+    --bbr-space-medium: var(--bulma-size-medium, 1.25rem);
+    --bbr-space-large: var(--bulma-size-large, 1.5rem);
+}
+
+.bbr-space {
+    // A fixed box: a tight flex line must not squeeze it
+    flex-shrink: 0;
+
+    // The sizes are set inline from the `h` and `w` props; an axis without a value is left
+    // to the layout
+    height: var(--bbr-space-height, auto);
+    width: var(--bbr-space-width, auto);
+}

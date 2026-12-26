@@ -1,50 +1,46 @@
 .bbr-tree-view {
     // ─── Selection color tokens (default = link / blue) ───────────────────────
-    --bbr-tree-selected-bg: rgba(72, 95, 199, 0.12);
-    --bbr-tree-selected-color: #485fc7;
-    --bbr-tree-focus-ring: rgba(72, 95, 199, 0.5);
+    --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-link) 12%, transparent);
+    --bbr-tree-selected-color: var(--bbr-link);
+    --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-link) 50%, transparent);
 
     &.is-primary {
-        --bbr-tree-selected-bg: rgba(0, 209, 178, 0.12);
-        --bbr-tree-selected-color: #00b89c;
-        --bbr-tree-focus-ring: rgba(0, 209, 178, 0.45);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-primary) 12%, transparent);
+        --bbr-tree-selected-color: var(--bbr-primary);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-primary) 45%, transparent);
     }
 
     &.is-link {
-        --bbr-tree-selected-bg: rgba(50, 115, 220, 0.12);
-        --bbr-tree-selected-color: #3273dc;
-        --bbr-tree-focus-ring: rgba(50, 115, 220, 0.5);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-link) 12%, transparent);
+        --bbr-tree-selected-color: var(--bbr-link);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-link) 50%, transparent);
     }
 
     &.is-info {
-        --bbr-tree-selected-bg: rgba(62, 142, 208, 0.12);
-        --bbr-tree-selected-color: #3e8ed0;
-        --bbr-tree-focus-ring: rgba(62, 142, 208, 0.5);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-info) 12%, transparent);
+        --bbr-tree-selected-color: var(--bbr-info);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-info) 50%, transparent);
     }
 
     &.is-success {
-        --bbr-tree-selected-bg: rgba(72, 199, 116, 0.12);
-        --bbr-tree-selected-color: #257942;
-        --bbr-tree-focus-ring: rgba(72, 199, 116, 0.5);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-success) 12%, transparent);
+        --bbr-tree-selected-color: var(--bbr-success-dark);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-success) 50%, transparent);
     }
 
     &.is-warning {
-        --bbr-tree-selected-bg: rgba(255, 193, 7, 0.2);
-        --bbr-tree-selected-color: #946c00;
-        --bbr-tree-focus-ring: rgba(255, 193, 7, 0.55);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-warning) 20%, transparent);
+        --bbr-tree-selected-color: var(--bbr-warning-dark);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-warning) 55%, transparent);
     }
 
     &.is-danger {
-        --bbr-tree-selected-bg: rgba(241, 70, 104, 0.12);
-        --bbr-tree-selected-color: #cc0f35;
-        --bbr-tree-focus-ring: rgba(241, 70, 104, 0.45);
+        --bbr-tree-selected-bg: color-mix(in srgb, var(--bbr-danger) 12%, transparent);
+        --bbr-tree-selected-color: var(--bbr-danger-dark);
+        --bbr-tree-focus-ring: color-mix(in srgb, var(--bbr-danger) 45%, transparent);
     }
 
     // ─── Container ────────────────────────────────────────────────────────────
-    &:focus {
-        outline: none;
-    }
-
     &__root,
     &__children {
         list-style: none;
@@ -52,21 +48,17 @@
         padding: 0;
     }
 
-    &__item {
-        user-select: none;
-    }
-
     &__node {
         display: flex;
         align-items: center;
         gap: 0.35rem;
         min-height: 1.85rem;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
         cursor: default;
         transition: background-color 0.12s;
 
         &:hover {
-            background-color: #f5f5f5;
+            background-color: var(--bbr-background);
         }
 
         &.is-active {
@@ -78,12 +70,26 @@
         &--focused {
             outline: 2px solid var(--bbr-tree-focus-ring);
             outline-offset: -2px;
-            border-radius: 4px;
+            border-radius: var(--bbr-radius);
         }
 
         &--disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+    }
+
+    &__item {
+        user-select: none;
+
+        // The ring is drawn on the row inside: the item also holds the list of its children
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible > .bbr-tree-view__node {
+            outline: 2px solid var(--bbr-tree-focus-ring);
+            outline-offset: -2px;
         }
     }
 
@@ -95,7 +101,7 @@
         justify-content: center;
         flex-shrink: 0;
         font-size: 0.75rem;
-        color: #7a7a7a;
+        color: var(--bbr-grey);
 
         &--leaf {
             pointer-events: none;
@@ -121,7 +127,7 @@
 
     &__icon {
         flex-shrink: 0;
-        color: #7a7a7a;
+        color: var(--bbr-grey);
         font-size: 0.9rem;
     }
 
@@ -132,3 +138,5 @@
         text-overflow: ellipsis;
     }
 }
+
+// TODO: the variables `--bbr-tree-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

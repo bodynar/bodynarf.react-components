@@ -1,9 +1,12 @@
-import { useState } from "react";
-
-import { localStorage as storage } from "@bodynarf/utils";
+import { useWebStorage } from "./utils/useWebStorage";
 
 /**
  * Stores state in localStorage and keeps it in sync.
+ * A missing or corrupted record gives the initial value; `setValue(undefined)` removes the record.
+ * A record changed in another tab of the application is picked up from there.
+ * Use JSON-compatible values. Failed writes stay in memory until the key changes or the hook unmounts.
+ * A new key reads its own record. A storage clear event restores the initial value.
+ * Server rendering and hydration use the initial value before applying the browser record.
  *
  * @template T - Type of the stored value
  * @param key - Storage key
@@ -13,15 +16,4 @@ import { localStorage as storage } from "@bodynarf/utils";
  * @example
  * const [token, setToken] = useLocalStorage("token", "");
  */
-export const useLocalStorage = <T>(key: string, initial: T) => {
-    const [value, setValue] = useState<T>(() =>
-        storage.getRecord<T>(key) ?? initial
-    );
-
-    const setStoredValue = (newValue: T) => {
-        setValue(newValue);
-        storage.saveRecord(key, newValue);
-    };
-
-    return [value, setStoredValue] as const;
-};
+export const useLocalStorage = <T>(key: string, initial: T) => useWebStorage<T>("local", key, initial);

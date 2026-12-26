@@ -1,0 +1,9 @@
+# Lock files are written by npm
+package-lock.json
+
+# Styles belong to stylelint, markdown to their authors and the generators
+*.scss
+*.md
+
+# Local editor settings
+.claude/

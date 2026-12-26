@@ -5,30 +5,30 @@
     gap: 0.35rem;
     padding: 0.35rem 0.5rem;
     min-height: 2.25rem;
-    border: 1px solid #dbdbdb;
-    border-radius: 4px;
-    background: #fff;
+    border: 1px solid var(--bbr-grey-lighter);
+    border-radius: var(--bbr-radius);
+    background: var(--bbr-white);
     cursor: text;
     transition: border-color 0.15s;
 
     &:focus-within {
-        border-color: #485fc7;
-        box-shadow: 0 0 0 0.125em rgba(72, 95, 199, 0.25);
+        border-color: var(--bbr-link);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-link) 25%, transparent);
     }
 
     &--disabled {
-        background: #f5f5f5;
+        background: var(--bbr-background);
         cursor: not-allowed;
-        border-color: #dbdbdb;
+        border-color: var(--bbr-grey-lighter);
     }
 
     &__tag {
         user-select: none;
     }
 
-    &__input-control {
-        flex: 1;
-        min-width: 80px;
+    // Own row over the tags
+    &__label {
+        flex-basis: 100%;
     }
 
     &__input {
@@ -42,7 +42,25 @@
         line-height: 1.5;
 
         &::placeholder {
-            color: #aaa;
+            color: var(--bbr-grey-light);
+        }
+    }
+
+    &__input-control {
+        flex: 1;
+        min-width: 80px;
+
+        // The list is full: the field takes no room and catches no pointer, it only keeps the focus
+        &--full {
+            flex: 0 1 0;
+            min-width: 0;
+
+            .bbr-tag-group__input {
+                width: 0;
+                min-width: 0;
+                caret-color: transparent;
+                pointer-events: none;
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-import { MouseEventHandler } from "react";
+import type { MouseEventHandler } from "react";
 
 /** Element with click event */
 export type ClickableElement = {
@@ -8,4 +8,3 @@ export type ClickableElement = {
      */
     onClick?: MouseEventHandler<HTMLElement>;
 };
-

@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, ElementSize } from "@bbr/types";
+import type { BaseElementProps, ElementColor, ElementSize } from "@bbr/types";
 
 /** A single node in the tree */
 export type TreeNode = {
@@ -21,7 +21,10 @@ export type TreeNode = {
     disabled?: boolean;
 };
 
-/** Style configuration for the BBR Checkbox rendered inside each tree node */
+/**
+ * Style and form configuration for the BBR Checkbox rendered inside each tree node.
+ * For assistive technology every checkbox is named by the label of its node
+ */
 export type TreeViewCheckboxConfig = {
     /** Bulma color applied to the checkbox */
     style?: ElementColor;
@@ -40,6 +43,12 @@ export type TreeViewCheckboxConfig = {
      * @see CheckBoxProps.fixBackgroundColor
      */
     fixBackgroundColor?: boolean;
+
+    /**
+     * Name of the checkbox inputs in the form.
+     * Without it every checkbox is named by its generated `id`, like any other field
+     */
+    name?: string;
 };
 
 /** TreeView component props */
@@ -56,19 +65,23 @@ export type TreeViewProps = BaseElementProps & {
     /**
      * Set of selected node ids.
      * When provided the component is fully controlled.
+     * With checkboxes and `multiSelect` a parent counts as selected when all its descendants are in the set, even without its own id.
      */
     selectedIds?: Set<string>;
 
     /**
      * Allow selecting multiple nodes simultaneously.
-     * Enables Ctrl+Click (toggle individual) and Shift+Click (range select).
+     * A click toggles the node with all its descendants, Shift+Click selects a range of visible nodes
      * @default false
      */
     multiSelect?: boolean;
 
     /**
      * Show a checkbox next to each node label.
-     * Recommended together with `multiSelect`.
+     * A checkbox shows the state of its node: checked, unchecked, or indeterminate when only some
+     * of its descendants are selected.
+     * Works with `multiSelect`: there a click on a checkbox or on a row toggles the node with all its descendants.
+     * Without `multiSelect` the selection stays single: one node at a time, the other checkboxes are cleared.
      * When `checkboxConfig` is provided, checkboxes are shown automatically.
      * @default false
      */
@@ -86,10 +99,26 @@ export type TreeViewProps = BaseElementProps & {
      */
     selectionColor?: ElementColor;
 
-    /** Called when a node's expand/collapse state changes */
+    /**
+     * Expand handler.
+     * Receives the id of the node and its new state: `true` when it is expanded.
+     * Called when the expander is clicked or Left / Right is pressed on the focused row
+     */
     onToggleExpand?: (id: string, expanded: boolean) => void;
 
-    /** Called when a node is selected / deselected */
+    /**
+     * Selection change handler.
+     * Receives the whole new set of the selected node ids in one call, whatever the number of the affected nodes:
+     * a click, a keyboard activation or a Shift+Click on a range
+     */
+    onSelectionChange?: (selectedIds: Set<string>) => void;
+
+    /**
+     * Selection handler.
+     * Receives the id of the node and its new state: `true` when it is selected.
+     * Called for every affected node: a click with `multiSelect` affects the descendants, Shift+Click — the range
+     * @deprecated [Will be removed in v3.0] Since v2.0 — use `onSelectionChange`: it reports
+     * the whole selection in one call, while this handler is called once per node
+     */
     onSelect?: (id: string, selected: boolean) => void;
 };
-

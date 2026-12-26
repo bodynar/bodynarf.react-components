@@ -1,0 +1,95 @@
+// The rules are plain (no `!important`) so that Bulma helpers passed in `className`
+// (`is-justify-content-*`, `is-flex-wrap-nowrap`, `p-*`, …) keep the priority.
+// The `align`, `gap` and `justify` props come as CSS variables; the fallbacks are the defaults
+.bbr-toolbar {
+    --bbr-toolbar-gap: 0.5rem;
+    --bbr-toolbar-padding: 0.5rem;
+
+    display: flex;
+    align-items: var(--bbr-toolbar-align, center);
+    justify-content: var(--bbr-toolbar-justify, flex-start);
+    flex-wrap: wrap;
+    gap: var(--bbr-toolbar-gap);
+
+    // The gap separates the items. Bulma keeps a margin under its blocks (`.buttons`, `.field`, …)
+    // to stack them; inside the toolbar it would make the row taller than the controls and the
+    // divider longer than them
+    &.bbr-toolbar--horizontal,
+    &.bbr-toolbar--vertical {
+        > * {
+            margin-bottom: 0;
+        }
+    }
+
+    // The same margin under the buttons of a `.buttons` block: every button of a horizontal one
+    // is on the toolbar line. A vertical group keeps the margins between its buttons, only the
+    // trailing one is reset
+    > .buttons .button:last-child,
+    > .buttons:not(.is-vertical) .button {
+        margin-bottom: 0;
+    }
+
+    // The buttons of a loose group (without `has-addons`) are spaced with that margin when the
+    // group wraps: the distance between its lines is kept with a row gap of the toolbar size
+    > .buttons:not(.has-addons):not(.is-vertical) {
+        row-gap: var(--bbr-toolbar-gap);
+    }
+
+    &__divider {
+        flex-shrink: 0;
+        align-self: stretch;
+        width: 1px;
+        background-color: var(--bbr-grey-lighter);
+    }
+
+    // Padding is needed only when the toolbar has a visible frame or surface
+    &--with-border,
+    &--boxed {
+        padding: var(--bbr-toolbar-padding);
+        border-radius: 0.375rem;
+    }
+
+    &--with-border {
+        border: 1px solid var(--bbr-grey-lighter);
+    }
+
+    &--boxed {
+        background-color: var(--bbr-white);
+        box-shadow: 0 0.5em 1em -0.125em color-mix(in srgb, var(--bbr-black) 10%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--bbr-black) 2%, transparent);
+    }
+
+    &--vertical {
+        flex-direction: column;
+        align-items: var(--bbr-toolbar-align, flex-start);
+        width: fit-content;
+
+        // The divider line turns across the column
+        .bbr-toolbar__divider {
+            width: auto;
+            height: 1px;
+        }
+    }
+
+    // The font size repeats the one of the Bulma controls of the same size
+    &.is-small {
+        --bbr-toolbar-gap: 0.375rem;
+        --bbr-toolbar-padding: 0.25rem;
+
+        font-size: 0.75rem;
+    }
+
+    &.is-medium {
+        --bbr-toolbar-gap: 0.75rem;
+        --bbr-toolbar-padding: 0.75rem;
+
+        font-size: 1.25rem;
+    }
+
+    &.is-large {
+        --bbr-toolbar-gap: 1rem;
+        --bbr-toolbar-padding: 1rem;
+
+        font-size: 1.5rem;
+    }
+}

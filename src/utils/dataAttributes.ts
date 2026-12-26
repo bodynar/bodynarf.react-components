@@ -1,6 +1,6 @@
-import { isNullish, Optional } from "@bodynarf/utils";
+import { isNullish, type Optional } from "@bodynarf/utils";
 
-import { DataAttributes } from "@bbr/types";
+import type { DataAttributes } from "@bbr/types";
 
 /**
  * Map object with key-value pairs to html data attributes format
@@ -12,22 +12,18 @@ export const mapDataAttributes = (dataAttributes: Optional<DataAttributes>): obj
         return {};
     }
 
-    const mappedAttributes =
-        Object
-            .entries(dataAttributes)
-            .reduce((result, [key, value]) => {
-                if (isNullish(value)) {
-                    return result;
-                }
+    const mappedAttributes = Object.entries(dataAttributes).reduce((result, [key, value]) => {
+        if (isNullish(value)) {
+            return result;
+        }
 
-                const newKey = key.toLocaleLowerCase().startsWith("data-")
-                    ? key.toLocaleLowerCase()
-                    : `data-${key}`;
+        const lowerKey = key.toLowerCase();
+        const newKey = lowerKey.startsWith("data-") ? lowerKey : `data-${key}`;
 
-                result[newKey] = value;
-                return result;
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            }, {} as any);
+        result[newKey] = value;
+        return result;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    }, {} as any);
 
     return mappedAttributes;
 };

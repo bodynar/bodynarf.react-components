@@ -1,13 +1,13 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
-import { ElementColor } from "@bbr/types";
+import type { ElementColor } from "@bbr/types";
 import { getElementColorClassName } from "@bbr/utils";
 
 import Icon from "@bbr/components/icon";
 
-import { TimelineItem } from "../../types";
+import type { TimelineItem } from "../../types";
 
 /** Props for a single timeline item */
 interface TimelineItemProps {
@@ -31,6 +31,12 @@ interface TimelineItemProps {
 
     /** Whether the timeline is left-aligned */
     leftAligned: boolean;
+
+    /**
+     * Delay of the appearance, in seconds.
+     * Set only with `animated`: no delay for an item that was already on the screen
+     */
+    animationDelay?: number;
 }
 
 /** Single timeline event item */
@@ -42,27 +48,22 @@ const TimelineItemComponent: FC<TimelineItemProps> = ({
     showConnector,
     showTimestampsSeparate,
     leftAligned,
+    animationDelay
 }) => {
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a deprecated prop stays supported until it is removed
     const itemColorClass = getElementColorClassName(item.style ?? item.color ?? defaultColor);
 
     const itemClassName = getClassName([
         "bbr-timeline-item",
         itemColorClass,
-        animated ? (leftAligned || index % 2 === 0 ? "is-animated-left" : "is-animated-right") : "",
+        animated ? (leftAligned || index % 2 === 0 ? "is-animated-left" : "is-animated-right") : ""
     ]);
 
     const showSeparateTimestamp = showTimestampsSeparate && !leftAligned && item.timestamp !== undefined;
 
     return (
-        <div
-            className={itemClassName}
-            style={animated ? { animationDelay: `${index * 0.15}s` } : undefined}
-        >
-            {showSeparateTimestamp ? (
-                <div className="bbr-timeline-timestamp is-left">
-                    {item.timestamp}
-                </div>
-            ) : null}
+        <div className={itemClassName} style={animated ? { animationDelay: `${animationDelay ?? 0}s` } : undefined}>
+            {showSeparateTimestamp ? <div className="bbr-timeline-timestamp is-left">{item.timestamp}</div> : null}
 
             <div className={`bbr-timeline-marker${item.marker !== undefined && item.icon === undefined ? " has-text-marker" : ""}`}>
                 {item.icon !== undefined ? (
@@ -70,37 +71,19 @@ const TimelineItemComponent: FC<TimelineItemProps> = ({
                         <Icon name={item.icon} />
                     </span>
                 ) : item.marker !== undefined ? (
-                    <span className="bbr-timeline-marker-content">
-                        {item.marker}
-                    </span>
+                    <span className="bbr-timeline-marker-content">{item.marker}</span>
                 ) : null}
             </div>
 
             <div className="bbr-timeline-content">
-                {item.timestamp !== undefined && !showTimestampsSeparate && (
-                    <div className="bbr-timeline-timestamp">
-                        {item.timestamp}
-                    </div>
-                )}
-                <div className="bbr-timeline-title">
-                    {item.title}
-                </div>
-                {item.content !== undefined && item.content !== "" && (
-                    <div className="bbr-timeline-text">
-                        {item.content}
-                    </div>
-                )}
+                {item.timestamp !== undefined && !showTimestampsSeparate && <div className="bbr-timeline-timestamp">{item.timestamp}</div>}
+                <div className="bbr-timeline-title">{item.title}</div>
+                {item.content !== undefined && item.content !== "" && <div className="bbr-timeline-text">{item.content}</div>}
             </div>
 
-            {showSeparateTimestamp ? (
-                <div className="bbr-timeline-timestamp is-right">
-                    {item.timestamp}
-                </div>
-            ) : null}
+            {showSeparateTimestamp ? <div className="bbr-timeline-timestamp is-right">{item.timestamp}</div> : null}
 
-            {showConnector ? (
-                <div className="bbr-timeline-connector" />
-            ) : null}
+            {showConnector ? <div className="bbr-timeline-connector" /> : null}
         </div>
     );
 };

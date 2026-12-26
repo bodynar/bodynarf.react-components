@@ -5,10 +5,10 @@
 
 /**
  * ESLint правило для проверки порядка свойств в интерфейсах и типах TypeScript
- * 
+ *
  * Требуемый порядок:
  * 1. Обязательные члены (не функции)
- * 2. Необязательные члены (не функции) 
+ * 2. Необязательные члены (не функции)
  * 3. Обязательные члены-функции
  * 4. Необязательные члены-функции
  */
@@ -17,18 +17,20 @@ export default {
     meta: {
         type: "problem",
         docs: {
-            description: "Требует, чтобы опциональные свойства располагались после обязательных",
+            description: "Requires optional members to come after required ones and functions to come after non-functions",
             category: "Stylistic Issues",
-            recommended: false,
+            recommended: false
         },
         fixable: null,
         schema: [],
         messages: {
-            wrongMemberOrder: "Член '{{memberName}}' ({{currentType}}) должен располагаться {{direction}} {{expectedType}} членов",
-        },
+            wrongMemberOrder: "Member '{{memberName}}' ({{currentType}}) should come {{direction}} {{expectedType}} members"
+        }
     },
 
     create(context) {
+        const sourceCode = context.sourceCode;
+
         /**
          * Определяет тип члена для сортировки
          * @param {Object} member - AST узел члена
@@ -42,19 +44,94 @@ export default {
 
             if (!isFunction && !isOptional) {
                 order = 1;
-                typeDescription = "обязательных не-функций";
+                typeDescription = "required non-function";
             } else if (!isFunction && isOptional) {
                 order = 2;
-                typeDescription = "необязательных не-функций";
+                typeDescription = "optional non-function";
             } else if (isFunction && !isOptional) {
                 order = 3;
-                typeDescription = "обязательных функций";
-            } else { // isFunction && isOptional
+                typeDescription = "required function";
+            } else {
+                // isFunction && isOptional
                 order = 4;
-                typeDescription = "необязательных функций";
+                typeDescription = "optional function";
             }
 
             return { order, typeDescription, isOptional, isFunction };
+        }
+
+        const FUNCTION_TYPE_NAME = /^(Action|Handler|Callback|Fn|Function|FC)/;
+
+        /**
+         * Находит объявление типа с таким именем в файле: `type Name = ...`
+         * @param {Scope} scope - область видимости места, где тип использован
+         * @param {string} typeName - имя типа
+         * @returns {ASTNode | null} узел типа из правой части объявления
+         */
+        function getReferencedType(scope, typeName) {
+            for (let current = scope; current; current = current.upper) {
+                const definition = current.set
+                    .get(typeName)
+                    ?.defs.find((def) => def.type === "Type" && def.name?.parent?.type === "TSTypeAliasDeclaration");
+                if (definition) {
+                    return definition.name.parent.typeAnnotation;
+                }
+            }
+            return null;
+        }
+
+        function isAbsentType(typeNode) {
+            return (
+                ["TSUndefinedKeyword", "TSVoidKeyword", "TSNeverKeyword"].includes(typeNode.type) ||
+                (typeNode.type === "TSTypeReference" && typeNode.typeName.name === "undefined")
+            );
+        }
+
+        /**
+         * Определяет по узлу типа, функция ли это
+         * @param {ASTNode} typeNode - узел типа из аннотации
+         * @param {Scope} scope - область видимости члена
+         * @param {Set<string>} seen - имена типов, которые уже раскрыли (защита от цикла `type A = B; type B = A`)
+         * @returns {boolean}
+         */
+        function isFunctionType(typeNode, scope, seen = new Set()) {
+            if (!typeNode) return false;
+
+            // Функциональный тип: () => void, (param: type) => ReturnType
+            if (typeNode.type === "TSFunctionType" || typeNode.type === "TSConstructorType") {
+                return true;
+            }
+
+            if (typeNode.type === "TSTypeAnnotation" || typeNode.type === "TSParenthesizedType") {
+                return isFunctionType(typeNode.typeAnnotation, scope, seen);
+            }
+
+            // `ActionFn | undefined` — функция, если она хоть в одной из веток, кроме отсутствующего значения
+            if (typeNode.type === "TSUnionType") {
+                return typeNode.types.some((part) => !isAbsentType(part) && isFunctionType(part, scope, seen));
+            }
+
+            // `A & B` — функция, только если каждая часть функция
+            if (typeNode.type === "TSIntersectionType") {
+                return typeNode.types.every((part) => isFunctionType(part, scope, seen));
+            }
+
+            if (typeNode.type === "TSTypeReference") {
+                const typeName = typeNode.typeName;
+                const name = typeName.type === "Identifier" ? typeName.name : typeName.right?.name;
+
+                // Имя типа из другой библиотеки (ActionFn, MouseEventHandler) раскрыть нельзя — судим по имени
+                if (FUNCTION_TYPE_NAME.test(name) || /(Fn|Handler|Action|Callback|Function)$/.test(name)) {
+                    return true;
+                }
+
+                // Тип объявлен в этом файле — смотрим, что под именем
+                if (seen.has(name)) return false;
+                seen.add(name);
+                return isFunctionType(getReferencedType(scope, name), scope, seen);
+            }
+
+            return false;
         }
 
         /**
@@ -68,25 +145,8 @@ export default {
                 return true;
             }
 
-            // Для свойств проверяем тип аннотации
             if (member.type === "TSPropertySignature" && member.typeAnnotation) {
-                const typeAnnotation = member.typeAnnotation.typeAnnotation;
-
-                // Функциональный тип: () => void, (param: type) => ReturnType
-                if (typeAnnotation.type === "TSFunctionType") {
-                    return true;
-                }
-
-                // Стрелочная функция: ActionFn, Handler, etc.
-                if (typeAnnotation.type === "TSTypeReference") {
-                    const typeName = typeAnnotation.typeName;
-                    if (typeName.type === "Identifier") {
-                        // Эвристика: если тип содержит Fn, Handler, Action, Callback - вероятно функция
-                        const name = typeName.name;
-                        return /^(Action|Handler|Callback|Fn|Function)/.test(name) ||
-                            /(Fn|Handler|Action|Callback|Function)$/.test(name);
-                    }
-                }
+                return isFunctionType(member.typeAnnotation.typeAnnotation, sourceCode.getScope(member));
             }
 
             return false;
@@ -97,10 +157,7 @@ export default {
          * @param {Array} members - массив свойств
          */
         function checkMembersOrder(members) {
-            const properties = members.filter(member =>
-                member.type === "TSPropertySignature" ||
-                member.type === "TSMethodSignature"
-            );
+            const properties = members.filter((member) => member.type === "TSPropertySignature" || member.type === "TSMethodSignature");
 
             // Проверяем порядок каждого члена
             for (let i = 0; i < properties.length; i++) {
@@ -122,9 +179,9 @@ export default {
                             data: {
                                 memberName,
                                 currentType: currentInfo.typeDescription,
-                                direction: "после",
+                                direction: "after",
                                 expectedType: nextInfo.typeDescription
-                            },
+                            }
                         });
                         break; // Сообщаем только об одной ошибке для каждого члена
                     }
@@ -161,7 +218,7 @@ export default {
             // Проверяем типы объектов
             TSTypeLiteral(node) {
                 checkMembersOrder(node.members);
-            },
+            }
         };
-    },
+    }
 };

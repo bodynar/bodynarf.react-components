@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps } from "@bbr/types";
+import type { BaseElementProps } from "@bbr/types";
 
 /** Shape of an item that can be reordered by {@link DndList}. Must have a stable unique `id`. */
 export type DndListItem = {
@@ -16,18 +16,23 @@ export type DndListItem = {
  *
  * @typeParam T Concrete item type — must extend {@link DndListItem}.
  */
-export type DndListProps<T extends DndListItem> =
-    & BaseElementProps
-    & {
-        /** Ordered list of items to render and reorder. */
-        items: T[];
+export type DndListProps<T extends DndListItem> = BaseElementProps & {
+    /** Ordered list of items to render and reorder. */
+    items: T[];
 
-        /** When `true`, a drag handle icon is shown and the item body keeps the default cursor. */
-        withHandle?: boolean;
+    /**
+     * When `true`, a drag handle icon is shown and a drag starts from the handle only:
+     * the text of the item can be selected with the mouse. From the keyboard the whole item is lifted as before
+     */
+    withHandle?: boolean;
 
-        /** Render prop: returns the content for a single item at a given index. */
-        children: (item: T, index: number) => ReactNode;
+    /** Render prop: receives the item and its index in the current order, returns the content of the item. */
+    children: (item: T, index: number) => ReactNode;
 
-        /** Called with the reordered items whenever the user finishes dragging an item to a new position. */
-        onReorder: (items: T[]) => void;
-    };
+    /**
+     * Reorder handler.
+     * Receives the items in their new order: after an item is dropped or moved with the keyboard
+     * (Space lifts the focused item, the arrows move it, Space drops it, Escape cancels the move)
+     */
+    onReorder: (items: T[]) => void;
+};

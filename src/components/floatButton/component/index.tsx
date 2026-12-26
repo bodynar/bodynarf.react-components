@@ -1,15 +1,16 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { getClassName } from "@bodynarf/utils";
+import { getClassName, isNullish } from "@bodynarf/utils";
 
-import { ElementSize, FloatPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { ElementSize, type FloatPosition } from "@bbr/types";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { FloatButtonProps } from "..";
+import { type FloatButtonProps, FloatButtonShape } from "../types";
 
 /** Default corner the button is pinned to. */
 const DEFAULT_POSITION: FloatPosition = "bottom-right";
@@ -20,20 +21,26 @@ const FloatButton: FC<FloatButtonProps> = ({
     caption,
     style = ButtonStyle.Primary,
     size = ElementSize.Normal,
+    shape = FloatButtonShape.Circle,
     position = DEFAULT_POSITION,
     tooltip,
+    disabled,
+    ariaLabel,
     onClick,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const elClassName = getClassName([
         "bbr-float-button",
         "button",
-        `is-${style}`,
+        getButtonStyleClassName(style),
         getSizeClassName(size),
         `bbr-float-button--${position}`,
+        `bbr-float-button--${shape}`,
         caption ? "has-caption" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -44,19 +51,13 @@ const FloatButton: FC<FloatButtonProps> = ({
 
             type="button"
             onClick={onClick}
+            disabled={disabled}
+            aria-label={ariaLabel}
             className={elClassName}
             title={tooltip ?? title}
         >
-            <Icon
-                size={size}
-                name={icon}
-            />
-            {caption
-                ? <span className="bbr-float-button__caption">
-{caption}
-                  </span>
-                : null
-            }
+            {isNullish(icon) ? null : <Icon size={size} name={icon} />}
+            {caption ? <span className="bbr-float-button__caption">{caption}</span> : null}
         </button>
     );
 };

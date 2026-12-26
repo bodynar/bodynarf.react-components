@@ -1,4 +1,4 @@
-import { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
+import type { BaseElementProps, ElementColor, SizableElement, StylableElement } from "@bbr/types";
 
 /** Single timeline event item */
 export interface TimelineItem extends StylableElement {
@@ -15,33 +15,31 @@ export interface TimelineItem extends StylableElement {
     timestamp?: string;
 
     /**
-     * Optional bootstrap icon name (without `bi-` prefix).
-     * @example "check", "person"
+     * Bootstrap icon name (without `bi-` prefix).
+     * Shown in the marker instead of `marker`
      */
     icon?: string;
 
     /**
      * Optional color override for this specific item
-     * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+     * @deprecated [Will be removed in v3.0] Since v1.16 — use `style` prop instead.
      */
     color?: ElementColor;
 
-    /** Optional custom marker content (text or icon) */
+    /** Optional custom marker content (text). Ignored when `icon` is set */
     marker?: string;
 }
 
 /** Timeline component props */
-export type TimelineProps =
-    & BaseElementProps
-    & SizableElement
-    & StylableElement
-    & {
+export type TimelineProps = BaseElementProps &
+    SizableElement &
+    StylableElement & {
         /** Array of timeline events to display */
         items: Array<TimelineItem>;
 
         /**
          * Default color for timeline markers
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v3.0] Since v1.16 — use `style` prop instead.
          */
         color?: ElementColor;
 
@@ -59,7 +57,9 @@ export type TimelineProps =
         showConnectors?: boolean;
 
         /**
-         * Use animated appearance for items.
+         * Use animated appearance for items: they fade in one after another.
+         * Items added after the mount fade in the same way when they appear; the items that are
+         * already on the screen stay as they are
          * @default false
          */
         animated?: boolean;

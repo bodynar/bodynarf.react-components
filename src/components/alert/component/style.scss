@@ -1,5 +1,7 @@
 .bbr-alert {
-    &.message-header {
-        align-items: center;
+    // Bulma removes the outline of the `delete` button; the ring marks the keyboard focus
+    .message-header .delete:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }

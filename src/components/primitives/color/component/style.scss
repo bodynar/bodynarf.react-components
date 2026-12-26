@@ -1,21 +1,30 @@
-.bbr-color-picker {
-    input[type="color"]:not([disabled]) {
-        cursor: pointer;
+// The rules sit on the elements themselves, not under the `.bbr-color-picker` container:
+// with `label` the field is rendered without that container
+.input.bbr-color-picker__input:not([disabled]) {
+    cursor: pointer;
+}
+
+// The states of Bulma's `.button` with one pseudo-class tie with this selector and yield by the import order
+.button.bbr-color-picker__preview {
+    --color-picker__background-color: transparent;
+    --color-picker__color: var(--bbr-black);
+
+    transition: 0.15s ease-in-out;
+    transition-property: background-color, color;
+
+    background-color: var(--color-picker__background-color);
+    color: var(--color-picker__color);
+
+    &:focus {
+        box-shadow: none;
+        border-color: var(--bbr-grey-lighter);
     }
 
-    &__preview {
-        --color-picker__background-color: transparent;
-        --color-picker__color: black;
-
-        transition: 0.15s ease-in-out;
-        transition-property: background-color, color;
-
-        background-color: var(--color-picker__background-color) !important;
-        color: var(--color-picker__color) !important;
-
-        &:focus {
-            box-shadow: none !important;
-            border-color: hsl(0, 0%, 86%) !important;
-        }
+    // The swatch is a real button that opens the picker: it gets the common focus ring
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
     }
 }
+
+// TODO: the variables `--color-picker__*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

@@ -20,311 +20,290 @@
  */
 
 export default {
-  meta: {
-    type: "layout",
-    docs: {
-      description: "Enforce props on new lines when line length exceeds maximum",
-      category: "Stylistic Issues",
-      recommended: false
-    },
-    fixable: "whitespace",
-    schema: [
-      {
-        type: "object",
-        properties: {
-          ignoreDataAttributes: {
-            type: "boolean",
-            default: false
-          },
-          ignoreAriaAttributes: {
-            type: "boolean",
-            default: false
-          }
+    meta: {
+        type: "layout",
+        docs: {
+            description: "Check JSX key and spread placement and sort multiline prop groups by length",
+            category: "Stylistic Issues",
+            recommended: false
         },
-        additionalProperties: false
-      }
-    ]
-  },
+        fixable: "code",
+        schema: [
+            {
+                type: "object",
+                properties: {
+                    ignoreDataAttributes: {
+                        type: "boolean",
+                        default: false
+                    },
+                    ignoreAriaAttributes: {
+                        type: "boolean",
+                        default: false
+                    }
+                },
+                additionalProperties: false
+            }
+        ]
+    },
 
-  create(context) {
-    const options = context.options[0] || {};
-    const ignoreDataAttributes = options.ignoreDataAttributes || false;
-    const ignoreAriaAttributes = options.ignoreAriaAttributes || false;
-    const sourceCode = context.getSourceCode();
+    create(context) {
+        const options = context.options[0] || {};
+        const ignoreDataAttributes = options.ignoreDataAttributes || false;
+        const ignoreAriaAttributes = options.ignoreAriaAttributes || false;
+        const sourceCode = context.sourceCode;
+        const comments = sourceCode.getAllComments();
+        // Перенос строки в файле: фиксер не должен оставлять в CRLF-файле одиночные LF
+        const eol = /\r\n|\n|\r/.exec(sourceCode.text)?.[0] ?? "\n";
 
-    function getAttributeText(attribute) {
-      return sourceCode.getText(attribute);
-    }
-
-    function getAttributeName(attribute) {
-      if (attribute.type === "JSXAttribute") {
-        return attribute.name.name;
-      }
-      return "";
-    }
-
-    function isSpreadAttribute(attribute) {
-      return attribute.type === "JSXSpreadAttribute";
-    }
-
-    function shouldIgnoreAttribute(attributeName) {
-      if (attributeName === "key") {
-        return true;
-      }
-      if (ignoreDataAttributes && attributeName.startsWith("data-")) {
-        return true;
-      }
-      if (ignoreAriaAttributes && attributeName.startsWith("aria-")) {
-        return true;
-      }
-      return false;
-    }
-
-    function isKeyAttribute(attribute) {
-      return getAttributeName(attribute) === "key";
-    }
-
-    function hasKeyAttribute(attributes) {
-      return attributes.some(attr => isKeyAttribute(attr));
-    }
-
-    function arePropsOnSeparateLines(attributes) {
-      if (attributes.length <= 1) return true;
-
-      for (let i = 1; i < attributes.length; i++) {
-        if (attributes[i].loc.start.line === attributes[i - 1].loc.start.line) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    /**
-     * Проверяет, есть ли пустая строка между двумя атрибутами
-     */
-    function hasEmptyLineBetween(attr1, attr2) {
-      return attr2.loc.start.line - attr1.loc.end.line >= 2;
-    }
-
-    /**
-     * Разбивает атрибуты на группы по пустым строкам.
-     * Spread-атрибуты и key не включаются в обычные группы
-     */
-    function splitIntoGroups(attributes) {
-      const groups = [];
-      let currentGroup = [];
-
-      for (let i = 0; i < attributes.length; i++) {
-        const attr = attributes[i];
-
-        // key и spread обрабатываются отдельно — пропускаем
-        if (isKeyAttribute(attr) || isSpreadAttribute(attr)) {
-          continue;
+        function getAttributeText(attribute) {
+            return sourceCode.getText(attribute);
         }
 
-        // Проверяем пустую строку относительно последнего атрибута в текущей группе
-        const lastInGroup = currentGroup[currentGroup.length - 1];
-        if (lastInGroup && hasEmptyLineBetween(lastInGroup, attr)) {
-          groups.push(currentGroup);
-          currentGroup = [];
+        function getAttributeName(attribute) {
+            if (attribute.type === "JSXAttribute") {
+                return attribute.name.type === "JSXNamespacedName" ? sourceCode.getText(attribute.name) : attribute.name.name;
+            }
+            return "";
         }
 
-        currentGroup.push(attr);
-      }
-
-      if (currentGroup.length > 0) {
-        groups.push(currentGroup);
-      }
-
-      return groups;
-    }
-
-    /**
-     * Проверяет, что key идёт первым и отделён пустой строкой
-     */
-    function checkKeyPosition(attributes) {
-      if (!hasKeyAttribute(attributes)) return null;
-
-      const keyIndex = attributes.findIndex(attr => isKeyAttribute(attr));
-
-      if (keyIndex !== 0) {
-        return "Prop 'key' should be first";
-      }
-
-      if (attributes.length > 1 && !hasEmptyLineBetween(attributes[0], attributes[1])) {
-        return "Prop 'key' should be separated by empty line from other props";
-      }
-
-      return null;
-    }
-
-    /**
-     * Проверяет, что spread-атрибуты идут сразу после key (или первыми) и отделены пустой строкой
-     */
-    function checkSpreadPosition(attributes) {
-      const spreadIndices = [];
-      const keyIndex = attributes.findIndex(attr => isKeyAttribute(attr));
-
-      for (let i = 0; i < attributes.length; i++) {
-        if (isSpreadAttribute(attributes[i])) {
-          spreadIndices.push(i);
-        }
-      }
-
-      if (spreadIndices.length === 0) return null;
-
-      // Spread должны идти сразу после key (или с позиции 0)
-      const expectedStart = keyIndex >= 0 ? keyIndex + 1 : 0;
-
-      for (let j = 0; j < spreadIndices.length; j++) {
-        if (spreadIndices[j] !== expectedStart + j) {
-          return "Spread props should come first (after 'key' if present)";
-        }
-      }
-
-      // После последнего spread должна быть пустая строка (если есть следующие атрибуты)
-      const lastSpreadIndex = spreadIndices[spreadIndices.length - 1];
-      if (lastSpreadIndex < attributes.length - 1) {
-        const lastSpread = attributes[lastSpreadIndex];
-        const nextAttr = attributes[lastSpreadIndex + 1];
-
-        if (!hasEmptyLineBetween(lastSpread, nextAttr)) {
-          return "Spread props should be separated by empty line from other props";
-        }
-      }
-
-      return null;
-    }
-
-    /**
-     * Проверяет, что внутри каждой группы пропсы отсортированы по длине
-     */
-    function checkGroupsOrdering(attributes) {
-      const groups = splitIntoGroups(attributes);
-
-      for (const group of groups) {
-        const sortable = group.filter(attr => !shouldIgnoreAttribute(getAttributeName(attr)));
-
-        for (let i = 1; i < sortable.length; i++) {
-          const prevLength = getAttributeText(sortable[i - 1]).length;
-          const currentLength = getAttributeText(sortable[i]).length;
-
-          if (prevLength > currentLength) {
-            return "Props should be ordered by line length (shortest to longest) within each group";
-          }
-        }
-      }
-
-      return null;
-    }
-
-    return {
-      JSXElement(node) {
-        const openingElement = node.openingElement;
-        const attributes = openingElement.attributes;
-
-        if (attributes.length <= 1) return;
-
-        if (!arePropsOnSeparateLines(attributes)) {
-          return;
+        function isSpreadAttribute(attribute) {
+            return attribute.type === "JSXSpreadAttribute";
         }
 
-        const keyIssue = checkKeyPosition(attributes);
-        const spreadIssue = checkSpreadPosition(attributes);
-        const orderingIssue = checkGroupsOrdering(attributes);
+        function shouldIgnoreAttribute(attributeName) {
+            if (attributeName === "key") {
+                return true;
+            }
+            if (ignoreDataAttributes && attributeName.startsWith("data-")) {
+                return true;
+            }
+            if (ignoreAriaAttributes && attributeName.startsWith("aria-")) {
+                return true;
+            }
+            return false;
+        }
 
-        const issues = [keyIssue, spreadIssue, orderingIssue].filter(Boolean);
+        function isKeyAttribute(attribute) {
+            return getAttributeName(attribute) === "key";
+        }
 
-        if (issues.length === 0) return;
+        function hasKeyAttribute(attributes) {
+            return attributes.some((attr) => isKeyAttribute(attr));
+        }
 
-        context.report({
-          node: openingElement,
-          message: issues.join("; "),
-          fix(fixer) {
-            const attributeData = attributes.map(attr => ({
-              node: attr,
-              text: getAttributeText(attr),
-              name: getAttributeName(attr),
-              isKey: isKeyAttribute(attr),
-              isSpread: isSpreadAttribute(attr),
-              shouldIgnore: shouldIgnoreAttribute(getAttributeName(attr)) && !isKeyAttribute(attr)
-            }));
+        function arePropsOnSeparateLines(attributes) {
+            if (attributes.length <= 1) return true;
 
-            const keyAttr = attributeData.find(attr => attr.isKey);
-            const spreadAttrs = attributeData.filter(attr => attr.isSpread);
+            for (let i = 1; i < attributes.length; i++) {
+                if (attributes[i].loc.start.line === attributes[i - 1].loc.end.line) {
+                    return false;
+                }
+            }
+            return true;
+        }
 
-            // Обычные атрибуты (не key, не spread) — разбиваем на существующие группы
-            const regularAttrs = attributeData.filter(attr => !attr.isKey && !attr.isSpread);
+        /**
+         * Проверяет, есть ли пустая строка между двумя атрибутами
+         */
+        function hasEmptyLineBetween(attr1, attr2) {
+            // An intervening comment or spread is not an empty line.
+            for (let line = attr1.loc.end.line; line < attr2.loc.start.line - 1; line++) {
+                if (sourceCode.lines[line].trim() === "") return true;
+            }
+            return false;
+        }
 
-            // Восстанавливаем группы из исходного порядка
+        /**
+         * Разбивает атрибуты на группы по пустым строкам.
+         * Spread-атрибуты и key не включаются в обычные группы
+         */
+        function splitIntoGroups(attributes) {
             const groups = [];
             let currentGroup = [];
 
-            for (let i = 0; i < regularAttrs.length; i++) {
-              const attr = regularAttrs[i];
-              const prevAttr = regularAttrs[i - 1];
+            for (let i = 0; i < attributes.length; i++) {
+                const attr = attributes[i];
 
-              if (currentGroup.length > 0 && prevAttr && hasEmptyLineBetween(prevAttr.node, attr.node)) {
-                groups.push(currentGroup);
-                currentGroup = [];
-              }
+                // key и spread обрабатываются отдельно — пропускаем
+                if (isKeyAttribute(attr) || isSpreadAttribute(attr)) {
+                    continue;
+                }
 
-              currentGroup.push(attr);
+                // Проверяем пустую строку относительно последнего атрибута в текущей группе
+                const lastInGroup = currentGroup[currentGroup.length - 1];
+                if (lastInGroup && hasEmptyLineBetween(lastInGroup, attr)) {
+                    groups.push(currentGroup);
+                    currentGroup = [];
+                }
+
+                currentGroup.push(attr);
             }
+
             if (currentGroup.length > 0) {
-              groups.push(currentGroup);
+                groups.push(currentGroup);
             }
 
-            // Сортируем внутри каждой группы по длине
+            return groups;
+        }
+
+        /**
+         * Проверяет, что key идёт первым и (в блоке по атрибуту в строке) отделён пустой строкой
+         */
+        function checkKeyPosition(attributes, separated) {
+            if (!hasKeyAttribute(attributes)) return null;
+
+            const keyIndex = attributes.findIndex((attr) => isKeyAttribute(attr));
+
+            if (keyIndex !== 0) {
+                return "Prop 'key' should be first";
+            }
+
+            if (separated && attributes.length > 1 && !hasEmptyLineBetween(attributes[0], attributes[1])) {
+                return "Prop 'key' should be separated by empty line from other props";
+            }
+
+            return null;
+        }
+
+        /**
+         * Проверяет, что spread-атрибуты идут сразу после key (или первыми)
+         * и (в блоке по атрибуту в строке) отделены пустой строкой
+         */
+        function checkSpreadPosition(attributes, separated) {
+            const spreadIndices = [];
+            const keyIndex = attributes.findIndex((attr) => isKeyAttribute(attr));
+
+            for (let i = 0; i < attributes.length; i++) {
+                if (isSpreadAttribute(attributes[i])) {
+                    spreadIndices.push(i);
+                }
+            }
+
+            if (spreadIndices.length === 0) return null;
+
+            // Spread должны идти сразу после key (или с позиции 0)
+            const expectedStart = keyIndex === 0 ? 1 : 0;
+
+            for (let j = 0; j < spreadIndices.length; j++) {
+                if (spreadIndices[j] !== expectedStart + j) {
+                    return "Spread props should come first (after 'key' if present)";
+                }
+            }
+
+            // После последнего spread должна быть пустая строка (если есть следующие атрибуты)
+            const lastSpreadIndex = spreadIndices[spreadIndices.length - 1];
+            if (lastSpreadIndex < attributes.length - 1) {
+                const lastSpread = attributes[lastSpreadIndex];
+                const nextAttr = attributes[lastSpreadIndex + 1];
+
+                if (separated && !hasEmptyLineBetween(lastSpread, nextAttr)) {
+                    return "Spread props should be separated by empty line from other props";
+                }
+            }
+
+            return null;
+        }
+
+        /**
+         * Проверяет, что внутри каждой группы пропсы отсортированы по длине
+         */
+        function checkGroupsOrdering(attributes) {
+            const groups = splitIntoGroups(attributes);
+
             for (const group of groups) {
-              const sortable = group.filter(a => !a.shouldIgnore);
-              const ignored = group.filter(a => a.shouldIgnore);
+                const sortable = group.filter((attr) => !shouldIgnoreAttribute(getAttributeName(attr)));
 
-              sortable.sort((a, b) => a.text.length - b.text.length);
+                for (let i = 1; i < sortable.length; i++) {
+                    const prevLength = getAttributeText(sortable[i - 1]).length;
+                    const currentLength = getAttributeText(sortable[i]).length;
 
-              // Заменяем содержимое группы: сначала отсортированные, потом игнорируемые
-              group.length = 0;
-              group.push(...sortable, ...ignored);
+                    if (prevLength > currentLength) {
+                        return "Props should be ordered by line length (shortest to longest) within each group";
+                    }
+                }
             }
 
-            // Собираем финальный порядок
-            const baseIndent = " ".repeat(openingElement.loc.start.column);
-            const propIndent = baseIndent + "  ";
-            const parts = [];
+            return null;
+        }
 
-            if (keyAttr) {
-              parts.push(propIndent + keyAttr.text);
+        return {
+            JSXElement(node) {
+                const openingElement = node.openingElement;
+                const attributes = openingElement.attributes;
+
+                if (attributes.length <= 1) return;
+
+                // Когда атрибуты стоят по несколько в строке, порядок длин и пустые строки не проверяются,
+                // но key и spread должны стоять на своих местах и там
+                const separated = arePropsOnSeparateLines(attributes);
+
+                const keyIssue = checkKeyPosition(attributes, separated);
+                const spreadIssue = checkSpreadPosition(attributes, separated);
+                const orderingIssue = separated ? checkGroupsOrdering(attributes) : null;
+
+                const issues = [keyIssue, spreadIssue, orderingIssue].filter(Boolean);
+
+                if (issues.length === 0) return;
+
+                // Блок атрибутов начинается после имени тега или его аргументов типа: `<Foo<T> a="1" />`
+                const blockStart = (openingElement.typeArguments ?? openingElement.typeParameters ?? openingElement.name).range[1];
+
+                // Комментарий между атрибутами пропал бы при пересборке блока — тогда правило только сообщает.
+                // Атрибуты в одну строку правило тоже не раскладывает по строкам: только сообщает
+                const hasCommentInside = comments.some(
+                    (comment) => comment.range[0] >= blockStart && comment.range[1] <= openingElement.range[1]
+                );
+
+                // A spread can override any explicit prop, including key. Never move it across a prop.
+                const key = attributes.find(isKeyAttribute);
+                const spreads = attributes.filter(isSpreadAttribute);
+                const names = attributes.filter((attr) => !isSpreadAttribute(attr)).map(getAttributeName);
+                const duplicates = new Set(names).size !== names.length;
+                const movesSpread =
+                    (spreads.length > 0 && key && attributes[0] !== key) ||
+                    spreads.some((attr, index) => attr !== attributes[index + (key ? 1 : 0)]);
+
+                const fix =
+                    hasCommentInside || !separated || duplicates || movesSpread
+                        ? undefined
+                        : {
+                              fix(fixer) {
+                                  const groups = [];
+                                  if (key) groups.push([key]);
+                                  if (spreads.length) groups.push(spreads);
+
+                                  for (const group of splitIntoGroups(attributes)) {
+                                      const ignored = (attr) => shouldIgnoreAttribute(getAttributeName(attr));
+                                      const sorted = group
+                                          .filter((attr) => !ignored(attr))
+                                          .sort((a, b) => getAttributeText(a).length - getAttributeText(b).length);
+                                      let index = 0;
+                                      groups.push(group.map((attr) => (ignored(attr) ? attr : sorted[index++])));
+                                  }
+
+                                  // Keep expression evaluation order when calls, getters or assignments may have side effects.
+                                  const order = groups.flat();
+                                  const dynamic = (attr) => attr.value && attr.value.type !== "Literal";
+                                  const expressions = attributes.filter(dynamic);
+                                  if (order.filter(dynamic).some((attr, i) => attr !== expressions[i])) {
+                                      return null;
+                                  }
+
+                                  const lastAttr = attributes[attributes.length - 1];
+                                  const indent = sourceCode.lines[lastAttr.loc.start.line - 1].match(/^\s*/)[0];
+                                  const newText = groups
+                                      .map((group) => group.map((attr) => indent + getAttributeText(attr)).join(eol))
+                                      .join(eol + eol);
+                                  return fixer.replaceTextRange([blockStart, lastAttr.range[1]], eol + newText);
+                              }
+                          };
+
+                context.report({
+                    node: openingElement,
+                    message: issues.join("; "),
+                    ...fix
+                });
             }
-
-            if (spreadAttrs.length > 0) {
-              if (parts.length > 0) parts.push(""); // пустая строка после key
-              for (const s of spreadAttrs) {
-                parts.push(propIndent + s.text);
-              }
-            }
-
-            for (const group of groups) {
-              if (parts.length > 0) parts.push(""); // пустая строка перед группой
-              for (const attr of group) {
-                parts.push(propIndent + attr.text);
-              }
-            }
-
-            const newText = parts.join("\n");
-
-            const firstAttr = attributes[0];
-            const lastAttr = attributes[attributes.length - 1];
-            const start = firstAttr.range[0];
-            const end = lastAttr.range[1];
-
-            // Убираем лишние пробелы/переносы перед первым атрибутом
-            const beforeFirst = sourceCode.getText().slice(openingElement.range[0], start);
-            const lineBreakBeforeFirst = beforeFirst.includes("\n") ? "\n" : " ";
-
-            return fixer.replaceTextRange([start, end], lineBreakBeforeFirst + newText + "\n" + baseIndent);
-          }
-        });
-      }
-    };
-  }
+        };
+    }
 };

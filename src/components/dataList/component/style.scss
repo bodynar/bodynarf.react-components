@@ -1,0 +1,61 @@
+.bbr-data-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bbr-data-list-gap);
+
+    // Space between the label and the value in the horizontal orientation, with `reverse` and without it
+    --bbr-data-list-label-gap: 2em;
+
+    &__item {
+        display: flex;
+        align-items: baseline;
+    }
+
+    &__label {
+        min-width: var(--bbr-data-list-label-width);
+        color: var(--bbr-grey);
+    }
+
+    // The same indent Bulma gives the `dd` of its `content`; the own rule sets it through the variable of the gap
+    & .bbr-data-list__value {
+        margin-left: var(--bbr-data-list-label-gap);
+    }
+
+    &--vertical {
+        // The label stands on a row of its own: the minimal width would push it out of a narrow container
+        .bbr-data-list__label {
+            min-width: 0;
+        }
+
+        .bbr-data-list__item {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .bbr-data-list__value {
+            margin-left: 0;
+        }
+    }
+
+    &--reverse {
+        .bbr-data-list__item {
+            column-gap: var(--bbr-data-list-label-gap);
+        }
+
+        .bbr-data-list__label {
+            min-width: 0;
+        }
+
+        .bbr-data-list__value {
+            order: -1;
+            margin-left: 0;
+        }
+    }
+
+    &--with-divider {
+        .bbr-data-list__item + .bbr-data-list__item {
+            padding-top: var(--bbr-data-list-gap);
+            border-top: 1px solid var(--bbr-grey-lighter);
+        }
+    }
+}

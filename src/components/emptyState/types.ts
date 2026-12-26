@@ -1,13 +1,11 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, ElementColor, StylableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /** EmptyState component props */
-export type EmptyStateProps =
-    & BaseElementProps
-    & StylableElement
-    & {
+export type EmptyStateProps = BaseElementProps &
+    StylableElement & {
         /**
          * Main heading text.
          * @example "No results found"
@@ -25,7 +23,7 @@ export type EmptyStateProps =
 
         /**
          * Color applied to the icon and title.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v3.0] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Default
          */
         color?: ElementColor;

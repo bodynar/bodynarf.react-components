@@ -10,13 +10,18 @@
 %bbr-skeleton-base {
     background: linear-gradient(
         90deg,
-        hsl(0, 0%, 88%) 25%,
-        hsl(0, 0%, 94%) 50%,
-        hsl(0, 0%, 88%) 75%
+        var(--bbr-grey-lighter) 25%,
+        var(--bbr-white-ter) 50%,
+        var(--bbr-grey-lighter) 75%
     );
     background-size: 800px 100%;
     animation: bbr-skeleton-shimmer 1.4s infinite linear;
-    border-radius: 4px;
+    border-radius: var(--bbr-radius);
+
+    // The user asked the system for less motion: the shimmer stands still
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 }
 
 .bbr-skeleton {
@@ -45,12 +50,12 @@
         flex-shrink: 0;
 
         &--square {
-            border-radius: 4px;
+            border-radius: var(--bbr-radius);
         }
     }
 
     &__button {
         @extend %bbr-skeleton-base;
-        border-radius: 4px;
+        border-radius: var(--bbr-radius);
     }
 }

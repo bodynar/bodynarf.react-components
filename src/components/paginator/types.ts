@@ -1,18 +1,13 @@
-import { BaseElementProps, ElementPosition, RoundedElement, SizableElement } from "@bbr/types";
-import { ButtonProps } from "@bbr/components/button";
+import type { BaseElementProps, ElementPosition, RoundedElement, SizableElement } from "@bbr/types";
+import type { ButtonProps } from "@bbr/components/button";
 
 /** Configuration for the next buttons */
-export type PaginatorDirectionStepButtonConfig = Omit<
-    ButtonProps,
-    | "onClick" | "disabled" | "size" | "rounded" | "caption"
->;
+export type PaginatorDirectionStepButtonConfig = Omit<ButtonProps, "onClick" | "disabled" | "size" | "rounded" | "caption">;
 
 /** Props for {@link Paginator} component */
-export type PaginatorProps =
-    & BaseElementProps
-    & SizableElement
-    & RoundedElement
-    & {
+export type PaginatorProps = BaseElementProps &
+    SizableElement &
+    RoundedElement & {
         /** Amount of pages */
         count: number;
 
@@ -22,7 +17,7 @@ export type PaginatorProps =
         /**
          * Page numbers position.
          * Useful with `nextButtonsConfig`
-        */
+         */
         position?: ElementPosition;
 
         /** Configuration for next buttons */
@@ -38,9 +33,10 @@ export type PaginatorProps =
         };
 
         /**
-         * Max amount of pages from left & right from current page. `3` by default
-         * @description If set to 2 it will show `[1, 2], 3, [4, 5]`
-        */
+         * Max amount of pages from left & right from current page. `3` by default.
+         * @description If set to 2 it will show `[1, 2], 3, [4, 5]`. Near the first or the last page the window slides
+         * to keep that amount of numbers: `0` leaves the current page between the first and the last one
+         */
         nearPagesCount?: number;
 
         /**
@@ -57,8 +53,11 @@ export type PaginatorProps =
         };
 
         /**
-         * Configuration for page number buttons.
-         * If set, page numbers will be rendered as `Button` components instead of plain links.
+         * Configuration for the page number buttons.
+         * When set, every page number is rendered as a `Button` with the `default` configuration,
+         * or with the `active` one for the current page.
+         * Without it a page number is a plain `<button>` with the `pagination-link` class:
+         * all of them take the focus by Tab, the current one is marked with `is-current`
          * @example
          * pageButtonsConfig={{
          *   default: { style: ButtonStyle.Light },
@@ -75,10 +74,13 @@ export type PaginatorProps =
 
         /**
          * Accessible label for the `<nav>` pagination landmark.
-         * @default "pagination"
+         * @default "Pagination"
          */
         ariaLabel?: string;
 
-        /** Page change handler */
+        /**
+         * Page change handler.
+         * Receives the number of the page to show: from a page button or a next / previous button
+         */
         onPageChange: (page: number) => void;
     };

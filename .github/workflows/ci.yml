@@ -1,0 +1,79 @@
+# The checks of CONTRIBUTING.md, «Checks before a pull request», on every push and pull request
+name: CI
+
+on:
+    push:
+    pull_request:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        name: Lint, tests and build
+        timeout-minutes: 30
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Check out
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install
+              run: npm ci
+
+            # ESLint, stylelint, the Sass compile, the tests and the build of the package into `dist/`
+            - name: Build
+              run: npm run build
+
+            - name: Types of React 19
+              run: npx tsc -p tsconfig.react19.json
+
+            - name: Tests with the types of Node
+              run: npx tsc --noEmit -p tsconfig.test.json
+
+            - name: Changelog generator
+              run: node --test scripts/generate-changelog-md.test.mjs
+
+            - name: Own ESLint rules
+              run: node --test "eslint-rules/tests/*.test.js"
+
+            - name: Format
+              run: npm run format:check
+
+            # The package is built by `npm run build`: its content is listed from `dist/`
+            - name: Pack
+              run: npm pack --dry-run
+              working-directory: dist
+
+            - name: Test the packed library in a consumer
+              run: |
+                  npm pack ./dist --pack-destination dist
+                  npm run check:package
+
+    react19:
+        name: React 19 runtime
+        timeout-minutes: 30
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm install --no-save --ignore-scripts react@19.3.1 react-dom@19.3.1
+            - run: npm test

@@ -1,11 +1,11 @@
-import { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
+import type { BaseElementProps, DisableableElement, ElementColor, ElementSize, StylableElement } from "@bbr/types";
 
 /** A single option in the segmented control */
 export type SegmentedOption<T extends string = string> = {
     /** Option value — must be unique */
     value: T;
 
-    /** Display label */
+    /** Display label. An empty label makes the accessible name of the segment fall back to `value` */
     label: string;
 
     /** Bootstrap icon name (without `bi-` prefix) */
@@ -16,11 +16,9 @@ export type SegmentedOption<T extends string = string> = {
 };
 
 /** SegmentedControl component props */
-export type SegmentedControlProps<T extends string = string> =
-    & BaseElementProps
-    & DisableableElement
-    & StylableElement
-    & {
+export type SegmentedControlProps<T extends string = string> = BaseElementProps &
+    DisableableElement &
+    StylableElement & {
         /** Available options */
         options: SegmentedOption<T>[];
 
@@ -35,7 +33,7 @@ export type SegmentedControlProps<T extends string = string> =
 
         /**
          * Accent colour applied to the active segment.
-         * @deprecated [Will be removed in v1.18] Use `style` prop instead.
+         * @deprecated [Will be removed in v3.0] Since v1.16 — use `style` prop instead.
          * @default ElementColor.Primary
          */
         color?: ElementColor;
@@ -46,6 +44,14 @@ export type SegmentedControlProps<T extends string = string> =
          */
         fullWidth?: boolean;
 
-        /** Called when the user selects a different option */
+        /**
+         * Accessible name of the group: without it a screen reader announces the segments without a common name
+         */
+        ariaLabel?: string;
+
+        /**
+         * Selection change handler.
+         * Receives the value of the selected option: by a click or by the arrows moving the focus to a segment
+         */
         onChange: (value: T) => void;
     };

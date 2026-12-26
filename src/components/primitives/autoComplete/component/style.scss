@@ -7,10 +7,10 @@
         left: 0;
         right: 0;
         z-index: 100;
-        background: #fff;
-        border: 1px solid #dbdbdb;
-        border-radius: 4px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        background: var(--bbr-white);
+        border: 1px solid var(--bbr-grey-lighter);
+        border-radius: var(--bbr-radius);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--bbr-black) 10%, transparent);
         max-height: 240px;
         overflow-y: auto;
     }
@@ -22,31 +22,42 @@
 
         &:hover,
         &.is-active {
-            background-color: #f5f5f5;
-            color: #363636;
+            background-color: var(--bbr-background);
+            color: var(--bbr-text-strong);
         }
     }
 
     &__no-results {
         padding: 0.45rem 0.75rem;
-        color: #aaa;
+        color: var(--bbr-grey-light);
         font-style: italic;
     }
 
     &__input--invalid {
-        border-color: #f14668;
-        text-decoration: underline wavy #f14668;
+        border-color: var(--bbr-danger);
+        text-decoration: underline wavy var(--bbr-danger);
     }
 
-    &__clear {
+    // The compound selector outranks Bulma's `.control.has-icons-right .icon` (0,3,0)
+    // and its `:focus ~ .icon` color rule (0,4,0)
+    .control.has-icons-right .icon#{&}__clear {
+        padding: 0;
+        border: none;
+        background-color: transparent;
         cursor: pointer;
-        pointer-events: all !important;
-        color: #000 !important;
+        pointer-events: all;
+        color: var(--bbr-black);
         opacity: 0.25;
         transition: opacity 0.15s ease;
+        height: 100%;
 
         &:hover {
             opacity: 1;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
         }
     }
 

@@ -1,0 +1,25 @@
+// The arc is the SVG of CircularMeter with its classes: the diameter of every size, the color modifiers,
+// the track, the arc and the value come from the stylesheet of the ring
+.bbr-semi-circle-meter {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+
+    // The bowl sinks under the baseline: the caption goes over it
+    &--down {
+        flex-direction: column-reverse;
+    }
+
+    &__label {
+        color: var(--bbr-grey);
+        font-size: 0.75rem;
+        text-align: center;
+    }
+}
+
+// The half-ring is half as tall as the ring: the height comes from the width and the `viewBox` ratio.
+// The tag in the selector makes the rule outrank the size rules of the ring
+svg.bbr-circular-meter.bbr-semi-circle-meter__svg {
+    height: auto;
+}

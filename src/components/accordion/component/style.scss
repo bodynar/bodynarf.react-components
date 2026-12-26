@@ -8,7 +8,6 @@
             }
         }
         &-body {
-            color: black !important;
             transition: max-height 0.2s ease-out;
             overflow-y: inherit;
             padding: 0 1.5em;
@@ -18,14 +17,19 @@
             }
         }
     }
-    &[aria-expanded="true"] {
-        .message-header i {
-            transform: rotate(180deg);
-        }
+
+    // The text stays black in every color. `:not(body)` raises the rule above Bulma's
+    // `.message.is-{color} .message-body` (0,3,0) at any order of the styles
+    &.message:not(body) .message-body {
+        color: var(--bbr-black);
     }
-    &[aria-expanded="false"] {
-        .message-body {
-            overflow-y: hidden;
-        }
+
+    // `aria-expanded` sits on the header: its state drives both the arrow and the panel
+    .message-header[aria-expanded="true"] .bbr-icon {
+        transform: rotate(180deg);
+    }
+
+    .message-header[aria-expanded="false"] + .message-body {
+        overflow-y: hidden;
     }
 }

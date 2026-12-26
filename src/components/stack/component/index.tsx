@@ -1,33 +1,33 @@
-import { CSSProperties, FC } from "react";
+import type { CSSProperties, FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
-import { mapDataAttributes } from "@bbr/utils";
+import { getSizeValue, mapDataAttributes } from "@bbr/utils";
 
-import { StackProps } from "..";
+import "../../../styles/tokens.scss";
+import "./style.scss";
 
-/** Flexbox container that lays out its children in a row or column with a configurable gap */
+import type { StackProps } from "../types";
+
+/** Flexbox container that lays out its children out in a column with a gap between them */
 const Stack: FC<StackProps> = ({
     children,
-    direction = "column",
-    gap = "8px",
-    align, justify, wrap,
 
-    className, title, data,
+    reverse = false,
+    align,
+    gap,
+    justify,
+
+    className,
+    title,
+    data
 }) => {
-    const elClassName = getClassName([
-        "bbr-stack",
-        `bbr-stack--${direction}`,
-        className,
-    ]);
+    const elClassName = getClassName(["bbr-stack", reverse ? "bbr-stack--reverse" : "", className]);
 
-    const elStyle: CSSProperties = {
-        display: "flex",
-        flexDirection: direction,
-        gap: typeof gap === "number" ? `${gap}px` : gap,
-        alignItems: align,
-        justifyContent: justify,
-        flexWrap: wrap,
-    };
+    const elStyle = {
+        "--bbr-stack-align": align,
+        "--bbr-stack-justify": justify,
+        "--bbr-stack-gap": getSizeValue(gap)
+    } as CSSProperties;
 
     return (
         <div
@@ -41,23 +41,5 @@ const Stack: FC<StackProps> = ({
         </div>
     );
 };
-
-/** Horizontal stack — `Stack` with `direction="row"` */
-export const HStack: FC<Omit<StackProps, "direction">> = (props) => (
-    <Stack
-        {...props}
-
-        direction="row"
-    />
-);
-
-/** Vertical stack — `Stack` with `direction="column"` */
-export const VStack: FC<Omit<StackProps, "direction">> = (props) => (
-    <Stack
-        {...props}
-
-        direction="column"
-    />
-);
 
 export default Stack;

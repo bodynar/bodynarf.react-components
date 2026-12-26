@@ -7,13 +7,28 @@ src/
 # Custom ESLint rules (dev only)
 eslint-rules/
 
+# Build scripts
+scripts/
+
 # Config files
 tsconfig.json
 eslint.config.js
 stylelint.config.*
 
+# Local settings of Claude Code
+.claude/
+
+# Release plans and idea lists
+docs/
+
+# OpenSpec changes and specifications
+openspec/
+
 # Build artifacts
 *.tsbuildinfo
+
+# Compiled styles: the components import their .scss files, the .css output of build:scss is a validation artifact
+*.css
 
 # Lock files
 package-lock.json

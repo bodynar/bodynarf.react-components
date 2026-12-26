@@ -1,25 +1,32 @@
-import { FC } from "react";
+import type { FC } from "react";
 
 import { getClassName } from "@bodynarf/utils";
 
 import { mapDataAttributes } from "@bbr/utils";
 import Button from "@bbr/components/button";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ButtonGroupProps } from "..";
+import { ButtonStyle } from "@bbr/types";
+
+import type { ButtonGroupProps } from "../types";
+import { getItemKey } from "../utils";
 
 /** Group of attached buttons sharing a single style. */
 const ButtonGroup: FC<ButtonGroupProps> = ({
     items,
-    style,
+    style = ButtonStyle.Primary,
     size,
     outlined = false,
     rounded = false,
     light = false,
     vertical = false,
+    ariaLabel,
 
-    className, title, data,
+    className,
+    title,
+    data
 }) => {
     const containerClassName = getClassName([
         "bbr-button-group",
@@ -27,7 +34,7 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
         "has-addons",
         vertical ? "is-vertical" : "",
         rounded ? "bbr-button-group--rounded" : "",
-        className,
+        className
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -36,7 +43,9 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
         <div
             {...dataAttributes}
 
+            role="group"
             title={title}
+            aria-label={ariaLabel}
             className={containerClassName}
         >
             {items.map((item, index) => {
@@ -44,7 +53,7 @@ const ButtonGroup: FC<ButtonGroupProps> = ({
 
                 return (
                     <Button
-                        key={item.title ?? item.caption ?? index}
+                        key={getItemKey(item, index)}
 
                         size={size}
                         light={light}

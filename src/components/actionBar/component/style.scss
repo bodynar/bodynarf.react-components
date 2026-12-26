@@ -6,16 +6,24 @@
     gap: 0.5rem;
     max-width: calc(100vw - 3rem);
     padding: 0.5rem 0.75rem;
+
+    // A row that does not fit a narrow screen wraps
+    flex-wrap: wrap;
+    justify-content: center;
     border-radius: 0.75rem;
-    background-color: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    background-color: color-mix(in srgb, var(--bbr-white) 92%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--bbr-black) 20%, transparent);
     backdrop-filter: blur(6px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
 
     &--hidden {
         opacity: 0;
+        visibility: hidden;
         transform: translateY(8px);
         pointer-events: none;
+
+        // Visibility switches after the slide, so the exit transition is played to the end
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
     }
 
     // Centered edges.
@@ -76,6 +84,16 @@
         align-items: center;
         min-width: 0;
         padding: 0 0.25rem;
+
+        // A long text ends with an ellipsis instead of pushing the buttons out
+        white-space: nowrap;
+
+        > * {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         font-weight: 600;
     }
 
@@ -83,7 +101,7 @@
         flex-shrink: 0;
         align-self: stretch;
         width: 1px;
-        background-color: #dbdbdb;
+        background-color: var(--bbr-grey-lighter);
     }
 
     &__close {
@@ -107,3 +125,5 @@
         font-size: 1.25rem;
     }
 }
+
+// TODO: the variables `--action-bar-*` are off the `--bbr-<component>-<role>` scheme. Renaming them is a breaking change for the consumers and waits for the next major version

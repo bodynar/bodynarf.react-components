@@ -1,4 +1,4 @@
-.bbr-otp {
+.bbr-otp-input {
     display: inline-flex;
     gap: 0.5rem;
     align-items: center;
@@ -8,11 +8,18 @@
         pointer-events: none;
     }
 
-    &__cell {
-        width: 2.5rem !important;
+    // The group of the cells is an inline-level box, so a hint or a message of the field placed
+    // after it would stand on the same line, to the right of the cells. A block-level box goes under them
+    ~ .bbr-hint {
+        display: flex;
+    }
+
+    // `input` is added: the rule outranks the `width` and `padding` of Bulma's `.input`
+    @at-root input#{&}__cell {
+        width: 2.5rem;
         text-align: center;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        padding-left: 0;
+        padding-right: 0;
         font-size: 1.1rem;
         font-weight: 600;
         caret-color: transparent;
@@ -23,63 +30,63 @@
     }
 
     // Color variants — border color on cells (custom modifiers, not Bulma is-* to avoid color inheritance)
-    &--color-primary .bbr-otp__cell {
-        border-color: #00d1b2;
+    &--color-primary .bbr-otp-input__cell {
+        border-color: var(--bbr-primary);
     }
-    &--color-link .bbr-otp__cell {
-        border-color: #485fc7;
+    &--color-link .bbr-otp-input__cell {
+        border-color: var(--bbr-link);
     }
-    &--color-info .bbr-otp__cell {
-        border-color: #3e8ed0;
+    &--color-info .bbr-otp-input__cell {
+        border-color: var(--bbr-info);
     }
-    &--color-success .bbr-otp__cell {
-        border-color: #48c774;
+    &--color-success .bbr-otp-input__cell {
+        border-color: var(--bbr-success);
     }
-    &--color-warning .bbr-otp__cell {
-        border-color: #ffe08a;
+    &--color-warning .bbr-otp-input__cell {
+        border-color: var(--bbr-warning);
     }
-    &--color-danger .bbr-otp__cell {
-        border-color: #f14668;
+    &--color-danger .bbr-otp-input__cell {
+        border-color: var(--bbr-danger);
     }
 
-    &--color-primary .bbr-otp__cell:focus {
-        border-color: #00d1b2;
-        box-shadow: 0 0 0 0.125em rgba(0, 209, 178, 0.25);
+    &--color-primary .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-primary);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-primary) 25%, transparent);
     }
-    &--color-link .bbr-otp__cell:focus {
-        border-color: #485fc7;
-        box-shadow: 0 0 0 0.125em rgba(72, 95, 199, 0.25);
+    &--color-link .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-link);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-link) 25%, transparent);
     }
-    &--color-info .bbr-otp__cell:focus {
-        border-color: #3e8ed0;
-        box-shadow: 0 0 0 0.125em rgba(62, 142, 208, 0.25);
+    &--color-info .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-info);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-info) 25%, transparent);
     }
-    &--color-success .bbr-otp__cell:focus {
-        border-color: #48c774;
-        box-shadow: 0 0 0 0.125em rgba(72, 199, 116, 0.25);
+    &--color-success .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-success);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-success) 25%, transparent);
     }
-    &--color-warning .bbr-otp__cell:focus {
-        border-color: #ffe08a;
-        box-shadow: 0 0 0 0.125em rgba(255, 224, 138, 0.25);
+    &--color-warning .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-warning);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-warning) 25%, transparent);
     }
-    &--color-danger .bbr-otp__cell:focus {
-        border-color: #f14668;
-        box-shadow: 0 0 0 0.125em rgba(241, 70, 104, 0.25);
+    &--color-danger .bbr-otp-input__cell:focus {
+        border-color: var(--bbr-danger);
+        box-shadow: 0 0 0 0.125em color-mix(in srgb, var(--bbr-danger) 25%, transparent);
     }
 
     // Size variants (propagated from parent)
-    &.is-small .bbr-otp__cell {
-        width: 2rem !important;
+    &.is-small .bbr-otp-input__cell {
+        width: 2rem;
         font-size: 0.875rem;
     }
 
-    &.is-medium .bbr-otp__cell {
-        width: 3rem !important;
+    &.is-medium .bbr-otp-input__cell {
+        width: 3rem;
         font-size: 1.25rem;
     }
 
-    &.is-large .bbr-otp__cell {
-        width: 3.5rem !important;
+    &.is-large .bbr-otp-input__cell {
+        width: 3.5rem;
         font-size: 1.5rem;
     }
 }

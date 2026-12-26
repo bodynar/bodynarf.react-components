@@ -1,0 +1,27 @@
+// Digits should not jump while typing
+.bbr-mask-input__input {
+    font-variant-numeric: tabular-nums;
+}
+
+// Clear button. Bulma makes the icons inside a control transparent for the pointer,
+// so the selector has to outrank `.control.has-icons-right .icon`. The button is a real
+// `<button>`, so the browser look of a bare button has to go as well
+.control.has-icons-right .icon.bbr-mask-input__clear {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: all;
+    appearance: none;
+
+    height: 100%;
+
+    &:hover {
+        color: var(--bbr-danger);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}

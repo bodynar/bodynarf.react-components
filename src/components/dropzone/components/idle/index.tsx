@@ -1,6 +1,6 @@
-import { FC } from "react";
+import type { FC } from "react";
 
-import { DropzoneIdleProps } from "../..";
+import type { DropzoneIdleProps } from "../../types";
 
 /**
  * Dropzone.Idle — slot that declares the content shown while nothing

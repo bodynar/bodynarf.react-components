@@ -1,45 +1,55 @@
-/* eslint-disable react/destructuring-assignment */
-import { ReactNode, useCallback, useState, FC } from "react";
+import { type ReactNode, useCallback, useState, type FC } from "react";
 
 import { isNullOrEmpty, isNotNullish, isNullish, getClassName } from "@bodynarf/utils";
 
 import { ElementPosition } from "@bbr/types";
-import { getSizeClassName, mapDataAttributes } from "@bbr/utils";
+import { getButtonStyleClassName, getSizeClassName, mapDataAttributes, warnInDevelopment } from "@bbr/utils";
 import { ButtonStyle } from "@bbr/components/button";
 import Icon from "@bbr/components/icon";
 
+import "../../../styles/tokens.scss";
 import "./style.scss";
 
-import { ToggleButtonProps } from "..";
+import type { ToggleButtonContentRequirement, ToggleButtonProps } from "../types";
 
 /**
- * ToggleButton component.
- * Solid when active, outlined when inactive (if `outlined` is set)
- * @throws Caption is not defined and icon configuration is not defined at the same time
+ * ToggleButton view: requires `caption` or `icon`, an empty one renders nothing.
+ * Solid when active, outlined when inactive (if `outlined` is set), pale when `light` is set
+ * @see ToggleButton
  */
-const ToggleButton: FC<ToggleButtonProps> = (props) => {
-    if (isNullOrEmpty(props.caption) && isNullish(props.icon)) {
-        throw new Error("No button content provided.");
-    }
-
+const ToggleButtonView: FC<ToggleButtonProps> = (props) => {
     const {
-        caption, icon,
+        caption,
+        icon,
         active: controlledActive,
         defaultActive = false,
         onToggle,
         style = ButtonStyle.Primary,
         size,
+        light = false,
         outlined = false,
         rounded = false,
+        isLoading = false,
+        static: isStatic = false,
         disabled = false,
+        tabIndex,
+        role,
 
-        className, title, data,
+        className,
+        title,
+        data
     } = props;
 
     const isControlled = isNotNullish(controlledActive);
     const [internalActive, setInternalActive] = useState<boolean>(defaultActive);
 
     const onClick = useCallback(() => {
+        // A locked button is rendered as disabled, so a real click does not reach it;
+        // a called handler changes nothing either
+        if (isLoading || isStatic) {
+            return;
+        }
+
         const next = !(isControlled ? controlledActive! : internalActive);
 
         if (!isControlled) {
@@ -47,7 +57,13 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
         }
 
         onToggle?.(next);
-    }, [isControlled, controlledActive, internalActive, onToggle]);
+    }, [isLoading, isStatic, isControlled, controlledActive, internalActive, onToggle]);
+
+    if (isNullOrEmpty(caption) && isNullish(icon)) {
+        warnInDevelopment("[ToggleButton] No content provided: set caption or icon");
+
+        return null;
+    }
 
     const isActive = isControlled ? controlledActive! : internalActive;
 
@@ -57,12 +73,16 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
         "bbr-toggle-button",
         "button",
         className,
-        `is-${style}`,
+        getButtonStyleClassName(style),
+        light ? "is-light" : "",
         getSizeClassName(size),
         isActive ? "is-active" : "",
         outlined && !isActive ? "is-outlined" : "",
         rounded ? "is-rounded" : "",
-        iconOnly ? "bbr-toggle-button--icon-only" : "",
+        isLoading ? "is-loading" : "",
+        isStatic ? "is-static" : "",
+        !disabled && (isLoading || isStatic) ? "bbr-toggle-button--locked" : "",
+        iconOnly ? "bbr-toggle-button--icon-only" : ""
     ]);
 
     const dataAttributes = mapDataAttributes(data);
@@ -72,12 +92,7 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
     if (isNotNullish(icon)) {
         const iconClassName = iconOnly
             ? icon.className
-            : getClassName([
-                icon.className,
-                icon.position === ElementPosition.Right
-                    ? "bbr-icon--right"
-                    : "bbr-icon--left"
-            ]);
+            : getClassName([icon.className, icon.position === ElementPosition.Right ? "bbr-icon--right" : "bbr-icon--left"]);
 
         const iconElement = (
             <Icon
@@ -87,31 +102,49 @@ const ToggleButton: FC<ToggleButtonProps> = (props) => {
             />
         );
 
-        content = icon.position === ElementPosition.Right
-            ? <>
-                {caption}
-                {iconElement}
-              </>
-            : <>
-                {iconElement}
-                {caption}
-              </>;
+        content =
+            icon.position === ElementPosition.Right ? (
+                <>
+                    {caption}
+                    {iconElement}
+                </>
+            ) : (
+                <>
+                    {iconElement}
+                    {caption}
+                </>
+            );
     }
 
     return (
         <button
             {...dataAttributes}
 
+            role={role}
             type="button"
             title={title}
             onClick={onClick}
-            disabled={disabled}
-            aria-pressed={isActive}
+            tabIndex={tabIndex}
             className={elClassName}
+            aria-checked={role === "radio" ? isActive : undefined}
+            aria-pressed={role === "radio" ? undefined : isActive}
+
+            aria-busy={isLoading || undefined}
+            disabled={disabled || isLoading || isStatic}
         >
             {content}
         </button>
     );
 };
+
+/**
+ * ToggleButton component.
+ * Solid when active, outlined when inactive (if `outlined` is set), pale when `light` is set.
+ * A button with `isLoading` or `static` takes no input: see the props
+ *
+ * Props written inline in JSX must set `caption` or `icon` — such props do not compile.
+ * A props object without both renders nothing and warns in development
+ */
+const ToggleButton = <TProps extends ToggleButtonProps>(props: TProps & ToggleButtonContentRequirement<TProps>) => ToggleButtonView(props);
 
 export default ToggleButton;

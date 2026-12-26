@@ -1,5 +1,5 @@
 @mixin spinner-color($color) {
-    border-color: $color $color $color transparent !important;
+    border-color: $color $color $color transparent;
 }
 
 .bbr-spinner {
@@ -7,6 +7,11 @@
     border: 3px solid transparent;
     border-radius: 50%;
     animation: bbr-spin 0.75s linear infinite;
+
+    // The user asked the system for less motion: the ring stands still
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 
     // Sizes
     &.is-small {
@@ -32,33 +37,77 @@
         border-width: 4px;
     }
 
-    // Color variants — hardcoded to match Bulma defaults
+    // Color variants
     &.is-primary {
-        @include spinner-color(#00d1b2);
+        @include spinner-color(var(--bbr-primary));
     }
 
     &.is-link {
-        @include spinner-color(#485fc7);
+        @include spinner-color(var(--bbr-link));
     }
 
     &.is-info {
-        @include spinner-color(#3e8ed0);
+        @include spinner-color(var(--bbr-info));
     }
 
     &.is-success {
-        @include spinner-color(#48c774);
+        @include spinner-color(var(--bbr-success));
     }
 
     &.is-warning {
-        @include spinner-color(#ffe08a);
+        @include spinner-color(var(--bbr-warning));
     }
 
     &.is-danger {
-        @include spinner-color(#f14668);
+        @include spinner-color(var(--bbr-danger));
     }
 
-    &.is-default {
-        @include spinner-color(#363636);
+    // Custom content passed in `children` instead of the circle
+    &__content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+
+        &.is-small {
+            font-size: 0.75rem;
+        }
+
+        &.is-normal {
+            font-size: 1rem;
+        }
+
+        &.is-medium {
+            font-size: 1.25rem;
+        }
+
+        &.is-large {
+            font-size: 1.5rem;
+        }
+
+        &.is-primary {
+            color: var(--bbr-primary);
+        }
+
+        &.is-link {
+            color: var(--bbr-link);
+        }
+
+        &.is-info {
+            color: var(--bbr-info);
+        }
+
+        &.is-success {
+            color: var(--bbr-success);
+        }
+
+        &.is-warning {
+            color: var(--bbr-warning);
+        }
+
+        &.is-danger {
+            color: var(--bbr-danger);
+        }
     }
 
     &__overlay {
@@ -67,7 +116,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: rgba(255, 255, 255, 0.6);
+        background-color: color-mix(in srgb, var(--bbr-white) 60%, transparent);
         z-index: 10;
     }
 }
@@ -76,3 +125,5 @@
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
 }
+
+// TODO: `bbr-spin` is declared here and in animations.scss, the striped gradient of Progress is repeated three times. A shared mixin file is not introduced yet

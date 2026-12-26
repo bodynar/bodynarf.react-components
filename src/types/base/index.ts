@@ -8,6 +8,8 @@ export * from "./elementWithAddons";
 export * from "./elementWithIcon";
 export * from "./keyboardElement";
 export * from "./labeledElement";
+export * from "./layoutElement";
+export * from "./textFieldElement";
 export * from "./outlinedElement";
 export * from "./roundedElement";
 export * from "./sizableElement";

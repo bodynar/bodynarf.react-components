@@ -1,9 +1,23 @@
 .bbr-card {
     &__header {
         align-items: center;
+
+        &.is-clickable {
+            cursor: pointer;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
     }
 
     &__footer {
         align-items: center;
+    }
+
+    // `hidden` alone loses to any `display` rule a consumer puts on the body
+    &__body[hidden] {
+        display: none;
     }
 }

@@ -3,24 +3,75 @@
     transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
 
     &.is-clickable {
+        cursor: pointer;
+
         &.is-light {
             &:hover {
-                border-color: rgba(0, 0, 0, 0.25);
+                border-color: color-mix(in srgb, var(--bbr-black) 25%, transparent);
             }
             &:focus,
             &:active {
-                border-color: rgba(0, 0, 0, 0.5);
+                border-color: color-mix(in srgb, var(--bbr-black) 50%, transparent);
             }
         }
         &:not(.is-light) {
             &:hover {
-                border-color: rgba(0, 0, 0, 0.35);
+                border-color: color-mix(in srgb, var(--bbr-black) 35%, transparent);
             }
             &:focus,
             &:active {
-                border-color: rgba(0, 0, 0, 0.75);
+                border-color: color-mix(in srgb, var(--bbr-black) 75%, transparent);
             }
         }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+// A clickable tag and its delete (×) control are `<button>`s: the native chrome is removed,
+// the look comes from the `tag` classes. Only the properties the `tag` rules do not set are reset here
+button.bbr-tag {
+    appearance: none;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-family: inherit;
+}
+
+// The delete control carries no `bbr-tag` class: its border is reset here, not by the rule above.
+// No `font` reset: it would override the `tag` size classes
+button.bbr-tag__delete {
+    appearance: none;
+    margin: 0;
+    border: none;
+}
+
+.bbr-tag__delete {
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+// A tag with its delete (×) control stands in one row with it. The wrapper is an inline container of its own:
+// the Bulma `tags.has-addons` used before is a block that brings its own margins and cannot stand in a line of text.
+// The control is as tall as its tag, so both stretch to one height
+.bbr-tag__group {
+    display: inline-flex;
+
+    > .bbr-tag:not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    > .bbr-tag__delete {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
     }
 }
 
@@ -38,6 +89,24 @@
     }
 }
 
+// Icon-only tag: a square as tall as a text tag, the icon takes ~70% of it.
+// An icon with its own size class keeps it — hence the `:not` chain
+.tag.bbr-tag.bbr-tag--icon-only:not(body) {
+    padding-left: 0;
+    padding-right: 0;
+    width: 2em;
+
+    span.icon {
+        margin: 0;
+        height: auto;
+        width: auto;
+    }
+
+    span.icon .bbr-icon:not(.is-small):not(.is-medium):not(.is-large) {
+        font-size: 1.3em;
+    }
+}
+
 // `.bbr-tag` raises the specificity above Bulma's `.tag.is-{color}`
 // background rules, which would otherwise win the cascade tie
 .tag.bbr-tag.is-outlined {
@@ -45,66 +114,66 @@
     border: 1px solid currentcolor;
 
     &.is-primary {
-        color: var(--bulma-primary, #00d1b2);
-        border-color: var(--bulma-primary, #00d1b2);
+        color: var(--bbr-primary);
+        border-color: var(--bbr-primary);
     }
 
     &.is-link {
-        color: var(--bulma-link, #485fc7);
-        border-color: var(--bulma-link, #485fc7);
+        color: var(--bbr-link);
+        border-color: var(--bbr-link);
     }
 
     &.is-info {
-        color: var(--bulma-info, #3e8ed0);
-        border-color: var(--bulma-info, #3e8ed0);
+        color: var(--bbr-info);
+        border-color: var(--bbr-info);
     }
 
     &.is-success {
-        color: var(--bulma-success, #48c78e);
-        border-color: var(--bulma-success, #48c78e);
+        color: var(--bbr-success);
+        border-color: var(--bbr-success);
     }
 
     &.is-warning {
-        color: var(--bulma-warning, #ffe08a);
-        border-color: var(--bulma-warning, #ffe08a);
+        color: var(--bbr-warning);
+        border-color: var(--bbr-warning);
     }
 
     &.is-danger {
-        color: var(--bulma-danger, #f14668);
-        border-color: var(--bulma-danger, #f14668);
+        color: var(--bbr-danger);
+        border-color: var(--bbr-danger);
     }
 
     &.is-light {
         background-color: transparent;
 
         &.is-primary {
-            color: var(--bulma-primary-dark, #00947e);
-            border-color: var(--bulma-primary-light, #ebfffc);
+            color: var(--bbr-primary-dark);
+            border-color: var(--bbr-primary-light);
         }
 
         &.is-link {
-            color: var(--bulma-link-dark, #3850b7);
-            border-color: var(--bulma-link-light, #eff1fa);
+            color: var(--bbr-link-dark);
+            border-color: var(--bbr-link-light);
         }
 
         &.is-info {
-            color: var(--bulma-info-dark, #296fa8);
-            border-color: var(--bulma-info-light, #eff5fb);
+            color: var(--bbr-info-dark);
+            border-color: var(--bbr-info-light);
         }
 
         &.is-success {
-            color: var(--bulma-success-dark, #257953);
-            border-color: var(--bulma-success-light, #effaf5);
+            color: var(--bbr-success-dark);
+            border-color: var(--bbr-success-light);
         }
 
         &.is-warning {
-            color: var(--bulma-warning-dark, #946c00);
-            border-color: var(--bulma-warning-light, #fffaeb);
+            color: var(--bbr-warning-dark);
+            border-color: var(--bbr-warning-light);
         }
 
         &.is-danger {
-            color: var(--bulma-danger-dark, #cc0f35);
-            border-color: var(--bulma-danger-light, #feecf0);
+            color: var(--bbr-danger-dark);
+            border-color: var(--bbr-danger-light);
         }
     }
 
@@ -112,39 +181,39 @@
     &.is-clickable {
         &:hover {
             &.is-primary {
-                color: #fff;
-                border-color: var(--bulma-primary, #00d1b2);
-                background-color: var(--bulma-primary, #00d1b2);
+                color: var(--bbr-white);
+                border-color: var(--bbr-primary);
+                background-color: var(--bbr-primary);
             }
 
             &.is-link {
-                color: #fff;
-                border-color: var(--bulma-link, #485fc7);
-                background-color: var(--bulma-link, #485fc7);
+                color: var(--bbr-white);
+                border-color: var(--bbr-link);
+                background-color: var(--bbr-link);
             }
 
             &.is-info {
-                color: #fff;
-                border-color: var(--bulma-info, #3e8ed0);
-                background-color: var(--bulma-info, #3e8ed0);
+                color: var(--bbr-white);
+                border-color: var(--bbr-info);
+                background-color: var(--bbr-info);
             }
 
             &.is-success {
-                color: #fff;
-                border-color: var(--bulma-success, #48c78e);
-                background-color: var(--bulma-success, #48c78e);
+                color: var(--bbr-white);
+                border-color: var(--bbr-success);
+                background-color: var(--bbr-success);
             }
 
             &.is-warning {
-                color: #fff;
-                border-color: var(--bulma-warning, #ffe08a);
-                background-color: var(--bulma-warning, #ffe08a);
+                color: var(--bbr-white);
+                border-color: var(--bbr-warning);
+                background-color: var(--bbr-warning);
             }
 
             &.is-danger {
-                color: #fff;
-                border-color: var(--bulma-danger, #f14668);
-                background-color: var(--bulma-danger, #f14668);
+                color: var(--bbr-white);
+                border-color: var(--bbr-danger);
+                background-color: var(--bbr-danger);
             }
         }
     }

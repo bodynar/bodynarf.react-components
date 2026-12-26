@@ -1,19 +1,25 @@
 .bbr-confirm-dialog {
+    // The backdrop cancels the dialog by the keyboard too: the ring is drawn inside the viewport
+    .modal-background:focus-visible {
+        outline: 2px solid var(--bbr-focus-ring);
+        outline-offset: -2px;
+    }
+
     &__card {
         max-width: 420px;
         width: 100%;
     }
 
+    &__head {
+        gap: 0.5rem;
+    }
+
     &__card--compact {
         .bbr-confirm-dialog__head,
         .bbr-confirm-dialog__foot {
-            background-color: #fff;
+            background-color: var(--bbr-white);
             border: none;
         }
-    }
-
-    &__head {
-        gap: 0.5rem;
     }
 
     &__icon {
@@ -25,8 +31,9 @@
         padding: 1.25rem 1.5rem;
     }
 
-    &__foot {
+    // `.modal-card-foot` is doubled: its `justify-content: flex-start` has the same specificity
+    &__foot.modal-card-foot {
         gap: 0.5rem;
-        justify-content: flex-end !important;
+        justify-content: flex-end;
     }
 }

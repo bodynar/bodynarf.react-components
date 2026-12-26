@@ -1,22 +1,25 @@
-.bbr-segmented {
+.bbr-segmented-control {
     display: inline-flex;
     flex-wrap: nowrap;
-
-    &--full {
-        display: flex;
-
-        .bbr-segmented__btn {
-            flex: 1;
-        }
-    }
-
-    &--disabled {
-        opacity: 0.55;
-        pointer-events: none;
-    }
 
     &__btn {
         // Smooth colour transition when selected state changes
         transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+
+        &:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &--full {
+        display: flex;
+
+        .bbr-segmented-control__btn {
+            flex: 1;
+        }
     }
 }
+
+// A disabled control is dimmed by its disabled buttons alone (Bulma). `bbr-segmented-control--disabled` sets no rule:
+// it stays a hook for the styles of the application

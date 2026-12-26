@@ -1,45 +1,35 @@
 {
-	"compilerOptions": {
-		"target": "esnext",
-		"jsx": "react-jsx",
-		"module": "ESNext",
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"strict": true,
-		"skipLibCheck": true,
-		"declaration": true,
-		"declarationMap": true,
-		"outDir": "./dist",
-		"incremental": true,
-		"moduleResolution": "Node",
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"noImplicitReturns": true,
-		"baseUrl": "./",
-		"paths": {
-			"@bbr/components": [
-				"./src/components"
-			],
-			"@bbr/components/*": [
-				"./src/components/*",
-				"./src/components/primitives/*"
-			],
-			"@bbr/hooks": [
-				"./src/hooks"
-			],
-			"@bbr/utils": [
-				"./src/utils"
-			],
-			"@bbr/types": [
-				"./src/types",
-			],
-			"@bbr/internalComponent/*": [
-				"./src/components/internal/*",
-				"./src/components/primitives/internal/*",
-			]
-		}
-	},
-	"include": [
-		"src",
-	],
+    "compilerOptions": {
+        "target": "esnext",
+        "jsx": "react-jsx",
+        "module": "ESNext",
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        // The tests have @types/node of their own: a library type must not depend on the globals of Node
+        "types": [],
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": true,
+        "skipLibCheck": true,
+        "declaration": true,
+        "outDir": "./dist",
+        "incremental": true,
+        "moduleResolution": "Node",
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noImplicitReturns": true,
+        "baseUrl": "./",
+        "paths": {
+            "@bbr/components": ["./src/components"],
+            "@bbr/components/*": ["./src/components/*", "./src/components/primitives/*"],
+            "@bbr/hooks": ["./src/hooks"],
+            "@bbr/utils": ["./src/utils"],
+            "@bbr/types": ["./src/types"],
+            "@bbr/internalComponent/*": ["./src/components/internal/*", "./src/components/primitives/internal/*"]
+        }
+    },
+    "include": ["src"],
+    "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }
