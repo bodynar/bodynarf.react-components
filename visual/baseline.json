@@ -1,0 +1,24 @@
+{
+    "commit": "aaa0ed6dd8e9fffeffb544da41af8293d264071d",
+    "package": "@bodynarf/react.components",
+    "version": "2.0.0",
+    "archiveSHA256": "54372810eb8a07b01710e6cc324af360703ffda7c69b43047995fb6c143170a7",
+    "build": {
+        "node": "24.12.0",
+        "npm": "11.12.1",
+        "os": "win32",
+        "command": "npm run dryrun",
+        "source": "git archive --format=zip"
+    },
+    "react": "18.1.0",
+    "reactDom": "18.1.0",
+    "bulma": ["0.9.4", "1.0.4"],
+    "icons": "1.13.2",
+    "playwright": "1.66.1",
+    "widths": [320, 390, 680, 681, 1280],
+    "height": 960,
+    "deviceScaleFactor": 1,
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light"
+}

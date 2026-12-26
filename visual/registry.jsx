@@ -1,0 +1,103 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
+const query = new URLSearchParams(location.search);
+if (query.get("bulma") === "1.0.4") {
+    await import("bulma-modern/css/bulma.css");
+} else {
+    await import("bulma/css/bulma.css");
+}
+
+const {
+    Alert,
+    Button,
+    ButtonStyle,
+    Checkbox,
+    ComplexTable,
+    DataList,
+    Dropdown,
+    ElementColor,
+    Group,
+    Icon,
+    Search,
+    Spinner,
+    Stat,
+    Table,
+    Tag
+} = await import("@bodynarf/react.components");
+
+const headings = [{ name: "name", caption: "Course", sortable: true }];
+const items = [
+    { id: "1", name: "Interface design" },
+    { id: "2", name: "Introduction to accessible forms and keyboard navigation" }
+];
+const options = ["Draft", "Published", "Archived", "OneLongUninterruptedLabelThatNeedsToWrapAtTheViewportEdge"].map((value) => ({
+    id: value,
+    value,
+    displayValue: value
+}));
+const noop = () => {};
+const variant = query.get("case");
+const selection = { type: "Button list", selectedCountPlaceholder: (count) => count + " selected", actions: [{ caption: "Review" }] };
+
+function Registry() {
+    return (
+        <>
+            <style>{`
+                html, body, button, input, select { font-family: Inter, sans-serif; }
+                main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 12px; }
+                .reference-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+            `}</style>
+            <div className="reference-row">
+                <Button caption="Create" style={ButtonStyle.Primary} />
+                <Button caption="Save" style={ButtonStyle.Dark} />
+                <Button caption="Wait" isLoading />
+                <Button caption="Cancel" disabled />
+                <input aria-label="Outside field" placeholder="Outside field" />
+            </div>
+            <Search searchType="byTyping" caption="Find courses" defaultValue="Design" onSearch={noop} clearable />
+            <div className="reference-row">
+                <Dropdown items={options} placeholder="Status" compact />
+                <Checkbox label={{ caption: "All" }} indeterminate />
+                <Tag content="Draft" style={ElementColor.Warning} />
+                <Icon name="book" />
+            </div>
+            <Group wrap="wrap">
+                <Stat label="All courses" value={16} />
+                <Stat label="Published" value={9} />
+            </Group>
+            <DataList>
+                <DataList.Item>
+                    <DataList.Label>Format</DataList.Label>
+                    <DataList.Value>Workshop</DataList.Value>
+                </DataList.Item>
+            </DataList>
+            <Table headings={headings} narrow={variant === "compact"}>
+                <tr>
+                    <td>Interface design</td>
+                </tr>
+            </Table>
+            <ComplexTable
+                items={items}
+                headings={headings}
+                noItemsCaption="No courses"
+                pagesCount={2}
+                currentPage={1}
+                onPageChange={noop}
+                onSortChange={noop}
+                tableConfig={{ narrow: variant === "compact", hoverable: true }}
+                selectedRows={variant === "selected" ? ["1"] : []}
+                onSelectionChange={noop}
+                selectionBarConfig={selection}
+            />
+            <Alert header="No connection">Try again later.</Alert>
+            <Spinner />
+        </>
+    );
+}
+
+createRoot(document.querySelector("main")).render(<Registry />);

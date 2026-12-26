@@ -1,0 +1,16 @@
+{
+    "chromium": "161.0.8219.4",
+    "playwright": "1.66.1",
+    "react": "18.1.0",
+    "reactDom": "18.1.0",
+    "bulma": [
+        "0.9.4",
+        "1.0.4"
+    ],
+    "icons": "1.13.2",
+    "font": "5.2.8",
+    "platform": "linux",
+    "arch": "x64",
+    "os": "\"Ubuntu 24.04.5 LTS\"",
+    "node": "v26.15.1"
+}

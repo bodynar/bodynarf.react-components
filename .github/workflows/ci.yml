@@ -62,6 +62,18 @@ jobs:
                   npm pack ./dist --pack-destination dist
                   npm run check:package
 
+            - name: Compare unthemed controls against 2.0.0
+              id: snapshots
+              run: node visual/check.mjs dist/bodynarf-react.components-*.tgz
+
+            - name: Save visual differences
+              if: failure() && steps.snapshots.outcome == 'failure'
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: registry-diff-${{ github.sha }}
+                  path: visual/artifacts/
+                  retention-days: 7
+
     react19:
         name: React 19 runtime
         timeout-minutes: 30

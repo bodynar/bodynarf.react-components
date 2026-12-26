@@ -13,7 +13,7 @@
 ## Список идей
 
 - [x] [IDEA-0047 — Карта ролей и состояний для реестра](../../../openspec/changes/0047-registry-role-map/proposal.md)
-- [ ] [IDEA-0030 — Скриншотные тесты (Playwright)](../../../openspec/changes/0030-visual-baselines/proposal.md)
+- [x] [IDEA-0030 — Скриншотные тесты (Playwright)](../../../openspec/changes/0030-visual-baselines/proposal.md)
 - [ ] [IDEA-0048 — Локальная тема BBR на примере Button](../../../openspec/changes/0048-local-button-theme/proposal.md)
 - [ ] [IDEA-0012 — Объявление результата ComplexTable](../../../openspec/changes/0012-table-result-announcement/proposal.md)
 - [ ] [IDEA-0049 — Проверка соответствия ролей теме потребителя](../../../openspec/changes/0049-theme-role-validation/proposal.md)
@@ -49,7 +49,7 @@
 ### Волна 0 — Карта и эталоны
 
 1. [x] [IDEA-0047](../../../openspec/changes/0047-registry-role-map/proposal.md) — Проверить роли и согласовать спорные состояния с дизайнером (M)
-2. [ ] [IDEA-0030](../../../openspec/changes/0030-visual-baselines/proposal.md) — Закрепить эталоны 2.0.0 для двух версий Bulma (L)
+2. [x] [IDEA-0030](../../../openspec/changes/0030-visual-baselines/proposal.md) — Закрепить эталоны 2.0.0 для двух версий Bulma (L)
 
 ### Волна 1 — Локальная тема и доступность
 
@@ -78,7 +78,7 @@
 
 | Этап | Подветка | Условие приёмки | PR и результат |
 |---|---|---|---|
-| 0 | `feature/2.1-0-baseline` | Согласованы роли и повторяемы эталоны 2.0.0 | Не открыт |
+| 0 | `feature/2.1-0-baseline` | Согласованы роли и повторяемы эталоны 2.0.0 | Владелец принял обе идеи, ожидается CI и ревью PR | |
 | 1 | `feature/2.1-1-contracts` | Button изолирован на обеих версиях Bulma, результат объявлен один раз | Не открыт |
 | 2 | `feature/2.1-2-controls` | Проверены преобразование, сводка и управление с клавиатуры | Не открыт |
 | 3 | `feature/2.1-3-table` | Общие проверки двух плотностей и состояний пройдены | Не открыт |
@@ -158,3 +158,5 @@
 ### Волна 0
 
 27.12.2026 владелец просмотрел и принял [карту и решение по цветам 0047](../../ideas/edops/role-review.md). Из 51 пары оставили 45. Дизайнер согласовал исходные цвета и изменение только Normal.
+
+Владелец также просмотрел и принял [эталоны 0030](visual-baseline.md). Все 34 кадра совпали с базой. Цвет текста Primary без темы сохраняется для каждого профиля Bulma отдельно. Сравнение в GitHub Actions проверяется на PR этапа.
