@@ -45,17 +45,22 @@ const CourseRow: FC<ComplexTableItemProps<Course>> = ({ item, selectionCell, sel
 
 function Simulation({ model }: { model: ReturnType<typeof useRegistry> }) {
     const { query, request, held, deliver } = model;
+    const responseButton = useRef<HTMLButtonElement>(null);
     return (
         <details className="registry-simulation">
             <summary>Simulate responses</summary>
             <div className="registry-actions">
-                <button type="button" disabled={held} onClick={() => request({}, "hold")}>
-                    Hold response
+                <button type="button" ref={responseButton} onClick={() => (held ? deliver(false) : request({}, "hold"))}>
+                    {held ? "Deliver held" : "Hold response"}
                 </button>
-                <button type="button" disabled={!held} onClick={() => deliver(false)}>
-                    Deliver held
-                </button>
-                <button type="button" disabled={!held} onClick={() => deliver(true)}>
+                <button
+                    type="button"
+                    disabled={!held}
+                    onClick={() => {
+                        responseButton.current?.focus();
+                        deliver(true);
+                    }}
+                >
                     Reject held
                 </button>
                 <button type="button" onClick={() => request({}, "failure")}>
@@ -129,7 +134,7 @@ export default function Registry() {
             if (document.activeElement === document.body) resultsHeading.current?.focus();
         }
         if (!locked) interrupted.current = null;
-    }, [card, locked, error]);
+    }, [card, locked, error, accepted.key]);
 
     const back = (refresh: boolean) => {
         if (!card) return;
@@ -261,7 +266,13 @@ export default function Registry() {
                         {countLabel}
                     </h2>
                     {query.unavailable && (
-                        <button type="button" onClick={() => request({ unavailable: "" })}>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                rememberResults();
+                                request({ unavailable: "" });
+                            }}
+                        >
                             Restore catalog
                         </button>
                     )}
@@ -328,7 +339,16 @@ export default function Registry() {
                         selectionBarConfig={{
                             type: "Button list",
                             selectedCountPlaceholder: (count) => count + " selected",
-                            actions: [{ caption: "Clear selection", type: "button", onClick: () => setSelected([]) }]
+                            actions: [
+                                {
+                                    caption: "Clear selection",
+                                    type: "button",
+                                    onClick: () => {
+                                        resultsHeading.current?.focus();
+                                        setSelected([]);
+                                    }
+                                }
+                            ]
                         }}
                         resultAnnouncement={{
                             key: accepted.key,
