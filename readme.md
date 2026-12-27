@@ -220,6 +220,26 @@ color set for each variant you use and check text and focus contrast on your sur
 Button switches colors without a transition and uses `--bbr-focus-ring` on keyboard focus. See the
 [side-by-side example](examples/src/button/themes/index.tsx) tested with Bulma 0.9.4 and 1.0.4.
 
+### Local filter themes
+
+Use the same parent attribute and style query support as Button. [The filter example](examples/src/search/themes/index.tsx)
+places a plain form beside two themed forms. Apply the roles to their common parent so the menu and the label next
+to the native checkbox inherit them. Keep a visible label or supply the existing accessible name.
+
+| Control | Optional local roles | Scope |
+| --- | --- | --- |
+| Search | `--bbr-input-bg`, `--bbr-input-text`, `--bbr-input-placeholder`, `--bbr-input-border`, `--bbr-input-border-focus` | Enabled field, search and clear icons, placeholder, idle and focused borders |
+| Search | `--bbr-input-height-normal`, `--bbr-type-input`, `--bbr-input-radius`, `--bbr-input-duration` | Normal minimum height and font shorthand, radius of free corners, transition time subject to reduced motion |
+| Dropdown | `--bbr-dropdown-bg`, `--bbr-dropdown-text`, `--bbr-dropdown-border`, `--bbr-input-placeholder` | Trigger, menu, options and placeholder. Set both background and text to derive hover and selection colors. Explicit accents and validation keep their border priority. Multiselect is separate. |
+| Checkbox | `--bbr-checkbox-mark`, `--bbr-input-border`, `--bbr-text` | Tick, mixed dash, outline and caption on the standard checkbox. Explicit colors, validation, block, filled and borderless variants retain their own styling. |
+
+Bulma forces grey text on the empty menu message. The local rule sets `-webkit-text-fill-color` on that message
+outside forced colors, preserving the original class and allowing the system palette in high contrast mode.
+
+Set `--bbr-focus-ring` for keyboard focus and check the mark against the container surface. The checkbox uses a
+transparent fill. The field roles accept CSS colors, lengths, a font shorthand and a duration. Removing the theme
+does not clear a selection, change the input mode or change the search callback.
+
 ## Server-side rendering
 
 For Vite SSR, compile the styles from dependencies. Install Sass in the build environment and merge this setting

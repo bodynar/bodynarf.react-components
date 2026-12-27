@@ -184,3 +184,73 @@
         }
     }
 }
+
+// Multiselect shares the base class but owns its own trigger and menu.
+[data-bbr-theme] .bbr-dropdown:not(.bbr-multiselect, .bbr-dropdown--disabled) {
+    @container style(--bbr-dropdown-bg) {
+        > .bbr-dropdown__label,
+        > .dropdown-menu > .dropdown-content {
+            background-color: var(--bbr-dropdown-bg);
+        }
+    }
+
+    @container style(--bbr-dropdown-text) {
+        > .bbr-dropdown__label,
+        > .bbr-dropdown__label > input,
+        > .dropdown-menu > .dropdown-content {
+            color: var(--bbr-dropdown-text);
+        }
+
+        // Bulma forces the grey helper on the empty-state span. Keep its original
+        // class and let the system choose the foreground in high-contrast mode.
+        @media (forced-colors: none) {
+            > .dropdown-menu > span.dropdown-content.has-text-grey {
+                -webkit-text-fill-color: var(--bbr-dropdown-text);
+            }
+        }
+
+        .bbr-dropdown-item:not(.is-active, :hover, :active) {
+            color: var(--bbr-dropdown-text);
+        }
+    }
+
+    @container style(--bbr-input-placeholder) {
+        .bbr-dropdown__label--default span,
+        .bbr-dropdown__search input::placeholder {
+            color: var(--bbr-input-placeholder);
+            opacity: 1;
+        }
+    }
+
+    @container style(--bbr-dropdown-border) {
+        > .bbr-dropdown__label:focus-visible,
+        > .bbr-dropdown__label:has(input:focus-visible) {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        &:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) {
+            > .bbr-dropdown__label:not(.is-success--md, .is-danger--md) {
+                border-color: var(--bbr-dropdown-border);
+            }
+        }
+    }
+
+    @container style(--bbr-dropdown-bg) and style(--bbr-dropdown-text) {
+        .bbr-dropdown-item {
+            transition: none;
+
+            &:hover:not(.is-active) {
+                color: var(--bbr-dropdown-text);
+                background-color: color-mix(in srgb, var(--bbr-dropdown-text) 8%, var(--bbr-dropdown-bg));
+            }
+        }
+
+        &:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) .bbr-dropdown-item.is-active {
+            background-color: color-mix(in srgb, var(--bbr-dropdown-text) 14%, var(--bbr-dropdown-bg));
+            color: var(--bbr-dropdown-text);
+            font-weight: 700;
+        }
+    }
+}

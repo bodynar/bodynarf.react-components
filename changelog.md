@@ -9,6 +9,7 @@ A change has one of 4 types. **Added** — what did not exist before: a componen
 
 - **Button** — Support scoped theme variables for button states without changing the default appearance.
 - **ComplexTable** — Add optional localized result announcements for accepted pages.
+- **Search, Dropdown and Checkbox** — Apply scoped theme roles to filter controls and dropdown menus.
 
 ## v2.0.0 (2026-12-26)
 

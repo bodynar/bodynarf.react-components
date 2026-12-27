@@ -49,6 +49,8 @@ const image = execFileSync(
         "--platform=linux/amd64",
         "--build-context",
         "button-example=" + resolve(root, "../examples/src/button/themes"),
+        "--build-context",
+        "filters-example=" + resolve(root, "../examples/src/search/themes"),
         root
     ],
     {

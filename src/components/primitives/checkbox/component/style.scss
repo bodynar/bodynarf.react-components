@@ -305,3 +305,49 @@ $colors: (
         }
     }
 }
+
+// The checkbox glyph belongs to the adjacent label, including when it has no caption.
+[data-bbr-theme] .m-check-radio[type="checkbox"]:not(
+    .is-primary,
+    .is-link,
+    .is-info,
+    .is-success,
+    .is-warning,
+    .is-danger,
+    .has-background-color,
+    .has-no-border,
+    .is-block
+) {
+    & + label {
+        @container style(--bbr-checkbox-mark) {
+            color: var(--bbr-text);
+
+            &::after {
+                border-color: var(--bbr-checkbox-mark);
+            }
+
+            @media (forced-colors: active) {
+                &::after {
+                    border-color: currentcolor;
+                }
+            }
+        }
+
+        @container style(--bbr-input-border) {
+            &::before {
+                border-color: var(--bbr-input-border);
+            }
+        }
+    }
+
+    &:indeterminate + label::after {
+        @container style(--bbr-checkbox-mark) {
+            background-color: var(--bbr-checkbox-mark);
+
+            // A forced background can hide a filled dash. Use a border for the same shape.
+            @media (forced-colors: active) {
+                border-top: var(--bbr-checkbox-border) solid currentcolor;
+            }
+        }
+    }
+}

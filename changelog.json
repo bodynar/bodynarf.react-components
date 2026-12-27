@@ -34,6 +34,11 @@
                     "component": "ComplexTable",
                     "type": "add",
                     "description": "Add optional localized result announcements for accepted pages."
+                },
+                {
+                    "component": "Search, Dropdown and Checkbox",
+                    "type": "add",
+                    "description": "Apply scoped theme roles to filter controls and dropdown menus."
                 }
             ]
         },
