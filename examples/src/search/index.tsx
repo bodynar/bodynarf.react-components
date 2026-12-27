@@ -3,6 +3,8 @@ import { FC, useState } from "react";
 import Search from "@bodynarf/react.components/components/search";
 import { ElementSize } from "@bodynarf/react.components";
 
+import LocalFilters from "./themes";
+
 const SearchExamples: FC = () => {
     const [query1, setQuery1] = useState("");
     const [query2, setQuery2] = useState("");
@@ -14,6 +16,9 @@ const SearchExamples: FC = () => {
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">Search</h1>
+
+                <h2 className="subtitle">Local filters</h2>
+                <LocalFilters />
 
                 {/* By typing */}
                 <div className="box">

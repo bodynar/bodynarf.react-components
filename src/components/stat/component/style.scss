@@ -166,3 +166,36 @@
         }
     }
 }
+
+// Keep explicit sizes and application overrides. Font roles only replace the Normal defaults.
+[data-bbr-theme] .bbr-stat {
+    @container style(--bbr-surface) {
+        &.box {
+            background-color: var(--bbr-surface);
+        }
+
+        p.bbr-stat__value:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) {
+            color: var(--bbr-text);
+        }
+    }
+
+    @container style(--bbr-text-muted) {
+        .bbr-stat__label {
+            color: var(--bbr-text-muted);
+        }
+    }
+
+    &:not(.bbr-stat--small, .bbr-stat--medium, .bbr-stat--large) {
+        @container style(--bbr-type-metric) and style(--bbr-stat-value-size: 2rem) {
+            p.bbr-stat__value {
+                font: var(--bbr-type-metric);
+            }
+        }
+
+        @container style(--bbr-type-label) and style(--bbr-stat-label-size: 0.85rem) {
+            .bbr-stat__label {
+                font: var(--bbr-type-label);
+            }
+        }
+    }
+}

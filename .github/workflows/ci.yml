@@ -71,6 +71,12 @@ jobs:
             - name: Check the registry role map
               run: node scripts/check-registry-roles.mjs
 
+            - name: Prepare pinned Node image for offline verification
+              run: docker pull node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+
+            - name: Check offline theme conversion
+              run: node scripts/theme-roles/check-offline.mjs
+
             - name: Compare unthemed controls against 2.0.0
               id: snapshots
               run: |

@@ -11,6 +11,15 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const archive = join(root, "dist", `bodynarf-react.components-${version}.tgz`);
+// Internal theme tooling, fixtures and tests must never ship, even through subpath exports.
+const tar = (...args) => execFileSync("tar", args, { encoding: "utf8" });
+const internal =
+    /(?:^|\/)(?:scripts|\.test|tests?|__tests__|fixtures?|theme-roles|themeRoles|neutral\.json|corrections\.json|convert\.mjs|convert\.d\.mts|guard\.mjs|generate\.mjs|check-offline\.mjs)\b|\.(?:test|spec)(?:\.|$)/im;
+assert.doesNotMatch(tar("-tf", archive), internal);
+const packed = JSON.parse(tar("-xOf", archive, "package/package.json"));
+assert.ok(packed.exports);
+assert.doesNotMatch(JSON.stringify(packed.exports), internal);
+
 const cwd = mkdtempSync(join(root, ".package-check-"));
 const run = (tool, args) => execFileSync(process.execPath, [tool, ...args], { cwd, stdio: "inherit" });
 

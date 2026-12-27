@@ -7,7 +7,7 @@ const baseURL = "http://" + host + ":" + port;
 const { locale, timezoneId, colorScheme, deviceScaleFactor } = profile;
 
 export default defineConfig({
-    testMatch: ["registry.spec.js", "button.spec.js"],
+    testMatch: ["registry.spec.js", "button.spec.js", "summary.spec.js", "filters.spec.js"],
     workers: 1,
     retries: 0,
     reporter: "line",
