@@ -63,7 +63,8 @@ jobs:
                   archives=(dist/bodynarf-react.components-*.tgz)
                   [[ ${#archives[@]} == 1 && -f "${archives[0]}" ]] || { echo "Expected one BBR package"; exit 1; }
                   version=$(node -p "require('./package.json').version")
-                  [[ "${archives[0]}" == "dist/bodynarf-react.components-$version.tgz" ]] || exit 1
+                  expected="dist/bodynarf-react.components-$version.tgz"
+                  [[ "${archives[0]}" == "$expected" ]] || { echo "Expected $expected, found ${archives[0]}"; exit 1; }
                   sha256sum "${archives[0]}" > "$RUNNER_TEMP/visual-package.sha256"
                   npm run check:package
 

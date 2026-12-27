@@ -50,7 +50,7 @@ for (const width of profile.widths) {
                 if (errors.length)
                     await info
                         .attach("page-errors", { body: errors.join("\n"), contentType: "text/plain" })
-                        .catch(() => console.error(errors));
+                        .catch((error) => console.error("Could not attach page errors", error, errors));
             }
         });
     }

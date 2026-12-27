@@ -157,9 +157,31 @@ describe("accepted page announcements", () => {
         </StrictMode>
     );
 
-    const region = () => document.querySelectorAll('[aria-live="polite"]');
+    const region = () => document.querySelectorAll('.bbr-complex-table__wrapper > [aria-live="polite"]');
+    const observers = new Set<MutationObserver>();
+
+    const observeMessages = (element: Element) => {
+        const messages: Array<string> = [];
+        const record = (entries: Array<MutationRecord>) => {
+            for (const entry of entries) {
+                const nodes = entry.type === "characterData" ? [entry.target] : Array.from(entry.addedNodes);
+                for (const node of nodes) {
+                    if (node.textContent) messages.push(node.textContent);
+                }
+            }
+        };
+        const observer = new MutationObserver(record);
+        observer.observe(element, { childList: true, subtree: true, characterData: true });
+        observers.add(observer);
+        return () => {
+            record(observer.takeRecords());
+            return messages.splice(0);
+        };
+    };
 
     afterEach(() => {
+        for (const observer of observers) observer.disconnect();
+        observers.clear();
         vi.useRealTimers();
     });
 
@@ -168,25 +190,24 @@ describe("accepted page announcements", () => {
         const container = document.body.appendChild(document.createElement("div"));
         container.innerHTML = renderToString(page(1));
         const result = region().item(0);
-        const mutations = new MutationObserver(() => {});
-        mutations.observe(result, { childList: true, subtree: true, characterData: true });
+        const messages = observeMessages(result);
 
         const { rerender } = render(page(1), { container, hydrate: true });
         expect(result.textContent).toBe("");
         vi.runOnlyPendingTimers();
-        expect(mutations.takeRecords()).toHaveLength(1);
+        expect(messages()).toEqual([message]);
         expect(result.textContent).toBe(message);
         expect(result.children).toHaveLength(0);
 
         rerender(page(1, "Edited", ITEMS, ["1"]));
         vi.runOnlyPendingTimers();
-        expect(mutations.takeRecords()).toHaveLength(0);
+        expect(messages()).toEqual([]);
 
         rerender(page("1"));
         expect(result.textContent).toBe("");
-        expect(mutations.takeRecords()).toHaveLength(1);
+        expect(messages()).toEqual([]);
         vi.runOnlyPendingTimers();
-        expect(mutations.takeRecords()).toHaveLength(1);
+        expect(messages()).toEqual([message]);
         expect(result.textContent).toBe(message);
 
         rerender(page(2, "No matches", []));
@@ -194,7 +215,6 @@ describe("accepted page announcements", () => {
         expect(region()).toHaveLength(1);
         expect(region().item(0)).toBe(result);
         expect(result.textContent).toBe("No matches");
-        mutations.disconnect();
     });
 
     it("ignores blank messages, preserves focus and cancels pending publications on opt-out and unmount", () => {
@@ -286,19 +306,19 @@ describe("accepted page announcements", () => {
         const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
         advance(200);
         expect(result.textContent).toBe("Initial result");
-        const mutations = new MutationObserver(() => {});
-        mutations.observe(result, { childList: true, subtree: true, characterData: true });
+        const messages = observeMessages(result);
 
         press("Slow");
         press("Fast");
-        expect(screen.getByRole("status").getAttribute("aria-label")).not.toBe("Initial result");
-        expect(mutations.takeRecords()).toHaveLength(0);
+        expect(screen.getByRole("status", { name: "Loading" })).toBeTruthy();
+        expect(result.textContent).toBe("Initial result");
+        expect(messages()).toEqual([]);
         advance(10);
         expect(screen.queryByRole("status")).toBeNull();
         expect(result.textContent).toBe("");
         advance(200);
         expect(result.textContent).toBe("Page 2");
-        expect(mutations.takeRecords()).toHaveLength(2);
+        expect(messages()).toEqual(["Page 2"]);
         advance(500);
 
         press("Fail");
@@ -308,7 +328,6 @@ describe("accepted page announcements", () => {
         press("Cancel");
         advance(1000);
         expect(result.textContent).toBe("Page 2");
-        expect(mutations.takeRecords()).toHaveLength(0);
-        mutations.disconnect();
+        expect(messages()).toEqual([]);
     });
 });

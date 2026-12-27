@@ -17,6 +17,9 @@ import ComplexTableItemDefaultComponent from "../components/tableItem";
 import ComplexTableToolbar from "../components/toolbar";
 import SelectionBar from "../components/selectionBar";
 
+// Give assistive technology time to observe the empty live region before inserting an identical message.
+const ANNOUNCEMENT_DELAY_MS = 100;
+
 /** Heading for the actions column. `bbr-complex-table__actions-column` is a styling hook for the application: the library sets no rule for it */
 const ACTIONS_HEADING: TableHeading = {
     caption: "",
@@ -124,7 +127,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
                 region.textContent = resultText;
                 lastResult.current = resultKey;
             }
-        }, 100);
+        }, ANNOUNCEMENT_DELAY_MS);
 
         return () => window.clearTimeout(timer);
     }, [loading, resultKey, resultText]);

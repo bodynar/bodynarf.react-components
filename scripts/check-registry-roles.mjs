@@ -15,20 +15,30 @@ const byName = new Map(roles.map((role) => [role.target, role]));
 assert.equal(byName.size, roles.length);
 assert.equal(roles.length, active.length);
 assert.equal(new Set(active.map((row) => row[2])).size, active.length);
-const mobileRows = Array.from(review.matchAll(/^\| [^|]+ \| `(--bbr-type-[a-z-]+)` \| `(--mobile-font-[a-z-]+)` \|/gm));
-const mobile = new Map(mobileRows.map(([, target, source]) => [target, source]));
-assert.equal(mobile.size, 6);
-assert.equal(mobileRows.length, mobile.size);
+const mobile = new Map();
+const mobileCount = 6;
+for (const [index, line] of review.split("\n").entries()) {
+    if (!line.trimStart().startsWith("|") || !line.includes("--mobile-font-")) continue;
+    const target = line.match(/\x60(--bbr-type-[a-z-]+)\x60/);
+    const source = line.match(/\x60(--mobile-font-[a-z-]+)\x60/);
+    assert.ok(target && source, "Invalid mobile mapping at line " + (index + 1));
+    assert.ok(!mobile.has(target[1]), "Duplicate mobile target at line " + (index + 1));
+    mobile.set(target[1], { source: source[1], line: index + 1 });
+}
+assert.equal(mobile.size, mobileCount, "Unexpected number of mobile mappings");
 for (const [, source, target, kind] of active) {
     const role = byName.get(target);
     assert.equal(role?.source, source, target);
     assert.equal(role.kind, kind, target);
     if (kind === "font") {
-        assert.ok(mobile.has(target), target);
-        assert.equal(role.mobileSource, mobile.get(target), target);
-    } else assert.equal(role.mobileSource, undefined, target);
+        const mapping = mobile.get(target);
+        assert.ok(mapping, "Missing mobile mapping for " + target);
+        assert.equal(role.mobileSource, mapping.source, target + " at line " + mapping.line + " expects " + mapping.source);
+    } else {
+        assert.equal(role.mobileSource, undefined, target);
+    }
 }
-assert.equal(roles.filter((role) => role.mobileSource).length, 6);
+assert.equal(roles.filter((role) => role.mobileSource).length, mobileCount);
 assert.equal(mobileMaxWidthPx, 680);
 assert.ok(review.includes(mobileMaxWidthPx + " px"));
 console.log("Registry roles match the reviewed mapping.");

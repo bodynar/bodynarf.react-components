@@ -32,7 +32,7 @@ describe("ComplexTable (server render)", () => {
         for (const key of [1, "1"]) {
             const html = page({ resultAnnouncement: { key, text: "Page two" } });
             expect(html).not.toContain("Page two");
-            expect(html).toContain('aria-live="polite" aria-atomic="true"></span>');
+            expect(html).toMatch(/<span(?=[^>]*aria-live="polite")(?=[^>]*aria-atomic="true")[^>]*><\/span>/);
         }
     });
 

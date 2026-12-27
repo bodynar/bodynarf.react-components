@@ -3,11 +3,13 @@ import { Button, ButtonStyle, ElementSize } from "@bodynarf/react.components";
 
 import "./style.scss";
 
+const titles = { light: "Light", dark: "Dark" };
+
 const Sample: FC<{ theme?: "light" | "dark" }> = ({ theme }) => {
     const [enabled, setEnabled] = useState(true);
     const [submissions, setSubmissions] = useState(0);
     const [busy, setBusy] = useState(false);
-    const title = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "Original";
+    const title = theme ? titles[theme] : "Original";
 
     return (
         <section className="button-sample" aria-label={title} data-bbr-theme={enabled ? theme : undefined}>
@@ -28,9 +30,9 @@ const Sample: FC<{ theme?: "light" | "dark" }> = ({ theme }) => {
             >
                 <div className="buttons">
                     <Button type="submit" caption="Create" isLoading={busy} />
-                    <Button caption="Reset" style={ButtonStyle.Dark} onClick={() => setBusy(false)} />
-                    <Button icon={{ name: "bookmark" }} ariaLabel="Bookmark" />
-                    <Button caption="Unavailable" disabled />
+                    <Button type="button" caption="Reset" style={ButtonStyle.Dark} onClick={() => setBusy(false)} />
+                    <Button type="button" icon={{ name: "bookmark" }} ariaLabel="Bookmark" />
+                    <Button type="button" caption="Unavailable" disabled />
                 </div>
                 <output>Submissions: {submissions}</output>
             </form>

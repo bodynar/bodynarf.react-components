@@ -66,7 +66,7 @@
 
 // Keep Bulma's cascade when the parent has no value for an individual role.
 // Browsers without container style queries ignore the whole opt-in layer.
-[data-bbr-theme] .bbr-button.button:is(.is-primary, .is-dark):not(.is-light, .is-outlined, .is-static) {
+[data-bbr-theme] .bbr-button.button:is(.is-primary, .is-dark):not(.is-light, .is-outlined, .is-static, .is-ghost, .is-text) {
     @container style(--bbr-button-radius) {
         &:not(.is-rounded) {
             border-radius: var(--bbr-button-radius);
@@ -95,8 +95,14 @@
             }
 
             @container style(--bbr-button-#{$variant}-text) {
-                &:not(.is-loading):not(.is-primary:active:not([disabled])) {
-                    color: var(--bbr-button-#{$variant}-text);
+                @if $variant == primary {
+                    &:not(.is-loading):not(:active:not([disabled])) {
+                        color: var(--bbr-button-primary-text);
+                    }
+                } @else {
+                    &:not(.is-loading) {
+                        color: var(--bbr-button-dark-text);
+                    }
                 }
 
                 // Bulma fixes the loader border color. Draw the same rotating arc in the local text color.

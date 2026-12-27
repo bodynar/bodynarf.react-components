@@ -56,6 +56,7 @@ it.each([undefined, "light", "dark"])("submits once until the pending action is 
                     setBusy(true);
                 }}
             >
+                <input aria-label="Subject" />
                 <Button type="submit" caption="Send" isLoading={busy} />
                 <Button caption="Release" onClick={() => setBusy(false)} />
             </form>
@@ -69,7 +70,12 @@ it.each([undefined, "light", "dark"])("submits once until the pending action is 
     expect(send.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByRole("button", { name: "Send" })).toBe(send);
     await user.click(send);
-    await user.keyboard("{Enter} ");
+    const input = screen.getByRole("textbox", { name: "Subject" });
+    input.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Release" }));
+    input.focus();
+    await user.keyboard("{Enter}");
     expect(submit).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole("button", { name: "Release" }));
     expect(send.getAttribute("aria-busy")).toBeNull();

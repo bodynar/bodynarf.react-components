@@ -9,7 +9,7 @@ const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const [mode, sha256, versionExpected] = process.argv.slice(2);
 assert.ok(["check", "update"].includes(mode), "Choose check or update");
 assert.notEqual(process.getuid(), 0, "The runner must not be root");
-if (mode === "update") assert.equal(versionExpected, profile.version, "Only 2.0.0 may replace the references");
+if (mode === "update") assert.equal(versionExpected, profile.version, "Only " + profile.version + " may replace the references");
 if (versionExpected === profile.version) assert.equal(sha256, profile.archiveSHA256, "Expected the reviewed baseline");
 else assert.equal(versionExpected, profile.candidateVersion);
 const destination = "node_modules/@bodynarf/react.components";
@@ -55,4 +55,5 @@ const run = (...args) => execFileSync("npm", args, { stdio: "inherit", timeout: 
 run("run", "build");
 process.env.BBR_REFERENCE = String(versionExpected === profile.version);
 run("test", "--", "--max-failures=1", "--update-snapshots=" + (mode === "update" ? "all" : "none"));
+// Updates use a fresh output directory. Copy the verified environment alongside the new screenshots.
 if (mode === "update") writeFileSync(reference, JSON.stringify(environment, null, 4) + "\n");

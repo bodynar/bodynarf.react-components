@@ -25,14 +25,21 @@ const state = (element) =>
     });
 
 const settle = (element) =>
-    element.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)).then(() => undefined));
+    element.evaluate(async (node) => {
+        const transitions = node.getAnimations().filter((animation) => animation instanceof CSSTransition);
+        await Promise.allSettled(transitions.map((animation) => animation.finished));
+    });
 
 const contrast = (element) =>
     element.evaluate((node) => {
-        const ctx = document.createElement("canvas").getContext("2d");
-        const luminance = (value) => {
-            ctx.fillStyle = value;
-            ctx.fillRect(0, 0, 1, 1);
+        const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const surface = getComputedStyle(node.closest("section"));
+        const luminance = (...layers) => {
+            ctx.clearRect(0, 0, 1, 1);
+            for (const value of [surface.backgroundColor, ...layers]) {
+                ctx.fillStyle = value;
+                ctx.fillRect(0, 0, 1, 1);
+            }
             const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
                 .slice(0, 3)
                 .map((channel) => {
@@ -43,10 +50,9 @@ const contrast = (element) =>
         };
         const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
         const css = getComputedStyle(node);
-        const surface = getComputedStyle(node.closest("section"));
         return {
-            text: ratio(luminance(css.color), luminance(css.backgroundColor)),
-            focus: ratio(luminance(css.outlineColor), luminance(surface.backgroundColor))
+            text: ratio(luminance(css.backgroundColor, css.color), luminance(css.backgroundColor)),
+            focus: ratio(luminance(css.outlineColor), luminance())
         };
     });
 
@@ -119,6 +125,9 @@ test("local Button roles", async ({ page }, info) => {
             if (control === create) expect(samples[2].background).not.toEqual(samples[1].background);
             log[theme][await control.innerText()] = samples;
         }
+        const bookmark = button(area, "Bookmark");
+        for (const control of [reset, bookmark, button(area, "Unavailable")]) await expect(control).toHaveAttribute("type", "button");
+        await bookmark.click();
         await button(area, "Unavailable").evaluate((el) => el.click());
         await expect(area.locator("output")).toHaveText("Submissions: 0");
         await create.click();
@@ -135,6 +144,7 @@ test("local Button roles", async ({ page }, info) => {
         await page.keyboard.press("Enter");
         await expect(area.locator("output")).toHaveText("Submissions: 1");
         await reset.click();
+        await expect(area.locator("output")).toHaveText("Submissions: 1");
         await expect(create).toBeEnabled();
     }
     if (!baseline) {
@@ -160,8 +170,8 @@ test("local Button roles", async ({ page }, info) => {
         await expect.poll(() => state(toggle)).toEqual({ ...before[0], borderRadius: "17px" });
         const pressed = async (control) => {
             await control.hover();
-            await page.mouse.down();
             try {
+                await page.mouse.down();
                 await settle(control);
                 return await state(control);
             } finally {

@@ -88,6 +88,9 @@ const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell 
 
 // ---------- Example ----------
 
+const SECOND_PAGE = ALL_EMPLOYEES.slice(PAGE_SIZE, 2 * PAGE_SIZE);
+const EMPTY_PAGE: Array<Employee> = [];
+
 /** The page owner decides when a response is accepted and which control announces it. */
 const ResultAnnouncements: FC = () => {
     const [result, setResult] = useState<{ key: number; text: string; empty: boolean; external: boolean }>();
@@ -123,13 +126,13 @@ const ResultAnnouncements: FC = () => {
             </div>
             <p className="help">Re-renders requested: {updates}</p>
             <p aria-live="polite" aria-atomic="true">
-                {result?.external ? result.text : ""}
+                {result?.external && <span key={result.key}>{result.text}</span>}
             </p>
             <ComplexTable
                 headings={HEADINGS}
                 noItemsCaption="No employees"
                 itemComponent={EmployeeRow}
-                items={result?.empty ? [] : ALL_EMPLOYEES.slice(PAGE_SIZE, 2 * PAGE_SIZE)}
+                items={result?.empty ? EMPTY_PAGE : SECOND_PAGE}
                 resultAnnouncement={result?.external ? undefined : result}
             />
         </div>
