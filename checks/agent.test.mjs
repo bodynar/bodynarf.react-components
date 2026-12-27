@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { validateProps } from "../scripts/validate-props.mjs";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync("public/api-metadata.json"));
+test("checks components and combinations, returning paths and unverified constraints", () => {
+    const check = (props, name = "Button") => validateProps(version, name, props);
+    for (const value of [
+        { caption: "Run", disabled: false },
+        { icon: { name: "heart" } },
+        { caption: "Go", icon: { name: "plus" } }
+    ]) {
+        assert.ok(check(value).valid);
+    }
+    for (const [values, path] of [
+        [{}, "caption"],
+        [{ caption: " " }, "caption"],
+        [{ icon: {} }, "icon.name"],
+        [{ caption: "Hi", weird: false }, "weird"],
+        [{ caption: "OK", style: "bad" }, "style"]
+    ]) {
+        assert.ok(check(values).errors.some((e) => e.path === "props." + path && e.reason));
+    }
+    assert.ok(check({ caption: "OK", onClick: () => {} }).unchecked.length);
+    assert.ok(check({}, "Dropdown").errors.some((e) => e.path === "props.items"));
+    assert.ok(!check({ content: "Hi", icon: { name: "plus" } }, "Tag").valid);
+    assert.ok(check({ content: "Hi" }, "Tag").valid);
+    assert.ok(!check({}, "Unknown").valid);
+    assert.ok(!validateProps("old", "Button", { caption: "OK" }).valid);
+});
+test("both indexes expose every standalone page and exact import", () => {
+    const root = "public/ai/" + version + "/";
+    const { entries } = JSON.parse(readFileSync(root + "catalog.json"));
+    const index = readFileSync("public/llms.txt", "utf8");
+    const full = readFileSync("public/llms-full.txt", "utf8");
+    for (const e of entries) {
+        const path = (e.kind === "hook" ? "hooks" : "components") + "/" + e.id + ".md";
+        const text = readFileSync(root + path, "utf8");
+        assert.ok(
+            index.includes(path) &&
+                text.includes(version) &&
+                text.includes(e.importStatement) &&
+                full.includes(e.importStatement),
+            path
+        );
+    }
+});
+test("preserves literals in every union branch", () => {
+    const file = { placeholder: "File", alignment: "right" };
+    assert.ok(validateProps(version, "File", file).valid);
+    assert.ok(validateProps(version, "File", { ...file, boxed: false }).valid);
+    assert.ok(!validateProps(version, "File", { ...file, boxed: true }).valid);
+    const stepper = { steps: [], currentStep: "1", variant: "panel" };
+    assert.ok(validateProps(version, "Stepper", stepper).valid);
+    assert.ok(!validateProps(version, "Stepper", { ...stepper, vertical: true }).valid);
+});

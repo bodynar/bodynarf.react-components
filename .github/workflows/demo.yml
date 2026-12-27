@@ -37,6 +37,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm install
+      - name: Install Chromium for example tests
+        run: npx playwright install --with-deps chromium
       - name: Build
         run: npm run build
       - name: Setup Pages
@@ -49,5 +51,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-

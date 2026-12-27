@@ -1,0 +1,33 @@
+import { chromium } from "playwright";
+import { preview } from "vite";
+import { mkdirSync } from "node:fs";
+
+export async function check(run, options = {}) {
+    mkdirSync("test-results", { recursive: true });
+    const server = await preview({ ...options, preview: { host: "127.0.0.1", port: 0 } });
+    let browser;
+    try {
+        try {
+            browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+        } catch (error) {
+            if (
+                process.env.CHROME_PATH ||
+                process.platform !== "win32" ||
+                !error.message.includes("Executable doesn't exist")
+            )
+                throw error;
+            browser = await chromium.launch({ channel: "msedge" });
+        }
+        const context = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await context.newPage();
+        page.setDefaultTimeout(5000);
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        const root = "http://127.0.0.1:" + server.httpServer.address().port + server.config.base;
+        await run(page, root);
+        if (errors.length) throw Error(errors.join("\n"));
+    } finally {
+        await browser?.close();
+        await server.close();
+    }
+}

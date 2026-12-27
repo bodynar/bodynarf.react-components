@@ -1,0 +1,66 @@
+[
+    {
+        "id": "directory",
+        "title": "Search a directory",
+        "related": ["ComplexTable", "useComplexTable"],
+        "data": "Ada, Bob and Eve, two rows per page.",
+        "usage": "Filter before slicing. Return the filtered count and respect cancellation. Use Table for static rows.",
+        "states": "Use the loading state from the hook. Show a search-specific empty result. Preserve the previous page if loading fails."
+    },
+    {
+        "id": "edit",
+        "title": "Edit a record",
+        "related": ["SidePanel", "Text", "Dropdown", "Button"],
+        "data": "Ada and two teams.",
+        "usage": "Keep draft values separate until Save. Use a modal for a short blocking decision.",
+        "states": "Disable Save for an empty name or while saving. On failure keep the draft and announce the error."
+    },
+    {
+        "id": "delete",
+        "title": "Confirm deletion",
+        "related": ["ConfirmDialog", "Button"],
+        "data": "One draft called Plan.",
+        "usage": "Delete only on confirmation. Use an undo notification for reversible actions.",
+        "states": "Hide the action when the record is gone. Keep the dialog open on failure and use isLoading while waiting."
+    },
+    {
+        "id": "bulk",
+        "title": "Archive selected records",
+        "related": ["ComplexTable", "ActionBar"],
+        "data": "Two documents with stable string identifiers.",
+        "usage": "Keep selection by ID. Clear it after archiving. Use a row action for single-record changes.",
+        "states": "Hide the action bar when selection is empty. Lock pending actions and retain failed rows for retry."
+    },
+    {
+        "id": "filters",
+        "title": "Filter records",
+        "related": ["DateRangePicker", "Multiselect", "Search"],
+        "data": "Two records dated 5 and 10 January 2026.",
+        "usage": "Treat missing boundaries as open. Filter by IDs, not translated labels. Use Search alone for a single text criterion.",
+        "states": "Announce no matches. When filtering remotely, cancel stale requests, show pending status and preserve filters on failure."
+    },
+    {
+        "id": "create",
+        "title": "Create a record",
+        "related": ["ModalWrapper", "Text", "Checkbox", "Button"],
+        "data": "A blank record and an optional public flag.",
+        "usage": "Mount the modal only on demand. Reset the draft on each new record. Use SidePanel for longer edits.",
+        "states": "Reject empty names. Disable duplicate submits while saving. Retain the form and focus the invalid field after an error."
+    },
+    {
+        "id": "tree",
+        "title": "Navigate objects",
+        "related": ["TreeView", "ContextMenu"],
+        "data": "One folder containing a draft.",
+        "usage": "Keep expansion and selection separate. Use a flat menu for a single level.",
+        "states": "Replace empty branches with a message. Announce loading and offer retry on failed expansion."
+    },
+    {
+        "id": "upload",
+        "title": "Upload documents",
+        "related": ["Dropzone", "Progress", "NotificationContainer", "useNotification"],
+        "data": "A local PDF file. The progress timer simulates an upload and sends no data.",
+        "usage": "Mount the provider above the hook. Validate files again on the server for real uploads. Use File for a single native picker.",
+        "states": "Before selection display the drop target. Disable it during upload, announce rejection and keep retry available."
+    }
+]

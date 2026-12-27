@@ -1,0 +1,154 @@
+[
+  {
+    "case": "choice-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "55d0ef6bf0b727a91991ce0c96c7cb2847099790eb7d5785243b45969f05d6fc",
+    "source": "533647a55b7fbc5222e943831f7419cd981d4439b972df4e9eff00ad9f2e3238",
+    "input": 12233,
+    "cached": 0,
+    "output": 59,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      1244,
+      4545
+    ]
+  },
+  {
+    "case": "form-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "b6d8f6735abc98b466769ad17da7f83cbd929347aa03f7470166d09cc2a1b7e7",
+    "source": "c03200086a06853b57d971daddcd9e1f8b2fef357478b8790dc7e337892ca843",
+    "input": 12650,
+    "cached": 7552,
+    "output": 151,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      7710,
+      16110
+    ]
+  },
+  {
+    "case": "table-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "1ec676c67a7c9c73bbfb796de2d3885549a85bcf01548d604811b7b6612244e7",
+    "source": "92fa01ab0cdf5a9a09764b55cc411d885d75787827e14ebc1ea1699743023cc5",
+    "input": 12010,
+    "cached": 10240,
+    "output": 170,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ]
+  },
+  {
+    "case": "portal-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "a7e57c2c9e14d01ebc368d903c18f5d3bdbdab025166f6d4b731f71bfe41ec3a",
+    "source": "5d772621c0c66ec15c128ff35df55962e5abf58e44be2a602364a5c3299ad424",
+    "input": 12615,
+    "cached": 0,
+    "output": 228,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ]
+  },
+  {
+    "case": "choice-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "55d0ef6bf0b727a91991ce0c96c7cb2847099790eb7d5785243b45969f05d6fc",
+    "source": "533647a55b7fbc5222e943831f7419cd981d4439b972df4e9eff00ad9f2e3238",
+    "input": 11284,
+    "cached": 0,
+    "output": 59,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      1244,
+      4545
+    ]
+  },
+  {
+    "case": "form-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "b6d8f6735abc98b466769ad17da7f83cbd929347aa03f7470166d09cc2a1b7e7",
+    "source": "c03200086a06853b57d971daddcd9e1f8b2fef357478b8790dc7e337892ca843",
+    "input": 12646,
+    "cached": 7552,
+    "output": 151,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      7710,
+      16110
+    ]
+  },
+  {
+    "case": "table-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "1ec676c67a7c9c73bbfb796de2d3885549a85bcf01548d604811b7b6612244e7",
+    "source": "92fa01ab0cdf5a9a09764b55cc411d885d75787827e14ebc1ea1699743023cc5",
+    "input": 12010,
+    "cached": 10240,
+    "output": 170,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ]
+  },
+  {
+    "case": "portal-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "a7e57c2c9e14d01ebc368d903c18f5d3bdbdab025166f6d4b731f71bfe41ec3a",
+    "source": "5d772621c0c66ec15c128ff35df55962e5abf58e44be2a602364a5c3299ad424",
+    "input": 12613,
+    "cached": 7552,
+    "output": 228,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ]
+  }
+]
