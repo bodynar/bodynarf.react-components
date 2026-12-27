@@ -257,6 +257,30 @@ Set `--bbr-focus-ring` for keyboard focus and check the mark against the contain
 transparent fill. The field roles accept CSS colors, lengths, a font shorthand and a duration. Removing the theme
 does not clear a selection, change the input mode or change the search callback.
 
+### Local table themes
+
+Set `narrow` on Table or `tableConfig.narrow` on ComplexTable to switch density. Both default to regular spacing.
+Use a parent with `data-bbr-theme` and scope its variables to that attribute. Browsers without CSS style queries
+keep the original styles. The [table example](examples/src/complexTable/themes/index.tsx) shows two independent themes.
+
+| Part | Local variables | Behavior |
+|---|---|---|
+| Header | `--bbr-table-heading-min-height`, `--bbr-type-column` | Minimum cell height and font shorthand. The sort button covers the header cell when the height is set. |
+| Records | `--bbr-table-row-min-height`, `--bbr-table-row-compact-min-height`, `--bbr-type-cell` | The active density sets the minimum height. Wrapped text and controls can increase it. |
+| Selection | `--bbr-table-row-selected-bg`, `--bbr-table-row-selected-hover-bg`, `--bbr-checkbox-mark` | Apply both backgrounds for hoverable rows. A custom row must render `selectionCell` and apply `is-selected` when `selected` is true. |
+| Surfaces | `--bbr-surface`, `--bbr-text`, `--bbr-text-muted`, `--bbr-border`, `--bbr-focus-ring` | Supply a contrasting set for the table, empty caption, selection bar and page controls. Check focus and check marks on selected and hovered rows. |
+
+In ComplexTable, set `--bbr-surface` to enable the empty caption, selection bar and paginator overrides.
+The row selection backgrounds and heights work independently. For very long words, set a minimum table width
+and allow the surrounding element to scroll horizontally. The example uses 40px for headings and 51px or 36px for records. These values belong to the example.
+The application owns the query, current page, sort order and selected IDs. Keep the table mounted when removing
+the theme. Preserve keys across pages and discard stale responses before updating the rows or the announcement.
+
+Use an empty `noItemsCaption` during the initial request and on failure. Show an Alert with a retry action for
+the same query. Supply `noItemsCaption` for an empty source and `searchConfig.noItemsFoundBySearchCaption` with
+`hasActiveSearch` for an empty filter result. For external filters, omit `onSearch` to avoid a second field.
+Only accepted responses produce a [result announcement](#complextable-result-announcements).
+
 ## Server-side rendering
 
 For Vite SSR, compile the styles from dependencies. Install Sass in the build environment and merge this setting

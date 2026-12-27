@@ -8,6 +8,7 @@
 !button.spec.js
 !summary.spec.js
 !filters.spec.js
+!table.spec.js
 !run.mjs
 !archive*.mjs
 !profile.js

@@ -5,9 +5,10 @@ import { type FC, StrictMode, useRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import Alert from "@bbr/components/alert";
 import { type PagedRequest, useComplexTable } from "@bbr/hooks";
 
-import type { ComplexTableItem } from "../types";
+import type { ComplexTableItem, ComplexTableItemProps } from "../types";
 import type { TableHeading } from "../../table/types";
 import ComplexTable from "./index";
 
@@ -248,6 +249,70 @@ describe("accepted page announcements", () => {
         expect(replacement.textContent).toBe("");
     });
 
+    it("keeps loading and errors out of empty results, then announces the accepted retry once", () => {
+        vi.useFakeTimers();
+        const retry = vi.fn();
+        const view = (state: "loading" | "error" | "empty" | "filtered", key = 0) => {
+            const filtered = state === "filtered";
+            const accepted = state === "empty" || filtered;
+            return (
+                <>
+                    {state === "error" && (
+                        <Alert>
+                            <span role="alert">Could not load courses</span>
+                            <button type="button" onClick={retry}>
+                                Retry
+                            </button>
+                        </Alert>
+                    )}
+                    <ComplexTable
+                        items={[]}
+                        pagesCount={1}
+                        headings={HEADINGS}
+                        onPageChange={vi.fn()}
+                        hasActiveSearch={filtered}
+                        loading={state === "loading"}
+                        noItemsCaption={accepted ? "No courses" : ""}
+                        resultAnnouncement={{ key, text: key === 0 ? "" : "Zero courses" }}
+                        searchConfig={{ ...SEARCH, noItemsFoundBySearchCaption: "No matches" }}
+                    />
+                </>
+            );
+        };
+        const { rerender } = render(view("loading"));
+        const messages = observeMessages(region().item(0));
+        expect(screen.getByRole("status", { name: "Loading" })).toBeTruthy();
+        expect(screen.queryByText("No courses")).toBeNull();
+        rerender(view("error"));
+        expect(screen.getByRole("alert").textContent).toBe("Could not load courses");
+        expect(screen.queryByText("No courses")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        expect(retry).toHaveBeenCalledOnce();
+        rerender(view("loading"));
+        vi.runOnlyPendingTimers();
+        expect(messages()).toEqual([]);
+        const responses = ["empty", "empty", "filtered"] as const;
+        for (const [index, state] of responses.entries()) {
+            if (index === 1) {
+                for (const step of ["loading", "error", "loading"] as const) {
+                    rerender(view(step, index));
+                    vi.runOnlyPendingTimers();
+                    expect(messages()).toEqual([]);
+                }
+            }
+            const key = index + 1;
+            rerender(view(state, key));
+            vi.runOnlyPendingTimers();
+            expect(screen.getByRole("cell").textContent).toBe(state === "empty" ? "No courses" : "No matches");
+            expect(screen.queryByRole("searchbox")).toBeNull();
+            expect(screen.queryByRole("navigation")).toBeNull();
+            expect(messages()).toEqual(["Zero courses"]);
+            rerender(view(state, key));
+            vi.runOnlyPendingTimers();
+            expect(messages()).toEqual([]);
+        }
+    });
+
     it("publishes only the accepted response across races, errors and cancellation", () => {
         vi.useFakeTimers();
 
@@ -330,4 +395,70 @@ describe("accepted page announcements", () => {
         expect(result.textContent).toBe("Page 2");
         expect(messages()).toEqual([]);
     });
+});
+
+const CustomRow: FC<ComplexTableItemProps<Row>> = ({ item, selected, selectionCell }) => (
+    <tr className={selected ? "is-selected" : undefined}>
+        {selectionCell}
+        <td>{item.name}</td>
+    </tr>
+);
+
+it("hydrates custom rows and preserves selection, sorting and focus across density and theme changes", async () => {
+    const user = userEvent.setup();
+    const sort = vi.fn();
+    const select = vi.fn();
+    const page = vi.fn();
+    const view = (theme?: string, currentPage = 1) => (
+        <div data-bbr-theme={theme}>
+            <ComplexTable
+                pagesCount={2}
+                onSortChange={sort}
+                onPageChange={page}
+                noItemsCaption="Empty"
+                itemComponent={CustomRow}
+                currentPage={currentPage}
+                selectedRows={["2", "3"]}
+                onSelectionChange={select}
+                tableConfig={{ narrow: theme === "dark", hoverable: true }}
+                currentSortColumn={{ columnName: "name", ascending: true }}
+                headings={[{ caption: "Name", name: "name", sortable: true }]}
+                items={currentPage === 1 ? ITEMS : [{ id: "3", name: "Three" }]}
+                selectionBarConfig={{ type: "Button list", actions: [], selectedCountPlaceholder: String }}
+            />
+        </div>
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    // In jsdom the isomorphic checkbox effect uses the browser branch even during SSR on React 18.
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+        container.innerHTML = renderToString(view("light"));
+        for (const [message] of errors.mock.calls) expect(message).toContain("useLayoutEffect does nothing on the server");
+    } finally {
+        errors.mockRestore();
+    }
+    const table = within(container).getByRole("table");
+    const { rerender } = render(view("light"), { container, hydrate: true });
+    expect(screen.getByRole("table")).toBe(table);
+    const header = screen.getAllByRole("checkbox")[0] as HTMLInputElement;
+    expect(header.indeterminate).toBe(true);
+    expect(screen.getByText("Two").closest("tr")?.classList.contains("is-selected")).toBe(true);
+    const button = screen.getByRole("button", { name: "Name" });
+    expect(button.closest("th")?.getAttribute("aria-sort")).toBe("ascending");
+    button.focus();
+    rerender(view("dark"));
+    expect(table.classList.contains("is-narrow")).toBe(true);
+    expect(document.activeElement).toBe(button);
+    await user.keyboard("{Enter}");
+    expect(sort).toHaveBeenCalledExactlyOnceWith({ columnName: "name", ascending: false });
+    rerender(view());
+    expect(document.activeElement).toBe(button);
+    expect(header.indeterminate).toBe(true);
+    await user.click(within(screen.getByRole("navigation")).getByText("2"));
+    expect(page).toHaveBeenCalledExactlyOnceWith(2);
+    rerender(view(undefined, 2));
+    expect(header.checked).toBe(true);
+    expect(header.indeterminate).toBe(false);
+    await user.click(header);
+    expect(select).toHaveBeenCalledExactlyOnceWith(["2"]);
 });

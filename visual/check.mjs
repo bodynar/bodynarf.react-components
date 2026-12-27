@@ -53,6 +53,8 @@ const image = execFileSync(
         "summary-example=" + resolve(root, "../examples/src/stat/themes"),
         "--build-context",
         "filters-example=" + resolve(root, "../examples/src/search/themes"),
+        "--build-context",
+        "table-example=" + resolve(root, "../examples/src/complexTable/themes"),
         root
     ],
     {

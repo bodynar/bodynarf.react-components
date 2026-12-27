@@ -3,6 +3,8 @@ import { FC, useState, useCallback, useEffect, useRef } from "react";
 import ComplexTable from "@bodynarf/react.components/components/complexTable";
 import { ComplexTableItem, ComplexTableItemProps, TableHeading, type PagedRequest, useComplexTable } from "@bodynarf/react.components";
 
+import LocalTables from "./themes";
+
 // ---------- Data types ----------
 
 type Employee = ComplexTableItem & {
@@ -252,6 +254,8 @@ const ComplexTableExamples: FC = () => {
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">ComplexTable</h1>
+
+                <LocalTables />
 
                 <ResultAnnouncements />
 

@@ -27,6 +27,14 @@ const empty = (props: Partial<ComplexTableProps<Row>>): string =>
 const getPageButtons = (html: string): Array<string> => Array.from(html.matchAll(/data-page="(\d+)"/g), ([, page]) => page as string);
 
 describe("ComplexTable (server render)", () => {
+    it.each([filled, empty])("forwards the density to both table branches without changing the default", (page) => {
+        const original = page({});
+        expect(original).toContain('class="bbr-table table');
+        expect(original).not.toContain("is-narrow");
+        expect(page({ tableConfig: { narrow: false } })).toBe(original);
+        expect(page({ tableConfig: { narrow: true } })).toMatch(/<table[^>]*class="[^"]*\bis-narrow\b/);
+    });
+
     it.each([filled, empty])("omits the result region by default and keeps localized messages out of SSR", (page) => {
         expect(page({})).not.toContain('aria-live="polite"');
         for (const key of [1, "1"]) {
