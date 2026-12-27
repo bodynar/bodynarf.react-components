@@ -4,6 +4,8 @@ import Stat, { StatProps, StatWrapper } from "@bodynarf/react.components/compone
 import Icon from "@bodynarf/react.components/components/icon";
 import { ElementColor, ElementSize, StatTrendDirection } from "@bodynarf/react.components";
 
+import LocalSummaries from "./themes";
+
 /** Kind of the icon of the result stat */
 type IconKind = "none" | "name" | "node";
 
@@ -106,6 +108,9 @@ const StatExamples: FC = () => {
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">Stat</h1>
+
+                <h2 className="subtitle">Local summaries</h2>
+                <LocalSummaries />
 
                 {/* Basic */}
                 <div className="box">

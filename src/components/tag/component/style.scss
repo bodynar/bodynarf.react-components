@@ -218,3 +218,38 @@ button.bbr-tag__delete {
         }
     }
 }
+
+// Only plain text statuses. Interactive, custom and removable tags keep their own colors.
+[data-bbr-theme] span.bbr-tag.tag:not(
+    .bbr-tag__group > .bbr-tag,
+    .bbr-tag--custom,
+    .bbr-tag--icon-only,
+    .is-light,
+    .is-outlined,
+    .is-primary,
+    .is-link,
+    .is-info,
+    .is-danger
+) {
+    @each $tone, $selector in (success: ".is-success", warning: ".is-warning", neutral: ":not(.is-success, .is-warning)") {
+        &#{$selector} {
+            @container style(--bbr-tag-#{$tone}-bg) {
+                background-color: var(--bbr-tag-#{$tone}-bg);
+            }
+
+            @container style(--bbr-tag-#{$tone}-text) {
+                color: var(--bbr-tag-#{$tone}-text);
+            }
+
+            @container style(--bbr-tag-#{$tone}-bg) or style(--bbr-tag-#{$tone}-text) {
+                transition: none;
+            }
+        }
+    }
+
+    @container style(--bbr-tag-radius) {
+        &:not(.is-rounded) {
+            border-radius: var(--bbr-tag-radius);
+        }
+    }
+}

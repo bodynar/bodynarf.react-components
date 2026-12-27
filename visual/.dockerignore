@@ -6,6 +6,7 @@
 !index.html
 !registry.spec.js
 !button.spec.js
+!summary.spec.js
 !filters.spec.js
 !run.mjs
 !archive*.mjs

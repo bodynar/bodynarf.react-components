@@ -59,3 +59,23 @@
         }
     }
 }
+
+[data-bbr-theme] .bbr-data-list {
+    @container style(--bbr-surface) {
+        .bbr-data-list__value {
+            color: var(--bbr-text);
+        }
+    }
+
+    @container style(--bbr-text-muted) {
+        .bbr-data-list__label {
+            color: var(--bbr-text-muted);
+        }
+    }
+
+    @container style(--bbr-type-label) {
+        &:not(.is-small, .is-medium, .is-large) .bbr-data-list__label {
+            font: var(--bbr-type-label);
+        }
+    }
+}

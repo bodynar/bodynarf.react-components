@@ -220,6 +220,23 @@ color set for each variant you use and check text and focus contrast on your sur
 Button switches colors without a transition and uses `--bbr-focus-ring` on keyboard focus. See the
 [side-by-side example](examples/src/button/themes/index.tsx) tested with Bulma 0.9.4 and 1.0.4.
 
+### Local summaries and text statuses
+
+In the [summary example](examples/src/stat/themes/index.tsx), a `Group` holds two `Stat` metrics. An `Icon`
+accompanies the heading, and each `DataList.Item` pairs a `DataList.Label` with a `DataList.Value`.
+Set the roles on a parent with `data-bbr-theme`. As with Button, these rules require CSS style queries.
+
+- `--bbr-surface` supplies the boxed Stat background and enables `--bbr-text` for ordinary metrics and detail
+  values. Explicit metric colors take precedence. Set `--bbr-text-muted` for labels.
+- At Normal size, use the font shorthands `--bbr-type-metric` for metrics and `--bbr-type-label` for labels.
+  Stat applies each shorthand only while its matching size remains at the default
+  (`--bbr-stat-value-size: 2rem` or `--bbr-stat-label-size: 0.85rem`).
+- Give each plain Tag a string `content`. The optional `iconLeft={{ name: "circle-fill" }}` is decorative.
+  Use `--bbr-tag-success-bg` and `--bbr-tag-success-text` for Success, `--bbr-tag-warning-bg` and
+  `--bbr-tag-warning-text` for Warning, and `--bbr-tag-neutral-bg` and `--bbr-tag-neutral-text` for Default.
+  Set `--bbr-tag-radius` for non-rounded statuses. Clickable, removable, icon-only, custom, outlined and light
+  tags and other colors keep their existing appearance. Use Badge separately for an overlaid count.
+
 ### Local filter themes
 
 Use the same parent attribute and style query support as Button. [The filter example](examples/src/search/themes/index.tsx)

@@ -50,6 +50,8 @@ const image = execFileSync(
         "--build-context",
         "button-example=" + resolve(root, "../examples/src/button/themes"),
         "--build-context",
+        "summary-example=" + resolve(root, "../examples/src/stat/themes"),
+        "--build-context",
         "filters-example=" + resolve(root, "../examples/src/search/themes"),
         root
     ],

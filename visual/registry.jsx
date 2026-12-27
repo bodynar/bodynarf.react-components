@@ -40,6 +40,12 @@ async function renderRegistry() {
         return;
     }
 
+    if (query.get("case") === "summary") {
+        const { default: LocalSummaries } = await import("./summary-example/index.tsx");
+        createRoot(root).render(<LocalSummaries />);
+        return;
+    }
+
     if (query.get("case") === "themes") {
         const { default: LocalButtons } = await import("./button-example/index.tsx");
         createRoot(root).render(

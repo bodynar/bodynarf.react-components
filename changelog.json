@@ -36,6 +36,11 @@
                     "description": "Add optional localized result announcements for accepted pages."
                 },
                 {
+                    "component": "Stat, Tag and DataList",
+                    "type": "add",
+                    "description": "Support local theme roles for metrics, text statuses and detail values."
+                },
+                {
                     "component": "Search, Dropdown and Checkbox",
                     "type": "add",
                     "description": "Apply scoped theme roles to filter controls and dropdown menus."
