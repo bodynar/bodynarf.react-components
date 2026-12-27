@@ -1,0 +1,364 @@
+{
+    "--bg-surface1": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#151c28"
+        }
+    },
+    "--fg-default": {
+        "kind": "color",
+        "values": {
+            "light": "#162135",
+            "dark": "#f4f7fc"
+        }
+    },
+    "--fg-soft": {
+        "kind": "color",
+        "values": {
+            "light": "#485871",
+            "dark": "#c1cee1"
+        }
+    },
+    "--border-default": {
+        "kind": "color",
+        "values": {
+            "light": "#69768a",
+            "dark": "#98a9c1"
+        }
+    },
+    "--border-focus": {
+        "kind": "color",
+        "values": {
+            "light": "#1943ac",
+            "dark": "#b3d5ff"
+        }
+    },
+    "--btn-accent-bg": {
+        "kind": "color",
+        "alias": "",
+        "references": {
+            "light": "--accent-day",
+            "dark": "--accent-night"
+        }
+    },
+    "--btn-accent-hover": {
+        "kind": "color",
+        "values": {
+            "light": "#153c88",
+            "dark": "#8bbdff"
+        }
+    },
+    "--btn-accent-active": {
+        "kind": "color",
+        "values": {
+            "light": "#102f69",
+            "dark": "#78adf7"
+        }
+    },
+    "--btn-accent-text": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#0c1a31"
+        }
+    },
+    "--btn-accent-active-text": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#0c1a31"
+        }
+    },
+    "--btn-primary-bg": {
+        "kind": "color",
+        "values": {
+            "light": "#283752",
+            "dark": "#f4f7fc"
+        }
+    },
+    "--btn-primary-text": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#151c28"
+        }
+    },
+    "--btn-primary-hover": {
+        "kind": "color",
+        "values": {
+            "light": "#14213a",
+            "dark": "#d4e0fa"
+        }
+    },
+    "--btn-radius": {
+        "kind": "radius",
+        "values": {
+            "light": "6px",
+            "dark": "6px"
+        }
+    },
+    "--btn-height-m": {
+        "kind": "size",
+        "values": {
+            "light": "36px",
+            "dark": "36px"
+        }
+    },
+    "--input-bg": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#182335"
+        }
+    },
+    "--input-text-primary": {
+        "kind": "color",
+        "values": {
+            "light": "#162135",
+            "dark": "#f4f7fc"
+        },
+        "references": {
+            "light": "--fg-default",
+            "dark": "--fg-default"
+        }
+    },
+    "--input-text-placeholder": {
+        "kind": "color",
+        "values": {
+            "light": "#485871",
+            "dark": "#c1cee1"
+        }
+    },
+    "--input-border-normal": {
+        "kind": "color",
+        "values": {
+            "light": "#69768a",
+            "dark": "#98a9c1"
+        }
+    },
+    "--input-border-active": {
+        "kind": "color",
+        "values": {
+            "light": "#1943ac",
+            "dark": "#b3d5ff"
+        }
+    },
+    "--input-height-m": {
+        "kind": "size",
+        "values": {
+            "light": "36px",
+            "dark": "36px"
+        }
+    },
+    "--input-radius": {
+        "kind": "radius",
+        "values": {
+            "light": "6px",
+            "dark": "6px"
+        }
+    },
+    "--input-duration": {
+        "kind": "motion",
+        "values": {
+            "light": "150ms",
+            "dark": "150ms"
+        }
+    },
+    "--select-bg": {
+        "kind": "color",
+        "values": {
+            "light": "#ffffff",
+            "dark": "#182335"
+        }
+    },
+    "--select-text-value": {
+        "kind": "color",
+        "values": {
+            "light": "#162135",
+            "dark": "#f4f7fc"
+        }
+    },
+    "--select-border-normal": {
+        "kind": "color",
+        "values": {
+            "light": "#69768a",
+            "dark": "#98a9c1"
+        }
+    },
+    "--selection-fill": {
+        "kind": "color",
+        "values": {
+            "light": "#1943ac",
+            "dark": "#b3d5ff"
+        }
+    },
+    "--grid-selection-bg": {
+        "kind": "color",
+        "values": {
+            "light": "#e1edff",
+            "dark": "#273b59"
+        }
+    },
+    "--grid-selection-hover": {
+        "kind": "color",
+        "values": {
+            "light": "#cedffa",
+            "dark": "#314666"
+        }
+    },
+    "--grid-header-height": {
+        "kind": "size",
+        "values": {
+            "light": "44px",
+            "dark": "44px"
+        }
+    },
+    "--grid-height": {
+        "kind": "size",
+        "values": {
+            "light": "52px",
+            "dark": "52px"
+        }
+    },
+    "--grid-height-compact": {
+        "kind": "size",
+        "values": {
+            "light": "40px",
+            "dark": "40px"
+        }
+    },
+    "--success-container-default": {
+        "kind": "color",
+        "values": {
+            "light": "#def7e9",
+            "dark": "#143e33"
+        }
+    },
+    "--success-on-container": {
+        "kind": "color",
+        "values": {
+            "light": "#115338",
+            "dark": "#b3f4da"
+        }
+    },
+    "--neutral-container-default": {
+        "kind": "color",
+        "values": {
+            "light": "#e8eef5",
+            "dark": "#303c50"
+        }
+    },
+    "--neutral-on-container": {
+        "kind": "color",
+        "values": {
+            "light": "#324055",
+            "dark": "#e4ebff"
+        }
+    },
+    "--warning-container-default": {
+        "kind": "color",
+        "values": {
+            "light": "#fff0c7",
+            "dark": "#4b3417"
+        }
+    },
+    "--warning-on-container": {
+        "kind": "color",
+        "values": {
+            "light": "#713c05",
+            "dark": "#ffe4ac"
+        }
+    },
+    "--radius-ui-badge": {
+        "kind": "radius",
+        "values": {
+            "light": "0.375rem",
+            "dark": "0.375rem"
+        }
+    },
+    "--type-action": {
+        "kind": "font",
+        "values": {
+            "light": "600 16px/24px sans-serif",
+            "dark": "600 16px/24px sans-serif"
+        }
+    },
+    "--type-input": {
+        "kind": "font",
+        "values": {
+            "light": "400 16px/24px sans-serif",
+            "dark": "400 16px/24px sans-serif"
+        }
+    },
+    "--type-column": {
+        "kind": "font",
+        "values": {
+            "light": "700 14px/20px sans-serif",
+            "dark": "700 14px/20px sans-serif"
+        }
+    },
+    "--type-cell": {
+        "kind": "font",
+        "values": {
+            "light": "400 16px/24px sans-serif",
+            "dark": "400 16px/24px sans-serif"
+        }
+    },
+    "--type-metric": {
+        "kind": "font",
+        "values": {
+            "light": "700 32px/40px sans-serif",
+            "dark": "700 32px/40px sans-serif"
+        }
+    },
+    "--type-label": {
+        "kind": "font",
+        "values": {
+            "light": "600 14px/20px sans-serif",
+            "dark": "600 14px/20px sans-serif"
+        }
+    },
+    "--mobile-font-body-s-strong": {
+        "kind": "font",
+        "values": {
+            "light": "600 14px/20px sans-serif",
+            "dark": "600 14px/20px sans-serif"
+        }
+    },
+    "--mobile-font-body-s": {
+        "kind": "font",
+        "values": {
+            "light": "400 14px/20px sans-serif",
+            "dark": "400 14px/20px sans-serif"
+        }
+    },
+    "--mobile-font-description-l-strong": {
+        "kind": "font",
+        "values": {
+            "light": "600 13px/18px sans-serif",
+            "dark": "600 13px/18px sans-serif"
+        }
+    },
+    "--mobile-font-display-s-strong": {
+        "kind": "font",
+        "values": {
+            "light": "700 24px/32px sans-serif",
+            "dark": "700 24px/32px sans-serif"
+        }
+    },
+    "--accent-day": {
+        "kind": "color",
+        "values": {
+            "light": "#2453a4",
+            "dark": "#2453a4"
+        }
+    },
+    "--accent-night": {
+        "kind": "color",
+        "values": {
+            "light": "#a7ceff",
+            "dark": "#a7ceff"
+        }
+    }
+}
