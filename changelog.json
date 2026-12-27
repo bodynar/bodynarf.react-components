@@ -44,6 +44,11 @@
                     "component": "Search, Dropdown and Checkbox",
                     "type": "add",
                     "description": "Apply scoped theme roles to filter controls and dropdown menus."
+                },
+                {
+                    "component": "Table and ComplexTable",
+                    "type": "add",
+                    "description": "Support local theme roles for table density, selection and result states."
                 }
             ]
         },

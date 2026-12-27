@@ -25,6 +25,12 @@ const getCheckboxAttributes = (html: string): Array<string> =>
     Array.from(html.matchAll(/<input[^>]*type="checkbox"[^>]*>/g), ([input]) => input);
 
 describe("Table (server render)", () => {
+    it("keeps normal density implicit and adds only the narrow modifier on request", () => {
+        expect(render({})).toContain('<table class="bbr-table table">');
+        expect(render({ narrow: false })).toBe(render({}));
+        expect(render({ narrow: true, hoverable: true })).toContain('<table class="bbr-table table is-hoverable is-narrow">');
+    });
+
     describe("checkboxes of the selection column", () => {
         it("take the accessible name from the configuration: the header and the rows have their own", () => {
             const html = render({

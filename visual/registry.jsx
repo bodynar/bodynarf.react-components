@@ -34,6 +34,12 @@ async function renderRegistry() {
         Tag
     } = await import("@bodynarf/react.components");
 
+    if (query.get("case") === "tables") {
+        const { default: LocalTables } = await import("./table-example/index.tsx");
+        createRoot(root).render(<LocalTables />);
+        return;
+    }
+
     if (query.get("case") === "filters") {
         const { default: LocalFilters } = await import("./filters-example/index.tsx");
         createRoot(root).render(<LocalFilters />);

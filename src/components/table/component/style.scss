@@ -44,3 +44,97 @@ table.bbr-table {
         }
     }
 }
+
+// A table cell's height is a minimum. Wrapped text and larger controls can still expand the row.
+[data-bbr-theme] table.bbr-table {
+    @container style(--bbr-table-heading-min-height) {
+        // Cover the whole cell without replacing the containing block of a sticky heading.
+        &:not(.has-sticky-header) > thead > tr > th[aria-sort] {
+            position: relative;
+        }
+
+        > thead > tr > th {
+            height: var(--bbr-table-heading-min-height);
+            vertical-align: middle;
+            padding-block: 0.125rem;
+
+            > .bbr-table__sort-button {
+                position: static;
+
+                &::after {
+                    inset: 0;
+                }
+            }
+        }
+    }
+
+    @container style(--bbr-table-row-min-height) {
+        &:not(.is-narrow) > tbody > tr > td {
+            height: var(--bbr-table-row-min-height);
+            vertical-align: middle;
+            padding-block: 0.25rem;
+        }
+    }
+
+    @container style(--bbr-table-row-compact-min-height) {
+        &.is-narrow > tbody > tr > td {
+            height: var(--bbr-table-row-compact-min-height);
+            vertical-align: middle;
+            padding-block: 0.125rem;
+        }
+    }
+
+    @container style(--bbr-type-column) {
+        > thead > tr > th {
+            font: var(--bbr-type-column);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @container style(--bbr-type-cell) {
+        > tbody > tr > td {
+            font: var(--bbr-type-cell);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @container style(--bbr-border) {
+        > thead > tr > th,
+        > tbody > tr > td {
+            border-color: var(--bbr-border);
+        }
+    }
+
+    @container style(--bbr-surface) {
+        // Bulma 1 reads its own variable directly on td. Cell color modifiers can still override it.
+        --bulma-table-color: var(--bbr-text);
+
+        &,
+        > thead > tr > th {
+            color: var(--bbr-text);
+            background-color: var(--bbr-surface);
+        }
+
+        &.is-striped > tbody > tr:not(.is-selected):nth-child(even) {
+            background-color: color-mix(in srgb, var(--bbr-text) 4%, var(--bbr-surface));
+        }
+
+        &.is-hoverable > tbody > tr:not(.is-selected):hover,
+        &.is-hoverable.is-striped > tbody > tr:not(.is-selected):hover:nth-child(even) {
+            background-color: color-mix(in srgb, var(--bbr-text) 9%, var(--bbr-surface));
+        }
+    }
+
+    @container style(--bbr-table-row-selected-bg) {
+        > tbody > tr.is-selected {
+            background-color: var(--bbr-table-row-selected-bg);
+            color: var(--bbr-text);
+        }
+    }
+
+    @container style(--bbr-table-row-selected-hover-bg) {
+        &.is-hoverable > tbody > tr.is-selected:hover {
+            background-color: var(--bbr-table-row-selected-hover-bg);
+        }
+    }
+}

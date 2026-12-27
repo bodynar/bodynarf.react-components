@@ -39,3 +39,27 @@
         }
     }
 }
+
+// A child can inherit the original Bulma utility color or read the local text role.
+[data-bbr-theme] .bbr-complex-table__wrapper {
+    @container style(--bbr-surface) {
+        .bbr-complex-table__empty {
+            color: var(--bbr-text-muted, var(--bbr-text));
+        }
+
+        .bbr-complex-table-selection-bar__content {
+            background-color: var(--bbr-table-row-selected-bg, var(--bbr-surface));
+            color: var(--bbr-text);
+        }
+
+        .bbr-paginator .pagination-link:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+
+        .bbr-paginator .pagination-link:not(.is-current, :disabled) {
+            background-color: var(--bbr-surface);
+            color: var(--bbr-text);
+        }
+    }
+}

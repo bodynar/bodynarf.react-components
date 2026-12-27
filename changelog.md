@@ -11,6 +11,7 @@ A change has one of 4 types. **Added** — what did not exist before: a componen
 - **ComplexTable** — Add optional localized result announcements for accepted pages.
 - **Stat, Tag and DataList** — Support local theme roles for metrics, text statuses and detail values.
 - **Search, Dropdown and Checkbox** — Apply scoped theme roles to filter controls and dropdown menus.
+- **Table and ComplexTable** — Support local theme roles for table density, selection and result states.
 
 ## v2.0.0 (2026-12-26)
 
