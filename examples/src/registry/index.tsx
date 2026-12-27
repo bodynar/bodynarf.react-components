@@ -9,7 +9,7 @@ import Search from "@bodynarf/react.components/components/search";
 import Stat from "@bodynarf/react.components/components/stat";
 import Tag from "@bodynarf/react.components/components/tag";
 
-import { type Course, formats, type Query, sizes, statuses } from "./catalog";
+import { type Course, formats, initialQuery, type Query, sizes, statuses } from "./catalog";
 import { useRegistry } from "./useRegistry";
 import "./neutral.css";
 import "./style.scss";
@@ -18,6 +18,8 @@ const options = (values: readonly string[], label: string) =>
     ["", ...values].map((value) => ({ id: value || "all", value, displayValue: value || label }));
 const statusOptions = options(statuses, "All statuses");
 const formatOptions = options(formats, "All formats");
+const emptyCatalog = "No courses in the catalog";
+const noMatches = "No matching courses";
 const headings: TableHeading[] = [
     { caption: "Course", name: "title", sortable: true },
     { caption: "Format", sortable: false },
@@ -96,6 +98,8 @@ export default function Registry() {
     };
     const pages = Math.ceil(total / accepted.query.size);
     const filtered = !accepted.query.empty && Boolean(accepted.query.search.trim() || accepted.query.status || accepted.query.format);
+    const countLabel = total + (total === 1 ? " course" : " courses");
+    const resultText = total ? `${countLabel}, page ${page} of ${pages}` : filtered ? noMatches : emptyCatalog;
     const filter = (fields: Partial<Query>) => request({ ...fields, page: 1 });
     const reset = () => filter({ search: "", status: "", format: "" });
 
@@ -248,7 +252,7 @@ export default function Registry() {
                 </div>
                 <div className="registry-scope">
                     <h2 ref={resultsHeading} tabIndex={-1}>
-                        {total} {total === 1 ? "course" : "courses"}
+                        {countLabel}
                     </h2>
                     {query.unavailable && (
                         <button type="button" onClick={() => request({ unavailable: "" })}>
@@ -259,7 +263,9 @@ export default function Registry() {
                         Per page{" "}
                         <select
                             value={query.size}
-                            onChange={(event) => request({ size: sizes.find((n) => n === Number(event.target.value)) ?? 8, page: 1 })}
+                            onChange={(event) =>
+                                request({ size: sizes.find((n) => n === Number(event.target.value)) ?? initialQuery.size, page: 1 })
+                            }
                         >
                             {sizes.map((size) => (
                                 <option key={size}>{size}</option>
@@ -301,8 +307,8 @@ export default function Registry() {
                         onPageChange={(next) => request({ page: next })}
                         selectedRows={selected}
                         onSelectionChange={setSelected}
-                        noItemsCaption="No courses in the catalog"
-                        searchConfig={{ searchPlaceholder: "Search courses", noItemsFoundBySearchCaption: "No matching courses" }}
+                        noItemsCaption={emptyCatalog}
+                        searchConfig={{ searchPlaceholder: "Search courses", noItemsFoundBySearchCaption: noMatches }}
                         hasActiveSearch={filtered}
                         tableConfig={{
                             narrow: compact,
@@ -318,9 +324,7 @@ export default function Registry() {
                         }}
                         resultAnnouncement={{
                             key: accepted.key,
-                            text: accepted.key
-                                ? total + (total === 1 ? " course" : " courses") + ", page " + page + " of " + Math.max(1, pages)
-                                : ""
+                            text: accepted.key ? resultText : ""
                         }}
                     />
                 </div>

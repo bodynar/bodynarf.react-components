@@ -114,7 +114,7 @@ requires no backend, private package or branded assets.
   or **Hold response** and **Cancel**. **Invalid ID** tests rejection, **Omit summary** leaves the counts
   unavailable and **Empty source** distinguishes an empty catalog from a search with no matches.
 
-Run `node --test visual/catalog.test.mjs` to check the fixture and the data. To compare imports, run
+Use Node 22.18+ and run `node --test visual/catalog.test.mjs` to check the fixture and the data. To compare imports, run
 `node examples/measure-imports.mjs <previous-dist> dist` with both built package directories.
 The script measures minified JS and CSS for the same six components and color enum, excluding React,
 React DOM and the shared utilities. It writes no build files.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { courses, getPage, initialQuery, sizes, validatePage } from "../examples/src/registry/catalog.ts";
 
 test("the summary uses the full scope before pagination", () => {
@@ -21,6 +22,9 @@ test("the summary uses the full scope before pagination", () => {
 
 test("search, format and sort precede the page slice", () => {
     const sort = { columnName: "title", ascending: true };
+    assert.throws(() => getPage({ ...initialQuery, sort: { ...sort, columnName: "format" } }), /Unsupported sort/);
+    for (const change of [{ size: 0 }, { size: NaN }, { page: 1.5 }, { page: 0 }])
+        assert.throws(() => getPage({ ...initialQuery, ...change }), /Invalid course pagination/);
     const first = getPage({ ...initialQuery, sort });
     const second = getPage({ ...initialQuery, sort, page: 2 });
     assert.deepEqual(
@@ -53,7 +57,8 @@ test("rejects incomplete or inconsistent pages before committing them", () => {
 });
 
 test("the neutral fixture is generated from the release roles and scoped to the registry", () => {
-    const css = execFileSync(process.execPath, ["scripts/theme-roles/generate.mjs"], { encoding: "utf8" });
+    const generator = fileURLToPath(new URL("../scripts/theme-roles/generate.mjs", import.meta.url));
+    const css = execFileSync(process.execPath, [generator], { encoding: "utf8", timeout: 10000 });
     const fixture = readFileSync(new URL("../examples/src/registry/neutral.css", import.meta.url), "utf8");
     const normalize = (text) => text.replaceAll("\r", "").replace(/^[ \t]+/gm, "");
     assert.equal(normalize(fixture), normalize(css.replaceAll("[data-bbr-theme=", ".course-registry[data-bbr-theme=")));

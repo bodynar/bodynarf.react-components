@@ -12,7 +12,7 @@ export type Course = {
     format: (typeof formats)[number];
 };
 
-export const courses: Course[] = [
+export const courses: readonly Course[] = [
     { id: "c01", title: "Design foundations", instructor: "Mia Chen", status: "Published", format: "Workshop" },
     { id: "c02", title: "Research methods", instructor: "Jon Reed", status: "Draft", format: "Seminar" },
     { id: "c03", title: "Color and contrast", instructor: "Eva Novak", status: "Published", format: "Self-paced" },
@@ -41,17 +41,19 @@ export type Query = {
     scope: "All" | "Filtered";
 };
 
-export const initialQuery: Query = { search: "", status: "", format: "", page: 1, size: 8, scope: "All" };
+export const initialQuery: Readonly<Query> = { search: "", status: "", format: "", page: 1, size: 8, scope: "All" };
 export type Summary = { total: number; counts: number[] };
 export type Result = { rows: Course[]; page: number; total: number; summary?: Summary };
 
-const uniqueIds = (rows: Course[]) => {
+const uniqueIds = (rows: readonly Course[]) => {
     if (rows.some(({ id }) => typeof id !== "string" || !id.trim()) || new Set(rows.map(({ id }) => id)).size !== rows.length) {
         throw new Error("Missing or duplicate course ID");
     }
 };
 
-export function getPage(query: Query, catalog: Course[] = courses): Result {
+export function getPage(query: Query, catalog: readonly Course[] = courses): Result {
+    if (!sizes.includes(query.size) || !Number.isSafeInteger(query.page) || query.page < 1) throw new Error("Invalid course pagination");
+    if (query.sort && query.sort.columnName !== "title") throw new Error("Unsupported sort column");
     uniqueIds(catalog);
     const text = query.search.trim().toLowerCase();
     const filtered = catalog.filter(

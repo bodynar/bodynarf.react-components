@@ -76,7 +76,7 @@ for (const source of ["Local", "Delayed"])
         await rowButtons(page).first().click();
         await button(page, "Return without this course").click();
         await expect(page.getByRole("heading", { name: "Course registry" })).toBeFocused();
-        await expect(page.getByText("No matching courses")).toBeVisible();
+        await expect(page.getByRole("table").getByText("No matching courses")).toBeVisible();
         await button(page, "Restore catalog").click();
         await button(page, "Reset filters").click();
         await expect(rowButtons(page)).toHaveCount(8);
@@ -114,7 +114,7 @@ test("only accepted responses update rows, selection, summary and announcements"
     }
     const all = "16 courses, page 1 of 2";
     const drafts = "5 courses, page 1 of 1";
-    const none = "0 courses, page 1 of 1";
+    const none = "No matching courses";
     await press("Delayed");
     await check(all);
     await page.getByText("Simulate responses").click();
@@ -160,10 +160,10 @@ test("only accepted responses update rows, selection, summary and announcements"
     await expect(metrics(page)).toHaveCount(0);
     await page.getByRole("searchbox").fill("missing");
     await check(none);
-    await expect(page.getByText("No matching courses")).toBeVisible();
+    await expect(page.getByRole("table").getByText("No matching courses")).toBeVisible();
     await press("Empty source");
-    await check(none);
-    await expect(page.getByText("No courses in the catalog")).toBeVisible();
+    await check("No courses in the catalog");
+    await expect(page.getByRole("table").getByText("No courses in the catalog")).toBeVisible();
     await press("Restore source");
     await check(none);
     await press("Reset filters");
@@ -204,11 +204,12 @@ for (const source of ["Local", "Delayed"]) {
                 }
                 for (const narrow of [false, true]) {
                     if (narrow) await compact.click();
-                    expect(await page.getByRole("table").evaluate((t) => t.classList.contains("is-narrow"))).toBe(narrow);
+                    if (narrow) await expect(page.getByRole("table")).toHaveClass(/is-narrow/);
+                    else await expect(page.getByRole("table")).not.toHaveClass(/is-narrow/);
                     await expect(search).toHaveCount(1);
                     await expect(search).toHaveValue("design");
                     await expect(page.getByText("1 selected")).toBeVisible();
-                    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+                    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
                     await course.focus();
                     await expect(course).toBeFocused();
                     await expect(course).toBeInViewport();
