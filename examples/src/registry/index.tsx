@@ -93,6 +93,7 @@ export default function Registry() {
     const scroll = useRef<HTMLDivElement>(null);
     const resultsHeading = useRef<HTMLHeadingElement>(null);
     const interrupted = useRef<HTMLElement | null>(null);
+    const retry = useRef<HTMLButtonElement>(null);
     const rememberResults = () => {
         interrupted.current = resultsHeading.current;
     };
@@ -105,12 +106,17 @@ export default function Registry() {
 
     useLayoutEffect(() => {
         const focus = document.activeElement;
+        // Capture the active control before inert moves focus outside the table.
         if (locked && focus instanceof HTMLElement && scroll.current?.contains(focus)) {
             interrupted.current = focus;
         }
         scroll.current?.toggleAttribute("inert", locked);
         if (card) {
             detail.current?.focus();
+        } else if (error) {
+            returnId.current = undefined;
+            // A failed simulation can disable its trigger. Leave other controls alone.
+            if (focus === document.body || focus?.matches(":disabled")) retry.current?.focus();
         } else if (returnId.current && !locked) {
             const target = Array.from(table.current?.querySelectorAll<HTMLButtonElement>("[data-course]") ?? []).find(
                 (button) => button.dataset.course === returnId.current
@@ -123,7 +129,7 @@ export default function Registry() {
             if (document.activeElement === document.body) resultsHeading.current?.focus();
         }
         if (!locked) interrupted.current = null;
-    }, [card, locked]);
+    }, [card, locked, error]);
 
     const back = (refresh: boolean) => {
         if (!card) return;
@@ -281,17 +287,19 @@ export default function Registry() {
                         </button>
                     )}
                 </div>
-                {error && (
-                    <div className="registry-feedback" onFocusCapture={rememberResults}>
-                        <span role="alert">{error}</span>
-                        <button type="button" onClick={() => request({})}>
-                            Retry
-                        </button>
-                        <button type="button" onClick={model.cancel}>
-                            Dismiss
-                        </button>
-                    </div>
-                )}
+                <div className={error ? "registry-feedback" : undefined} onFocusCapture={rememberResults}>
+                    <span role="alert">{error}</span>
+                    {error && (
+                        <>
+                            <button ref={retry} type="button" onClick={() => request({})}>
+                                Retry
+                            </button>
+                            <button type="button" onClick={model.cancel}>
+                                Dismiss
+                            </button>
+                        </>
+                    )}
+                </div>
                 <div className="registry-scroll" ref={scroll} aria-busy={loading}>
                     <ComplexTable
                         tableRef={table}

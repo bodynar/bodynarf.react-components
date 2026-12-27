@@ -132,7 +132,7 @@ test("only accepted responses update rows, selection, summary and announcements"
     await check(drafts);
     await press("Reject held");
     await check();
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toBeEmpty();
     await expect(metrics(page)).toHaveText(["5", "0", "5", "0"]);
     await press("Hold response");
     await press("Cancel");
@@ -143,14 +143,19 @@ test("only accepted responses update rows, selection, summary and announcements"
         ["Fail request", "Could not load courses"],
         ["Invalid ID", "Missing or duplicate course ID"]
     ]) {
-        await press(action);
+        await button(page, action).press("Enter");
         await expect(page.getByRole("alert")).toHaveText(message);
+        await expect(page.getByRole("searchbox")).toBeEnabled();
+        if (action === "Invalid ID") await expect(button(page, "Retry")).toBeFocused();
+        else await expect(button(page, action)).toBeFocused();
         await check();
         await press("Retry");
         const search = page.getByRole("searchbox");
         if (action === "Invalid ID") await search.focus();
         await check(drafts);
-        await expect(action === "Invalid ID" ? search : page.getByRole("heading", { name: "5 courses" })).toBeFocused();
+        await expect(page.getByRole("alert")).toBeEmpty();
+        if (action === "Invalid ID") await expect(search).toBeFocused();
+        else await expect(page.getByRole("heading", { name: "5 courses" })).toBeFocused();
         await expect(page.getByText("1 selected")).toBeVisible();
         await expect(rowButtons(page)).toHaveCount(5);
     }
