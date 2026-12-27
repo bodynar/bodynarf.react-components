@@ -47,8 +47,7 @@ it.each(["byTyping", "byButton"] as const)("hydrates %s and keeps input focus af
     expect(document.activeElement).toBe(input);
 });
 
-it("ignores composing Enter and consumes the next Enter without submitting", async () => {
-    const user = userEvent.setup();
+it("ignores composing Enter and consumes the next Enter without submitting", () => {
     const submit = vi.fn();
     const search = vi.fn();
     render(
@@ -65,10 +64,11 @@ it("ignores composing Enter and consumes the next Enter without submitting", asy
     const input = screen.getByRole("searchbox");
     input.focus();
     fireEvent.compositionStart(input);
-    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(fireEvent.keyDown(input, { key: "Enter", isComposing: true })).toBe(true);
     expect(search).not.toHaveBeenCalled();
     fireEvent.compositionEnd(input);
-    await user.keyboard("{Enter}");
+    // dispatchEvent returns false only when the cancelable event was prevented.
+    expect(fireEvent.keyDown(input, { key: "Enter", cancelable: true })).toBe(false);
     expect(search.mock.calls).toEqual([["文字"]]);
     expect(submit).not.toHaveBeenCalled();
 });
@@ -146,6 +146,7 @@ it.each([
     rerender(view());
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
     expect(screen.getByRole("checkbox")).toBe(box);
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("Keep");
     expect(box.disabled).toBe(true);
     expect(box.checked).toBe(checked);
     expect(box.indeterminate).toBe(indeterminate);

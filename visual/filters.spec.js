@@ -203,6 +203,13 @@ test("filter contrast, focus and restoration", async ({ page }, info) => {
         await page.keyboard.press("ArrowDown");
         await page.keyboard.press("Enter");
         await expect(trigger).toContainText("Published");
+        if (!reference) {
+            await label.hover();
+            // The border follows the mark role on hover, including over the caption.
+            await expect.poll(() => label.evaluate((node) => getComputedStyle(node, "::before").borderTopColor)).toBe(before[index].mark);
+            await trigger.hover();
+            await expect.poll(() => label.evaluate((node) => getComputedStyle(node, "::before").borderTopColor)).toBe(before[index].box);
+        }
         await box.focus();
         await expect(label).toHaveCSS("outline-style", "solid");
         await page.keyboard.press("Space");

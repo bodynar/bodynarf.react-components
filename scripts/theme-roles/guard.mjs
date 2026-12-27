@@ -1,10 +1,11 @@
 import { registerHooks, syncBuiltinESMExports } from "node:module";
 import net from "node:net";
-import dgram from "node:dgram";
-import dns from "node:dns";
+import { writeSync } from "node:fs";
 
 const attempts = { network: 0, imports: 0 };
 function deny(type, detail = "") {
+    // The parent observes the event even when the caller catches the exception.
+    writeSync(2, "BBR blocked " + type + "\n");
     attempts[type]++;
     throw new Error("Offline conversion attempted " + type + detail);
 }
@@ -16,9 +17,13 @@ globalThis.WebSocket = class {
     }
 };
 net.Socket.prototype.connect = block;
-dgram.createSocket = block;
-dns.lookup = block;
-dns.promises.lookup = block;
+// Neither DNS nor UDP is a dependency. Refuse access to the entire modules, as
+// well as subprocess and worker APIs, through both ESM and the direct Node API.
+Object.defineProperty(process, "getBuiltinModule", {
+    configurable: false,
+    writable: false,
+    value: () => deny("imports", ": direct builtin lookup")
+});
 syncBuiltinESMExports();
 
 // Only the audited entry point and its two dependencies. Docker isolates the process.
@@ -35,28 +40,25 @@ registerHooks({
         return next(specifier, context);
     }
 });
-process.on("exit", () => {
-    if (attempts.network || attempts.imports) process.exitCode = 1;
-    console.error(JSON.stringify(attempts));
-});
 
-// Each probe catches the exception deliberately. The process must still fail.
-switch (process.argv[2]) {
-    case "network":
-        try {
-            await fetch("https://offline.invalid/");
-        } catch {
-            /* counted at exit */
-        }
-        break;
-    case "imports":
-    case "parent":
-        try {
-            await import(process.argv[2] === "parent" ? "./convert.mjs" : "forbidden-test-package");
-        } catch {
-            /* counted at exit */
-        }
-        break;
-    default:
-        await import("./generate.mjs");
+// Only isolated probes deliberately catch failures. No exit listener is needed.
+const probes = new Map([
+    ["network", () => fetch("https://offline.invalid/")],
+    ["imports", () => import("forbidden-test-package")],
+    ["parent", () => import("./convert.mjs")],
+    ["builtin", () => process.getBuiltinModule("fs")],
+    ["dns", () => import("node:dns")],
+    ["udp", () => import("node:dgram")]
+]);
+const probe = probes.get(process.argv[2]);
+if (probe) {
+    try {
+        await probe();
+    } catch {
+        // The parent must still see the denial, not just a failed module load.
+    }
+} else {
+    await import("./generate.mjs");
 }
+if (attempts.network || attempts.imports) process.exitCode = 1;
+writeSync(2, "BBR counts " + JSON.stringify(attempts) + "\n");
