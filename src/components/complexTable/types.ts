@@ -30,6 +30,14 @@ export type ComplexTableProps<TItem extends ComplexTableItem = ComplexTableItem>
     noItemsCaption: string;
 
     /**
+     * Announces the latest accepted page to screen readers once per result.
+     * Give each accepted response a new key, even when its text is unchanged.
+     * Supply localized text, omitting unknown totals. Discard stale responses before updating the table.
+     * Keep the previous key on error or cancellation. Omit this prop when another control announces results.
+     */
+    resultAnnouncement?: { key: string | number; text: string };
+
+    /**
      * Total number of pages. The paginator needs it to be greater than 1.
      * Optional: without it the table has no paginator.
      * Must be passed from the hook {@link useComplexTable} to work correctly.

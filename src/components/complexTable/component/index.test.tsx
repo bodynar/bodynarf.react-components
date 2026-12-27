@@ -27,6 +27,15 @@ const empty = (props: Partial<ComplexTableProps<Row>>): string =>
 const getPageButtons = (html: string): Array<string> => Array.from(html.matchAll(/data-page="(\d+)"/g), ([, page]) => page as string);
 
 describe("ComplexTable (server render)", () => {
+    it.each([filled, empty])("omits the result region by default and keeps localized messages out of SSR", (page) => {
+        expect(page({})).not.toContain('aria-live="polite"');
+        for (const key of [1, "1"]) {
+            const html = page({ resultAnnouncement: { key, text: "Page two" } });
+            expect(html).not.toContain("Page two");
+            expect(html).toContain('aria-live="polite" aria-atomic="true"></span>');
+        }
+    });
+
     describe("empty state", () => {
         it("shows the empty caption for an external search without searchConfig", () => {
             expect(empty({ hasActiveSearch: true })).toContain("No items");

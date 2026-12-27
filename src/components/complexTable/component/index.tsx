@@ -49,11 +49,17 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     pagesCount,
     currentPage,
     loading = false,
+    resultAnnouncement,
     hasActiveSearch = false,
     containerRef,
     tableRef,
     afterPageLoad
 }: ComplexTableProps<TItem>): ReactElement | null => {
+    const resultKey = resultAnnouncement?.key;
+    const resultText = resultAnnouncement?.text;
+
+    const regionRef = useRef<HTMLSpanElement>(null);
+    const lastResult = useRef<string | number | undefined>(undefined);
     const headingColumns = useMemo(() => {
         let result = headings;
 
@@ -100,6 +106,33 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
         }
     }, [loading, afterPageLoad]);
 
+    useEffect(() => {
+        const region = regionRef.current;
+
+        if (isNullish(region) || loading || isNullish(resultKey) || Object.is(resultKey, lastResult.current)) {
+            return;
+        }
+
+        // React owns the empty region. Separate the two DOM mutations so repeated text is announced again.
+        region.textContent = "";
+        if (isNullish(resultText) || resultText.trim() === "") {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            if (regionRef.current === region) {
+                region.textContent = resultText;
+                lastResult.current = resultKey;
+            }
+        }, 100);
+
+        return () => window.clearTimeout(timer);
+    }, [loading, resultKey, resultText]);
+
+    const resultRegion = isNotNullish(resultAnnouncement) ? (
+        <span ref={regionRef} className="is-sr-only" aria-live="polite" aria-atomic="true" />
+    ) : null;
+
     // The `--with-search` and `--with-toolbar` modifiers are styling hooks for the application:
     // the library sets no rule for them
     const tableClassName = getClassName([tableConfig?.className, className]);
@@ -137,6 +170,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     if (items.length === 0) {
         return (
             <div ref={containerRef} className={wrapperClassName}>
+                {resultRegion}
                 {/* While a page is loading the empty table can be searched already: the items on the way may answer another query */}
                 <ComplexTableToolbar
                     loading={loading}
@@ -160,6 +194,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
 
     return (
         <div ref={containerRef} className={wrapperClassName}>
+            {resultRegion}
             <ComplexTableToolbar loading={loading} onSearch={onSearch} searchConfig={searchConfig} />
 
             <SelectionBar loading={loading} selectedRows={selectedRows} selectionBarConfig={selectionBarConfig} />

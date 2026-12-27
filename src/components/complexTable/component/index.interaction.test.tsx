@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type FC, useState } from "react";
+import { type FC, StrictMode, useRef, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type PagedRequest, useComplexTable } from "@bbr/hooks";
@@ -140,4 +141,174 @@ it("keeps selection and action clicks separate from row activation", async () =>
     expect(onRowClick).not.toHaveBeenCalled();
     await user.click(first);
     expect(onRowClick).toHaveBeenCalledExactlyOnceWith("1");
+});
+
+describe("accepted page announcements", () => {
+    const message = "<strong>Page 2</strong>";
+    const page = (key?: string | number, text = message, items = ITEMS, selectedRows: Array<string> = []) => (
+        <StrictMode>
+            <ComplexTable
+                items={items}
+                headings={HEADINGS}
+                noItemsCaption="Empty"
+                selectedRows={selectedRows}
+                resultAnnouncement={key === undefined ? undefined : { key, text }}
+            />
+        </StrictMode>
+    );
+
+    const region = () => document.querySelectorAll('[aria-live="polite"]');
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("hydrates a single empty region, publishes after mount and distinguishes string and numeric keys", () => {
+        vi.useFakeTimers();
+        const container = document.body.appendChild(document.createElement("div"));
+        container.innerHTML = renderToString(page(1));
+        const result = region().item(0);
+        const mutations = new MutationObserver(() => {});
+        mutations.observe(result, { childList: true, subtree: true, characterData: true });
+
+        const { rerender } = render(page(1), { container, hydrate: true });
+        expect(result.textContent).toBe("");
+        vi.runOnlyPendingTimers();
+        expect(mutations.takeRecords()).toHaveLength(1);
+        expect(result.textContent).toBe(message);
+        expect(result.children).toHaveLength(0);
+
+        rerender(page(1, "Edited", ITEMS, ["1"]));
+        vi.runOnlyPendingTimers();
+        expect(mutations.takeRecords()).toHaveLength(0);
+
+        rerender(page("1"));
+        expect(result.textContent).toBe("");
+        expect(mutations.takeRecords()).toHaveLength(1);
+        vi.runOnlyPendingTimers();
+        expect(mutations.takeRecords()).toHaveLength(1);
+        expect(result.textContent).toBe(message);
+
+        rerender(page(2, "No matches", []));
+        vi.runOnlyPendingTimers();
+        expect(region()).toHaveLength(1);
+        expect(region().item(0)).toBe(result);
+        expect(result.textContent).toBe("No matches");
+        mutations.disconnect();
+    });
+
+    it("ignores blank messages, preserves focus and cancels pending publications on opt-out and unmount", () => {
+        vi.useFakeTimers();
+        const { rerender, unmount } = render(page(0, "   "));
+        const result = region().item(0);
+        vi.runOnlyPendingTimers();
+        expect(result.textContent).toBe("");
+
+        const control = document.body.appendChild(document.createElement("button"));
+        control.focus();
+        rerender(page(0, "Page 2"));
+        vi.runOnlyPendingTimers();
+        expect(document.activeElement).toBe(control);
+        expect(result.textContent).toBe("Page 2");
+        control.remove();
+
+        rerender(page(1));
+        rerender(page());
+        vi.runOnlyPendingTimers();
+        expect(region()).toHaveLength(0);
+        expect(result.textContent).toBe("");
+
+        rerender(page(0));
+        const replacement = region().item(0);
+        vi.runOnlyPendingTimers();
+        expect(replacement.textContent).toBe("");
+        rerender(page(2));
+        unmount();
+        vi.runOnlyPendingTimers();
+        expect(replacement.textContent).toBe("");
+    });
+
+    it("publishes only the accepted response across races, errors and cancellation", () => {
+        vi.useFakeTimers();
+
+        const Parent: FC = () => {
+            const [loading, setLoading] = useState(false);
+            const [accepted, setAccepted] = useState({ key: 0, text: "Initial result" });
+            const request = useRef(0);
+
+            const load = (delay: number, text?: string) => {
+                const key = ++request.current;
+                setLoading(true);
+                window.setTimeout(() => {
+                    if (key !== request.current) return;
+                    if (text) setAccepted({ key, text });
+                    setLoading(false);
+                }, delay);
+            };
+
+            return (
+                <>
+                    <button type="button" onClick={() => load(500, "Stale result")}>
+                        Slow
+                    </button>
+                    <button type="button" onClick={() => load(10, "Page 2")}>
+                        Fast
+                    </button>
+                    <button type="button" onClick={() => load(10)}>
+                        Fail
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            request.current++;
+                            setLoading(false);
+                        }}
+                    >
+                        Cancel
+                    </button>
+                    <ComplexTable
+                        items={ITEMS}
+                        loading={loading}
+                        headings={HEADINGS}
+                        noItemsCaption="Empty"
+                        resultAnnouncement={accepted}
+                    />
+                </>
+            );
+        };
+
+        render(<Parent />);
+        const result = region().item(0);
+        const advance = (ms: number) =>
+            act(() => {
+                vi.advanceTimersByTime(ms);
+            });
+        const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+        advance(200);
+        expect(result.textContent).toBe("Initial result");
+        const mutations = new MutationObserver(() => {});
+        mutations.observe(result, { childList: true, subtree: true, characterData: true });
+
+        press("Slow");
+        press("Fast");
+        expect(screen.getByRole("status").getAttribute("aria-label")).not.toBe("Initial result");
+        expect(mutations.takeRecords()).toHaveLength(0);
+        advance(10);
+        expect(screen.queryByRole("status")).toBeNull();
+        expect(result.textContent).toBe("");
+        advance(200);
+        expect(result.textContent).toBe("Page 2");
+        expect(mutations.takeRecords()).toHaveLength(2);
+        advance(500);
+
+        press("Fail");
+        advance(10);
+        advance(200);
+        press("Slow");
+        press("Cancel");
+        advance(1000);
+        expect(result.textContent).toBe("Page 2");
+        expect(mutations.takeRecords()).toHaveLength(0);
+        mutations.disconnect();
+    });
 });

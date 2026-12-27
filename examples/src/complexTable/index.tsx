@@ -88,6 +88,54 @@ const EmployeeRow: FC<ComplexTableItemProps<Employee>> = ({ item, selectionCell 
 
 // ---------- Example ----------
 
+/** The page owner decides when a response is accepted and which control announces it. */
+const ResultAnnouncements: FC = () => {
+    const [result, setResult] = useState<{ key: number; text: string; empty: boolean; external: boolean }>();
+    const [updates, setUpdates] = useState(0);
+
+    const accept = (text: string, empty = false, external = false) => {
+        setResult((previous) => ({ key: (previous?.key ?? 0) + 1, text, empty, external }));
+    };
+
+    return (
+        <div className="box">
+            <h2 className="subtitle is-5">Accepted page announcements</h2>
+            <p className="mb-3">
+                With a screen reader, accept the same page twice. Each response has a new key. Re-rendering keeps the key. The search panel
+                can also announce results on its own.
+            </p>
+            <div className="buttons">
+                <button type="button" className="button" onClick={() => accept("47 employees, page 2 of 5")}>
+                    Accept page
+                </button>
+                <button type="button" className="button" onClick={() => setUpdates((value) => value + 1)}>
+                    Re-render
+                </button>
+                <button type="button" className="button" onClick={() => accept("Page 2")}>
+                    Unknown total
+                </button>
+                <button type="button" className="button" onClick={() => accept("Aucun résultat", true)}>
+                    No results in French
+                </button>
+                <button type="button" className="button" onClick={() => accept("Search found 47 employees", false, true)}>
+                    Announce from search
+                </button>
+            </div>
+            <p className="help">Re-renders requested: {updates}</p>
+            <p aria-live="polite" aria-atomic="true">
+                {result?.external ? result.text : ""}
+            </p>
+            <ComplexTable
+                headings={HEADINGS}
+                noItemsCaption="No employees"
+                itemComponent={EmployeeRow}
+                items={result?.empty ? [] : ALL_EMPLOYEES.slice(PAGE_SIZE, 2 * PAGE_SIZE)}
+                resultAnnouncement={result?.external ? undefined : result}
+            />
+        </div>
+    );
+};
+
 const ComplexTableExamples: FC = () => {
     const [items, setItems] = useState<Array<Employee>>(ALL_EMPLOYEES.slice(0, PAGE_SIZE));
     const [restoredItems, setRestoredItems] = useState<Array<Employee>>(RESTORED_MATCHES.slice(0, PAGE_SIZE));
@@ -201,6 +249,8 @@ const ComplexTableExamples: FC = () => {
         <section className="section">
             <div className="container">
                 <h1 className="title is-3">ComplexTable</h1>
+
+                <ResultAnnouncements />
 
                 <div className="box">
                     <p className="subtitle is-5">Full-featured Table with Pagination, Search &amp; Sort</p>

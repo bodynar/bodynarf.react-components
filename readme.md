@@ -73,6 +73,26 @@ Use `value={city}` and `onSelect={setCity}`. In the submit handler, reject an em
 match the selection, also check that the displayed text equals `city.displayValue`. The `required` flag on a search
 field checks for non-empty text. On a button trigger it communicates the requirement to assistive technology only.
 
+## ComplexTable result announcements
+
+Pass `resultAnnouncement` with the rows of an accepted response. Use a fresh string or number as the key for
+each successful result, even if the message is identical. Keep that key across renders and selection changes.
+The application supplies the localized text. If the total is unknown, a page number alone is enough.
+
+```tsx
+<ComplexTable
+    headings={headings}
+    items={page.items}
+    noItemsCaption="No matches"
+    loading={pending}
+    resultAnnouncement={{ key: page.requestId, text: page.localizedSummary }}
+/>
+```
+
+Discard late responses in the application. Keep the last accepted key on cancellation or failure. While loading,
+the table suppresses new results. Empty messages are silent. Omit the prop when a search panel already announces
+the result. The [example](examples/src/complexTable/index.tsx) covers repeated searches, empty pages and external announcements.
+
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
 

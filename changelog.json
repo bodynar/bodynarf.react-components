@@ -29,6 +29,11 @@
                     "component": "Button",
                     "type": "add",
                     "description": "Support scoped theme variables for button states without changing the default appearance."
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "add",
+                    "description": "Add optional localized result announcements for accepted pages."
                 }
             ]
         },

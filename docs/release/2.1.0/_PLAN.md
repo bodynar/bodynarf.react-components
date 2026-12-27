@@ -15,7 +15,7 @@
 - [x] [IDEA-0047 — Карта ролей и состояний для реестра](../../../openspec/changes/0047-registry-role-map/proposal.md)
 - [x] [IDEA-0030 — Скриншотные тесты (Playwright)](../../../openspec/changes/0030-visual-baselines/proposal.md)
 - [x] [IDEA-0048 — Локальная тема BBR на примере Button](../../../openspec/changes/0048-local-button-theme/proposal.md)
-- [ ] [IDEA-0012 — Объявление результата ComplexTable](../../../openspec/changes/0012-table-result-announcement/proposal.md)
+- [x] [IDEA-0012 — Объявление результата ComplexTable](../../../openspec/changes/0012-table-result-announcement/proposal.md)
 - [ ] [IDEA-0049 — Проверка соответствия ролей теме потребителя](../../../openspec/changes/0049-theme-role-validation/proposal.md)
 - [ ] [IDEA-0051 — Сводка и статусы в локальной теме](../../../openspec/changes/0051-themed-summary/proposal.md)
 - [ ] [IDEA-0050 — Поиск и выбор в локальной теме](../../../openspec/changes/0050-themed-controls/proposal.md)
@@ -54,7 +54,7 @@
 ### Волна 1 — Локальная тема и доступность
 
 3. [x] [IDEA-0048](../../../openspec/changes/0048-local-button-theme/proposal.md) — Проверить границы локальной темы на Button (M) _после IDEA-0030, IDEA-0047_
-4. [ ] [IDEA-0012](../../../openspec/changes/0012-table-result-announcement/proposal.md) — Объявлять только принятый результат ComplexTable (M)
+4. [x] [IDEA-0012](../../../openspec/changes/0012-table-result-announcement/proposal.md) — Объявлять только принятый результат ComplexTable (M)
 
 ### Волна 2 — Роли и компоненты
 
@@ -170,3 +170,5 @@
 ### Волна 1
 
 27.12.2026 владелец принял [IDEA-0048](button.md). После исправления частичной темы и индикатора загрузки оба принятых снимка и измерения остались прежними. Прошли 36 браузерных сценариев и проверка пакета.
+
+27.12.2026 владелец принял [IDEA-0012](table-results.md). В шести действиях NVDA передал пять итогов синтезатору. При повторном рендере сообщение не дублировалось. В общем архиве волны проверены 799 тестов и 36 браузерных сценариев.
