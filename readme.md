@@ -172,6 +172,34 @@ that no component imports. Include it when they are used:
 import "@bodynarf/react.components/animations.scss";
 ```
 
+### Local Button themes
+
+Set the optional variables on a parent with `data-bbr-theme`. Choose any attribute value and scope the declarations
+to that parent. Remove the attribute to restore the previous styles. No provider or theme package is required.
+
+```css
+[data-bbr-theme="panel"] {
+    --bbr-button-primary-bg: var(--bbr-grey-darker);
+    --bbr-button-primary-hover-bg: var(--bbr-black);
+    --bbr-button-primary-active-bg: var(--bbr-white-ter);
+    --bbr-button-primary-text: var(--bbr-white);
+    --bbr-button-primary-active-text: var(--bbr-black);
+    --bbr-focus-ring: var(--bbr-black);
+    --bbr-button-radius: 6px;
+    --bbr-button-height-normal: 36px;
+}
+```
+
+For Dark use `--bbr-button-dark-bg`, `--bbr-button-dark-hover-bg` (also used while pressed) and
+`--bbr-button-dark-text`. Use CSS colors and nonnegative lengths. The height is a minimum for Normal only.
+Rounded buttons keep their radius. Light, outlined and static variants keep their existing styles.
+
+Button checks each inherited role with CSS `@container style()`. A missing role leaves the corresponding Bulma
+or application rule in effect. Browsers without style queries keep the original Button styling. Define the complete
+color set for each variant you use and check text and focus contrast on your surfaces. With a themed fill or text,
+Button switches colors without a transition and uses `--bbr-focus-ring` on keyboard focus. See the
+[side-by-side example](examples/src/button/themes/index.tsx) tested with Bulma 0.9.4 and 1.0.4.
+
 ## Server-side rendering
 
 For Vite SSR, compile the styles from dependencies. Install Sass in the build environment and merge this setting

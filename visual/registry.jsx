@@ -34,6 +34,18 @@ async function renderRegistry() {
         Tag
     } = await import("@bodynarf/react.components");
 
+    if (query.get("case") === "themes") {
+        const { default: LocalButtons } = await import("./button-example/index.tsx");
+        createRoot(root).render(
+            <>
+                <LocalButtons />
+                <input id="outside" aria-label="Outside field" />
+                <dialog>Outside dialog</dialog>
+            </>
+        );
+        return;
+    }
+
     const headings = [{ name: "name", caption: "Course", sortable: true }];
     const items = [
         { id: "1", name: "Interface design" },

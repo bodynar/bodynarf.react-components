@@ -53,5 +53,6 @@ assert.deepEqual(environment, json("/reference-environment.json"), "Rendering en
 const phaseTimeout = 270_000;
 const run = (...args) => execFileSync("npm", args, { stdio: "inherit", timeout: phaseTimeout });
 run("run", "build");
+process.env.BBR_REFERENCE = String(versionExpected === profile.version);
 run("test", "--", "--max-failures=1", "--update-snapshots=" + (mode === "update" ? "all" : "none"));
 if (mode === "update") writeFileSync(reference, JSON.stringify(environment, null, 4) + "\n");
