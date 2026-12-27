@@ -29,3 +29,11 @@
 | 1.0.4 | 19,80 | 12,67 |
 
 Дополнительный полный прогон с новым измерением прерван по тайм-ауту в 270 секунд. При отдельном запуске `playwright test filters.spec.js --max-failures=1 --update-snapshots=none` в том же контейнерном окружении прошли все четыре сценария. Изменение измерителя осталось в проверочной копии.
+
+Для воспроизведения в отдельной копии `2e6c028` в объекте результата `contrasts` добавить перед `text` строку
+
+```js
+caption: ratio(css("input[type=checkbox]:not(:disabled) + label").color, css("input[type=checkbox]:not(:disabled) + label").backgroundColor),
+```
+
+В проверке `ratios[index]` добавить `"caption"` в массив `["text", "placeholder"]` для порога 4,5. В `visual/run.mjs` вставить аргумент `"filters.spec.js"` между `"--"` и `"--max-failures=1"`. Запустить [проверку архива](../../../visual/README.md) с указанным выше SHA-256. В `controls-<версия>.json` поля `ratios[1].caption` и `ratios[2].caption` относятся к светлой и тёмной областям.
