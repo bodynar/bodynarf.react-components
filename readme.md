@@ -96,6 +96,29 @@ the result. The [example](examples/src/complexTable/index.tsx) covers repeated s
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
 
+### Course registry
+
+Run `npm ci`, `npm --prefix examples ci` and `npm run dev` from the repository root. Open `/#/registry` on
+the local Vite server. The [example](examples/src/registry/index.tsx) uses 16 fictional courses and
+requires no backend, private package or branded assets.
+
+- Select **Draft** under **Status**. **All** still counts the entire catalog (16 courses).
+  **Filtered** counts the five drafts before pagination. Changing the scope keeps selected rows.
+- The header checkbox selects the current page. Sort by **Course** or change pages to keep your selection.
+  Changing search, status or format clears it. Open a course title and go back to restore focus.
+  **Return without this course** simulates a missing record. **Restore catalog** brings it back.
+- Switch between **Original**, **Light** and **Dark** or toggle **Compact** without losing the query.
+  The neutral [theme fixture](examples/src/registry/neutral.css) uses the generated roles scoped to this page.
+- Choose **Delayed** and expand **Simulate responses**. Hold a response, change a filter, then deliver
+  or reject the held request. Only the latest result should appear. Try **Fail request** and **Retry**,
+  or **Hold response** and **Cancel**. **Invalid ID** tests rejection, **Omit summary** leaves the counts
+  unavailable and **Empty source** distinguishes an empty catalog from a search with no matches.
+
+Use Node 22.18+ and run `node --test visual/catalog.test.mjs` to check the fixture and the data. To compare imports, run
+`node examples/measure-imports.mjs <previous-dist> dist` with both built package directories.
+The script measures minified JS and CSS for the same six components and color enum, excluding React,
+React DOM and the shared utilities. It writes no build files.
+
 ## Components
 The full catalog of components, CSS utilities and hooks lives in [COMPONENTS.md](./COMPONENTS.md).
 The changes of every version are listed in [changelog.md](./changelog.md), which is built from `changelog.json` by `node scripts/generate-changelog-md.mjs`.

@@ -9,6 +9,7 @@
 !summary.spec.js
 !filters.spec.js
 !table.spec.js
+!courses.spec.js
 !run.mjs
 !archive*.mjs
 !profile.js
