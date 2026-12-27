@@ -1,0 +1,112 @@
+.course-registry[data-bbr-theme="light"] {
+    --bbr-border: #69768a;
+    --bbr-button-dark-bg: #283752;
+    --bbr-button-dark-hover-bg: #14213a;
+    --bbr-button-dark-text: #ffffff;
+    --bbr-button-height-normal: 36px;
+    --bbr-button-primary-active-bg: #102f69;
+    --bbr-button-primary-active-text: #ffffff;
+    --bbr-button-primary-bg: #2453a4;
+    --bbr-button-primary-hover-bg: #153c88;
+    --bbr-button-primary-text: #ffffff;
+    --bbr-button-radius: 6px;
+    --bbr-checkbox-mark: #1943ac;
+    --bbr-dropdown-bg: #ffffff;
+    --bbr-dropdown-border: #69768a;
+    --bbr-dropdown-text: #162135;
+    --bbr-focus-ring: #1943ac;
+    --bbr-input-bg: #ffffff;
+    --bbr-input-border: #69768a;
+    --bbr-input-border-focus: #1943ac;
+    --bbr-input-duration: 150ms;
+    --bbr-input-height-normal: 36px;
+    --bbr-input-placeholder: #485871;
+    --bbr-input-radius: 6px;
+    --bbr-input-text: #162135;
+    --bbr-surface: #ffffff;
+    --bbr-table-heading-min-height: 44px;
+    --bbr-table-row-compact-min-height: 40px;
+    --bbr-table-row-min-height: 52px;
+    --bbr-table-row-selected-bg: #e1edff;
+    --bbr-table-row-selected-hover-bg: #cedffa;
+    --bbr-tag-neutral-bg: #e8eef5;
+    --bbr-tag-neutral-text: #324055;
+    --bbr-tag-radius: 0.375rem;
+    --bbr-tag-success-bg: #def7e9;
+    --bbr-tag-success-text: #115338;
+    --bbr-tag-warning-bg: #fff0c7;
+    --bbr-tag-warning-text: #713c05;
+    --bbr-text: #162135;
+    --bbr-text-muted: #485871;
+    --bbr-type-action: 600 16px/24px sans-serif;
+    --bbr-type-cell: 400 16px/24px sans-serif;
+    --bbr-type-column: 700 14px/20px sans-serif;
+    --bbr-type-input: 400 16px/24px sans-serif;
+    --bbr-type-label: 600 14px/20px sans-serif;
+    --bbr-type-metric: 700 32px/40px sans-serif;
+}
+.course-registry[data-bbr-theme="dark"] {
+    --bbr-border: #98a9c1;
+    --bbr-button-dark-bg: #f4f7fc;
+    --bbr-button-dark-hover-bg: #d4e0fa;
+    --bbr-button-dark-text: #151c28;
+    --bbr-button-height-normal: 36px;
+    --bbr-button-primary-active-bg: #78adf7;
+    --bbr-button-primary-active-text: #0c1a31;
+    --bbr-button-primary-bg: #a7ceff;
+    --bbr-button-primary-hover-bg: #8bbdff;
+    --bbr-button-primary-text: #0c1a31;
+    --bbr-button-radius: 6px;
+    --bbr-checkbox-mark: #b3d5ff;
+    --bbr-dropdown-bg: #182335;
+    --bbr-dropdown-border: #98a9c1;
+    --bbr-dropdown-text: #f4f7fc;
+    --bbr-focus-ring: #b3d5ff;
+    --bbr-input-bg: #182335;
+    --bbr-input-border: #98a9c1;
+    --bbr-input-border-focus: #b3d5ff;
+    --bbr-input-duration: 150ms;
+    --bbr-input-height-normal: 36px;
+    --bbr-input-placeholder: #c1cee1;
+    --bbr-input-radius: 6px;
+    --bbr-input-text: #f4f7fc;
+    --bbr-surface: #151c28;
+    --bbr-table-heading-min-height: 44px;
+    --bbr-table-row-compact-min-height: 40px;
+    --bbr-table-row-min-height: 52px;
+    --bbr-table-row-selected-bg: #273b59;
+    --bbr-table-row-selected-hover-bg: #314666;
+    --bbr-tag-neutral-bg: #303c50;
+    --bbr-tag-neutral-text: #e4ebff;
+    --bbr-tag-radius: 0.375rem;
+    --bbr-tag-success-bg: #143e33;
+    --bbr-tag-success-text: #b3f4da;
+    --bbr-tag-warning-bg: #4b3417;
+    --bbr-tag-warning-text: #ffe4ac;
+    --bbr-text: #f4f7fc;
+    --bbr-text-muted: #c1cee1;
+    --bbr-type-action: 600 16px/24px sans-serif;
+    --bbr-type-cell: 400 16px/24px sans-serif;
+    --bbr-type-column: 700 14px/20px sans-serif;
+    --bbr-type-input: 400 16px/24px sans-serif;
+    --bbr-type-label: 600 14px/20px sans-serif;
+    --bbr-type-metric: 700 32px/40px sans-serif;
+}
+@media (max-width: 680px) {
+    .course-registry[data-bbr-theme="light"] {
+        --bbr-type-action: 600 14px/20px sans-serif;
+        --bbr-type-cell: 400 14px/20px sans-serif;
+        --bbr-type-column: 600 13px/18px sans-serif;
+        --bbr-type-input: 400 14px/20px sans-serif;
+        --bbr-type-label: 600 13px/18px sans-serif;
+        --bbr-type-metric: 700 24px/32px sans-serif;
+    }
+    .course-registry[data-bbr-theme="dark"] {
+        --bbr-type-action: 600 14px/20px sans-serif;
+        --bbr-type-cell: 400 14px/20px sans-serif;
+        --bbr-type-column: 600 13px/18px sans-serif;
+        --bbr-type-input: 400 14px/20px sans-serif;
+        --bbr-type-label: 600 13px/18px sans-serif;
+        --bbr-type-metric: 700 24px/32px sans-serif;
+    }
+}

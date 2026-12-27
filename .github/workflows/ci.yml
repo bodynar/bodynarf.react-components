@@ -68,6 +68,9 @@ jobs:
                   sha256sum "${archives[0]}" > "$RUNNER_TEMP/visual-package.sha256"
                   npm run check:package
 
+            - name: Check the course registry data and local themes
+              run: node --test visual/catalog.test.mjs
+
             - name: Check the registry role map
               run: node scripts/check-registry-roles.mjs
 

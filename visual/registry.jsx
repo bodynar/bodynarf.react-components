@@ -34,6 +34,12 @@ async function renderRegistry() {
         Tag
     } = await import("@bodynarf/react.components");
 
+    if (query.get("case") === "courses") {
+        const { default: CourseRegistry } = await import("./registry-example/index.tsx");
+        createRoot(root).render(<CourseRegistry />);
+        return;
+    }
+
     if (query.get("case") === "tables") {
         const { default: LocalTables } = await import("./table-example/index.tsx");
         createRoot(root).render(<LocalTables />);
