@@ -252,7 +252,7 @@ describe("accepted page announcements", () => {
     it("keeps loading and errors out of empty results, then announces the accepted retry once", () => {
         vi.useFakeTimers();
         const retry = vi.fn();
-        const view = (state: "loading" | "error" | "empty" | "filtered") => {
+        const view = (state: "loading" | "error" | "empty" | "filtered", key = 0) => {
             const filtered = state === "filtered";
             const accepted = state === "empty" || filtered;
             return (
@@ -273,8 +273,8 @@ describe("accepted page announcements", () => {
                         hasActiveSearch={filtered}
                         loading={state === "loading"}
                         noItemsCaption={accepted ? "No courses" : ""}
+                        resultAnnouncement={{ key, text: key === 0 ? "" : "Zero courses" }}
                         searchConfig={{ ...SEARCH, noItemsFoundBySearchCaption: "No matches" }}
-                        resultAnnouncement={{ key: accepted ? state : "", text: accepted ? "Zero courses" : "" }}
                     />
                 </>
             );
@@ -291,14 +291,23 @@ describe("accepted page announcements", () => {
         rerender(view("loading"));
         vi.runOnlyPendingTimers();
         expect(messages()).toEqual([]);
-        for (const state of ["empty", "filtered"] as const) {
-            rerender(view(state));
+        const responses = ["empty", "empty", "filtered"] as const;
+        for (const [index, state] of responses.entries()) {
+            if (index === 1) {
+                for (const step of ["loading", "error", "loading"] as const) {
+                    rerender(view(step, index));
+                    vi.runOnlyPendingTimers();
+                    expect(messages()).toEqual([]);
+                }
+            }
+            const key = index + 1;
+            rerender(view(state, key));
             vi.runOnlyPendingTimers();
             expect(screen.getByRole("cell").textContent).toBe(state === "empty" ? "No courses" : "No matches");
             expect(screen.queryByRole("searchbox")).toBeNull();
             expect(screen.queryByRole("navigation")).toBeNull();
             expect(messages()).toEqual(["Zero courses"]);
-            rerender(view(state));
+            rerender(view(state, key));
             vi.runOnlyPendingTimers();
             expect(messages()).toEqual([]);
         }
@@ -428,7 +437,7 @@ it("hydrates custom rows and preserves selection, sorting and focus across densi
     } finally {
         errors.mockRestore();
     }
-    const table = container.querySelector("table")!;
+    const table = within(container).getByRole("table");
     const { rerender } = render(view("light"), { container, hydrate: true });
     expect(screen.getByRole("table")).toBe(table);
     const header = screen.getAllByRole("checkbox")[0] as HTMLInputElement;
@@ -445,7 +454,7 @@ it("hydrates custom rows and preserves selection, sorting and focus across densi
     rerender(view());
     expect(document.activeElement).toBe(button);
     expect(header.indeterminate).toBe(true);
-    await user.click(container.querySelector<HTMLElement>('[data-page="2"]')!);
+    await user.click(within(screen.getByRole("navigation")).getByText("2"));
     expect(page).toHaveBeenCalledExactlyOnceWith(2);
     rerender(view(undefined, 2));
     expect(header.checked).toBe(true);

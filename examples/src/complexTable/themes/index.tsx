@@ -23,17 +23,18 @@ const CourseRow: FC<ComplexTableItemProps<(typeof courses)[number]>> = ({ item, 
 type Query = { search: string; page: number; sort?: SortColumn; empty?: boolean };
 type Request = { key: number; query: Query };
 
+const pageSize = 2;
 const first: Query = { search: "", page: 1 };
 
 function resolvePage({ key, query }: Request) {
     const matches = query.empty ? [] : courses.filter(({ name }) => name.toLowerCase().includes(query.search.trim().toLowerCase()));
     const { sort, page } = query;
     if (sort) matches.sort((a, b) => a.name.localeCompare(b.name) * (sort.ascending ? 1 : -1));
-    const pages = Math.ceil(matches.length / 2);
+    const pages = Math.ceil(matches.length / pageSize);
     return {
         query,
         pages,
-        items: matches.slice((page - 1) * 2, page * 2),
+        items: matches.slice((page - 1) * pageSize, page * pageSize),
         announcement: {
             key,
             text: matches.length
@@ -192,7 +193,7 @@ const CourseTable: FC<{ theme: "light" | "dark" }> = ({ theme }) => {
                     noItemsCaption={caption}
                     hasActiveSearch={!initial && !!query.search.trim()}
                     searchConfig={{ searchPlaceholder: "Find courses", noItemsFoundBySearchCaption: "No matches" }}
-                    resultAnnouncement={initial || !result.announcement.key ? { key: 0, text: "" } : result.announcement}
+                    resultAnnouncement={result.announcement.key === 0 ? { key: 0, text: "" } : result.announcement}
                     pagesCount={result.pages}
                     currentPage={query.page}
                     currentSortColumn={query.sort}

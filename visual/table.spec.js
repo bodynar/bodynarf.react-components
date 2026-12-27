@@ -13,7 +13,12 @@ for (const [variant, minimum] of [
         await expect(tables).toHaveCount(2);
         await page.evaluate(() => document.fonts.ready);
         const original = await Promise.all((await tables.all()).map(heights));
-        if (process.env.BBR_REFERENCE === "true") return;
+        const reference = process.env.BBR_REFERENCE === "true";
+        expect(original.map((rows) => rows.length)).toEqual([2, 3]);
+        for (const table of await tables.all()) {
+            expect(await table.evaluate((node) => node.classList.contains("is-narrow"))).toBe(variant === "compact");
+        }
+        writeFileSync("artifacts/geometry-" + info.project.metadata.version + "-" + variant + ".json", JSON.stringify(original));
         const main = page.getByRole("main");
         await main.evaluate((element) => {
             element.dataset.bbrTheme = "control";
@@ -23,12 +28,18 @@ for (const [variant, minimum] of [
             element.style.setProperty("--bbr-type-column", "700 14px/20px sans-serif");
             element.style.setProperty("--bbr-type-cell", "400 16px/24px sans-serif");
         });
-        for (const table of await tables.all()) {
+        for (const [index, table] of (await tables.all()).entries()) {
+            if (reference) {
+                // In 2.0.0 even a fully supplied theme must leave both tables untouched.
+                expect(await heights(table)).toEqual(original[index]);
+                continue;
+            }
             expect((await heights(table)).slice(0, 2)).toEqual([40, minimum]);
             const button = table.getByRole("button", { name: "Course" });
             await button.scrollIntoViewIfNeeded();
+            await button.press("Shift+Tab");
             await page.keyboard.press("Tab");
-            await button.focus();
+            await expect(button).toBeFocused();
             await expect(button).toHaveCSS("outline-style", "solid");
             expect(
                 await button.evaluate((target) => {
@@ -39,14 +50,14 @@ for (const [variant, minimum] of [
                 })
             ).toBe(true);
             const cell = table.locator("tbody tr").first().locator("td").last();
-            const text = await cell.innerText();
             await cell.evaluate((node) => {
-                node.textContent = "LongCourseName".repeat(50);
+                const sample = document.createElement("span");
+                sample.dataset.wrapSample = "";
+                sample.textContent = "LongCourseName".repeat(50);
+                node.appendChild(sample);
             });
             expect((await heights(table))[1]).toBeGreaterThan(minimum);
-            await cell.evaluate((node, caption) => {
-                node.textContent = caption;
-            }, text);
+            await cell.locator("[data-wrap-sample]").evaluate((sample) => sample.remove());
         }
         await main.evaluate((element) => {
             element.removeAttribute("data-bbr-theme");
@@ -113,12 +124,24 @@ test("only the accepted page is announced after failure, retry and cancellation"
         await area.getByRole("searchbox").fill("Forms");
         await accepted("1 course, page 1 of 1");
         await expect(area.getByRole("navigation")).toHaveCount(0);
+        await press("Empty source");
+        await accepted("Zero courses");
+        await press("Start over");
+        await press("Fail");
+        await press("Retry");
+        await expect(live).toHaveAttribute("data-messages", JSON.stringify(messages));
+        await press("Complete");
+        await accepted("4 courses, page 1 of 2");
     }
 });
 
 const contrast = (area) =>
     area.evaluate((section) => {
-        const css = (selector, pseudo) => getComputedStyle(section.querySelector(selector), pseudo);
+        const css = (selector, pseudo) => {
+            const node = section.querySelector(selector);
+            if (!node) throw new Error("Missing table element: " + selector);
+            return getComputedStyle(node, pseudo);
+        };
         const context = document.createElement("canvas").getContext("2d");
         const brightness = (...colors) => {
             context.clearRect(0, 0, 1, 1);
@@ -189,7 +212,7 @@ for (const width of [320, 390, 1280]) {
                         return box.left >= container.left + 4 && box.right <= container.right - 4;
                     })
                 ).toBe(true);
-                await sort.hover();
+                await page.mouse.move(0, 0);
                 const color = () => selected.evaluate((element) => getComputedStyle(element).backgroundColor);
                 const rest = await color();
                 const normal = await contrast(area);
@@ -204,6 +227,7 @@ for (const width of [320, 390, 1280]) {
                 await expect.poll(stripeColor).not.toBe(initial);
                 const stripedHover = await contrast(area);
                 for (const sample of [normal, hover, stripedHover]) {
+                    // WCAG AA thresholds for normal text and non-text controls.
                     for (const [role, value] of Object.entries(sample)) {
                         expect(value, role).toBeGreaterThanOrEqual(["text", "stripe"].includes(role) ? 4.5 : 3);
                     }

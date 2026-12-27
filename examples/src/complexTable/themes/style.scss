@@ -44,6 +44,11 @@
             cursor: pointer;
         }
 
+        .course-controls button:focus-visible {
+            outline: 2px solid var(--bbr-focus-ring);
+            outline-offset: 2px;
+        }
+
         .course-scroll {
             overflow-x: auto;
             padding: 0.375rem;

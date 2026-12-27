@@ -270,7 +270,9 @@ keep the original styles. The [table example](examples/src/complexTable/themes/i
 | Selection | `--bbr-table-row-selected-bg`, `--bbr-table-row-selected-hover-bg`, `--bbr-checkbox-mark` | Apply both backgrounds for hoverable rows. A custom row must render `selectionCell` and apply `is-selected` when `selected` is true. |
 | Surfaces | `--bbr-surface`, `--bbr-text`, `--bbr-text-muted`, `--bbr-border`, `--bbr-focus-ring` | Supply a contrasting set for the table, empty caption, selection bar and page controls. Check focus and check marks on selected and hovered rows. |
 
-The example uses 40px for headings and 51px or 36px for records. These values belong to the example.
+In ComplexTable, set `--bbr-surface` to enable the empty caption, selection bar and paginator overrides.
+The row selection backgrounds and heights work independently. For very long words, set a minimum table width
+and allow the surrounding element to scroll horizontally. The example uses 40px for headings and 51px or 36px for records. These values belong to the example.
 The application owns the query, current page, sort order and selected IDs. Keep the table mounted when removing
 the theme. Preserve keys across pages and discard stale responses before updating the rows or the announcement.
 
