@@ -17,7 +17,7 @@ const Controls: FC<{ title: string; theme?: "light" | "dark" }> = ({ title, them
             <header>
                 <h3>{title}</h3>
                 {theme && (
-                    <button className="button is-small" type="button" aria-pressed={active} onClick={() => setActive(!active)}>
+                    <button className="button is-small" type="button" onClick={() => setActive(!active)}>
                         {active ? "Remove theme" : "Restore theme"}
                     </button>
                 )}

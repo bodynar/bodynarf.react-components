@@ -36,6 +36,7 @@ function declarations(source: string) {
     parse(source).walkRules((rule) => {
         const values: Record<string, string> = {};
         rule.walkDecls(({ prop, value }) => {
+            expect(Object.hasOwn(values, prop), prop).toBe(false);
             values[prop] = value;
         });
         expect(Object.keys(values)).toEqual(Object.keys(values).sort());
@@ -63,6 +64,7 @@ it("preserves source colors by default and only applies the explicit correction 
     minimal.roles[0].suggested = "#abcdef";
     minimal.corrections = corrections;
     expect(convert(minimal, dictionary)).toBe(css);
+    expect(css).toContain("--bbr-button-primary-bg: #2453a4");
     expect(convert(manifest, dictionary, corrections)).toBe(
         css.replace("--bbr-button-primary-bg: #2453a4", "--bbr-button-primary-bg: #193d79")
     );
@@ -190,7 +192,8 @@ it.each([
     const data = structuredClone(dictionary);
     data[name].values.light = valid;
     if (name === "--fg-default") data["--input-text-primary"].values.light = valid;
-    expect(convert(manifest, data)).toContain(": " + valid + ";");
+    const target = manifest.roles.find((row: { source: string }) => row.source === name).target;
+    expect(declarations(convert(manifest, data))[0]?.[target]).toBe(valid);
     for (const value of invalid) {
         data[name].values.light = value;
         failure(data, "/" + name + "/values/light", "INVALID_VALUE");
@@ -231,8 +234,11 @@ it("emits only the two local selectors and one inclusive mobile rule", () => {
 
 it("never writes partial output when the CLI receives the wrong fixture", () => {
     const result = spawnSync(process.execPath, ["scripts/theme-roles/generate.mjs", "scripts/theme-roles/corrections.json"], {
-        encoding: "utf8"
+        encoding: "utf8",
+        cwd: new URL("../", import.meta.url),
+        timeout: 10000
     });
+    expect(result.error).toBeUndefined();
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
     expect(result.stderr).toContain("INVALID_ROLE");

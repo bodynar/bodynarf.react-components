@@ -340,6 +340,12 @@ $colors: (
         }
     }
 
+    &:is(:checked, :indeterminate, :hover):not(:disabled) + label::before {
+        @container style(--bbr-checkbox-mark) and style(--bbr-input-border) {
+            border-color: var(--bbr-checkbox-mark);
+        }
+    }
+
     &:indeterminate + label::after {
         @container style(--bbr-checkbox-mark) {
             background-color: var(--bbr-checkbox-mark);

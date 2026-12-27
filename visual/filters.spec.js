@@ -3,7 +3,11 @@ import { writeFileSync } from "node:fs";
 
 const appearance = (area) =>
     area.evaluate((node) => {
-        const css = (selector, pseudo) => getComputedStyle(node.querySelector(selector), pseudo);
+        const css = (selector, pseudo) => {
+            const element = node.querySelector(selector);
+            if (!element) throw new Error("Missing filter control: " + selector);
+            return getComputedStyle(element, pseudo);
+        };
         const input = css("input[type=search]");
         const trigger = css(".bbr-dropdown__label");
         const box = css("input[type=checkbox] + label", "::before");
@@ -26,16 +30,28 @@ const appearance = (area) =>
 
 const contrasts = (area) =>
     area.evaluate((node) => {
-        const css = (selector, pseudo) => getComputedStyle(node.querySelector(selector), pseudo);
+        const css = (selector, pseudo) => {
+            const element = node.querySelector(selector);
+            if (!element) throw new Error("Missing filter control: " + selector);
+            return getComputedStyle(element, pseudo);
+        };
         const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-        const surface = getComputedStyle(node).backgroundColor;
+        const layers = [];
+        for (let parent = node; parent; parent = parent.parentElement) {
+            const style = getComputedStyle(parent);
+            if (style.opacity !== "1" || style.backgroundImage !== "none")
+                throw new Error("Expected flat filter layers: " + parent.className);
+            layers.unshift(style.backgroundColor);
+        }
         const luminance = (...colors) => {
             ctx.clearRect(0, 0, 1, 1);
-            for (const color of [surface, ...colors]) {
+            for (const color of [...layers, ...colors]) {
                 ctx.fillStyle = color;
                 ctx.fillRect(0, 0, 1, 1);
             }
-            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+            const pixel = ctx.getImageData(0, 0, 1, 1).data;
+            if (pixel[3] !== 255) throw new Error("Expected an opaque filter surface");
+            const [r, g, b] = Array.from(pixel)
                 .slice(0, 3)
                 .map((channel) => {
                     const x = channel / 255;
@@ -43,7 +59,7 @@ const contrasts = (area) =>
                 });
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
-        const ratio = (color, bg = surface) => {
+        const ratio = (color, bg = "transparent") => {
             const x = luminance(bg, color),
                 y = luminance(bg);
             return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -75,15 +91,17 @@ async function placement(page, area, compact, up, reference) {
     const shape = await option.evaluate((node) => {
         const area = node.closest(".filter-sample");
         const menu = node.closest(".dropdown-menu");
+        const content = node.closest(".dropdown-content");
+        if (!menu || !area || !content) throw new Error("Missing dropdown menu, content or example region");
         const rect = menu.getBoundingClientRect();
         const text = document.createRange();
         text.selectNodeContents(node);
         return {
             left: rect.left,
             right: rect.right,
-            lines: text.getClientRects().length,
+            lines: new Set(Array.from(text.getClientRects(), (line) => line.top)).size,
             scrollWidth: document.documentElement.scrollWidth,
-            menu: getComputedStyle(node.parentElement).backgroundColor,
+            menu: getComputedStyle(content).backgroundColor,
             surface: getComputedStyle(area).backgroundColor
         };
     });
@@ -92,7 +110,15 @@ async function placement(page, area, compact, up, reference) {
     expect(shape.lines).toBeGreaterThan(1);
     expect(shape.scrollWidth).toBe(320);
     if (!reference) expect(shape.menu).toBe(shape.surface);
-    await option.click();
+    if (!reference) {
+        await option.hover();
+        await page.mouse.down();
+        try {
+            await expect(option).toHaveCSS("color", await area.evaluate((node) => getComputedStyle(node).color));
+        } finally {
+            await page.mouse.up();
+        }
+    } else await option.click();
     await expect(list).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(trigger).toContainText("IntroductionToBuilding");
@@ -149,15 +175,19 @@ test("filter contrast, focus and restoration", async ({ page }, info) => {
         await expect(empty).toBeHidden();
         const box = area.getByRole("checkbox", { name: "Select row" });
         const mixed = area.getByRole("checkbox", { name: "Some selected" });
-        const labels = area.locator("input[type=checkbox] + label");
+        const label = area.locator("input[type=checkbox] + label").filter({ hasText: "Select row" });
         if (!reference) {
             for (const [role, value] of Object.entries(ratios[index])) {
                 expect(value, role).toBeGreaterThanOrEqual(["text", "placeholder"].includes(role) ? 4.5 : 3);
             }
             await expect(input).toHaveCSS("transition-duration", "0s");
+            await area.evaluate((node) => node.style.setProperty("--bbr-input-duration", "initial"));
+            await expect(input).toHaveCSS("transition-duration", "0s");
+            await area.evaluate((node) => node.style.removeProperty("--bbr-input-duration"));
         }
+        await area.getByRole("button", { name: "Remove theme" }).focus();
         await page.keyboard.press("Tab");
-        await input.focus();
+        await expect(input).toBeFocused();
         if (!reference) await expect(input).toHaveCSS("outline-style", "solid");
         await input.fill("Design");
         await page.keyboard.press("Tab");
@@ -174,9 +204,12 @@ test("filter contrast, focus and restoration", async ({ page }, info) => {
         await page.keyboard.press("Enter");
         await expect(trigger).toContainText("Published");
         await box.focus();
-        await expect(labels.first()).toHaveCSS("outline-style", "solid");
+        await expect(label).toHaveCSS("outline-style", "solid");
         await page.keyboard.press("Space");
         await expect(box).toBeChecked();
+        if (!reference) {
+            await expect.poll(() => label.evaluate((node) => getComputedStyle(node, "::before").borderTopColor)).toBe(before[index].mark);
+        }
         await mixed.focus();
         await page.keyboard.press("Space");
         await expect(mixed).toHaveJSProperty("indeterminate", true);
@@ -205,6 +238,7 @@ test("filter contrast, focus and restoration", async ({ page }, info) => {
             const transitions = element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition);
             await Promise.allSettled(transitions.map((animation) => animation.finished));
         });
+        await expect(labels).toHaveCount(6);
         const marks = await labels.evaluateAll((nodes) =>
             nodes.map((node) => {
                 const css = getComputedStyle(node, "::after");

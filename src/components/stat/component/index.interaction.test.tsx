@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { renderToString } from "react-dom/server";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import DataList from "@bbr/components/dataList";
 import Tag from "@bbr/components/tag";
 
 import Stat from "./index";
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 it("hydrates and changes the local theme without replacing the label or the text status", () => {
     const summary = (theme?: string) => (
@@ -28,9 +31,15 @@ it("hydrates and changes the local theme without replacing the label or the text
     container.innerHTML = renderToString(summary("light"));
     const label = screen.getByRole("term");
     const status = screen.getByText("Published");
+    const errors = vi.spyOn(console, "error");
+    const warnings = vi.spyOn(console, "warn");
     const { rerender } = render(summary("light"), { container, hydrate: true });
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe("light");
     for (const mode of ["light", "dark", undefined]) {
         rerender(summary(mode));
+        expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe(mode ?? null);
         expect(screen.getByRole("term")).toBe(label);
         expect(screen.getByText("Published")).toBe(status);
         expect(screen.getByRole("definition").textContent).toBe("Published");

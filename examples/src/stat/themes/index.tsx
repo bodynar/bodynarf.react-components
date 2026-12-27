@@ -17,7 +17,7 @@ const Summary: FC<{ title: string; theme?: "light" | "dark"; instructor?: string
             <header>
                 <h3>{title}</h3>
                 {theme && (
-                    <button className="button is-small" type="button" aria-pressed={enabled} onClick={() => setEnabled(!enabled)}>
+                    <button className="button is-small" type="button" onClick={() => setEnabled(!enabled)}>
                         {enabled ? "Remove theme" : "Restore theme"}
                     </button>
                 )}

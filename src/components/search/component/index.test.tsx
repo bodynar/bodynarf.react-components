@@ -15,7 +15,9 @@ it.each(["byTyping", "byButton"] as const)("names the %s input and clear button 
     expect(html).toContain('aria-label="Find courses"');
     expect(html).toContain('placeholder="Find courses"');
     expect(html).toContain('aria-label="Clear"');
-    expect(html.match(/type="button"/g)).toHaveLength(searchType === "byTyping" ? 1 : 2);
+    const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(searchType === "byTyping" ? 1 : 2);
+    for (const button of buttons) expect(button).toContain('type="button"');
 });
 
 it.each([true, false])("retains field message links (invalid: %s)", (invalid) => {
@@ -30,9 +32,10 @@ it.each([true, false])("retains field message links (invalid: %s)", (invalid) =>
     );
     for (const id of ["status", "only"]) {
         expect(html).toContain('for="' + id + '"');
-        expect(html).toContain('aria-describedby="' + id + '-hint"');
+        const field = html.match(/<(?:button|input)\b[^>]*>/g)?.find((tag) => tag.includes('id="' + id + '"'));
+        expect(field).toContain('aria-describedby="' + id + '-hint"');
+        expect(field?.includes('aria-invalid="true"')).toBe(invalid);
         expect(html).toContain('id="' + id + '-hint"');
     }
-    expect(html.split('aria-invalid="true"')).toHaveLength(invalid ? 3 : 1);
     expect(html.split(invalid ? "Invalid choice" : "Select a status")).toHaveLength(3);
 });

@@ -247,8 +247,8 @@ to the native checkbox inherit them. Keep a visible label or supply the existing
 | --- | --- | --- |
 | Search | `--bbr-input-bg`, `--bbr-input-text`, `--bbr-input-placeholder`, `--bbr-input-border`, `--bbr-input-border-focus` | Enabled field, search and clear icons, placeholder, idle and focused borders |
 | Search | `--bbr-input-height-normal`, `--bbr-type-input`, `--bbr-input-radius`, `--bbr-input-duration` | Normal minimum height and font shorthand, radius of free corners, transition time subject to reduced motion |
-| Dropdown | `--bbr-dropdown-bg`, `--bbr-dropdown-text`, `--bbr-dropdown-border`, `--bbr-input-placeholder` | Trigger, menu, options and placeholder. Set both background and text to derive hover and selection colors. Explicit accents and validation keep their border priority. Multiselect is separate. |
-| Checkbox | `--bbr-checkbox-mark`, `--bbr-input-border`, `--bbr-text` | Tick, mixed dash, outline and caption on the standard checkbox. Explicit colors, validation, block, filled and borderless variants retain their own styling. |
+| Dropdown | `--bbr-dropdown-bg`, `--bbr-dropdown-text`, `--bbr-dropdown-border`, `--bbr-input-placeholder` | Trigger, menu, options and placeholder. Set both background and text to derive hover, pressed and selection colors. Explicit accents and validation keep their border priority. Multiselect is separate. |
+| Checkbox | `--bbr-checkbox-mark`, `--bbr-input-border`, `--bbr-text` | Tick, mixed dash, outline and caption on the standard checkbox. With both mark and border roles, the enabled outline uses the mark color on hover and for checked or mixed states. Explicit colors, validation, block, filled and borderless variants retain their own styling. |
 
 Bulma forces grey text on the empty menu message. The local rule sets `-webkit-text-fill-color` on that message
 outside forced colors, preserving the original class and allowing the system palette in high contrast mode.

@@ -4,9 +4,9 @@ import dgram from "node:dgram";
 import dns from "node:dns";
 
 const attempts = { network: 0, imports: 0 };
-function deny(type) {
+function deny(type, detail = "") {
     attempts[type]++;
-    throw new Error("Offline conversion attempted " + type);
+    throw new Error("Offline conversion attempted " + type + detail);
 }
 const block = () => deny("network");
 globalThis.fetch = block;
@@ -21,10 +21,17 @@ dns.lookup = block;
 dns.promises.lookup = block;
 syncBuiltinESMExports();
 
-const allowed = new Set(["node:fs", "./generate.mjs", "./convert.mjs"]);
+// Only the audited entry point and its two dependencies. Docker isolates the process.
+const generator = new URL("./generate.mjs", import.meta.url).href;
+const converter = new URL("./convert.mjs", import.meta.url).href;
+const allowed = new Map([
+    [import.meta.url, new Set(["./generate.mjs"])],
+    [generator, new Set(["node:fs", "./convert.mjs"])],
+    [converter, new Set(["node:fs"])]
+]);
 registerHooks({
     resolve(specifier, context, next) {
-        if (!allowed.has(specifier)) deny("imports");
+        if (!allowed.get(context.parentURL)?.has(specifier)) deny("imports", ": " + specifier + " from " + context.parentURL);
         return next(specifier, context);
     }
 });
@@ -43,8 +50,9 @@ switch (process.argv[2]) {
         }
         break;
     case "imports":
+    case "parent":
         try {
-            await import("forbidden-test-package");
+            await import(process.argv[2] === "parent" ? "./convert.mjs" : "forbidden-test-package");
         } catch {
             /* counted at exit */
         }

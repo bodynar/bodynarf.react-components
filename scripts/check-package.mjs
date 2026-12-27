@@ -14,7 +14,7 @@ const archive = join(root, "dist", `bodynarf-react.components-${version}.tgz`);
 // Internal theme tooling, fixtures and tests must never ship, even through subpath exports.
 const tar = (...args) => execFileSync("tar", args, { encoding: "utf8" });
 const internal =
-    /(?:^|\/)(?:scripts|theme-roles|themeRoles|neutral\.json|corrections\.json|convert\.mjs|convert\.d\.mts|guard\.mjs|generate\.mjs|check-offline\.mjs)\b|\.test\./im;
+    /(?:^|\/)(?:scripts|\.test|tests?|__tests__|fixtures?|theme-roles|themeRoles|neutral\.json|corrections\.json|convert\.mjs|convert\.d\.mts|guard\.mjs|generate\.mjs|check-offline\.mjs)\b|\.(?:test|spec)\./im;
 assert.doesNotMatch(tar("-tf", archive), internal);
 const packed = JSON.parse(tar("-xOf", archive, "package/package.json"));
 assert.ok(packed.exports);

@@ -8,7 +8,10 @@ import Checkbox from "@bbr/components/primitives/checkbox";
 import Dropdown from "@bbr/components/dropdown";
 import Search from "./index";
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 it.each(["byTyping", "byButton"] as const)("hydrates %s and keeps input focus after clearing", async (searchType) => {
     const search = vi.fn();
@@ -22,10 +25,16 @@ it.each(["byTyping", "byButton"] as const)("hydrates %s and keeps input focus af
     const container = document.body.appendChild(document.createElement("div"));
     container.innerHTML = renderToString(view("light"));
     const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Find" });
+    const errors = vi.spyOn(console, "error");
+    const warnings = vi.spyOn(console, "warn");
     const { rerender } = render(view("light"), { container, hydrate: true });
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe("light");
     await user.type(input, "ab");
     expect(update.mock.calls).toEqual([["a"], ["ab"]]);
     rerender(view("dark"));
+    expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe("dark");
     expect(screen.getByRole("searchbox")).toBe(input);
     expect(input.value).toBe("ab");
     await user.click(screen.getByRole("button", { name: "Clear" }));
@@ -34,6 +43,7 @@ it.each(["byTyping", "byButton"] as const)("hydrates %s and keeps input focus af
     expect(update).toHaveBeenLastCalledWith("");
     expect(search.mock.calls).toEqual(searchType === "byTyping" ? [["a"], ["ab"], [""]] : []);
     rerender(view());
+    expect(container.firstElementChild?.hasAttribute("data-bbr-theme")).toBe(false);
     expect(document.activeElement).toBe(input);
 });
 
@@ -79,7 +89,12 @@ it("keeps the selection and native mixed state through keyboard navigation and a
     container.innerHTML = renderToString(fields("light"));
     const trigger = screen.getByRole("button", { name: "Status" });
     const box = screen.getByRole<HTMLInputElement>("checkbox", { name: "Select all" });
+    const errors = vi.spyOn(console, "error");
+    const warnings = vi.spyOn(console, "warn");
     const { rerender } = render(fields("light"), { container, hydrate: true });
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe("light");
     trigger.focus();
     await user.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(screen.getByRole("option", { name: "Draft" }));
@@ -89,6 +104,9 @@ it("keeps the selection and native mixed state through keyboard navigation and a
     await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     expect(select).toHaveBeenCalledWith(items[1]);
     rerender(fields("dark"));
+    expect(container.firstElementChild?.getAttribute("data-bbr-theme")).toBe("dark");
+    expect(screen.getByRole("checkbox")).toBe(box);
+    expect(screen.getByRole("button", { name: "Status" })).toBe(trigger);
     expect(trigger.textContent).toContain("Archived");
     await user.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(screen.getByRole("option", { name: "Archived" }));
@@ -98,6 +116,9 @@ it("keeps the selection and native mixed state through keyboard navigation and a
     expect(toggle).toHaveBeenCalledOnce();
     expect(box.indeterminate).toBe(true);
     rerender(fields());
+    expect(container.firstElementChild?.hasAttribute("data-bbr-theme")).toBe(false);
+    expect(screen.getByRole("checkbox")).toBe(box);
+    expect(screen.getByRole("button", { name: "Status" })).toBe(trigger);
     expect(box.indeterminate).toBe(true);
     expect(box.checked).toBe(false);
     expect(trigger.textContent).toContain("Archived");
@@ -124,6 +145,7 @@ it.each([
     await user.type(screen.getByRole("searchbox"), "x");
     rerender(view());
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    expect(screen.getByRole("checkbox")).toBe(box);
     expect(box.disabled).toBe(true);
     expect(box.checked).toBe(checked);
     expect(box.indeterminate).toBe(indeterminate);

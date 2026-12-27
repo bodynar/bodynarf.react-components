@@ -83,7 +83,11 @@
         --bbr-text: var(--bbr-black);
         --bbr-text-muted: var(--bbr-grey-dark);
         --bbr-input-border: var(--bbr-grey-dark);
-        --bbr-focus-ring: color-mix(in srgb, var(--bbr-link) 70%, var(--bbr-black));
+        --bbr-focus-ring: var(--bbr-black);
+
+        @supports (color: color-mix(in srgb, currentcolor, transparent)) {
+            --bbr-focus-ring: color-mix(in srgb, var(--bbr-link) 70%, var(--bbr-black));
+        }
     }
 
     [data-bbr-theme="dark"] {
@@ -91,6 +95,10 @@
         --bbr-text: var(--bbr-white);
         --bbr-text-muted: var(--bbr-grey-lighter);
         --bbr-input-border: var(--bbr-grey-light);
-        --bbr-focus-ring: color-mix(in srgb, var(--bbr-link) 20%, var(--bbr-white));
+        --bbr-focus-ring: var(--bbr-white);
+
+        @supports (color: color-mix(in srgb, currentcolor, transparent)) {
+            --bbr-focus-ring: color-mix(in srgb, var(--bbr-link) 20%, var(--bbr-white));
+        }
     }
 }

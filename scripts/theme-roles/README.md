@@ -25,7 +25,7 @@ npm run dryrun
 
 The generator writes a complete sheet to stdout on success. A failure returns a nonzero exit code and a diagnostic on stderr. Compare the output against the table above. Expect two scoped blocks followed by a single inclusive max-width rule. At 680.5 and 681 CSS px the action font returns to 600 16px/24px sans-serif. Only apply the sheet inside the example, with `data-bbr-theme="light"` or `data-bbr-theme="dark"` on the container.
 
-The offline check first blocks an attempted fetch and a test import, even though each probe catches its exception. It then compares raw bytes from two fresh containers without network access. Only the required scripts, dictionary and manifest are mounted read-only. This is a regression check on trusted local code. Never run untrusted JavaScript as part of conversion. The package check inspects the tar listing and exports before the consumer test.
+The offline check first blocks an attempted fetch, a package import and a local import from the wrong parent, even though each probe catches its exception. It then compares raw bytes from two fresh containers without network access. Only the entry point may load the generator, and only the generator may load the converter. Both use only `node:fs`. Adding a dependency requires reviewing the import list. Only the required scripts, dictionary and manifest are mounted read-only. This is a regression check on trusted local code. Never run untrusted JavaScript as part of conversion. The package check inspects the tar listing and exports before the consumer test.
 
 ## Consumer archive update
 

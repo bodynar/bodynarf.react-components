@@ -24,6 +24,9 @@ it.each([
 ] as const)("renders %s as text once with a decorative dot", (content, style) => {
     const html = renderToString(<Tag content={content} style={style} iconLeft={{ name: "circle-fill" }} />);
     expect(html).toMatch(/^<span class="bbr-tag tag/);
+    const classes = html.split('"')[1]?.split(" ");
+    if (style === ElementColor.Default) expect(classes).toEqual(["bbr-tag", "tag"]);
+    else expect(classes).toContain(style === ElementColor.Success ? "is-success" : "is-warning");
     expect(html).toMatch(/<i [^>]*aria-hidden="true"[^>]*bi-circle-fill/);
     expect(html.split(content)).toHaveLength(2);
     expect(html).not.toMatch(/<button|aria-label|bbr-badge|tag is-small/);

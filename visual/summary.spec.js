@@ -5,6 +5,7 @@ const metrics = (region) =>
     region.evaluate((node) => {
         const sample = (selector) => {
             const element = node.querySelector(selector);
+            if (!element) throw new Error("Missing summary element: " + selector);
             const style = getComputedStyle(element);
             const { width, height } = element.getBoundingClientRect();
             return {
@@ -36,7 +37,9 @@ async function textContrast(region) {
     return region.evaluate((node) => {
         const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
         const luminance = () => {
-            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+            const pixel = ctx.getImageData(0, 0, 1, 1).data;
+            if (pixel[3] !== 255) throw new Error("Expected an opaque summary surface");
+            const [r, g, b] = Array.from(pixel)
                 .slice(0, 3)
                 .map((channel) => {
                     const x = channel / 255;
@@ -46,7 +49,14 @@ async function textContrast(region) {
         };
         return [...node.querySelectorAll(".bbr-stat__value,.bbr-stat__label,.bbr-tag,.bbr-badge__indicator,dt,dd")].map((el) => {
             const layers = [];
-            for (let parent = el; parent; parent = parent.parentElement) layers.unshift(getComputedStyle(parent).backgroundColor);
+            if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+                throw new Error("Hidden summary text: " + el.textContent);
+            for (let parent = el; parent; parent = parent.parentElement) {
+                const style = getComputedStyle(parent);
+                if (style.opacity !== "1" || style.backgroundImage !== "none")
+                    throw new Error("Expected flat summary layers: " + parent.className);
+                layers.unshift(style.backgroundColor);
+            }
             ctx.clearRect(0, 0, 1, 1);
             for (const bg of layers) {
                 ctx.fillStyle = bg;
@@ -130,6 +140,19 @@ for (const width of [390, 1280]) {
                 for (const [text, ratio] of await textContrast(region)) expect(ratio, text).toBeGreaterThanOrEqual(4.5);
                 await expect(region.locator(".bbr-stat__value").first()).toHaveCSS("font-size", "28px");
                 await expect(region.locator(".bbr-tag").first()).toHaveCSS("border-radius", "6px");
+                const explicit = await region.evaluate((node) => {
+                    const status = node.querySelector(".bbr-tag:not(.is-success, .is-warning)");
+                    const sample = status.cloneNode(true);
+                    sample.classList.add("is-dark");
+                    const colors = () => [getComputedStyle(sample).color, getComputedStyle(sample).backgroundColor];
+                    document.body.append(sample);
+                    const outside = colors();
+                    node.append(sample);
+                    const inside = colors();
+                    sample.remove();
+                    return { inside, outside };
+                });
+                expect(explicit.inside).toEqual(explicit.outside);
                 const metric = region.locator(".bbr-stat").first();
                 await metric.evaluate((node) => node.style.setProperty("--bbr-stat-value-size", "23px"));
                 await expect(metric.locator(".bbr-stat__value")).toHaveCSS("font-size", "23px");

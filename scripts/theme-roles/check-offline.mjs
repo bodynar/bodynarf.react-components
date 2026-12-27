@@ -34,14 +34,20 @@ function run(probe) {
     if (result.error) throw result.error;
     const diagnostics = result.stderr.toString().trim();
     assert.equal(result.status, probe ? 1 : 0, diagnostics);
-    assert.deepEqual(JSON.parse(diagnostics), { network: Number(probe === "network"), imports: Number(probe === "imports") });
+    const counts = diagnostics.split(/\r?\n/).findLast((line) => line.startsWith('{"network":'));
+    assert.ok(counts, "Missing guard diagnostics: " + diagnostics);
+    assert.deepEqual(JSON.parse(counts), {
+        network: Number(probe === "network"),
+        imports: Number(probe === "imports" || probe === "parent")
+    });
     if (probe) assert.equal(result.stdout.length, 0);
     return result.stdout;
 }
 
 run("network");
 run("imports");
+run("parent");
 const first = run();
 assert.ok(first.length);
 assert.deepEqual(first, run());
-console.log("Both controls blocked. Two identical offline results, zero attempts, " + first.length + " bytes.");
+console.log("Three controls blocked. Two identical offline results, zero attempts, " + first.length + " bytes.");
