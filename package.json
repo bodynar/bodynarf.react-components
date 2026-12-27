@@ -57,6 +57,7 @@
         "globals": "^14.0.0",
         "html-tags": "^5.1.0",
         "jsdom": "^29.1.1",
+        "postcss": "^8.5.35",
         "prettier": "^3.10.3",
         "react": ">=18.1.0",
         "react19-types": "file:react19-types",

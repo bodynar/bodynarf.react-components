@@ -14,8 +14,8 @@
 
 - [x] [IDEA-0047 — Карта ролей и состояний для реестра](../../../openspec/changes/0047-registry-role-map/proposal.md)
 - [x] [IDEA-0030 — Скриншотные тесты (Playwright)](../../../openspec/changes/0030-visual-baselines/proposal.md)
-- [ ] [IDEA-0048 — Локальная тема BBR на примере Button](../../../openspec/changes/0048-local-button-theme/proposal.md)
-- [ ] [IDEA-0012 — Объявление результата ComplexTable](../../../openspec/changes/0012-table-result-announcement/proposal.md)
+- [x] [IDEA-0048 — Локальная тема BBR на примере Button](../../../openspec/changes/0048-local-button-theme/proposal.md)
+- [x] [IDEA-0012 — Объявление результата ComplexTable](../../../openspec/changes/0012-table-result-announcement/proposal.md)
 - [ ] [IDEA-0049 — Проверка соответствия ролей теме потребителя](../../../openspec/changes/0049-theme-role-validation/proposal.md)
 - [ ] [IDEA-0051 — Сводка и статусы в локальной теме](../../../openspec/changes/0051-themed-summary/proposal.md)
 - [ ] [IDEA-0050 — Поиск и выбор в локальной теме](../../../openspec/changes/0050-themed-controls/proposal.md)
@@ -53,8 +53,8 @@
 
 ### Волна 1 — Локальная тема и доступность
 
-3. [ ] [IDEA-0048](../../../openspec/changes/0048-local-button-theme/proposal.md) — Проверить границы локальной темы на Button (M) _после IDEA-0030, IDEA-0047_
-4. [ ] [IDEA-0012](../../../openspec/changes/0012-table-result-announcement/proposal.md) — Объявлять только принятый результат ComplexTable (M)
+3. [x] [IDEA-0048](../../../openspec/changes/0048-local-button-theme/proposal.md) — Проверить границы локальной темы на Button (M) _после IDEA-0030, IDEA-0047_
+4. [x] [IDEA-0012](../../../openspec/changes/0012-table-result-announcement/proposal.md) — Объявлять только принятый результат ComplexTable (M)
 
 ### Волна 2 — Роли и компоненты
 
@@ -78,8 +78,8 @@
 
 | Этап | Подветка | Условие приёмки | PR и результат |
 |---|---|---|---|
-| 0 | `feature/2.1-0-baseline` | Согласованы роли и повторяемы эталоны 2.0.0 | [PR #41](https://github.com/bodynar/bodynarf.react-components/pull/41) · владелец принял обе идеи, идёт ревью |
-| 1 | `feature/2.1-1-contracts` | Button изолирован на обеих версиях Bulma, результат объявлен один раз | Не открыт |
+| 0 | `feature/2.1-0-baseline` | Согласованы роли и повторяемы эталоны 2.0.0 | [PR #41](https://github.com/bodynar/bodynarf.react-components/pull/41) · владелец принял обе идеи и слил в `v2.1` на `66fbc33` |
+| 1 | `feature/2.1-1-contracts` | Button изолирован на обеих версиях Bulma, результат объявлен один раз | [PR #43](https://github.com/bodynar/bodynarf.react-components/pull/43) · обе идеи приняты, идёт ревью |
 | 2 | `feature/2.1-2-controls` | Проверены преобразование, сводка и управление с клавиатуры | Не открыт |
 | 3 | `feature/2.1-3-table` | Общие проверки двух плотностей и состояний пройдены | Не открыт |
 | 4 | `feature/2.1-4-registry` | Реестр и карточка пройдены с обоими источниками данных | Не открыт |
@@ -162,3 +162,15 @@
 Владелец также просмотрел и принял [эталоны 0030](visual-baseline.md). Все 34 кадра совпали с базой. Цвет текста Primary без темы сохраняется для каждого профиля Bulma отдельно. Сравнение в GitHub Actions проверяется на PR этапа.
 
 На `5beeeb6` прошли [CI ветки](https://github.com/bodynar/bodynarf.react-components/actions/runs/52020017005) и [CI PR #41](https://github.com/bodynar/bodynarf.react-components/actions/runs/52020052634), включая сравнение снимков. Мишка 26.12.2026 в 22:44:58 UTC проверил 25 файлов. Пропущены 35 изображений и lock-файл, межфайловый анализ не завершился. После ревью изолированы права и результаты запусков, добавлены проверка архива и сверка карты. Требуется повторное ревью.
+
+На `d5b9481` прошли [CI ветки](https://github.com/bodynar/bodynarf.react-components/actions/runs/52021441117) и [CI PR](https://github.com/bodynar/bodynarf.react-components/actions/runs/52021444332). Дубли того же SHA отменены. 26.12.2026 в 22:57:29 UTC Мишка завершил межфайловую проверку, но не получил ответ для `visual/check.mjs`. Уточнены выбор архива, проверка среды, связь мобильных ролей с отчётом и контраст подсказки. В первой сборке npm-архива использована Windows, все эталонные снимки для CI получены в Linux.
+
+26.12.2026 в 23:04 UTC владелец слил PR #41 в `v2.1` на `66fbc33`. [CI после слияния](https://github.com/bodynar/bodynarf.react-components/actions/runs/52022286489) прошёл. В ветку волны 1 перенесены уточнения второго ревью (`d1a2850`). Пройдены 10 тестов архива и повторное сравнение эталонов. Проверка карты обнаружила подмену двух мобильных ролей. Повторное ревью этих правок пройдёт вместе с волной 1.
+
+### Волна 1
+
+27.12.2026 владелец принял [IDEA-0048](button.md). После исправления частичной темы и индикатора загрузки оба принятых снимка и измерения остались прежними. Прошли 36 браузерных сценариев и проверка пакета.
+
+27.12.2026 владелец принял [IDEA-0012](table-results.md). В шести действиях NVDA передал пять итогов синтезатору. При повторном рендере сообщение не дублировалось. В общем архиве волны проверены 799 тестов и 36 браузерных сценариев.
+
+На `a5704d4` прошли [CI ветки](https://github.com/bodynar/bodynarf.react-components/actions/runs/52092501617) и [CI PR](https://github.com/bodynar/bodynarf.react-components/actions/runs/52092530254). Первый отчёт Мишки 27.12.2026 в 10:07:17 UTC охватил 39 файлов. У обеих реализаций Button уже был `type="button"` по умолчанию. В примере тип указан явно, проверены счётчики после Reset и Bookmark. Для повторного результата внешней панели добавлена смена дочернего элемента по ключу. Уточнены проверки CSS, клавиатуры, обновлений текста, мобильных ролей и распаковки архива. Правки требуют повторного ревью.

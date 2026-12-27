@@ -24,7 +24,18 @@
     "versions": [
         {
             "version": "2.1.0",
-            "changes": []
+            "changes": [
+                {
+                    "component": "Button",
+                    "type": "add",
+                    "description": "Support scoped theme variables for button states without changing the default appearance."
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "add",
+                    "description": "Add optional localized result announcements for accepted pages."
+                }
+            ]
         },
         {
             "version": "2.0.0",

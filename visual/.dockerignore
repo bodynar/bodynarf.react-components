@@ -5,6 +5,7 @@
 !registry.jsx
 !index.html
 !registry.spec.js
+!button.spec.js
 !run.mjs
 !archive*.mjs
 !profile.js

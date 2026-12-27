@@ -5,6 +5,11 @@ A change has one of 4 types. **Added** — what did not exist before: a componen
 
 ## v2.1.0
 
+### Added
+
+- **Button** — Support scoped theme variables for button states without changing the default appearance.
+- **ComplexTable** — Add optional localized result announcements for accepted pages.
+
 ## v2.0.0 (2026-12-26)
 
 ### BREAKING CHANGES

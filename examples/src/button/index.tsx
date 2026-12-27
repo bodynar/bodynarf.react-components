@@ -3,6 +3,8 @@ import { type FC, useRef, useState } from "react";
 import Button from "@bodynarf/react.components/components/button";
 import { ButtonStyle, ElementSize } from "@bodynarf/react.components";
 
+import LocalButtons from "./themes";
+
 /** A button that is loading for 2 seconds after every click */
 const SaveButton: FC = () => {
     const [isLoading, setIsLoading] = useState(false);
@@ -63,6 +65,8 @@ const ButtonExamples: FC = () => (
     <section className="section">
         <div className="container">
             <h1 className="title is-3">Button</h1>
+
+            <LocalButtons />
 
             {/* Styles */}
             <div className="box">

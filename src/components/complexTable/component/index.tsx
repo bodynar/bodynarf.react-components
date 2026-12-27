@@ -17,6 +17,9 @@ import ComplexTableItemDefaultComponent from "../components/tableItem";
 import ComplexTableToolbar from "../components/toolbar";
 import SelectionBar from "../components/selectionBar";
 
+// Give assistive technology time to observe the empty live region before inserting an identical message.
+const ANNOUNCEMENT_DELAY_MS = 100;
+
 /** Heading for the actions column. `bbr-complex-table__actions-column` is a styling hook for the application: the library sets no rule for it */
 const ACTIONS_HEADING: TableHeading = {
     caption: "",
@@ -49,11 +52,17 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     pagesCount,
     currentPage,
     loading = false,
+    resultAnnouncement,
     hasActiveSearch = false,
     containerRef,
     tableRef,
     afterPageLoad
 }: ComplexTableProps<TItem>): ReactElement | null => {
+    const resultKey = resultAnnouncement?.key;
+    const resultText = resultAnnouncement?.text;
+
+    const regionRef = useRef<HTMLSpanElement>(null);
+    const lastResult = useRef<string | number | undefined>(undefined);
     const headingColumns = useMemo(() => {
         let result = headings;
 
@@ -100,6 +109,33 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
         }
     }, [loading, afterPageLoad]);
 
+    useEffect(() => {
+        const region = regionRef.current;
+
+        if (isNullish(region) || loading || isNullish(resultKey) || Object.is(resultKey, lastResult.current)) {
+            return;
+        }
+
+        // React owns the empty region. Separate the two DOM mutations so repeated text is announced again.
+        region.textContent = "";
+        if (isNullish(resultText) || resultText.trim() === "") {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            if (regionRef.current === region) {
+                region.textContent = resultText;
+                lastResult.current = resultKey;
+            }
+        }, ANNOUNCEMENT_DELAY_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [loading, resultKey, resultText]);
+
+    const resultRegion = isNotNullish(resultAnnouncement) ? (
+        <span ref={regionRef} className="is-sr-only" aria-live="polite" aria-atomic="true" />
+    ) : null;
+
     // The `--with-search` and `--with-toolbar` modifiers are styling hooks for the application:
     // the library sets no rule for them
     const tableClassName = getClassName([tableConfig?.className, className]);
@@ -137,6 +173,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
     if (items.length === 0) {
         return (
             <div ref={containerRef} className={wrapperClassName}>
+                {resultRegion}
                 {/* While a page is loading the empty table can be searched already: the items on the way may answer another query */}
                 <ComplexTableToolbar
                     loading={loading}
@@ -160,6 +197,7 @@ const ComplexTable = <TItem extends ComplexTableItem & Record<string, unknown>>(
 
     return (
         <div ref={containerRef} className={wrapperClassName}>
+            {resultRegion}
             <ComplexTableToolbar loading={loading} onSearch={onSearch} searchConfig={searchConfig} />
 
             <SelectionBar loading={loading} selectedRows={selectedRows} selectionBarConfig={selectionBarConfig} />

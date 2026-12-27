@@ -32,6 +32,8 @@ const target = update ? resolve(run, "new-snapshots") : snapshots;
 if (update) mkdirSync(target);
 const mounts = [
     "--mount",
+    bind(resolve(snapshots, "environment.json"), "/reference-environment.json"),
+    "--mount",
     bind(input, "/input.tgz"),
     "--mount",
     bind(target, "/home/pwuser/suite/snapshots", !update),
@@ -39,11 +41,22 @@ const mounts = [
     bind(output, "/home/pwuser/suite/artifacts", false)
 ];
 console.log("Visual diagnostics:", output);
-const image = execFileSync("docker", ["build", "--quiet", "--platform=linux/amd64", root], {
-    encoding: "utf8",
-    timeout: 600000,
-    stdio: ["ignore", "pipe", "inherit"]
-}).trim();
+const image = execFileSync(
+    "docker",
+    [
+        "build",
+        "--quiet",
+        "--platform=linux/amd64",
+        "--build-context",
+        "button-example=" + resolve(root, "../examples/src/button/themes"),
+        root
+    ],
+    {
+        encoding: "utf8",
+        timeout: 600000,
+        stdio: ["ignore", "pipe", "inherit"]
+    }
+).trim();
 if (!/^sha256:[a-f0-9]{64}$/.test(image)) throw new Error("Expected an immutable Docker image ID");
 try {
     execFileSync(

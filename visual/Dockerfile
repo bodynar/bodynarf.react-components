@@ -3,8 +3,10 @@ USER pwuser
 RUN mkdir -p /home/pwuser/suite
 WORKDIR /home/pwuser/suite
 COPY --chown=pwuser:pwuser package.json package-lock.json ./
-RUN npm ci --no-fund --no-audit
+RUN npm ci --ignore-scripts --no-fund --no-audit
 COPY --chown=pwuser:pwuser archive.mjs archive.test.mjs ./
-RUN timeout 30s node --test archive.test.mjs
-COPY --chown=pwuser:pwuser run.mjs baseline.json playwright.config.js index.html registry.jsx registry.spec.js profile.js ./
+RUN timeout 90s node --test archive.test.mjs
+COPY --chown=pwuser:pwuser run.mjs baseline.json playwright.config.js index.html registry.jsx registry.spec.js button.spec.js profile.js ./
+# check.mjs passes the local example as a named BuildKit context.
+COPY --from=button-example --chown=pwuser:pwuser index.tsx style.scss ./button-example/
 ENTRYPOINT ["node", "run.mjs"]

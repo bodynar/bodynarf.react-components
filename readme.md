@@ -73,6 +73,26 @@ Use `value={city}` and `onSelect={setCity}`. In the submit handler, reject an em
 match the selection, also check that the displayed text equals `city.displayValue`. The `required` flag on a search
 field checks for non-empty text. On a button trigger it communicates the requirement to assistive technology only.
 
+## ComplexTable result announcements
+
+Pass `resultAnnouncement` with the rows of an accepted response. Use a fresh string or number as the key for
+each successful result, even if the message is identical. Keep that key across renders and selection changes.
+The application supplies the localized text. If the total is unknown, a page number alone is enough.
+
+```tsx
+<ComplexTable
+    headings={headings}
+    items={page.items}
+    noItemsCaption="No matches"
+    loading={pending}
+    resultAnnouncement={{ key: page.requestId, text: page.localizedSummary }}
+/>
+```
+
+Discard late responses in the application. Keep the last accepted key on cancellation or failure. While loading,
+the table suppresses new results. Empty messages are silent. Omit the prop when a search panel already announces
+the result. The [example](examples/src/complexTable/index.tsx) covers repeated searches, empty pages and external announcements.
+
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
 
@@ -171,6 +191,34 @@ that no component imports. Include it when they are used:
 ```ts
 import "@bodynarf/react.components/animations.scss";
 ```
+
+### Local Button themes
+
+Set the optional variables on a parent with `data-bbr-theme`. Choose any attribute value and scope the declarations
+to that parent. Remove the attribute to restore the previous styles. No provider or theme package is required.
+
+```css
+[data-bbr-theme="panel"] {
+    --bbr-button-primary-bg: var(--bbr-grey-darker);
+    --bbr-button-primary-hover-bg: var(--bbr-black);
+    --bbr-button-primary-active-bg: var(--bbr-white-ter);
+    --bbr-button-primary-text: var(--bbr-white);
+    --bbr-button-primary-active-text: var(--bbr-black);
+    --bbr-focus-ring: var(--bbr-black);
+    --bbr-button-radius: 6px;
+    --bbr-button-height-normal: 36px;
+}
+```
+
+For Dark use `--bbr-button-dark-bg`, `--bbr-button-dark-hover-bg` (also used while pressed) and
+`--bbr-button-dark-text`. Use CSS colors and nonnegative lengths. The height is a minimum for Normal only.
+Rounded buttons keep their radius. Light, outlined and static variants keep their existing styles.
+
+Button checks each inherited role with CSS `@container style()`. A missing role leaves the corresponding Bulma
+or application rule in effect. Browsers without style queries keep the original Button styling. Define the complete
+color set for each variant you use and check text and focus contrast on your surfaces. With a themed fill or text,
+Button switches colors without a transition and uses `--bbr-focus-ring` on keyboard focus. See the
+[side-by-side example](examples/src/button/themes/index.tsx) tested with Bulma 0.9.4 and 1.0.4.
 
 ## Server-side rendering
 

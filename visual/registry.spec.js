@@ -8,13 +8,18 @@ for (const width of profile.widths) {
     for (const variant of cases) {
         test(`${width} / ${variant}`, async ({ page }, info) => {
             const errors = [];
+            const bulma = info.project.metadata.version;
+            expect(profile.bulma).toContain(bulma);
+            const url = new URLSearchParams({ bulma, case: variant });
             page.on("pageerror", (e) => errors.push(e.message));
             await page.setViewportSize({ width, height: profile.height });
             page.on("console", (msg) => {
                 if (msg.type() === "error") errors.push(msg.text());
             });
             try {
-                await page.goto(`/?bulma=${info.project.metadata.version}&case=${variant}`);
+                const response = await page.goto("/?" + url);
+                expect(response?.ok(), "Registry returned HTTP " + response?.status()).toBe(true);
+                await expect(page.locator("main")).toHaveAttribute("data-bulma", bulma);
                 await expect(page.locator(".bbr-spinner")).toBeVisible();
                 await expect(page.locator("table.bbr-table")).toHaveCount(2);
                 await expect(page.locator("[data-page]").first()).toBeVisible();
@@ -42,7 +47,10 @@ for (const width of profile.widths) {
                 await expect(page.locator("[data-bbr-theme]")).toHaveCount(0);
                 expect(errors).toEqual([]);
             } finally {
-                if (errors.length) await info.attach("page-errors", { body: errors.join("\n"), contentType: "text/plain" });
+                if (errors.length)
+                    await info
+                        .attach("page-errors", { body: errors.join("\n"), contentType: "text/plain" })
+                        .catch((error) => console.error("Could not attach page errors", error, errors));
             }
         });
     }
