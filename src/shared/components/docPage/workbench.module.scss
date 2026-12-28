@@ -1,0 +1,235 @@
+.api,
+.sandbox {
+    color: var(--bbr-docs-text);
+    font-size: 15px;
+    h2,
+    summary {
+        font-size: 17px;
+        font-weight: 750;
+        margin: 20px 0 12px;
+    }
+    code {
+        color: var(--bbr-accent-text);
+        background: var(--bbr-surface-2);
+        padding: 2px 4px;
+        white-space: normal;
+    }
+    :focus-visible {
+        outline: 2px solid var(--bbr-focus);
+        outline-offset: 2px;
+    }
+}
+.api {
+    pre {
+        background: var(--bbr-surface-2);
+        border-radius: 12px;
+        padding: 16px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    table {
+        text-align: left;
+        width: 100%;
+        table-layout: fixed;
+    }
+    th,
+    td {
+        padding: 12px 8px;
+        border-bottom: 1px solid var(--bbr-border-soft);
+        overflow-wrap: anywhere;
+    }
+    thead {
+        background: var(--bbr-surface-3);
+    }
+    th:first-child {
+        width: 20%;
+    }
+    th:nth-child(2) {
+        width: 25%;
+    }
+    th:nth-child(3) {
+        width: 15%;
+    }
+    strong {
+        display: block;
+        font-size: 12px;
+        color: var(--bbr-soft);
+    }
+}
+.filters {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    input[type="search"] {
+        font: inherit;
+        border: 1px solid var(--bbr-border);
+        border-radius: 8px;
+        padding: 9px 12px;
+        flex: 1;
+        min-width: 180px;
+    }
+}
+.sandbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    border-radius: 14px;
+    border: 1px solid var(--bbr-border);
+    > * {
+        min-width: 0;
+        padding: 16px;
+    }
+    summary {
+        margin: 0;
+        cursor: pointer;
+    }
+    details {
+        background: var(--bbr-surface-2);
+        border-radius: 14px;
+    }
+    > label {
+        display: grid;
+        gap: 4px;
+        margin: 12px 0;
+    }
+}
+.preview {
+    display: grid;
+    place-items: safe center;
+    align-content: safe center;
+    min-height: 220px;
+    overflow: auto;
+}
+@media (max-width: 740px) {
+    .sandbox {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .api {
+        table,
+        tbody,
+        tr,
+        td,
+        th {
+            display: block;
+        }
+        tr th:first-child {
+            width: 100%;
+            background: var(--bbr-surface-3);
+        }
+        thead {
+            position: absolute;
+            clip-path: inset(50%);
+            width: 1px;
+            white-space: nowrap;
+            height: 1px;
+            overflow: hidden;
+        }
+        td:nth-child(2)::before {
+            content: "Type  ";
+        }
+        td:nth-child(3)::before {
+            content: "Default  ";
+        }
+    }
+}
+.preview {
+    iframe {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: clamp(320px, 55vh, 500px);
+        border: none;
+    }
+    grid-template-columns: minmax(0, 1fr);
+    > :global(.bbr-complex-table__wrapper) {
+        max-width: 100%;
+        overflow: auto;
+    }
+}
+.sandbox details {
+    > * + * {
+        margin-top: 14px;
+    }
+    label {
+        display: block;
+        margin: 0 0 4px;
+    }
+    p {
+        font-size: 13px;
+        color: var(--bbr-soft);
+    }
+}
+.toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    button {
+        font: inherit;
+        border: 0;
+        background: none;
+        color: var(--bbr-accent-text);
+        cursor: pointer;
+        font-size: 13px;
+    }
+    button:disabled {
+        color: var(--bbr-muted);
+        cursor: default;
+    }
+}
+.sandbox :global(.bbr-dropdown),
+.sandbox :global(.bbr-dropdown__label) {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+.sandbox details > * {
+    max-width: 100%;
+}
+.sandbox :global(.bbr-dropdown) > :global(.bbr-dropdown__label) {
+    box-sizing: border-box;
+}
+.sandbox .code {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--bbr-border-soft);
+    background: var(--bbr-surface);
+    summary {
+        margin-bottom: 12px;
+    }
+    code {
+        color: inherit;
+        background: none;
+        padding: 0;
+        white-space: inherit;
+    }
+}
+.api small {
+    display: block;
+    font-size: 12px;
+    color: var(--bbr-muted);
+}
+.api a,
+.api summary {
+    color: var(--bbr-accent-text);
+    font-size: 13px;
+    font-weight: 650;
+    margin: 4px 0;
+    cursor: pointer;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.sandbox select {
+    display: block;
+    width: 100%;
+    font: inherit;
+    border: 1px solid var(--bbr-border);
+    background: var(--bbr-surface);
+    border-radius: 6px;
+    padding: 7px;
+}
+.sandbox ol {
+    overflow-wrap: anywhere;
+}

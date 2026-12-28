@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated from the installed package before serving, testing and building
+/public/api-metadata.json
+/api-report.json
+/test-results/
+/src/generated/api-metadata.json
+/public/ai/
+/public/llms*.txt

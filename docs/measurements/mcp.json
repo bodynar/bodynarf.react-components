@@ -1,0 +1,323 @@
+[
+  {
+    "case": "choice-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "a495fbdf736ab75223efa03da74f147826ab27f9f87f9275941a228afa40135e",
+    "source": "533647a55b7fbc5222e943831f7419cd981d4439b972df4e9eff00ad9f2e3238",
+    "input": 44549,
+    "cached": 40201,
+    "output": 220,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      1244,
+      4545
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "df12184b316dd0d5b92353884f49c9abb75b58af437fbb0c1f3181500eb55440"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Progress",
+        "sha256": "0e74b30b7d1c48f6504400a41263a55adaf92960a02c92a90ec9ff7191455a85"
+      }
+    ]
+  },
+  {
+    "case": "form-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "1c1dce2d93bb997634cf3d493d2a46586198a233ac84bfbedd73bc3070ff02ee",
+    "source": "79fc2f39611d7d74a66df73f7dee220d8fca2264941cc9342ac71298b2fb986a",
+    "input": 57987,
+    "cached": 52679,
+    "output": 416,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      7710,
+      16110
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "a01c74eee96f5aaf9e758bd6fbe928aebb7a2570ebc4d2bcb8758bc6bcaf6420"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Text",
+        "sha256": "60884fbc3600cc2557aaaae524c5f9a57866554a3146b96f59e6a411e9db1745"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Button",
+        "sha256": "a8aa3071d83ddbd123c5f913bcc19ee7f52f880fb2c5718398b7f23e367da2d6"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Text",
+        "sha256": "60884fbc3600cc2557aaaae524c5f9a57866554a3146b96f59e6a411e9db1745"
+      }
+    ]
+  },
+  {
+    "case": "table-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "ec0c1b40bed3bb5136983c3a621df88c06847b0c1bfc58080927e7f92df5a37e",
+    "source": "3b99a2140f72476f8ecde3d5ca0dec93bd3bfc5b930e1d38f7d1b9df4413cad6",
+    "input": 71896,
+    "cached": 65947,
+    "output": 489,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "dbf16253e3597d7af073702525ea99006a2bc9d823f53e60dc2b69503e7e972b"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "ComplexTable",
+        "sha256": "d5fe18f323bcc0875fc3d67048ed73d580e729a30d2006665725bcb9471821af"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "useComplexTable",
+        "sha256": "751d4b32d04f86aa767f48d7d590e7da1bf676eb90ffa28db993ee1da08cc047"
+      },
+      {
+        "tool": "get_component_examples",
+        "export": null,
+        "sha256": "c8bbc4e5e79b4aafc369925e0f759ad0466c78fe01b7d8f80f9c9168f3459280"
+      },
+      {
+        "tool": "get_component_examples",
+        "export": null,
+        "sha256": "7e717ee55ed707bed1fee8d51148654324a5035fc6d36766b189344c31e64671"
+      }
+    ]
+  },
+  {
+    "case": "portal-0",
+    "model": "gpt-6.3-astra",
+    "prompt": "603d5a91be876ded2c32025de9eeb0785c46bded8dacc7928a6da2403dc77dc2",
+    "source": "5a011a344cd6bc78b00b97d8eed622241095aa6620794b5c777ec23446a4136a",
+    "input": 58668,
+    "cached": 53283,
+    "output": 473,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "89a0bc9aa2fa179e53fcf9a97854d5c61010937f9638cc873664adb80e33d567"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "ModalWrapper",
+        "sha256": "39201f0cb1ff26b3a5ae54b8e8e6b75eb45393c8f4e7d69ff4fbc8bb67893351"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Button",
+        "sha256": "a8aa3071d83ddbd123c5f913bcc19ee7f52f880fb2c5718398b7f23e367da2d6"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "ModalWrapper",
+        "sha256": "39201f0cb1ff26b3a5ae54b8e8e6b75eb45393c8f4e7d69ff4fbc8bb67893351"
+      }
+    ]
+  },
+  {
+    "case": "choice-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "a495fbdf736ab75223efa03da74f147826ab27f9f87f9275941a228afa40135e",
+    "source": "533647a55b7fbc5222e943831f7419cd981d4439b972df4e9eff00ad9f2e3238",
+    "input": 44540,
+    "cached": 40196,
+    "output": 219,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      1244,
+      4545
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "df12184b316dd0d5b92353884f49c9abb75b58af437fbb0c1f3181500eb55440"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Progress",
+        "sha256": "0e74b30b7d1c48f6504400a41263a55adaf92960a02c92a90ec9ff7191455a85"
+      }
+    ]
+  },
+  {
+    "case": "form-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "1c1dce2d93bb997634cf3d493d2a46586198a233ac84bfbedd73bc3070ff02ee",
+    "source": "b4e618ffc682a75e49adc2d25cee5d597046798ef97bdff7bfac25411a587039",
+    "input": 57949,
+    "cached": 52831,
+    "output": 423,
+    "ts": false,
+    "reuse": true,
+    "unsupported": [],
+    "passed": false,
+    "correctionRounds": 1,
+    "completed": true,
+    "changedPixels": [
+      null,
+      null
+    ],
+    "tsErrors": [
+      2322
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "a01c74eee96f5aaf9e758bd6fbe928aebb7a2570ebc4d2bcb8758bc6bcaf6420"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Text",
+        "sha256": "60884fbc3600cc2557aaaae524c5f9a57866554a3146b96f59e6a411e9db1745"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Button",
+        "sha256": "a8aa3071d83ddbd123c5f913bcc19ee7f52f880fb2c5718398b7f23e367da2d6"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Text",
+        "sha256": "60884fbc3600cc2557aaaae524c5f9a57866554a3146b96f59e6a411e9db1745"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Button",
+        "sha256": "a8aa3071d83ddbd123c5f913bcc19ee7f52f880fb2c5718398b7f23e367da2d6"
+      }
+    ]
+  },
+  {
+    "case": "table-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "ec0c1b40bed3bb5136983c3a621df88c06847b0c1bfc58080927e7f92df5a37e",
+    "source": "92fa01ab0cdf5a9a09764b55cc411d885d75787827e14ebc1ea1699743023cc5",
+    "input": 71685,
+    "cached": 65911,
+    "output": 499,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "dbf16253e3597d7af073702525ea99006a2bc9d823f53e60dc2b69503e7e972b"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "ComplexTable",
+        "sha256": "d5fe18f323bcc0875fc3d67048ed73d580e729a30d2006665725bcb9471821af"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "useComplexTable",
+        "sha256": "751d4b32d04f86aa767f48d7d590e7da1bf676eb90ffa28db993ee1da08cc047"
+      },
+      {
+        "tool": "get_component_examples",
+        "export": null,
+        "sha256": "c8bbc4e5e79b4aafc369925e0f759ad0466c78fe01b7d8f80f9c9168f3459280"
+      },
+      {
+        "tool": "get_component_examples",
+        "export": null,
+        "sha256": "7e717ee55ed707bed1fee8d51148654324a5035fc6d36766b189344c31e64671"
+      }
+    ]
+  },
+  {
+    "case": "portal-1",
+    "model": "gpt-6.3-astra",
+    "prompt": "603d5a91be876ded2c32025de9eeb0785c46bded8dacc7928a6da2403dc77dc2",
+    "source": "d4ede6f7d0bfe0c1852d0e9202dcd44364be1c76dc7d1c93417d4f5178dcdbe2",
+    "input": 58092,
+    "cached": 52964,
+    "output": 429,
+    "ts": true,
+    "reuse": true,
+    "unsupported": [],
+    "passed": true,
+    "correctionRounds": 0,
+    "completed": true,
+    "changedPixels": [
+      0,
+      0
+    ],
+    "tools": [
+      {
+        "tool": "search_components",
+        "export": null,
+        "sha256": "89a0bc9aa2fa179e53fcf9a97854d5c61010937f9638cc873664adb80e33d567"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "ModalWrapper",
+        "sha256": "39201f0cb1ff26b3a5ae54b8e8e6b75eb45393c8f4e7d69ff4fbc8bb67893351"
+      },
+      {
+        "tool": "get_component_api",
+        "export": "Button",
+        "sha256": "a8aa3071d83ddbd123c5f913bcc19ee7f52f880fb2c5718398b7f23e367da2d6"
+      }
+    ]
+  }
+]

@@ -5,6 +5,7 @@ import Home from "./home";
 import Installation from "./installation";
 import Changelog from "./changelog";
 
+import aiNative from "./aiNative";
 import componentsRoutes from "./components";
 import controlsRoutes from "./controls";
 import propsRoutes from "./props";
@@ -85,6 +86,7 @@ const routeList: Array<RouteMenuItem | MenuItem> = [
         keywords: ["release notes", "releasenotes"],
         component: <Changelog />,
     },
+    { ...aiNative },
     { ...componentsRoutes },
     { ...controlsRoutes },
     { ...propsRoutes },

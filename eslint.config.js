@@ -10,7 +10,7 @@ import pluginImport from "eslint-plugin-import";
 import pluginReact from "eslint-plugin-react";
 
 export default tseslint.config([
-	globalIgnores(["dist"]),
+	globalIgnores(["dist", "test-results", "public/ai"]),
 	{
 		files: ["**/*.{ts,tsx}"],
 		plugins: {

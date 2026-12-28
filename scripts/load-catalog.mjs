@@ -1,0 +1,40 @@
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { resolve, relative, isAbsolute, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+export const catalogRoot = fileURLToPath(new URL("../public/ai/", import.meta.url));
+export const versionPattern = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9._-]+)?(?:\+[a-zA-Z0-9._-]+)?$/;
+export class CatalogError extends Error {}
+export function inside(root, file) {
+    const path = resolve(root, file),
+        local = relative(root, path);
+    if (!local || isAbsolute(local) || local === ".." || local.startsWith(".." + sep))
+        throw new CatalogError("Path outside documentation directory");
+    return path;
+}
+export function readDocument(root, file) {
+    const path = inside(realpathSync(root), realpathSync(inside(root, file)));
+    if (statSync(path).size > 16 * 1024 * 1024) throw new CatalogError("Documentation file too large");
+    return readFileSync(path, "utf8");
+}
+export function loadCatalog(version, dir = catalogRoot) {
+    try {
+        const available = readdirSync(dir, { withFileTypes: true })
+            .filter((item) => item.isDirectory() && versionPattern.test(item.name))
+            .map((item) => item.name);
+        if (!available.includes(version))
+            throw new CatalogError("Unknown version. Available: " + available.join(", "));
+        const catalog = JSON.parse(readDocument(dir, version + "/catalog.json"));
+        if (
+            catalog?.version !== version ||
+            catalog.schema !== 1 ||
+            !Array.isArray(catalog.entries) ||
+            !catalog.entries.length ||
+            catalog.entries.some((e) => !e?.name || typeof e.name !== "string" || !/^[\w-]+$/.test(e.id ?? ""))
+        )
+            throw new CatalogError("Invalid generated catalog. Run npm run build.");
+        return catalog;
+    } catch (error) {
+        if (error instanceof CatalogError) throw error;
+        throw new CatalogError("Generated documentation unavailable. Run npm run build.", { cause: error });
+    }
+}
