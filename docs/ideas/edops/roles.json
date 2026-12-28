@@ -1,0 +1,249 @@
+{
+    "status": "reviewed",
+    "breakpointSource": "EdOps UI · мобильная типографика",
+    "mobileMaxWidthPx": 680,
+    "base": "@bodynarf/react.components@2.0.0",
+    "baseCommit": "30a9f8d",
+    "roles": [
+        {
+            "source": "--bg-surface1",
+            "target": "--bbr-surface",
+            "kind": "color"
+        },
+        {
+            "source": "--fg-default",
+            "target": "--bbr-text",
+            "kind": "color"
+        },
+        {
+            "source": "--fg-soft",
+            "target": "--bbr-text-muted",
+            "kind": "color"
+        },
+        {
+            "source": "--border-default",
+            "target": "--bbr-border",
+            "kind": "color"
+        },
+        {
+            "source": "--border-focus",
+            "target": "--bbr-focus-ring",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-accent-bg",
+            "target": "--bbr-button-primary-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-accent-hover",
+            "target": "--bbr-button-primary-hover-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-accent-active",
+            "target": "--bbr-button-primary-active-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-accent-text",
+            "target": "--bbr-button-primary-text",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--btn-accent-active-text",
+            "target": "--bbr-button-primary-active-text",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--btn-primary-bg",
+            "target": "--bbr-button-dark-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-primary-text",
+            "target": "--bbr-button-dark-text",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-primary-hover",
+            "target": "--bbr-button-dark-hover-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--btn-radius",
+            "target": "--bbr-button-radius",
+            "kind": "radius"
+        },
+        {
+            "source": "--btn-height-m",
+            "target": "--bbr-button-height-normal",
+            "kind": "size"
+        },
+        {
+            "source": "--input-bg",
+            "target": "--bbr-input-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--input-text-primary",
+            "target": "--bbr-input-text",
+            "kind": "color"
+        },
+        {
+            "source": "--input-text-placeholder",
+            "target": "--bbr-input-placeholder",
+            "kind": "color"
+        },
+        {
+            "source": "--input-border-normal",
+            "target": "--bbr-input-border",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--input-border-active",
+            "target": "--bbr-input-border-focus",
+            "kind": "color"
+        },
+        {
+            "source": "--input-height-m",
+            "target": "--bbr-input-height-normal",
+            "kind": "size"
+        },
+        {
+            "source": "--input-radius",
+            "target": "--bbr-input-radius",
+            "kind": "radius"
+        },
+        {
+            "source": "--input-duration",
+            "target": "--bbr-input-duration",
+            "kind": "motion"
+        },
+        {
+            "source": "--select-bg",
+            "target": "--bbr-dropdown-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--select-text-value",
+            "target": "--bbr-dropdown-text",
+            "kind": "color"
+        },
+        {
+            "source": "--select-border-normal",
+            "target": "--bbr-dropdown-border",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--selection-fill",
+            "target": "--bbr-checkbox-mark",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--grid-selection-bg",
+            "target": "--bbr-table-row-selected-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--grid-selection-hover",
+            "target": "--bbr-table-row-selected-hover-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--grid-header-height",
+            "target": "--bbr-table-heading-min-height",
+            "kind": "size"
+        },
+        {
+            "source": "--grid-height",
+            "target": "--bbr-table-row-min-height",
+            "kind": "size"
+        },
+        {
+            "source": "--grid-height-compact",
+            "target": "--bbr-table-row-compact-min-height",
+            "kind": "size"
+        },
+        {
+            "source": "--success-container-default",
+            "target": "--bbr-tag-success-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--success-on-container",
+            "target": "--bbr-tag-success-text",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--neutral-container-default",
+            "target": "--bbr-tag-neutral-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--neutral-on-container",
+            "target": "--bbr-tag-neutral-text",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--warning-container-default",
+            "target": "--bbr-tag-warning-bg",
+            "kind": "color"
+        },
+        {
+            "source": "--warning-on-container",
+            "target": "--bbr-tag-warning-text",
+            "kind": "color",
+            "review": "contrast"
+        },
+        {
+            "source": "--radius-ui-badge",
+            "target": "--bbr-tag-radius",
+            "kind": "radius"
+        },
+        {
+            "source": "--type-action",
+            "target": "--bbr-type-action",
+            "kind": "font",
+            "mobileSource": "--mobile-font-body-s-strong"
+        },
+        {
+            "source": "--type-input",
+            "target": "--bbr-type-input",
+            "kind": "font",
+            "mobileSource": "--mobile-font-body-s"
+        },
+        {
+            "source": "--type-column",
+            "target": "--bbr-type-column",
+            "kind": "font",
+            "mobileSource": "--mobile-font-description-l-strong"
+        },
+        {
+            "source": "--type-cell",
+            "target": "--bbr-type-cell",
+            "kind": "font",
+            "mobileSource": "--mobile-font-body-s"
+        },
+        {
+            "source": "--type-metric",
+            "target": "--bbr-type-metric",
+            "kind": "font",
+            "mobileSource": "--mobile-font-display-s-strong"
+        },
+        {
+            "source": "--type-label",
+            "target": "--bbr-type-label",
+            "kind": "font",
+            "mobileSource": "--mobile-font-description-l-strong"
+        }
+    ],
+    "colorPolicy": "preserve-source"
+}

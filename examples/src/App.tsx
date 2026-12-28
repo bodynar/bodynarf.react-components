@@ -118,6 +118,7 @@ const PAGES: Page[] = [
 
     page("table", "Table", "Data and files", () => import("./table")),
     page("complexTable", "ComplexTable", "Data and files", () => import("./complexTable")),
+    page("registry", "Course registry", "Data and files", () => import("./registry")),
     page("treeView", "TreeView", "Data and files", () => import("./treeView")),
     page("dndList", "DndList", "Data and files", () => import("./dndList")),
     page("search", "Search", "Data and files", () => import("./search")),

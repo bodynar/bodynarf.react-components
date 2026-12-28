@@ -23,7 +23,38 @@
     ],
     "versions": [
         {
+            "version": "2.1.0",
+            "changes": [
+                {
+                    "component": "Button",
+                    "type": "add",
+                    "description": "Support scoped theme variables for button states without changing the default appearance."
+                },
+                {
+                    "component": "ComplexTable",
+                    "type": "add",
+                    "description": "Add optional localized result announcements for accepted pages."
+                },
+                {
+                    "component": "Stat, Tag and DataList",
+                    "type": "add",
+                    "description": "Support local theme roles for metrics, text statuses and detail values."
+                },
+                {
+                    "component": "Search, Dropdown and Checkbox",
+                    "type": "add",
+                    "description": "Apply scoped theme roles to filter controls and dropdown menus while preserving the Search clear button’s hover color."
+                },
+                {
+                    "component": "Table and ComplexTable",
+                    "type": "add",
+                    "description": "Support local theme roles for table density, selection and result states."
+                }
+            ]
+        },
+        {
             "version": "2.0.0",
+            "date": "2026-12-26",
             "changes": [
                 {
                     "component": "Dropdown",

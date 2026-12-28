@@ -64,4 +64,91 @@
     }
 }
 
+// Keep Bulma's cascade when the parent has no value for an individual role.
+// Browsers without container style queries ignore the whole opt-in layer.
+[data-bbr-theme] .bbr-button.button:is(.is-primary, .is-dark):not(.is-light, .is-outlined, .is-static, .is-ghost, .is-text) {
+    @container style(--bbr-button-radius) {
+        &:not(.is-rounded) {
+            border-radius: var(--bbr-button-radius);
+        }
+    }
+
+    @container style(--bbr-button-height-normal) {
+        &:not(.is-small, .is-medium, .is-large) {
+            min-height: var(--bbr-button-height-normal);
+        }
+    }
+
+    @each $variant in primary, dark {
+        &.is-#{$variant} {
+            @container style(--bbr-button-#{$variant}-bg) {
+                &:not(:hover, :active),
+                &[disabled] {
+                    background-color: var(--bbr-button-#{$variant}-bg);
+                }
+            }
+
+            @container style(--bbr-button-#{$variant}-hover-bg) {
+                &:hover:not(:active, [disabled]) {
+                    background-color: var(--bbr-button-#{$variant}-hover-bg);
+                }
+            }
+
+            @container style(--bbr-button-#{$variant}-text) {
+                @if $variant == primary {
+                    &:not(.is-loading):not(:active:not([disabled])) {
+                        color: var(--bbr-button-primary-text);
+                    }
+                } @else {
+                    &:not(.is-loading) {
+                        color: var(--bbr-button-dark-text);
+                    }
+                }
+
+                // Bulma fixes the loader border color. Draw the same rotating arc in the local text color.
+                @media (forced-colors: none) {
+                    &.is-loading::after {
+                        border-width: 0;
+                        box-shadow: inset 0 0 0 2px var(--bbr-button-#{$variant}-text);
+                        clip-path: polygon(0 0, 100% 100%, 0 100%);
+                    }
+                }
+            }
+
+            @container style(--bbr-button-#{$variant}-bg) or style(--bbr-button-#{$variant}-text) or style(--bbr-button-#{$variant}-hover-bg) {
+                // A fill must switch together with its text, including under reduced motion.
+                transition: none;
+
+                &:focus-visible {
+                    outline: 2px solid var(--bbr-focus-ring);
+                    outline-offset: 2px;
+                    box-shadow: none;
+                }
+            }
+        }
+    }
+
+    @container style(--bbr-button-primary-active-bg) or style(--bbr-button-primary-active-text) {
+        &.is-primary {
+            transition: none;
+        }
+    }
+
+    &.is-primary:active:not([disabled]) {
+        @container style(--bbr-button-primary-active-bg) {
+            background-color: var(--bbr-button-primary-active-bg);
+        }
+
+        @container style(--bbr-button-primary-active-text) {
+            color: var(--bbr-button-primary-active-text);
+        }
+    }
+
+    @container style(--bbr-button-dark-hover-bg) {
+        &.is-dark:active:not([disabled]) {
+            background-color: var(--bbr-button-dark-hover-bg);
+        }
+    }
+}
+
 // TODO: this file repeats the rules of the ToggleButton styles. A shared mixin file is not introduced yet

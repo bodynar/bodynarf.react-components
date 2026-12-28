@@ -73,8 +73,51 @@ Use `value={city}` and `onSelect={setCity}`. In the submit handler, reject an em
 match the selection, also check that the displayed text equals `city.displayValue`. The `required` flag on a search
 field checks for non-empty text. On a button trigger it communicates the requirement to assistive technology only.
 
+## ComplexTable result announcements
+
+Pass `resultAnnouncement` with the rows of an accepted response. Use a fresh string or number as the key for
+each successful result, even if the message is identical. Keep that key across renders and selection changes.
+The application supplies the localized text. If the total is unknown, a page number alone is enough.
+
+```tsx
+<ComplexTable
+    headings={headings}
+    items={page.items}
+    noItemsCaption="No matches"
+    loading={pending}
+    resultAnnouncement={{ key: page.requestId, text: page.localizedSummary }}
+/>
+```
+
+Discard late responses in the application. Keep the last accepted key on cancellation or failure. While loading,
+the table suppresses new results. Empty messages are silent. Omit the prop when a search panel already announces
+the result. The [example](examples/src/complexTable/index.tsx) covers repeated searches, empty pages and external announcements.
+
 ## Demo
 Demo of using all components can be found on https://bodynar.github.io/bodynarf.react-components/ (or open latest build in github repository)
+
+### Course registry
+
+Run `npm ci`, `npm --prefix examples ci` and `npm run dev` from the repository root. Open `/#/registry` on
+the local Vite server. The [example](examples/src/registry/index.tsx) uses 16 fictional courses and
+requires no backend, private package or branded assets.
+
+- Select **Draft** under **Status**. **All** still counts the entire catalog (16 courses).
+  **Filtered** counts the five drafts before pagination. Changing the scope keeps selected rows.
+- The header checkbox selects the current page. Sort by **Course** or change pages to keep your selection.
+  Changing search, status or format clears it. Open a course title and go back to restore focus.
+  **Return without this course** simulates a missing record. **Restore catalog** brings it back.
+- Switch between **Original**, **Light** and **Dark** or toggle **Compact** without losing the query.
+  The neutral [theme fixture](examples/src/registry/neutral.css) uses the generated roles scoped to this page.
+- Choose **Delayed** and expand **Simulate responses**. Hold a response, change a filter, then deliver
+  or reject the held request. Only the latest result should appear. Try **Fail request** and **Retry**,
+  or **Hold response** and **Cancel**. **Invalid ID** tests rejection, **Omit summary** leaves the counts
+  unavailable and **Empty source** distinguishes an empty catalog from a search with no matches.
+
+Use Node 22.18+ and run `node --test visual/catalog.test.mjs` to check the fixture and the data. To compare imports, run
+`node examples/measure-imports.mjs <previous-dist> dist` with both built package directories.
+The script measures minified JS and CSS for the same six components and color enum, excluding React,
+React DOM and the shared utilities. It writes no build files.
 
 ## Components
 The full catalog of components, CSS utilities and hooks lives in [COMPONENTS.md](./COMPONENTS.md).
@@ -171,6 +214,95 @@ that no component imports. Include it when they are used:
 ```ts
 import "@bodynarf/react.components/animations.scss";
 ```
+
+### Local Button themes
+
+Set the optional variables on a parent with `data-bbr-theme`. Choose any attribute value and scope the declarations
+to that parent. Remove the attribute to restore the previous styles. No provider or theme package is required.
+
+```css
+[data-bbr-theme="panel"] {
+    --bbr-button-primary-bg: var(--bbr-grey-darker);
+    --bbr-button-primary-hover-bg: var(--bbr-black);
+    --bbr-button-primary-active-bg: var(--bbr-white-ter);
+    --bbr-button-primary-text: var(--bbr-white);
+    --bbr-button-primary-active-text: var(--bbr-black);
+    --bbr-focus-ring: var(--bbr-black);
+    --bbr-button-radius: 6px;
+    --bbr-button-height-normal: 36px;
+}
+```
+
+For Dark use `--bbr-button-dark-bg`, `--bbr-button-dark-hover-bg` (also used while pressed) and
+`--bbr-button-dark-text`. Use CSS colors and nonnegative lengths. The height is a minimum for Normal only.
+Rounded buttons keep their radius. Light, outlined and static variants keep their existing styles.
+
+Button checks each inherited role with CSS `@container style()`. A missing role leaves the corresponding Bulma
+or application rule in effect. Browsers without style queries keep the original Button styling. Define the complete
+color set for each variant you use and check text and focus contrast on your surfaces. With a themed fill or text,
+Button switches colors without a transition and uses `--bbr-focus-ring` on keyboard focus. See the
+[side-by-side example](examples/src/button/themes/index.tsx) tested with Bulma 0.9.4 and 1.0.4.
+
+### Local summaries and text statuses
+
+In the [summary example](examples/src/stat/themes/index.tsx), a `Group` holds two `Stat` metrics. An `Icon`
+accompanies the heading, and each `DataList.Item` pairs a `DataList.Label` with a `DataList.Value`.
+Set the roles on a parent with `data-bbr-theme`. As with Button, these rules require CSS style queries.
+
+- `--bbr-surface` supplies the boxed Stat background and enables `--bbr-text` for ordinary metrics and detail
+  values. Explicit metric colors take precedence. Set `--bbr-text-muted` for labels.
+- At Normal size, use the font shorthands `--bbr-type-metric` for metrics and `--bbr-type-label` for labels.
+  Stat applies each shorthand only while its matching size remains at the default
+  (`--bbr-stat-value-size: 2rem` or `--bbr-stat-label-size: 0.85rem`).
+- Give each plain Tag a string `content`. The optional `iconLeft={{ name: "circle-fill" }}` is decorative.
+  Use `--bbr-tag-success-bg` and `--bbr-tag-success-text` for Success, `--bbr-tag-warning-bg` and
+  `--bbr-tag-warning-text` for Warning, and `--bbr-tag-neutral-bg` and `--bbr-tag-neutral-text` for Default.
+  Set `--bbr-tag-radius` for non-rounded statuses. Clickable, removable, icon-only, custom, outlined and light
+  tags and other colors keep their existing appearance. Use Badge separately for an overlaid count.
+
+### Local filter themes
+
+Use the same parent attribute and style query support as Button. [The filter example](examples/src/search/themes/index.tsx)
+places a plain form beside two themed forms. Apply the roles to their common parent so the menu and the label next
+to the native checkbox inherit them. Keep a visible label or supply the existing accessible name.
+
+| Control | Optional local roles | Scope |
+| --- | --- | --- |
+| Search | `--bbr-input-bg`, `--bbr-input-text`, `--bbr-input-placeholder`, `--bbr-input-border`, `--bbr-input-border-focus` | Enabled field, search and clear icons, placeholder, idle and focused borders |
+| Search | `--bbr-input-height-normal`, `--bbr-type-input`, `--bbr-input-radius`, `--bbr-input-duration` | Normal minimum height and font shorthand, radius of free corners, transition time subject to reduced motion |
+| Dropdown | `--bbr-dropdown-bg`, `--bbr-dropdown-text`, `--bbr-dropdown-border`, `--bbr-input-placeholder` | Trigger, menu, options and placeholder. Set both background and text to derive hover, pressed and selection colors. Explicit accents and validation keep their border priority. Multiselect is separate. |
+| Checkbox | `--bbr-checkbox-mark`, `--bbr-input-border`, `--bbr-text` | Tick, mixed dash, outline and caption on the standard checkbox. With both mark and border roles, the enabled outline uses the mark color on hover and for checked or mixed states. Explicit colors, validation, block, filled and borderless variants retain their own styling. |
+
+Bulma forces grey text on the empty menu message. The local rule sets `-webkit-text-fill-color` on that message
+outside forced colors, preserving the original class and allowing the system palette in high contrast mode.
+
+Set `--bbr-focus-ring` for keyboard focus and check the mark against the container surface. The checkbox uses a
+transparent fill. The field roles accept CSS colors, lengths, a font shorthand and a duration. Removing the theme
+does not clear a selection, change the input mode or change the search callback.
+
+### Local table themes
+
+Set `narrow` on Table or `tableConfig.narrow` on ComplexTable to switch density. Both default to regular spacing.
+Use a parent with `data-bbr-theme` and scope its variables to that attribute. Browsers without CSS style queries
+keep the original styles. The [table example](examples/src/complexTable/themes/index.tsx) shows two independent themes.
+
+| Part | Local variables | Behavior |
+|---|---|---|
+| Header | `--bbr-table-heading-min-height`, `--bbr-type-column` | Minimum cell height and font shorthand. The sort button covers the header cell when the height is set. |
+| Records | `--bbr-table-row-min-height`, `--bbr-table-row-compact-min-height`, `--bbr-type-cell` | The active density sets the minimum height. Wrapped text and controls can increase it. |
+| Selection | `--bbr-table-row-selected-bg`, `--bbr-table-row-selected-hover-bg`, `--bbr-checkbox-mark` | Apply both backgrounds for hoverable rows. A custom row must render `selectionCell` and apply `is-selected` when `selected` is true. |
+| Surfaces | `--bbr-surface`, `--bbr-text`, `--bbr-text-muted`, `--bbr-border`, `--bbr-focus-ring` | Supply a contrasting set for the table, empty caption, selection bar and page controls. Check focus and check marks on selected and hovered rows. |
+
+In ComplexTable, set `--bbr-surface` to enable the empty caption, selection bar and paginator overrides.
+The row selection backgrounds and heights work independently. For very long words, set a minimum table width
+and allow the surrounding element to scroll horizontally. The example uses 40px for headings and 51px or 36px for records. These values belong to the example.
+The application owns the query, current page, sort order and selected IDs. Keep the table mounted when removing
+the theme. Preserve keys across pages and discard stale responses before updating the rows or the announcement.
+
+Use an empty `noItemsCaption` during the initial request and on failure. Show an Alert with a retry action for
+the same query. Supply `noItemsCaption` for an empty source and `searchConfig.noItemsFoundBySearchCaption` with
+`hasActiveSearch` for an empty filter result. For external filters, omit `onSearch` to avoid a second field.
+Only accepted responses produce a [result announcement](#complextable-result-announcements).
 
 ## Server-side rendering
 

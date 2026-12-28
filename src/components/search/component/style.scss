@@ -48,3 +48,86 @@
         top: 0.725rem;
     }
 }
+
+[data-bbr-theme] .bbr-search.control {
+    input.input[type="search"]:not(:disabled) {
+        @container style(--bbr-input-bg) {
+            background-color: var(--bbr-input-bg);
+        }
+
+        @container style(--bbr-input-text) {
+            color: var(--bbr-input-text);
+        }
+
+        @container style(--bbr-input-placeholder) {
+            &::placeholder {
+                color: var(--bbr-input-placeholder);
+                opacity: 1;
+            }
+        }
+
+        @container style(--bbr-input-border) {
+            &:not(:focus) {
+                border-color: var(--bbr-input-border);
+            }
+        }
+
+        @container style(--bbr-input-border-focus) {
+            &:focus {
+                border-color: var(--bbr-input-border-focus);
+                outline: 2px solid var(--bbr-focus-ring);
+                outline-offset: 1px;
+                box-shadow: none;
+            }
+        }
+
+        @container style(--bbr-input-height-normal) {
+            &:not(.is-small, .is-medium, .is-large) {
+                min-height: var(--bbr-input-height-normal);
+            }
+        }
+
+        @container style(--bbr-type-input) {
+            &:not(.is-small, .is-medium, .is-large) {
+                font: var(--bbr-type-input);
+            }
+        }
+
+        @container style(--bbr-input-radius) {
+            &:not(.is-rounded) {
+                border-start-start-radius: var(--bbr-input-radius);
+                border-end-start-radius: var(--bbr-input-radius);
+            }
+        }
+
+        @container style(--bbr-input-duration) {
+            &,
+            &::placeholder {
+                transition-duration: var(--bbr-input-duration);
+            }
+        }
+
+        @container style(--bbr-input-duration) or style(--bbr-input-bg) or style(--bbr-input-text) or style(--bbr-input-border) or style(--bbr-input-border-focus) {
+            @media (prefers-reduced-motion: reduce) {
+                &,
+                &::placeholder {
+                    transition: none;
+                }
+            }
+        }
+    }
+
+    // Only the standalone input owns both ends. The other end joins the search button.
+    @container style(--bbr-input-radius) {
+        &:not(.is-expanded) input.input[type="search"]:not(.is-rounded, :disabled) {
+            border-start-end-radius: var(--bbr-input-radius);
+            border-end-end-radius: var(--bbr-input-radius);
+        }
+    }
+
+    @container style(--bbr-input-text) {
+        input.input[type="search"]:not(:disabled) ~ .icon:not(:where(.bbr-search__clear:hover)) {
+            color: var(--bbr-input-text);
+        }
+    }
+}

@@ -7,3 +7,9 @@ package-lock.json
 
 # Local editor settings
 .claude/
+
+# Playwright traces and local diagnostics
+visual/artifacts/
+
+# Generated and checked by visual/run.mjs inside the image launched by visual/check.mjs
+visual/snapshots/environment.json

@@ -60,7 +60,39 @@ jobs:
             - name: Test the packed library in a consumer
               run: |
                   npm pack ./dist --pack-destination dist
+                  archives=(dist/bodynarf-react.components-*.tgz)
+                  [[ ${#archives[@]} == 1 && -f "${archives[0]}" ]] || { echo "Expected one BBR package"; exit 1; }
+                  version=$(node -p "require('./package.json').version")
+                  expected="dist/bodynarf-react.components-$version.tgz"
+                  [[ "${archives[0]}" == "$expected" ]] || { echo "Expected $expected, found ${archives[0]}"; exit 1; }
+                  sha256sum "${archives[0]}" > "$RUNNER_TEMP/visual-package.sha256"
                   npm run check:package
+
+            - name: Check the course registry data and local themes
+              run: node --test visual/catalog.test.mjs
+
+            - name: Check the registry role map
+              run: node scripts/check-registry-roles.mjs
+
+            - name: Prepare pinned Node image for offline verification
+              run: docker pull node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+
+            - name: Check offline theme conversion
+              run: node scripts/theme-roles/check-offline.mjs
+
+            - name: Compare unthemed controls against 2.0.0
+              id: snapshots
+              run: |
+                  read -r digest archive < "$RUNNER_TEMP/visual-package.sha256"
+                  node visual/check.mjs "$archive" "$digest"
+
+            - name: Save visual differences
+              if: failure() && steps.snapshots.outcome == 'failure'
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: registry-diff-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: visual/artifacts/
+                  retention-days: 7
 
     react19:
         name: React 19 runtime
