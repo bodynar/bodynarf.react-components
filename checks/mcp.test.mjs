@@ -63,6 +63,7 @@ test("all eight MCP tools use generated files, validators and version checks ove
             { ...example, source: read(base + example.path) }
         ]);
     const { patterns } = JSON.parse(read(base + "patterns/index.json"));
+    await call("get_usage_pattern", { version: undefined }, true);
     assert.deepEqual(await call("get_usage_pattern"), patterns);
     for (const item of patterns)
         assert.deepEqual(await call("get_usage_pattern", { id: item.id }), {

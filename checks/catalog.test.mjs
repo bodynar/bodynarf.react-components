@@ -25,3 +25,8 @@ test("versioned public data and associations", () => {
     assert.deepEqual(readFileSync(path + "migration.md"), readFileSync(dir + "MIGRATION.md"));
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);
 });
+test("preserves the migration anchor with the published filename", () => {
+    const readme = readFileSync("public/ai/" + version + "/readme.md", "utf8");
+    assert.ok(readme.includes("](migration.md#1-install-and-build)"));
+    assert.ok(!readme.includes("](MIGRATION.md"));
+});

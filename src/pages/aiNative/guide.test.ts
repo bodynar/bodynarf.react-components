@@ -20,3 +20,19 @@ test("only advertises usable configuration and tools", () => {
     ])
         expect(() => parseGuide(invalid)).toThrow();
 });
+test("handles short table separators, fenced snippets and escaped pipes", () => {
+    const text = [
+        "```json",
+        '{"mcpServers":{"bbr":{"command":"node"}}}',
+        "```",
+        "## Tools",
+        "| Name | Args | Response |",
+        "| - | :- | -: |",
+        "| Server.read-all | a\\\\| A \\| B |",
+        "```",
+        "| code |",
+        "```"
+    ].join("\n");
+    expect(parseGuide(text).tools).toEqual([["Server.read-all", "a\\", "A | B"]]);
+    expect(() => parseGuide(text + "\n| only two | columns |")).toThrow(/line 11/);
+});

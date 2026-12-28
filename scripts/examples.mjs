@@ -1,6 +1,7 @@
+import { isEntryPoint } from "./entry-point.mjs";
 import { mkdtempSync, copyFileSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { publishVersion } from "./publish-version.mjs";
-import { pathToFileURL } from "node:url";
+
 import { publishPatterns } from "./patterns.mjs";
 import { configs } from "../src/shared/components/docPage/configs.ts";
 import { generateTsx } from "../src/shared/components/docPage/generate.ts";
@@ -67,4 +68,4 @@ export async function buildExamples() {
         rmSync(staging, { recursive: true, force: true });
     }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildExamples();
+if (isEntryPoint(import.meta)) await buildExamples();

@@ -48,3 +48,17 @@ export function loadCatalog(version, dir = catalogRoot) {
         throw new CatalogError("Generated documentation unavailable. Run npm run build.", { cause: error });
     }
 }
+export function patternList(manifest, version) {
+    const list = manifest?.patterns;
+    if (
+        typeof version !== "string" ||
+        !versionPattern.test(version) ||
+        manifest?.version !== version ||
+        !Array.isArray(list) ||
+        !list.length ||
+        list.some((p) => typeof p?.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id)) ||
+        new Set(list.map((p) => p.id)).size !== list.length
+    )
+        throw new CatalogError("Invalid generated patterns. Run npm run build.");
+    return list;
+}

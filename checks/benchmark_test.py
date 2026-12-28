@@ -1,13 +1,16 @@
 """Offline checks for the benchmark harness. No model or network required."""
 import json
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
-import benchmark
-from measure import verify_sources
-import unittest
 from types import SimpleNamespace
-from benchmark import check_docs, read_events
+from unittest.mock import patch
+
+if __package__:
+    from . import benchmark, measure
+else:
+    import benchmark
+    import measure
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -15,28 +18,49 @@ class BenchmarkTests(unittest.TestCase):
         """A valid repair preserves the hash of the first submitted TSX."""
         with TemporaryDirectory() as folder:
             root = Path(folder)
+
             def put(suffix, data):
+                """Write one attempt and return its digest."""
                 (root / ('form-0.' + suffix)).write_bytes(data)
                 return benchmark.hashlib.sha256(data).hexdigest()
+            with self.assertRaisesRegex(ValueError, "Missing first attempt"):
+                measure.verify_sources(root, "form-0", {"repaired": True}, {})
+
             original = put('tsx', b'first')
             first = dict(promptHash=put('txt', b'prompt'), outputHash=original,
                          testedHash=original, repaired=False)
             last = dict(first, repaired=True, testedHash=put('fixed.tsx', b'fixed'))
-            verify_sources(root, 'form-0', first, last)
+            measure.verify_sources(root, 'form-0', first, last)
             put('fixed.tsx', b'changed')
             with self.assertRaisesRegex(ValueError, 'testedHash'):
-                verify_sources(root, 'form-0', first, last)
+                measure.verify_sources(root, 'form-0', first, last)
 
     def test_cli_environment_excludes_unrelated_variables(self):
+        """Pass only the process settings needed by the CLI."""
         with patch.dict(benchmark.os.environ, {"PATH": "local", "EXAMPLE_TOKEN": "secret"}, clear=True):
             self.assertEqual(benchmark.cli_environment(), {"PATH": "local"})
 
+    def test_mcp_limits_and_review_gate(self):
+        """Reject unsafe responses and unreviewed prompts before launching a process."""
+        response = dict(version="2.0.0", schema=1, result="OK")
+        self.assertEqual(benchmark.parse_mcp_response(json.dumps(response)), response)
+        with self.assertRaisesRegex(ValueError, "Oversized"):
+            benchmark.parse_mcp_response("x" * (benchmark.MAX_MCP_CHARS + 1))
+        for value in ("https://example.org", "key_ghp_" + "a" * 24, "token_sk-" + "x" * 24):
+            with self.assertRaises(ValueError):
+                benchmark.parse_mcp_response(json.dumps(dict(response, result=value)))
+        with TemporaryDirectory() as folder, patch.object(benchmark, 'root', Path(folder)), \
+                patch.object(benchmark.subprocess, "run") as process:
+            with self.assertRaisesRegex(ValueError, "Prepare and review"):
+                benchmark.run("form", 0, "mcp", "", True)
+            process.assert_not_called()
+
     def test_denies_credential_formats(self):
         """Only documentation can be submitted."""
-        check_docs("Button caption")
+        benchmark.check_docs("Button caption")
         for text in ("-----BEGIN", "eyJheader.body.signature", "ghp_" + "a" * 22, "sk-" + "x" * 30):
             with self.assertRaises(ValueError):
-                check_docs(text)
+                benchmark.check_docs(text)
 
     def test_frozen_mcp_prompts_and_no_overwrite(self):
         """The reviewed inputs remain byte-identical across repeats."""
@@ -54,11 +78,11 @@ class BenchmarkTests(unittest.TestCase):
         """Incomplete CLI sessions must not count as results."""
         for text in ("", "noise", "{}", '{"type":"turn.completed"}'):
             with self.assertRaises(ValueError):
-                read_events(SimpleNamespace(returncode=0, stdout=text))
+                benchmark.read_events(SimpleNamespace(returncode=0, stdout=text))
         with self.assertRaises(RuntimeError):
-            read_events(SimpleNamespace(returncode=1, stdout="ignored"))
+            benchmark.read_events(SimpleNamespace(returncode=1, stdout="ignored"))
         event = {"type": "turn.completed", "usage": dict(input_tokens=2, output_tokens=1, cached_input_tokens=0)}
-        self.assertEqual(read_events(SimpleNamespace(returncode=0, stdout=json.dumps(event))), [event])
+        self.assertEqual(benchmark.read_events(SimpleNamespace(returncode=0, stdout=json.dumps(event))), [event])
 
 
 if __name__ == "__main__":

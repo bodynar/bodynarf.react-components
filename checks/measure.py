@@ -1,16 +1,19 @@
 """Compare first attempts to fixed screenshots. No uploads."""
+import argparse
 import hashlib
 import json
 import pathlib
-import argparse
+
 from PIL import Image, ImageChops
 
+WIDTHS = (390, 1440)
+CASES = ('choice', 'form', 'table', 'portal')
 project = pathlib.Path(__file__).resolve().parents[1]
 
 
 def passed(row):
     """Both viewports must pass without compilation errors."""
-    return not row['diagnostics'] and row['results'] == {'390': 'passed', '1440': 'passed'}
+    return not row['diagnostics'] and row['results'] == {str(w): 'passed' for w in WIDTHS}
 
 
 def pixels(case, width, directory, first):
@@ -32,13 +35,15 @@ def pixels(case, width, directory, first):
     return ref.width * ref.height - ImageChops.lighter(ImageChops.lighter(r, g), b).histogram()[0]
 
 
-def verify_sources(directory, case, first, final):
+def verify_sources(directory, case, initial_row, final_row):
     """Keep the original answer immutable and verify each tested revision independently."""
+    if initial_row['repaired']:
+        raise ValueError('Missing first attempt for ' + case)
     for suffix, key in [('txt', 'promptHash'), ('tsx', 'outputHash')]:
         digest = hashlib.sha256((directory / f'{case}.{suffix}').read_bytes()).hexdigest()
-        if digest != first[key] or digest != final[key]:
+        if digest != initial_row[key] or digest != final_row[key]:
             raise ValueError('Stale input or result for ' + case)
-    for row in (first, final):
+    for row in (initial_row, final_row):
         suffix = 'fixed.tsx' if row['repaired'] else 'tsx'
         tested = hashlib.sha256((directory / f'{case}.{suffix}').read_bytes()).hexdigest()
         if row.get('testedHash') != tested:
@@ -51,11 +56,9 @@ def main():
     parser.add_argument("mode", choices=["baseline", "files", "mcp"])
     mode = parser.parse_args().mode
     directory = project / 'test-results/doc15-1c3d368' / mode
-    first, final = [json.loads((directory / (name + '.json')).read_text(encoding='utf8'))
-                    for name in ('results', 'fixed')]
-
-
-    expected = {f'{case}-{n}' for n in (0, 1) for case in ('choice', 'form', 'table', 'portal')}
+    first = json.loads((directory / 'results.json').read_text(encoding='utf8'))
+    final = json.loads((directory / 'fixed.json').read_text(encoding='utf8'))
+    expected = {f'{case}-{n}' for n in (0, 1) for case in CASES}
     if set(first) != expected or set(final) != expected:
         raise ValueError('Incomplete experiment')
     if len({r['model'] for r in first.values()}) != 1:
@@ -65,14 +68,14 @@ def main():
         verify_sources(directory, case, row, final[case])
         if row['promptHash'] != first[case[:-1] + '0']['promptHash']:
             raise ValueError('Inconsistent repeat for ' + case)
-        if row['repaired'] or any(not r['diagnostics'] and set(r['results']) != {'390', '1440'}
-                                  for r in (row, final[case])):
+        if any(not r['diagnostics'] and set(r['results']) != {str(w) for w in WIDTHS}
+               for r in (row, final[case])):
             raise ValueError('Missing first attempt or browser checks for ' + case)
         record = dict(case=case, model=row['model'], prompt=row['promptHash'], source=row['outputHash'],
                       input=row['usage']['input_tokens'], cached=row['usage']['cached_input_tokens'],
                       output=row['usage']['output_tokens'], ts=not row['diagnostics'], reuse=row['reuse'],
                       unsupported=row['unsupported'], passed=passed(row), correctionRounds=int(final[case]['repaired']),
-                      completed=passed(final[case]), changedPixels=[pixels(case, w, directory, first) for w in (390, 1440)])
+                      completed=passed(final[case]), changedPixels=[pixels(case, w, directory, first) for w in WIDTHS])
         if row['diagnostics']:
             record['tsErrors'] = [code for code, _ in row['diagnostics']]
         if 'tools' in row:

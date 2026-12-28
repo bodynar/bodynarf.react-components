@@ -43,3 +43,22 @@ test("masks compound secret fields and credentials inside event text", () => {
     expect(row.args).toContain("ready");
     expect(appendEvent([], "Text", "onOtpChange", args)[0].args).toBe("[redacted]");
 });
+test("recognizes credential formats without hiding unrelated words", () => {
+    for (const token of [
+        "key_github_pat_test",
+        "xoxb-test",
+        "AKIA1234567890ABCDEF",
+        "prefix_sk-test",
+        "glpat-test"
+    ]) {
+        expect(appendEvent([], "Text", "change", [token])[0].args).not.toContain(token);
+    }
+    for (const name of ["PasswordField", "OtpInput", "UserCredentials", "Authorization", "AuthPanel"])
+        expect(appendEvent([], name, "change", ["private"])[0].args).toBe("[redacted]");
+    for (const key of ["compass", "bypass", "passage", "notpossible", "author"]) {
+        expect(appendEvent([], key, "change", [{ [key]: "visible" }])[0].args).toContain("visible");
+    }
+    expect(appendEvent([], "Text", "change", ["task-42"])[0].args).toContain("task-42");
+    expect(appendEvent([], "Text", "change", null)[0].args).toBe("[unavailable]");
+    expect(appendEvent([], "Text", "change", ["[unavailable]"])[0].args).not.toBe("[unavailable]");
+});

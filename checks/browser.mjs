@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 export async function check(run, options = {}) {
     mkdirSync("test-results", { recursive: true });
     const server = await preview({ ...options, preview: { host: "127.0.0.1", port: 0 } });
-    let browser;
+    let browser, timeout;
     try {
         try {
             browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -25,9 +25,17 @@ export async function check(run, options = {}) {
         const errors = [];
         page.on("pageerror", (e) => errors.push(e.message));
         const root = "http://127.0.0.1:" + server.httpServer.address().port + server.config.base;
-        await run(page, root);
+        // Leave time for cleanup before the runner's hard process timeout.
+        const deadline = new Promise((_, reject) => {
+            timeout = setTimeout(
+                () => reject(Error("Browser scenario timed out: " + process.argv[1])),
+                9 * 60 * 1000
+            );
+        });
+        await Promise.race([run(page, root), deadline]);
         if (errors.length) throw Error(errors.join("\n"));
     } finally {
+        clearTimeout(timeout);
         try {
             await browser?.close();
         } finally {

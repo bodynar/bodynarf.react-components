@@ -1,21 +1,86 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { progress } from "../scripts/progress.mjs";
+import { mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { progress, updateProgress } from "../scripts/progress.mjs";
 test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     const plan = [
         "| [ ] | DOC-01 | P10 | Price $& | — |",
         "| [ ] | DOC-02 | P0 | A | DOC-01 |",
         "| [~] | DOC-03 | P0 | B | — |",
         "| [ ] | DOC-04 | P0 | C | DOC-03 |",
-        "| [ ] | DOC-05 | P1 | D | — |"
+        "| [ ] | DOC-05 | P1 | D | — |",
+        "| [ ] | DOC-06 | P2 | E | — |"
     ].join("\n");
     const tasks = "- [ ] 1.1 DOC-01 Price\n- [ ] 1.2 DOC-02 A";
     assert.throws(() => progress(plan, tasks, ["DOC-02"]), /Blocked/);
     assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked/);
     assert.throws(() => progress(plan, "", ["DOC-01"]), /OpenSpec/);
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
-    assert.equal(result.messages[0], "Ready: DOC-05, DOC-01");
-    assert.equal(result.messages[1], "After DOC-01 ready: DOC-02, DOC-05");
+    assert.deepEqual(result.messages[0].match(/DOC-\d+/g), ["DOC-05", "DOC-06", "DOC-01"]);
+    assert.deepEqual(
+        result.messages[1]
+            .split(": ")
+            .at(-1)
+            .match(/DOC-\d+/g),
+        ["DOC-02", "DOC-05", "DOC-06"]
+    );
+    assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Blocked/);
+    assert.throws(() => progress(plan, tasks + "\n" + tasks, ["DOC-01"]), /OpenSpec/);
+    for (const broken of [
+        plan.replace("[ ]", "[X]"),
+        plan.replace("—", "DOC-99"),
+        plan.replace("—", "see DOC-02")
+    ])
+        assert.throws(() => progress(broken, tasks, []), /Invalid/);
     assert.ok(result.plan.startsWith("| [x] | DOC-01 | P10 | Price $& |"));
     assert.ok(result.tasks.includes("- [x] 1.2 DOC-02"));
+});
+test("stages both checklists and rolls back a failed second replacement", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bbr-progress-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const ideas = join(dir, "ideas.md"),
+        tasks = join(dir, "tasks.md");
+    const first = "| [ ] | DOC-01 | P0 | A | — |",
+        second = "- [ ] 1.1 DOC-01";
+    writeFileSync(ideas, first);
+    writeFileSync(tasks, second);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                if (to === tasks) throw Error("write failed");
+                renameSync(from, to);
+            }),
+        /write failed/
+    );
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.equal(readFileSync(tasks, "utf8"), second);
+    updateProgress(ideas, tasks, ["DOC-01"]);
+    assert.equal(readFileSync(tasks, "utf8"), "- [x] 1.1 DOC-01");
+});
+test("preserves both originals and reports both errors if rollback fails", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bbr-progress-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const ideas = join(dir, "ideas.md"),
+        tasks = join(dir, "tasks.md");
+    const first = "| [ ] | DOC-01 | P0 | A | — |",
+        second = "- [ ] 1.1 DOC-01";
+    writeFileSync(ideas, first);
+    writeFileSync(tasks, second);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                if (to === tasks) throw Error("write failed");
+                if (from.endsWith(".old")) throw Error("rollback failed");
+                renameSync(from, to);
+            }),
+        (error) =>
+            error instanceof AggregateError &&
+            error.cause.message === "write failed" &&
+            error.errors[1].message === "rollback failed"
+    );
+    assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
+    assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
+    assert.throws(() => updateProgress(ideas, tasks, []), /interrupted/);
 });

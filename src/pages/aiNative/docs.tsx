@@ -19,20 +19,23 @@ const Docs = ({ entries }: { entries: CatalogEntry[] }) => {
                     <span>Reference</span>
                     <select
                         value={file}
-                        onChange={(event) =>
+                        onChange={(event) => {
+                            const fileId = event.currentTarget.value;
                             setQuery((previous) => {
                                 const next = new URLSearchParams(previous);
-                                next.set("file", event.target.value);
+                                next.set("file", fileId);
                                 return next;
-                            })
-                        }
+                            });
+                        }}
                     >
                         <option value="llms.txt">llms.txt — Index</option>
                         <option value="llms-full.txt">llms-full.txt — Full reference</option>
                         {["component", "hook", "stylesheet"].map((kind) => (
                             <optgroup
                                 key={kind}
-                                label={kind === "hook" ? "Hooks" : kind === "component" ? "Components" : "Styles"}
+                                label={
+                                    kind === "hook" ? "Hooks" : kind === "component" ? "Components" : "Styles"
+                                }
                             >
                                 {entries
                                     .filter((e) => e.kind === kind)

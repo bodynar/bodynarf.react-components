@@ -28,7 +28,7 @@ export const Frame = () => {
                     parent.postMessage({ event, args }, location.origin);
                 } catch (error) {
                     if (!(error instanceof DOMException) || error.name !== "DataCloneError") throw error;
-                    parent.postMessage({ event, args: ["[unavailable]"] }, location.origin);
+                    parent.postMessage({ event, unavailable: true }, location.origin);
                 }
             }}
         />
@@ -40,7 +40,9 @@ const id = new URLSearchParams(location.search).get("pattern");
 const load = id && /^[a-z][a-z0-9-]*$/.test(id) ? patterns["../patterns/" + id + ".tsx"] : undefined;
 const Pattern = load
     ? lazy(() =>
-          load().catch(() => ({ default: () => <p role="alert">Could not load this example. Reset to retry.</p> }))
+          load().catch(() => ({
+              default: () => <p role="alert">Could not load this example. Reset to retry.</p>
+          }))
       )
     : null;
 const root = document.getElementById("preview");

@@ -86,5 +86,7 @@ test("numeric controls and frame settings use the same bounds as links", () => {
 test("rejects inherited and oversized frame inputs", () => {
     const data = { name: "ModalWrapper", values: { title: "Example", children: "Summary" } };
     expect(isFrameData(Object.create(data))).toBe(false);
+    for (const key of ["constructor", "__proto__", "unknown"])
+        expect(isFrameData({ ...data, values: { ...data.values, [key]: true } })).toBe(false);
     expect(isFrameData({ ...data, values: { ...data.values, title: "x".repeat(32769) } })).toBe(false);
 });

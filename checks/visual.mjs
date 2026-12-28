@@ -1,4 +1,5 @@
-import { configs } from "../src/shared/components/docPage/configs.ts";
+import { expect } from "@playwright/test";
+import { previewReady } from "./preview-ready.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
@@ -20,7 +21,9 @@ await check(async (page, base) => {
             assert.equal(
                 await page
                     .locator('[role="dialog"]:visible,[role="menu"]:visible,.modal.is-active:visible')
-                    .evaluateAll((nodes) => nodes.filter((n) => !n.closest('[inert][aria-hidden="true"]')).length),
+                    .evaluateAll(
+                        (nodes) => nodes.filter((n) => !n.closest('[inert][aria-hidden="true"]')).length
+                    ),
                 0
             );
             assert.equal(await page.evaluate(() => document.body.style.overflow), "");
@@ -31,18 +34,14 @@ await check(async (page, base) => {
 
             const preview = page.getByRole("region", { name: "Preview" });
             await preview.waitFor();
-            await page
-                .locator("details pre")
-                .filter({ hasText: entry.classes ? "animations.scss" : entry.name })
-                .first()
-                .waitFor();
-            await preview.locator(":scope > *").first().waitFor({ state: "attached" });
-            if (configs[entry.name]?.isolated)
-                await preview
-                    .frameLocator('iframe[title="Isolated preview"]')
-                    .locator("#preview > *")
-                    .first()
-                    .waitFor({ state: "attached" });
+            const sandbox = page.getByRole("tabpanel", { name: "Sandbox" });
+            const code = sandbox
+                .locator("details")
+                .filter({ has: page.locator("summary", { hasText: /^Code$/ }) })
+                .locator("pre")
+                .first();
+            await code.filter({ hasText: entry.classes ? "animations.scss" : entry.name }).waitFor();
+            await previewReady(preview, entry.name);
             await page.evaluate(() => document.fonts.ready);
             const snap = async (suffix) => {
                 const overflow = await page.evaluate(
@@ -65,8 +64,8 @@ await check(async (page, base) => {
             };
             if (Object.hasOwn(changes, entry.name)) {
                 const [selector, value] = changes[entry.name];
-                const before = await page.locator("details pre").first().innerText();
-                await page
+                const before = await code.innerText();
+                await sandbox
                     .locator("details")
                     .filter({ has: page.locator("summary", { hasText: "Properties" }) })
                     .first()
@@ -75,14 +74,9 @@ await check(async (page, base) => {
                     .fill(value);
                 if (entry.name === "ModalWrapper")
                     await page.frameLocator("iframe").getByText("Open dialog").click();
-                await page.waitForFunction(
-                    ({ before, value }) => {
-                        const text = document.querySelector("details pre")?.innerText;
-                        return !!text && text !== before && text.includes(value);
-                    },
-                    { before, value }
-                );
+                await code.filter({ hasText: value }).waitFor();
                 await page.getByText("Preparing TSX…", { exact: true }).waitFor({ state: "hidden" });
+                await expect(code, entry.name).not.toHaveText(before, { useInnerText: true });
                 await snap("-changed");
             }
             console.log(width, entry.name);

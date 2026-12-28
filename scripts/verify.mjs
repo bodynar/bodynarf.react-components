@@ -1,8 +1,24 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { inside } from "./load-catalog.mjs";
 import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
+function validAsset(key, item) {
+    return (
+        typeof item?.id === "string" &&
+        /^[\w-]+$/.test(item.id) &&
+        item.path === key + "/" + item.id + (key === "examples" ? ".tsx" : ".md")
+    );
+}
+export function readRecord(file) {
+    try {
+        const data = JSON.parse(readFileSync(file, "utf8"));
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Expected an object");
+        return data;
+    } catch (cause) {
+        throw Error(file + ": invalid JSON record", { cause });
+    }
+}
 export function checkEntry(entry, expected, version) {
     const file = "catalog.json/" + entry.name;
     if (entry.version !== version || entry.schema !== 1) throw Error(file + ": incompatible version or schema");
@@ -12,7 +28,7 @@ export function checkEntry(entry, expected, version) {
         ["examples", "patterns"].some(
             (key) =>
                 entry[key] !== undefined &&
-                (!Array.isArray(entry[key]) || entry[key].some((item) => typeof item?.path !== "string"))
+                (!Array.isArray(entry[key]) || entry[key].some((item) => !validAsset(key, item)))
         ) ||
         !entry.importStatement ||
         !Array.isArray(entry.related) ||
@@ -36,18 +52,29 @@ export function checkLinks(file, text, exists = existsSync, root = dirname(file)
         if (/^(https?:|mailto:|#)/.test(target)) continue;
         let path;
         try {
-            path = decodeURIComponent(target.split("#")[0]);
+            path = decodeURIComponent(target.split(/[?#]/, 1)[0]);
         } catch {
             throw Error(file + ": invalid encoded link " + target);
         }
+        if (!path) continue;
         inside(resolve(root), resolve(dirname(file), path));
         if (!exists(resolve(dirname(file), path))) throw Error(file + ": broken link " + target);
     }
 }
 
+// Match the spelling that will be served on Linux even on case-insensitive development drives.
+export function indexedFiles(root) {
+    const paths = new Set(
+        readdirSync(root, { recursive: true, withFileTypes: true })
+            .filter((entry) => entry.isFile())
+            .map((entry) => resolve(entry.parentPath, entry.name))
+    );
+    return (path) => paths.has(resolve(path));
+}
 export function verify(out, entries, version, components, symbols, root = "public") {
+    const exists = indexedFiles(root);
     const read = (file) => readFileSync(file, "utf8");
-    const catalog = JSON.parse(read(out + "/catalog.json"));
+    const catalog = readRecord(out + "/catalog.json");
     const expected = JSON.parse(JSON.stringify(entries));
     if (
         catalog.schema !== 1 ||
@@ -73,14 +100,14 @@ export function verify(out, entries, version, components, symbols, root = "publi
         const text = read(file);
         if (!text.includes(e.importStatement) || !text.startsWith("# " + e.name + " · " + version + "\n"))
             throw Error(file + ": invalid import or version");
-        checkLinks(file, text, existsSync, root);
+        checkLinks(file, text, exists, root);
         for (const item of [...(e.examples ?? []), ...(e.patterns ?? [])]) {
             const path = inside(out, item.path);
-            if (!existsSync(path)) throw Error(path + ": missing linked file");
-            if (item.path.endsWith(".md")) checkLinks(path, read(path), existsSync, root);
+            if (!exists(path)) throw Error(path + ": missing linked file");
+            if (item.path.endsWith(".md")) checkLinks(path, read(path), exists, root);
         }
     }
-    const tokens = JSON.parse(read(out + "/tokens.json"));
+    const tokens = readRecord(out + "/tokens.json");
     if (
         tokens.version !== version ||
         tokens.schema !== 1 ||
@@ -91,6 +118,6 @@ export function verify(out, entries, version, components, symbols, root = "publi
     )
         throw Error(out + "/tokens.json: invalid tokens");
     for (const file of [root + "/llms.txt", root + "/llms-full.txt", out + "/migration.md", out + "/readme.md"])
-        checkLinks(file, read(file), existsSync, root);
+        checkLinks(file, read(file), exists, root);
     console.log("Verified catalog, imports and links:", catalog.entries.length);
 }

@@ -1,4 +1,5 @@
 import { extra } from "./extra.ts";
+export const frameStringLimit = 32768;
 export type Values = Record<string, string | number | boolean>;
 export type DemoProps = { values: Values; report: (event: string, ...args: unknown[]) => void };
 export type Config = {
@@ -79,17 +80,18 @@ export function validNumber(key: string, value: unknown) {
     const [min, max] = numericLimits(key);
     return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 }
+function owns<K extends string>(data: object, key: K): data is Record<K, unknown> {
+    return Object.hasOwn(data, key);
+}
 /** Accept only settings emitted by the isolated demo editors. */
 export function isFrameData(data: unknown): data is { name: string; values: Values } {
     if (
         !data ||
         typeof data !== "object" ||
-        !Object.hasOwn(data, "name") ||
-        !("name" in data) ||
+        !owns(data, "name") ||
         typeof data.name !== "string" ||
         !Object.hasOwn(configs, data.name) ||
-        !Object.hasOwn(data, "values") ||
-        !("values" in data) ||
+        !owns(data, "values") ||
         !data.values ||
         typeof data.values !== "object" ||
         Array.isArray(data.values)
@@ -97,7 +99,8 @@ export function isFrameData(data: unknown): data is { name: string; values: Valu
         return false;
     const config = configs[data.name];
     const values = data.values;
-    if (!config.isolated || Object.keys(config.initial).some((key) => !Object.hasOwn(values, key))) return false;
+    if (!config.isolated || Object.keys(config.initial).some((key) => !Object.hasOwn(values, key)))
+        return false;
     return Object.entries(values).every(([key, value]) => {
         if (!config.fields.includes(key)) return false;
         const options = config.options?.[key];
@@ -106,7 +109,7 @@ export function isFrameData(data: unknown): data is { name: string; values: Valu
             return typeof value === "string" && ["small", "normal", "medium", "large"].includes(value);
         const initial = config.initial[key];
         if (typeof initial === "number") return validNumber(key, value);
-        if (typeof initial === "string") return typeof value === "string" && value.length <= 32768;
+        if (typeof initial === "string") return typeof value === "string" && value.length <= frameStringLimit;
         return typeof value === "boolean";
     });
 }

@@ -3,7 +3,7 @@ import { Button, Color, Dropdown, NumberInput, Switch, Text } from "@bodynarf/re
 import { hexToRgb, rgbToHex } from "@bodynarf/utils";
 import type { Entry } from "./metadata";
 import type { Values } from "./configs";
-import { configs, invalid, numericLimits } from "./configs";
+import { configs, invalid, numericLimits, frameStringLimit } from "./configs";
 import Demo from "./demo";
 import styles from "./workbench.module.scss";
 
@@ -15,7 +15,11 @@ import { version } from "./metadata";
 import { appendEvent, type Invocation } from "./events";
 import { encode, restore, scenario, presets, iconChoices as icons } from "./sharing";
 
-const templates = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default", eager: true });
+const templates = import.meta.glob<string>("./examples/*.tsx", {
+    query: "?raw",
+    import: "default",
+    eager: true
+});
 
 const Sandbox = ({ entry }: { entry: Entry }) => {
     const { name } = entry;
@@ -52,8 +56,10 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
             if (message.source !== frame.current?.contentWindow || message.origin !== location.origin) return;
             if (message.data?.ready === true)
                 frame.current?.contentWindow?.postMessage({ name, values }, location.origin);
-            if (typeof message.data?.event === "string" && Array.isArray(message.data.args))
-                report(message.data.event, ...message.data.args.slice(0, 20));
+            if (typeof message.data?.event !== "string") return;
+            const { event, args, unavailable } = message.data;
+            if (unavailable === true) setEvents((current) => appendEvent(current, name, event, null));
+            else if (Array.isArray(args)) report(event, ...args.slice(0, 20));
         };
         window.addEventListener("message", receive);
         return () => window.removeEventListener("message", receive);
@@ -66,7 +72,8 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
         const value = values[key];
         const change = (next?: string | number | boolean) => {
             const state = { ...values };
-            if (config.isolated && typeof next === "string" && next.length > 32768) next = next.slice(0, 32768);
+            if (config.isolated && typeof next === "string" && next.length > frameStringLimit)
+                next = next.slice(0, frameStringLimit);
             if (next === undefined && key in config.initial) state[key] = config.initial[key];
             else if (next === undefined) delete state[key];
             else state[key] = next;
@@ -153,6 +160,7 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
         <div className={styles.sandbox}>
             <section
                 className={styles.preview}
+                data-component={name}
                 aria-label="Preview"
                 key={JSON.stringify([
                     revision,
