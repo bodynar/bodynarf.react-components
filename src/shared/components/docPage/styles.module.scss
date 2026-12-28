@@ -84,6 +84,7 @@
 
 .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: clamp(4px, 2vw, 22px);
     border-bottom: 1px solid var(--bbr-border);
     margin-bottom: 22px;

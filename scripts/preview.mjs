@@ -29,7 +29,11 @@ export function preview(
     );
     if (exportName === "Button" && props.icon) props.icon = { name: props.icon };
     const result = validateProps(version, exportName, props);
-    const errors = result.errors.filter((error) => Object.hasOwn(props, error.path.split(".")[1]));
+    // Templates provide required data and handlers that are not editable as props.
+    const errors = result.errors.filter(({ path }) => {
+        const field = /^props\.([^.]+)/.exec(path)?.[1];
+        return !field || Object.hasOwn(props, field);
+    });
     if (errors.length) throw new CatalogError("Invalid properties. Run validate_props for details.");
     const { href, omitted } = encode(entry, version, scenario, settings);
     if (omitted.length) throw new CatalogError("Unsupported settings");

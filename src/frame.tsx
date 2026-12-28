@@ -23,7 +23,14 @@ export const Frame = () => {
         <Demo
             name={data.name}
             values={data.values}
-            report={(event, ...args) => parent.postMessage({ event, args }, location.origin)}
+            report={(event, ...args) => {
+                try {
+                    parent.postMessage({ event, args }, location.origin);
+                } catch (error) {
+                    if (!(error instanceof DOMException) || error.name !== "DataCloneError") throw error;
+                    parent.postMessage({ event, args: ["[unavailable]"] }, location.origin);
+                }
+            }}
         />
     ) : null;
 };

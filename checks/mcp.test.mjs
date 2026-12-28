@@ -53,10 +53,9 @@ test("all eight MCP tools use generated files, validators and version checks ove
     }
     assert.ok((await call("search_components", { query: "butToN" })).some((e) => e.exportName === "Button"));
     for (const exportName of ["Button", "ComplexTable", "useComplexTable", "ModalWrapper"]) {
-        assert.deepEqual(
-            await call("get_component_api", { exportName }),
-            catalog.entries.find((e) => e.exportName === exportName)
-        );
+        const expected = catalog.entries.find((e) => e.exportName === exportName);
+        assert.ok(expected, exportName + " missing from catalog");
+        assert.deepEqual(await call("get_component_api", { exportName }), expected);
     }
     const examples = JSON.parse(read(base + "examples/index.json"));
     for (const example of examples)

@@ -1,6 +1,6 @@
 const limit = 30;
 const maxLength = 600;
-const sensitive = /password|passphrase|^pass$|pwd|auth|cookie|secret|token|credential|api[-_]?key|^otp$/i;
+const sensitive = /pass|pwd|auth|cookie|secret|token|credential|api[-_]?key|otp/i;
 export type Invocation = { n: number; name: string; args: string };
 
 function describeArguments(args: unknown[]) {
@@ -9,7 +9,9 @@ function describeArguments(args: unknown[]) {
     function inspect(value: unknown, depth: number): unknown {
         if (--budget < 0 || depth > 6) return "[truncated]";
         if (typeof value === "string")
-            return /^(?:bearer |eyJ[\w-]+\.|gh[pousr]_|sk-|glpat-)/i.test(value)
+            return /\b(?:bearer\s+|eyJ[\w-]+\.|gh[pousr]_|github_pat_|sk-|glpat-|xox[baprs]-|AKIA[0-9A-Z]{16})/i.test(
+                value
+            )
                 ? "[redacted]"
                 : value.slice(0, maxLength);
         if (typeof value === "bigint") return String(value);
@@ -32,12 +34,12 @@ function describeArguments(args: unknown[]) {
 }
 export function appendEvent(log: Invocation[], component: string, name: string, args: unknown[]): Invocation[] {
     let text = "[redacted]";
-    if (!["Password", "OtpInput"].includes(component) && !sensitive.test(name)) {
+    if (!sensitive.test(component) && !sensitive.test(name)) {
         try {
             text = describeArguments(args);
         } catch {
             text = "[unavailable]";
         }
     }
-    return [...log.slice(-(limit - 1)), { n: (log.at(-1)?.n ?? 0) + 1, name, args: text }];
+    return [...log.slice(Math.max(0, log.length - limit + 1)), { n: (log.at(-1)?.n ?? 0) + 1, name, args: text }];
 }

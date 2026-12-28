@@ -1,5 +1,6 @@
 """Prepare prompts offline. Explicit --send uses only reviewed documentation snippets."""
 import argparse
+import os
 import ast
 import re
 import subprocess
@@ -93,7 +94,7 @@ def files(name: str) -> str:
 
 def check_docs(text: str) -> None:
     """Screen reviewed fragments for common credential and contact formats."""
-    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
+    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|\b(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
         raise ValueError('Possible credential in documentation')
     if re.search(r'(?i)secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text):
         raise ValueError('Review required before transmission')
@@ -114,6 +115,13 @@ def read_events(result):
             or not all(type(usage.get(k)) is int and usage[k] >= 0 for k in ('input_tokens', 'output_tokens', 'cached_input_tokens'))):
         raise ValueError('Incomplete CLI usage report')
     return events
+
+
+def cli_environment():
+    """Pass only process, profile and temporary directory settings to the CLI."""
+    allowed = {'PATH', 'PATHEXT', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'WINDIR', 'COMSPEC',
+               'TMP', 'TEMP', 'TMPDIR', 'LOCALAPPDATA', 'APPDATA', 'LANG', 'LC_ALL', 'CODEX_HOME'}
+    return {key: value for key, value in os.environ.items() if key.upper() in allowed}
 
 
 def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
@@ -140,6 +148,8 @@ def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
     records = json.loads((project / 'docs/measurements' / (mode + '.json')).read_text(encoding='utf8'))
     if not any(row['case'] == dest.name and row['prompt'] == digest for row in records):
         raise ValueError('Prompt is outside the reviewed benchmark manifest')
+    if not dest.with_suffix('.txt').is_file():
+        raise ValueError('Prepare and review the local prompt before using --send')
     if dest.with_suffix('.txt').read_bytes() != prompt.encode():
         raise ValueError('Prompt changed since review')
     if dest.with_suffix('.json').exists() or dest.with_suffix('.tsx').exists():
@@ -155,7 +165,7 @@ def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
                          '-c', 'mcp_servers.bbr.required=true']
         try:
             result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=180, encoding='utf8',
-                                    input=prompt, errors='replace', shell=False)
+                                    input=prompt, env=cli_environment(), errors='replace', shell=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise RuntimeError(f'CLI unavailable or timed out for {name}-{repeat}') from exc
     events = read_events(result)
@@ -180,6 +190,9 @@ def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
             if not isinstance(content, list) or not content or not isinstance(content[0], dict) or not isinstance(content[0].get('text'), str):
                 raise ValueError('Missing MCP response text')
             text = content[0]['text']
+            if len(text) > 2_000_000:
+                raise ValueError('Oversized MCP response')
+            check_docs(text)
             data = json.loads(text)
             if not isinstance(data, dict) or data.get('version') != '2.0.0' or data.get('schema') != 1 or 'result' not in data:
                 raise ValueError('Unexpected response format or version')

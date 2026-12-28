@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog, Button } from "@bodynarf/react.components";
 const App = () => {
     const [visible, setVisible] = useState(false);
     const [removed, setRemoved] = useState(false);
+    const status = useRef<HTMLParagraphElement>(null);
+    useEffect(() => {
+        if (removed) status.current?.focus();
+    }, [removed]);
     return (
         <>
-            <p role="status">{removed ? "No drafts" : ""}</p>
+            <p role="status" tabIndex={-1} ref={status}>
+                {removed ? "No drafts" : ""}
+            </p>
             {!removed && (
                 <>
                     <Button caption="Delete Plan" onClick={() => setVisible(true)} />

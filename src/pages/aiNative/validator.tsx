@@ -25,7 +25,7 @@ const example = (name: string) =>
             : {};
 
 const Editor = ({ entry, entries }: { entry: CatalogEntry; entries: CatalogEntry[] }) => {
-    const initial = JSON.stringify(example(entry.name), null, 2);
+    const initial = useMemo(() => JSON.stringify(example(entry.name), null, 2), [entry.name]);
     const [source, setSource] = useState(initial);
     let result;
     try {

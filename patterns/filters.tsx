@@ -5,6 +5,7 @@ const records = [
     { name: "Ada", team: "Sales", date: new Date(2026, 0, 5) },
     { name: "Bob", team: "Design", date: new Date(2026, 0, 10) }
 ];
+const teamOptions = [...new Set(records.map((record) => record.team))];
 const App = () => {
     const [range, setRange] = useState<DateRange>();
     const [teams, setTeams] = useState<string[]>([]);
@@ -23,7 +24,7 @@ const App = () => {
             <DateRangePicker value={range} onChange={setRange} asPopover />
             <Multiselect
                 label={{ caption: "Teams" }}
-                items={records.map(({ team }) => ({
+                items={teamOptions.map((team) => ({
                     id: team,
                     displayValue: team,
                     value: team,

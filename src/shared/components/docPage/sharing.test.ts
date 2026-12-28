@@ -83,3 +83,8 @@ test("numeric controls and frame settings use the same bounds as links", () => {
     }
     expect(isFrameData({ name: "TableOfContents", values: { scrollOffset: 1e6 } })).toBe(false);
 });
+test("rejects inherited and oversized frame inputs", () => {
+    const data = { name: "ModalWrapper", values: { title: "Example", children: "Summary" } };
+    expect(isFrameData(Object.create(data))).toBe(false);
+    expect(isFrameData({ ...data, values: { ...data.values, title: "x".repeat(32769) } })).toBe(false);
+});

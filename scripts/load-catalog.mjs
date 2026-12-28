@@ -3,7 +3,9 @@ import { resolve, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 export const catalogRoot = fileURLToPath(new URL("../public/ai/", import.meta.url));
 export const versionPattern = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9._-]+)?(?:\+[a-zA-Z0-9._-]+)?$/;
-export class CatalogError extends Error {}
+export class CatalogError extends Error {
+    name = "CatalogError";
+}
 export function inside(root, file) {
     const path = resolve(root, file),
         local = relative(root, path);
@@ -29,7 +31,15 @@ export function loadCatalog(version, dir = catalogRoot) {
             catalog.schema !== 1 ||
             !Array.isArray(catalog.entries) ||
             !catalog.entries.length ||
-            catalog.entries.some((e) => !e?.name || typeof e.name !== "string" || !/^[\w-]+$/.test(e.id ?? ""))
+            catalog.entries.some(
+                (e) =>
+                    typeof e?.name !== "string" ||
+                    !e.name.trim() ||
+                    typeof e.id !== "string" ||
+                    !/^[\w-]+$/.test(e.id) ||
+                    !["component", "hook", "stylesheet"].includes(e.kind)
+            ) ||
+            new Set(catalog.entries.map((e) => e.id)).size !== catalog.entries.length
         )
             throw new CatalogError("Invalid generated catalog. Run npm run build.");
         return catalog;

@@ -15,6 +15,7 @@ for (const script of [
     console.log("Checking", script);
     const result = spawnSync(process.execPath, ["checks/" + script + ".mjs"], {
         cwd: new URL("../", import.meta.url),
+        timeout: 10 * 60 * 1000,
         stdio: "inherit"
     });
     if (result.error) throw result.error;

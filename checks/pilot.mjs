@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const files = {};
 await check(async (page, base) => {
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     for (const [id, path] of Object.entries(pilot)) {
         await page.goto(base + "#/" + path + "?tab=api");
         await page.getByRole("heading", { level: 2, name: id, exact: true }).waitFor();
@@ -19,13 +19,15 @@ await check(async (page, base) => {
         const code = page.locator("details pre").first();
         await code.waitFor();
         const initial = await code.innerText();
-        const [selector, value] = {
+        const change = {
             Button: ["input[type=text]", "Publish"],
             Color: ["input[type=color]", "#336699"],
             Dropdown: ["input[type=text]", "Select city"],
             ModalWrapper: ["input[type=text]", "New task"],
             ComplexTable: ["input[type=number]", "1"]
         }[id];
+        assert.ok(change, "Missing pilot change for " + id);
+        const [selector, value] = change;
         await props.locator(selector).first().fill(value);
         await exercise(view, id, true);
         await page.getByTitle("Copy to clipboard tsx code").first().click();
@@ -34,6 +36,10 @@ await check(async (page, base) => {
         assert.ok(files[id].includes(value));
         await page.getByRole("button", { name: "Reset", exact: true }).click();
         await exercise(view, id);
+        await page.waitForFunction(
+            (expected) => document.querySelector("details pre")?.innerText === expected,
+            initial
+        );
         assert.equal(await code.innerText(), initial);
         console.log(id, "live OK");
     }

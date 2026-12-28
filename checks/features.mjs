@@ -31,7 +31,7 @@ await check(async (page, base) => {
         return await page.evaluate(() => navigator.clipboard.readText());
     };
     const link = await copyLink();
-    const fresh = await page.context().newPage();
+    const fresh = await page.context().browser().newPage();
     await fresh.goto(link);
     await fresh.getByText("Shared settings applied.").waitFor();
     await fresh.getByRole("region", { name: "Preview" }).locator(".is-success:not(.is-rounded)").waitFor();
@@ -43,6 +43,9 @@ await check(async (page, base) => {
     await page.getByRole("textbox", { name: "caption" }).fill("abc-priv");
     const privateLink = await copyLink();
     assert.ok(privateLink.startsWith(base + "#/components/button?tab=sandbox"));
+    const params = new URLSearchParams(new URL(privateLink).hash.split("?")[1]);
+    assert.ok(params.has("props"));
+    assert.ok(!Object.hasOwn(JSON.parse(params.get("props")), "caption"));
     assert.ok(!decodeURIComponent(privateLink).includes("abc-priv"));
     await go("button?tab=sandbox&v=0.1&props=bad");
     await preview.getByText("Save").waitFor();
