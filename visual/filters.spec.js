@@ -144,6 +144,62 @@ test("filters at opposite edges", async ({ page }, info) => {
     writeFileSync(file + ".json", JSON.stringify(report, null, 2));
 });
 
+// Read the final color, not the first frame of a CSS transition.
+const color = (control) =>
+    control.evaluate(async (node) => {
+        const transitions = node.getAnimations().filter((animation) => animation instanceof CSSTransition);
+        await Promise.allSettled(transitions.map((animation) => animation.finished));
+        return getComputedStyle(node).color;
+    });
+
+test("Dropdown keeps a text-only theme during hover and press", async ({ page }, info) => {
+    test.skip(process.env.BBR_REFERENCE === "true", "Local themes require 2.1");
+    const version = info.project.metadata.version;
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/?bulma=" + version + "&case=filters");
+    const area = page.getByRole("region", { name: "Original" });
+    // Bulma 0.9.4 keeps a white menu even when the OS prefers dark colors.
+    const text = version === "1.0.4" ? "rgb(255, 255, 255)" : "rgb(32, 48, 64)";
+    await area.evaluate((node, value) => {
+        node.dataset.bbrTheme = "partial";
+        node.style.setProperty("--bbr-dropdown-text", value);
+    }, text);
+    const trigger = area.getByRole("button", { name: "Status", exact: true });
+    await expect(trigger).toContainText("Any status");
+    await trigger.click();
+    const option = area.getByRole("option", { name: "Published", exact: true });
+    await expect(option).toBeVisible();
+    await trigger.hover();
+    expect(await color(option)).toBe(text);
+    await option.hover();
+    expect.soft(await color(option), "hover").toBe(text);
+    await page.mouse.down();
+    try {
+        expect(await color(option), "press").toBe(text);
+    } finally {
+        await page.mouse.up();
+    }
+    await expect(trigger).toContainText("Published");
+});
+
+test("Search respects reduced motion in a placeholder-only theme", async ({ page }, info) => {
+    test.skip(process.env.BBR_REFERENCE === "true", "Local themes require 2.1");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/?bulma=" + info.project.metadata.version + "&case=filters");
+    const area = page.getByRole("region", { name: "Original" });
+    const input = area.getByRole("searchbox");
+    const durations = () =>
+        input.evaluate((node) => [getComputedStyle(node).transitionDuration, getComputedStyle(node, "::placeholder").transitionDuration]);
+    const original = await durations();
+    await area.evaluate((node) => {
+        node.dataset.bbrTheme = "partial";
+        node.style.setProperty("--bbr-input-placeholder", "var(--bbr-grey-dark)");
+    });
+    expect(await durations()).toEqual(["0s", "0s"]);
+    await area.evaluate((node) => delete node.dataset.bbrTheme);
+    expect(await durations()).toEqual(original);
+});
+
 test("Search keeps the clear button hover color in local themes", async ({ page }, info) => {
     await page.goto("/?bulma=" + info.project.metadata.version + "&case=filters");
     const reference = process.env.BBR_REFERENCE === "true";
@@ -152,13 +208,6 @@ test("Search keeps the clear button hover color in local themes", async ({ page 
     const originalClear = original.getByRole("button", { name: "Clear" });
     await originalInput.fill("Design");
     await originalInput.hover();
-    // Bulma can transition the icon color. Compare the final colors in the same focus state.
-    const color = (control) =>
-        control.evaluate(async (node) => {
-            const transitions = node.getAnimations().filter((animation) => animation instanceof CSSTransition);
-            await Promise.allSettled(transitions.map((animation) => animation.finished));
-            return getComputedStyle(node).color;
-        });
     const idle = await color(originalClear);
     await originalClear.hover();
     const hover = await color(originalClear);
