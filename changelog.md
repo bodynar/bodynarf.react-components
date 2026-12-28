@@ -10,7 +10,7 @@ A change has one of 4 types. **Added** — what did not exist before: a componen
 - **Button** — Support scoped theme variables for button states without changing the default appearance.
 - **ComplexTable** — Add optional localized result announcements for accepted pages.
 - **Stat, Tag and DataList** — Support local theme roles for metrics, text statuses and detail values.
-- **Search, Dropdown and Checkbox** — Apply scoped theme roles to filter controls and dropdown menus while preserving the Search clear button’s hover color.
+- **Search, Dropdown and Checkbox** — Apply scoped theme roles to filter controls and dropdown menus while preserving the Search clear button’s hover color. In partial themes, Dropdown keeps the configured text color on hover and press, and Search respects reduced motion even when only the placeholder is themed.
 - **Table and ComplexTable** — Support local theme roles for table density, selection and result states.
 
 ## v2.0.0 (2026-12-26)
