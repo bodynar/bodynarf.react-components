@@ -80,3 +80,10 @@ test("preserves own __proto__ data without inheriting it", () => {
     expect(result.__proto__).toEqual({ token: "[redacted]", ok: true });
     expect(result.ok).toBeUndefined();
 });
+test("redacts passkeys and bounds scanning before inspecting long strings", () => {
+    const args = [{ passkeyId: "private", passkeys: ["private"] }, "eyJ".repeat(100000)];
+    const row = appendEvent([], "Text", "change", args)[0];
+    expect(row.args).not.toContain("private");
+    expect(row.args).not.toContain("eyJ");
+    expect(appendEvent([], "Passkey", "change", ["private"])[0].args).toBe("[redacted]");
+});

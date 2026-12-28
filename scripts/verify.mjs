@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { mapProse } from "./document-links.mjs";
 import { inside } from "./load-catalog.mjs";
 import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -51,18 +52,24 @@ export function checkEntry(entry, expected, version) {
 }
 
 export function checkLinks(file, text, exists = existsSync, root = dirname(file)) {
-    for (const [, target] of text.matchAll(/\]\(\s*<?([^)>\s]+)>?(?:\s+"[^"]*")?\)/g)) {
-        if (/^(https?:|mailto:|#)/.test(target)) continue;
-        let path;
-        try {
-            path = decodeURIComponent(target.split(/[?#]/, 1)[0]);
-        } catch {
-            throw Error(file + ": invalid encoded link " + target);
+    mapProse(text, (part) => {
+        for (const [, angle, bare] of part.matchAll(
+            /\]\(\s*(?:<([^>\r\n]+)>|([^<>\s)]+))(?:\s+"[^"]*")?\s*\)/g
+        )) {
+            const target = angle ?? bare;
+            if (/^(https?:|mailto:|#)/.test(target)) continue;
+            let path;
+            try {
+                path = decodeURIComponent(target.split(/[?#]/, 1)[0]);
+            } catch {
+                throw Error(file + ": invalid encoded link " + target);
+            }
+            if (!path) continue;
+            const resolved = inside(root, resolve(dirname(file), path));
+            if (!exists(resolved)) throw Error(file + ": broken link " + target);
         }
-        if (!path) continue;
-        inside(resolve(root), resolve(dirname(file), path));
-        if (!exists(resolve(dirname(file), path))) throw Error(file + ": broken link " + target);
-    }
+        return part;
+    });
 }
 
 // Match the spelling that will be served on Linux even on case-insensitive development drives.
@@ -95,13 +102,15 @@ export function verify(out, entries, version, components, symbols, root = "publi
         catalog.entries.length !== entries.length
     )
         throw Error(out + "/catalog.json: incompatible catalog");
+    for (const entry of catalog.entries)
+        if (typeof entry?.id !== "string" || !/^[\w-]+$/.test(entry.id))
+            throw Error("Invalid catalog id: " + entry?.id);
     if (new Set(catalog.entries.map((e) => e.id)).size !== entries.length)
         throw Error(out + "/catalog.json: duplicate id");
     const byName = new Map(expected.map((item) => [item.name, item]));
     const byComponent = new Map(components.map((item) => [item.name, item]));
     for (const e of catalog.entries) {
-        if (typeof e.id !== "string" || !/^[\w-]+$/.test(e.id) || byName.get(e.name)?.id !== e.id)
-            throw Error("Invalid catalog id: " + e.id);
+        if (byName.get(e.name)?.id !== e.id) throw Error("Invalid catalog id: " + e.id);
         checkEntry(e, byName.get(e.name), version);
         if (e.exportName && !symbols.has(e.exportName))
             throw Error(out + "/catalog.json: missing export " + e.name);

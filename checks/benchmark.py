@@ -3,6 +3,8 @@ import argparse
 import ast
 import hashlib
 import json
+import math
+from typing import NoReturn
 import os
 import pathlib
 import re
@@ -73,11 +75,17 @@ def baseline(name: str) -> str:
     return '\n\n'.join(snippets)
 
 
+def expected_header(data: object) -> bool:
+    """Check the frozen experiment version and require an integer schema."""
+    return (isinstance(data, dict) and data.get('version') == EXPECTED_VERSION
+            and type(data.get('schema')) is int and data['schema'] == EXPECTED_SCHEMA)
+
+
 def files(name: str) -> str:
     """Collect at most two bounded public records."""
-    directory = project / 'public/ai/2.0.0'
+    directory = project / 'public/ai' / EXPECTED_VERSION
     catalog = json.loads((directory / 'catalog.json').read_text(encoding='utf8'))
-    if catalog['version'] != EXPECTED_VERSION or catalog['schema'] != EXPECTED_SCHEMA:
+    if not expected_header(catalog) or not isinstance(catalog.get('entries'), list):
         raise ValueError('Unexpected catalog')
     fragments = []
     for page in pages[name]:
@@ -120,17 +128,20 @@ def read_events(result):
     return events
 
 
-def reject_constant(value: str):
+def reject_constant(value: str) -> NoReturn:
     """JSON does not permit NaN or infinity."""
     raise ValueError('Non-finite JSON number: ' + value)
 
 
-def check_depth(value, depth=0):
+def check_depth(value: object, depth: int = 0) -> None:
     """Bound nesting independently of Python's recursion limit."""
     if depth > 64:
         raise ValueError('MCP response nested too deeply')
+    if isinstance(value, float) and not math.isfinite(value):
+        reject_constant(str(value))
     if isinstance(value, (dict, list)):
-        for child in value.values() if isinstance(value, dict) else value:
+        children = value.values() if isinstance(value, dict) else value
+        for child in children:
             check_depth(child, depth + 1)
 
 
@@ -145,9 +156,7 @@ def parse_mcp_response(text: str) -> dict:
         check_docs(json.dumps(data, ensure_ascii=False, allow_nan=False))
     except RecursionError as exc:
         raise ValueError('MCP response nested too deeply') from exc
-    if (not isinstance(data, dict) or data.get('version') != EXPECTED_VERSION
-            or type(data.get('schema')) is not int or data['schema'] != EXPECTED_SCHEMA
-            or 'result' not in data):
+    if not expected_header(data) or 'result' not in data:
         raise ValueError('Unexpected response format or version')
     return data
 

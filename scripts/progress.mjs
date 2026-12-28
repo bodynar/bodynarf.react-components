@@ -13,7 +13,7 @@ import { isEntryPoint } from "./entry-point.mjs";
 
 export function progress(plan, tasks, ids) {
     const rows = [
-        ...plan.matchAll(/^\| \[([^\]\r\n]*)\] \| (DOC-\d+) \| P(\d+) \| [^|\r\n]+\| ([^|\r\n]+) \|\s*$/gm)
+        ...plan.matchAll(/^\| \[([^\]\r\n]*)\] \| (DOC-\d+) \| P(\d+) \| [^|\r\n]+\| ([^|\r\n]+) \|[ \t]*$/gm)
     ].map(([line, status, id, priority, deps]) => {
         if (![" ", "x", "~"].includes(status)) throw Error("Invalid status for " + id);
         if (!/^(?:—|DOC-\d+(?:,\s*DOC-\d+)*)$/.test(deps)) throw Error("Invalid dependency list for " + id);
@@ -65,7 +65,8 @@ export function progress(plan, tasks, ids) {
 // Prepare both replacements before changing either file. Preserve recovery data after an interrupted write.
 export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const temp = join(dirname(ideas), ".bbr-progress");
-    if (existsSync(temp)) throw Error("Check interrupted progress update in " + temp);
+    const interrupted = () => Error("Check interrupted progress update in " + temp);
+    if (existsSync(temp)) throw interrupted();
     const original = readFileSync(ideas, "utf8");
     const prior = readFileSync(tasks, "utf8");
     const next = progress(original, prior, ids);
@@ -73,12 +74,17 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const ideasInfo = statSync(ideas),
         tasksInfo = statSync(tasks);
     if (ideasInfo.dev !== tasksInfo.dev) throw Error("Progress files must be on the same filesystem");
-    mkdirSync(temp, { mode: 0o700 });
+    try {
+        mkdirSync(temp, { mode: 0o700 });
+    } catch (error) {
+        if (error.code === "EEXIST") throw interrupted();
+        throw error;
+    }
     let keep = false;
     const file = (name) => join(temp, name);
     const stage = (name, content, info) => {
         const path = file(name);
-        writeFileSync(path, content, { flag: "wx", mode: info.mode });
+        writeFileSync(path, content, { flag: "wx", mode: info.mode & 0o777 });
         if (process.platform !== "win32") {
             const written = statSync(path);
             if (written.uid !== info.uid || written.gid !== info.gid)
@@ -117,7 +123,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             try {
                 rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
             } catch (error) {
-                console.warn("Check progress recovery files in " + temp, error.message);
+                console.warn("Check progress recovery files in %s", temp, error);
             }
         }
     }
@@ -126,5 +132,11 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
 if (isEntryPoint(import.meta)) {
     const ideas = resolve(import.meta.dirname, "../docs/ideas.md");
     const tasks = resolve(import.meta.dirname, "../openspec/changes/documentation-workbench/tasks.md");
+    if (!existsSync(tasks))
+        throw Error(
+            "Missing documentation-workbench checklist at " +
+                tasks +
+                ". Check whether the OpenSpec change was archived."
+        );
     console.log(updateProgress(ideas, tasks, process.argv.slice(2)).messages.join("\n"));
 }

@@ -29,7 +29,8 @@ const routes = {
     validator: "API Validator"
 };
 await check(async (page, base) => {
-    page.setDefaultTimeout(9000);
+    const timeout = 9000;
+    page.setDefaultTimeout(timeout);
     await page
         .context()
         .grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
@@ -40,15 +41,12 @@ await check(async (page, base) => {
     };
     const copy = async (button, expected, feedback = false) => {
         await page.bringToFront();
+        await button.click();
         if (feedback) {
-            const target = await button.elementHandle();
-            try {
-                await target.click();
-                await page.waitForFunction((el) => el.innerText.trim() === "Copied", target);
-            } finally {
-                await target.dispose();
-            }
-        } else await button.click();
+            await expect(
+                main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
+            ).toBeVisible({ timeout });
+        }
         await expect
             .poll(
                 () =>
@@ -65,7 +63,7 @@ await check(async (page, base) => {
                         },
                         expected.replaceAll("\r", "")
                     ),
-                { message: "Reading copied documentation", timeout: 9000, intervals: [100, 200, 500] }
+                { message: "Reading copied documentation", timeout }
             )
             .toBe("matched");
     };
@@ -171,15 +169,10 @@ await check(async (page, base) => {
         const status = main.locator("section[role=status]");
         const issues = [...errors, ...unchecked];
         assert.ok(issues.length, "Expected validation diagnostics for " + JSON.stringify(props));
-        for (const { path, reason } of issues) {
-            await status
-                .locator("li")
-                .filter({ has: page.getByText(path, { exact: true }) })
-                .filter({ hasText: reason })
-                .first()
-                .waitFor();
-        }
-        assert.equal(await status.locator("li").count(), issues.length);
+        await expect(status.locator(":scope > ul > li")).toHaveText(
+            issues.map(({ path, reason }) => path + " " + reason),
+            { timeout }
+        );
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();

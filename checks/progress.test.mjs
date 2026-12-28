@@ -18,23 +18,18 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked/);
     assert.throws(() => progress(plan, "", ["DOC-01"]), /OpenSpec/);
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
-    assert.deepEqual(result.messages[0].match(/DOC-\d+/g), ["DOC-05", "DOC-06", "DOC-01"]);
-    assert.deepEqual(
-        result.messages[1]
-            .split(": ")
-            .at(-1)
-            .match(/DOC-\d+/g),
-        ["DOC-02", "DOC-05", "DOC-06"]
-    );
+    assert.equal(result.messages[0], "Ready: DOC-05, DOC-06, DOC-01");
+    assert.equal(result.messages[1], "After DOC-01 ready: DOC-02, DOC-05, DOC-06");
     assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Blocked/);
     assert.throws(() => progress(plan, tasks + "\n" + tasks, ["DOC-01"]), /OpenSpec/);
-    for (const broken of [
-        plan.replace("[ ]", "[X]"),
-        plan.replace("—", "DOC-99"),
-        plan.replace("—", "see DOC-02")
-    ])
+    const updateFirst = (status, dep) =>
+        plan.replace(
+            /^\| .*?\| DOC-01 \|.*$/m,
+            () => `| [${status}] | DOC-01 | P10 | Price     for (const broken of [ | ${dep} |`
+        );
+    for (const broken of [updateFirst("X", "—"), updateFirst(" ", "DOC-99"), updateFirst(" ", "see DOC-02")])
         assert.throws(() => progress(broken, tasks, []), /Invalid/, broken);
-    assert.throws(() => progress(plan.replace("—", "DOC-02"), tasks, []), /cycle: DOC-01 -> DOC-02 -> DOC-01/);
+    assert.throws(() => progress(updateFirst(" ", "DOC-02"), tasks, []), /cycle: DOC-01 -> DOC-02 -> DOC-01/);
     assert.ok(result.plan.startsWith("| [x] | DOC-01 | P10 | Price $& |"));
     assert.ok(result.tasks.includes("- [x] 1.2 DOC-02"));
 });
@@ -91,10 +86,14 @@ test("preserves an edit made between the two replacements", (t) => {
         () =>
             updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
                 renameSync(from, to);
-                if (from.endsWith("ideas.new")) writeFileSync(tasks, "edited");
+                if (to === ideas && readFileSync(to, "utf8") !== first) writeFileSync(tasks, "edited");
             }),
         /File changed/
     );
     assert.equal(readFileSync(ideas, "utf8"), first);
     assert.equal(readFileSync(tasks, "utf8"), "edited");
+});
+test("preserves blank lines and CRLF while updating a plan", () => {
+    const plan = "| [ ] | DOC-01 | P0 | A | — |  \r\n\r\nNext\r\n";
+    assert.equal(progress(plan, "- [ ] 1.1 DOC-01", ["DOC-01"]).plan, plan.replace("[ ]", "[x]"));
 });

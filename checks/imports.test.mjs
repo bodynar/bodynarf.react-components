@@ -12,7 +12,16 @@ test("reviewed examples can use only approved static imports", () => {
     check('const flags = {require: true}; if(flags.require) console.log("ok")');
     check("const require = true; const x = {require};");
     check('import {useState as require} from "react"; const alias = require;');
+    check(
+        "interface Example {require(): void}; class Flags { get require(){return true;} }; enum Mode {require}"
+    );
     for (const source of [
+        'module.require("fs")',
+        'process.mainModule.require("fs")',
+        'module["require"]("fs")',
+        "const read = module.require;",
+        'const require=process.getBuiltinModule("module").createRequire(import.meta.url);require("fs");',
+        'function run(require: Function){(require)("fs")}',
         "function f(require: boolean){return require}; const load = require;",
         "const x = {require};",
         'export * from "other"',

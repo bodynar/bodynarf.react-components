@@ -4,7 +4,7 @@ function sensitive(name: string) {
     // Separate camel-case words before matching short names such as pass and otp.
     const words = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
     return (
-        /password|passwd|passphrase|passcode|pwd|auth(?!or)|authori[sz]|cookie|secret|token|credential|api[-_]?key|otp(?:code|value|input)|userpass|passconfirm/i.test(
+        /password|passwd|passphrase|passkey|passcode|pwd|auth(?!or)|authori[sz]|cookie|secret|token|credential|api[-_]?key|otp(?:code|value|input)|userpass|passconfirm/i.test(
             name
         ) || /(?:^|[^a-z])(?:pass|[th]?otp|auth)(?:$|[^a-z])/i.test(words)
     );
@@ -16,6 +16,8 @@ function describeArguments(args: unknown[]) {
     let budget = 100;
     function inspect(value: unknown, depth: number): unknown {
         if (--budget < 0 || depth > 6) return "[truncated]";
+        // Never scan or display oversized event strings. A credential may cross the truncation boundary.
+        if (typeof value === "string" && value.length > 4096) return "[redacted]";
         if (typeof value === "string")
             return /(?:bearer\s+|eyJ[\w-]+\.|gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|glpat-|xox[baprs]-|AKIA[0-9A-Z]{16})/i.test(
                 value

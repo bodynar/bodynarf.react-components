@@ -15,6 +15,14 @@ else:
 
 
 class BenchmarkTests(unittest.TestCase):
+    response = dict(version="2.0.0", schema=1, result="OK")
+
+    def test_catalog_schema_must_be_an_integer(self):
+        for record in [None, {}, dict(self.response, schema=True), dict(self.response, schema=1.0)]:
+            with self.subTest(record=record):
+                self.assertFalse(benchmark.expected_header(record))
+        self.assertTrue(benchmark.expected_header(self.response))
+
     def test_original_and_repair_are_hashed_separately(self):
         """A valid repair preserves the hash of the first submitted TSX."""
         with TemporaryDirectory() as folder:
@@ -43,7 +51,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_mcp_limits_and_review_gate(self):
         """Reject unsafe responses and unreviewed prompts before launching a process."""
-        response = dict(version="2.0.0", schema=1, result="OK")
+        response = self.response
         self.assertEqual(benchmark.parse_mcp_response(json.dumps(response)), response)
         with self.assertRaisesRegex(ValueError, "Oversized"):
             benchmark.parse_mcp_response("x" * (benchmark.MAX_MCP_CHARS + 1))
@@ -53,16 +61,18 @@ class BenchmarkTests(unittest.TestCase):
         with TemporaryDirectory() as folder, patch.object(benchmark, 'root', Path(folder)), \
                 patch.object(benchmark, "subprocess") as process:
             with self.assertRaisesRegex(ValueError, "Prepare and review"):
-                benchmark.run("form", 0, "mcp", "", True)
+                benchmark.run("form", 0, "mcp", docs="", send=True)
             process.run.assert_not_called()
 
     def test_rejects_malformed_mcp_records(self):
-        record = dict(version="2.0.0", schema=1, result="OK")
+        record = self.response
         for value in [None, [], {}, dict(record, version="1.0.0"), dict(record, schema=True),
-                      dict(record, schema=1.0), dict(record, schema=2), dict(record, result=float("nan")),
-                      dict(record, result=float("inf")), {k: v for k, v in record.items() if k != "result"}]:
+                      dict(record, schema=1.0), dict(record, schema=2), {k: v for k, v in record.items() if k != "result"}]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 benchmark.parse_mcp_response(json.dumps(value))
+        for literal in ("NaN", "Infinity", "-Infinity", "1e999"):
+            with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Non-finite"):
+                benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', literal))
         with self.assertRaisesRegex(ValueError, "nested"):
             benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', "[" * 100 + "]" * 100))
         with self.assertRaises(ValueError):
@@ -79,13 +89,16 @@ class BenchmarkTests(unittest.TestCase):
         """The reviewed inputs remain byte-identical across repeats."""
         manifest = benchmark.project / "docs/measurements/mcp.json"
         with TemporaryDirectory() as folder, patch.object(benchmark, 'root', Path(folder)):
-            for row in json.loads(manifest.read_text(encoding="utf8")):
-                case, repeat = row['case'].split('-')
-                benchmark.run(case, int(repeat), 'mcp', '', False)
+            rows = json.loads(manifest.read_text(encoding="utf8"))
+            expected = {f"{case}-{n}" for n in measure.REPEATS for case in measure.CASES}
+            self.assertCountEqual([row["case"] for row in rows], expected)
+            for row in rows:
+                case, repeat = row['case'].rsplit('-', 1)
+                benchmark.run(case, int(repeat), 'mcp', docs='', send=False)
                 path = Path(folder) / 'mcp' / (row['case'] + '.txt')
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), row['prompt'])
                 with self.assertRaises(FileExistsError):
-                    benchmark.run(case, int(repeat), 'mcp', '', False)
+                    benchmark.run(case, int(repeat), 'mcp', docs='', send=False)
 
     def test_cli_errors_do_not_become_measurements(self):
         """Incomplete CLI sessions must not count as results."""

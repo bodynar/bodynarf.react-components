@@ -18,6 +18,23 @@ export function readDocument(root, file) {
     if (statSync(path).size > 16 * 1024 * 1024) throw new CatalogError("Documentation file too large");
     return readFileSync(path, "utf8");
 }
+export function isValidCatalog(catalog, version) {
+    return !(
+        catalog?.version !== version ||
+        catalog.schema !== 1 ||
+        !Array.isArray(catalog.entries) ||
+        !catalog.entries.length ||
+        catalog.entries.some(
+            (e) =>
+                typeof e?.name !== "string" ||
+                !e.name.trim() ||
+                typeof e.id !== "string" ||
+                !/^[\w-]+$/.test(e.id) ||
+                !["component", "hook", "stylesheet"].includes(e.kind)
+        ) ||
+        new Set(catalog.entries.map((e) => e.id)).size !== catalog.entries.length
+    );
+}
 export function loadCatalog(version, dir = catalogRoot) {
     try {
         const available = readdirSync(dir, { withFileTypes: true })
@@ -26,21 +43,7 @@ export function loadCatalog(version, dir = catalogRoot) {
         if (!available.includes(version))
             throw new CatalogError("Unknown version. Available: " + available.join(", "));
         const catalog = JSON.parse(readDocument(dir, version + "/catalog.json"));
-        if (
-            catalog?.version !== version ||
-            catalog.schema !== 1 ||
-            !Array.isArray(catalog.entries) ||
-            !catalog.entries.length ||
-            catalog.entries.some(
-                (e) =>
-                    typeof e?.name !== "string" ||
-                    !e.name.trim() ||
-                    typeof e.id !== "string" ||
-                    !/^[\w-]+$/.test(e.id) ||
-                    !["component", "hook", "stylesheet"].includes(e.kind)
-            ) ||
-            new Set(catalog.entries.map((e) => e.id)).size !== catalog.entries.length
-        )
+        if (!isValidCatalog(catalog, version))
             throw new CatalogError("Invalid generated catalog. Run npm run build.");
         return catalog;
     } catch (error) {

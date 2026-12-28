@@ -7,20 +7,26 @@ import pathlib
 from PIL import Image, ImageChops
 
 WIDTHS = (390, 1440)
-PASSED_RESULTS = {str(w): 'passed' for w in WIDTHS}
+VIEWPORT_KEYS = frozenset(str(width) for width in WIDTHS)
 REPEATS = range(2)
 CASES = ('choice', 'form', 'table', 'portal')
 project = pathlib.Path(__file__).resolve().parents[1]
 
 
-def passed(row):
+def case_name(case: str) -> str:
+    """Strip only the final repeat suffix."""
+    return case.rsplit('-', 1)[0]
+
+
+def passed(row: dict) -> bool:
     """Both viewports must pass without compilation errors."""
-    return not row['diagnostics'] and row['results'] == PASSED_RESULTS
+    return (not row['diagnostics'] and set(row['results']) == VIEWPORT_KEYS
+            and all(status == 'passed' for status in row['results'].values()))
 
 
-def pixels(case, width, directory, first):
+def pixels(case: str, width: int, directory: pathlib.Path, first: dict) -> int | None:
     """Count differing RGB pixels, leaving compilation failures unmeasured."""
-    name = case.rsplit('-', 1)[0]
+    name = case_name(case)
     if first[case]['diagnostics']:
         return None
     status = first[case]['results'][str(width)]
@@ -37,22 +43,22 @@ def pixels(case, width, directory, first):
     return ref.width * ref.height - ImageChops.lighter(ImageChops.lighter(r, g), b).histogram()[0]
 
 
-def verify_sources(directory, case, initial_row, final_row):
+def verify_sources(directory: pathlib.Path, case: str, initial_row: dict, final_row: dict) -> None:
     """Keep the original answer immutable and verify each tested revision independently."""
     if initial_row['repaired']:
-        raise ValueError('Missing first attempt for ' + case)
+        raise ValueError(f'Missing first attempt for {case}')
     for suffix, key in [('txt', 'promptHash'), ('tsx', 'outputHash')]:
         digest = hashlib.sha256((directory / f'{case}.{suffix}').read_bytes()).hexdigest()
         if digest != initial_row[key] or digest != final_row[key]:
-            raise ValueError('Stale input or result for ' + case)
+            raise ValueError(f'Stale input or result for {case}')
     for row in (initial_row, final_row):
         suffix = 'fixed.tsx' if row['repaired'] else 'tsx'
         tested = hashlib.sha256((directory / f'{case}.{suffix}').read_bytes()).hexdigest()
         if row.get('testedHash') != tested:
-            raise ValueError('Missing or stale testedHash. Recheck reviewed TSX for ' + case)
+            raise ValueError(f'Missing or stale testedHash. Recheck reviewed TSX for {case}')
 
 
-def main():
+def main() -> None:
     """Aggregate a complete local run into its versioned report."""
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["baseline", "files", "mcp"])
@@ -68,11 +74,11 @@ def main():
     records = []
     for case, row in first.items():
         verify_sources(directory, case, row, final[case])
-        if row['promptHash'] != first[case.rsplit('-', 1)[0] + '-0']['promptHash']:
-            raise ValueError('Inconsistent repeat for ' + case)
-        if any(not r['diagnostics'] and r['results'].keys() != PASSED_RESULTS.keys()
+        if row['promptHash'] != first[f'{case_name(case)}-0']['promptHash']:
+            raise ValueError(f'Inconsistent repeat for {case}')
+        if any(not r['diagnostics'] and set(r['results']) != VIEWPORT_KEYS
                for r in (row, final[case])):
-            raise ValueError(f'Expected browser results at {WIDTHS} for ' + case)
+            raise ValueError(f'Expected browser results at {WIDTHS} for {case}')
         record = dict(case=case, model=row['model'], prompt=row['promptHash'], source=row['outputHash'],
                       input=row['usage']['input_tokens'], cached=row['usage']['cached_input_tokens'],
                       output=row['usage']['output_tokens'], ts=not row['diagnostics'], reuse=row['reuse'],
