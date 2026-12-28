@@ -91,7 +91,7 @@ export function createCatalog(staging) {
     for (const file of ["MIGRATION.md", "changelog.md", "readme.md", "COMPONENTS.md", "LICENSE"]) {
         writeFileSync(
             out + "/" + (file === "MIGRATION.md" ? "migration.md" : file),
-            readFileSync(dir + "/" + file, "utf8").replaceAll("](MIGRATION.md)", "](migration.md)")
+            readFileSync(dir + "/" + file, "utf8").replace(/\]\(MIGRATION\.md(?=[#)\s])/g, "](migration.md")
         );
     }
     writeFileSync(out + "/tokens.json", JSON.stringify({ schema, version, tokens }, null, 2));

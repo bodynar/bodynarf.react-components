@@ -23,5 +23,9 @@ test("versioned public data and associations", () => {
     assert.ok(entries.find((e) => e.name === "useComplexTable")?.signatures?.length);
     const path = "public/ai/" + version + "/";
     assert.deepEqual(readFileSync(path + "migration.md"), readFileSync(dir + "MIGRATION.md"));
+    // Windows resolves both spellings, but GitHub Pages serves the lowercase file.
+    const readme = readFileSync(path + "readme.md", "utf8");
+    assert.ok(readme.includes("](migration.md)"));
+    assert.ok(readme.includes("](migration.md#1-install-and-build)"));
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);
 });
