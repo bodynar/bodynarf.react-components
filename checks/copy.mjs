@@ -1,13 +1,14 @@
 import { check } from "./browser.mjs";
 import assert from "node:assert/strict";
 await check(async (page, base) => {
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     await page.goto(base + "#/components/button?tab=sandbox");
     const code = page
         .locator("details")
         .filter({ has: page.locator("summary", { hasText: "Code" }) })
         .first();
     const copy = async () => {
+        await code.getByText("Copied!").waitFor({ state: "hidden" });
         await code.getByTitle("Copy to clipboard tsx code").click();
         await code.getByText("Copied!").waitFor();
         return (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r", "");

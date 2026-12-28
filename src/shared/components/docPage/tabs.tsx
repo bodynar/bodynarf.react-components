@@ -11,8 +11,9 @@ const DocumentTabs = ({ documentation, api, sandbox }: Panels) => {
     const id = useId();
     const panels = { documentation, api, sandbox };
     const tabs = (Object.keys(names) as Array<keyof Panels>).filter((key) => panels[key] != null);
+    if (!tabs.length) return null;
     const requested = new URLSearchParams(search).get("tab");
-    const active = (!hash && tabs.find((key) => key === requested)) || "documentation";
+    const active = (!hash && tabs.find((key) => key === requested)) || tabs[0];
 
     const select = (key: keyof Panels) => {
         if (key !== active) {
@@ -22,7 +23,7 @@ const DocumentTabs = ({ documentation, api, sandbox }: Panels) => {
     };
 
     if (tabs.length === 1) {
-        return documentation;
+        return panels[active];
     }
 
     return (

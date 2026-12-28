@@ -35,11 +35,18 @@ await check(async (page, base) => {
                 .filter({ hasText: entry.classes ? "animations.scss" : entry.name })
                 .first()
                 .waitFor();
+            await preview.locator(":scope > *").first().waitFor({ state: "attached" });
             if (await preview.locator("iframe").count())
-                await page.frameLocator("iframe").locator("#preview > *").first().waitFor({ state: "attached" });
+                await preview
+                    .frameLocator("iframe")
+                    .locator("#preview > *")
+                    .first()
+                    .waitFor({ state: "attached" });
             await page.evaluate(() => document.fonts.ready);
             const snap = async (suffix) => {
-                const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+                const overflow = await page.evaluate(
+                    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+                );
                 if (overflow > 0) issues.push([entry.name, width, overflow]);
                 await page.screenshot({
                     path: dir + entry.id + suffix + ".png",
@@ -55,7 +62,7 @@ await check(async (page, base) => {
                 ModalWrapper: ["input[type=text]", "Project details"],
                 ComplexTable: ["input[type=number]", "1"]
             };
-            if (changes[entry.name]) {
+            if (Object.hasOwn(changes, entry.name)) {
                 const [selector, value] = changes[entry.name];
                 await page
                     .locator("details")
@@ -64,7 +71,8 @@ await check(async (page, base) => {
                     .locator(selector)
                     .first()
                     .fill(value);
-                if (entry.name === "ModalWrapper") await page.frameLocator("iframe").getByText("Open dialog").click();
+                if (entry.name === "ModalWrapper")
+                    await page.frameLocator("iframe").getByText("Open dialog").click();
                 await page.locator("details pre").filter({ hasText: value }).first().waitFor();
                 await page.getByText("Preparing TSX…", { exact: true }).waitFor({ state: "hidden" });
                 await snap("-changed");

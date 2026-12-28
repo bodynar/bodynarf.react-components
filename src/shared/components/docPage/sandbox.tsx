@@ -1,9 +1,9 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useEffect, useRef, useState } from "react";
 import { Button, Color, Dropdown, NumberInput, Switch, Text } from "@bodynarf/react.components";
 import { hexToRgb, rgbToHex } from "@bodynarf/utils";
 import type { Entry } from "./metadata";
 import type { Values } from "./configs";
-import { configs, invalid } from "./configs";
+import { configs, invalid, numericLimits } from "./configs";
 import Demo from "./demo";
 import styles from "./workbench.module.scss";
 
@@ -28,7 +28,9 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
     const [events, setEvents] = useState<Invocation[]>([]);
     const { copy, copied } = useClipboard(1500);
     const frame = useRef<HTMLIFrameElement>(null);
-    const link = encode(entry, version, id, values);
+    const link = useMemo(() => encode(entry, version, id, values), [entry, id, values]);
+    const source = templates["./examples/" + name + ".tsx"];
+    const code = useMemo(() => (source ? generateTsx(source, values) : undefined), [source, values]);
     const [revision, setRevision] = useState(0);
     const issue = invalid(name, values);
     const choose = (next: string) => {
@@ -48,12 +50,14 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
     useEffect(() => {
         const receive = (message: MessageEvent) => {
             if (message.source !== frame.current?.contentWindow || message.origin !== location.origin) return;
+            if (message.data?.ready === true)
+                frame.current?.contentWindow?.postMessage({ name, values }, location.origin);
             if (typeof message.data?.event === "string" && Array.isArray(message.data.args))
-                report(message.data.event, ...message.data.args);
+                report(message.data.event, ...message.data.args.slice(0, 20));
         };
         window.addEventListener("message", receive);
         return () => window.removeEventListener("message", receive);
-    }, [report]);
+    }, [report, name, values]);
     useEffect(() => {
         frame.current?.contentWindow?.postMessage({ name, values }, location.origin);
     }, [name, values]);
@@ -83,16 +87,20 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
                     searchable={key === "icon"}
                     label={label}
                     placeholder="Default"
-                    value={items.find((item) => item.id === value)}
+                    value={items.find((item) => item.id === String(value))}
                     deselectable={!prop?.required && !(key in config.initial)}
-                    onSelect={(option) => change(option?.id)}
+                    onSelect={(option) => change(choices.find((item) => String(item) === option?.id))}
                 />
             );
         }
         if (prop?.type === "boolean" || typeof value === "boolean") {
             return (
                 <div key={key} className={styles.toggle}>
-                    <Switch checked={Boolean(value ?? prop?.default === "true")} label={label} onValueChange={change} />
+                    <Switch
+                        checked={Boolean(value ?? prop?.default === "true")}
+                        label={label}
+                        onValueChange={change}
+                    />
                     <button
                         type="button"
                         disabled={value === undefined || value === config.initial[key]}
@@ -115,17 +123,26 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
             );
         }
         if (typeof value === "number" || prop?.type === "number" || key === "pageSize") {
-            const min = key === "pageSize" ? 1 : 0;
-            const max = key === "pageSize" ? 4 : 100;
+            const [min, max] = numericLimits(key);
             return (
                 <NumberInput
                     key={key}
                     label={label}
                     min={min}
                     max={max}
-                    value={Number(value)}
+                    value={typeof value === "number" && Number.isFinite(value) ? value : undefined}
                     disabled={key === "value" && values.indeterminate === true}
-                    onValueChange={(next) => change(Math.max(min, Math.min(max, Math.floor(next ?? min))))}
+                    onValueChange={(next) =>
+                        change(
+                            Math.max(
+                                min,
+                                Math.min(
+                                    max,
+                                    Math.floor(typeof next === "number" && Number.isFinite(next) ? next : min)
+                                )
+                            )
+                        )
+                    }
                 />
             );
         }
@@ -142,6 +159,7 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
                     values.pageSize,
                     values.nodes,
                     values.opened,
+                    values.count,
                     values.value
                 ])}
             >
@@ -188,7 +206,8 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
                 </div>
                 {link.omitted.length > 0 ? (
                     <p role="status">
-                        Custom text and private values stay on this device. The link skips {link.omitted.join(", ")}.
+                        Custom text and private values stay on this device. The link skips{" "}
+                        {link.omitted.join(", ")}.
                     </p>
                 ) : null}
                 {applied ? <p role="status">Shared settings applied.</p> : null}
@@ -199,7 +218,7 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
                     <p>{issue}</p>
                 ) : (
                     <Suspense fallback={<p>Preparing TSX…</p>}>
-                        <CodeExample code={generateTsx(templates["./examples/" + name + ".tsx"], values)} />
+                        {code ? <CodeExample code={code} /> : <p role="alert">Missing example for {name}.</p>}
                     </Suspense>
                 )}
             </details>

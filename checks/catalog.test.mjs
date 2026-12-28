@@ -10,11 +10,17 @@ test("versioned public data and associations", () => {
     const { entries } = loadCatalog(version);
     assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
     for (const entry of entries) {
-        assert.ok(entry.version === version && entry.schema === 1 && entry.purpose && entry.accessibility.length);
-        if (entry.kind !== "stylesheet") assert.ok(entry.importStatement.includes(entry.exportName));
+        assert.ok(
+            entry.version === version &&
+                entry.schema === 1 &&
+                entry.purpose &&
+                Array.isArray(entry.accessibility) &&
+                entry.accessibility.length
+        );
+        if (entry.kind !== "stylesheet") assert.ok(entry.importStatement?.includes(entry.exportName));
     }
-    assert.ok(entries.find((e) => e.name === "ComplexTable").related.includes("useComplexTable"));
-    assert.ok(entries.find((e) => e.name === "useComplexTable").signatures.length);
+    assert.ok(entries.find((e) => e.name === "ComplexTable")?.related.includes("useComplexTable"));
+    assert.ok(entries.find((e) => e.name === "useComplexTable")?.signatures?.length);
     const path = "public/ai/" + version + "/";
     assert.deepEqual(readFileSync(path + "migration.md"), readFileSync(dir + "MIGRATION.md"));
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);

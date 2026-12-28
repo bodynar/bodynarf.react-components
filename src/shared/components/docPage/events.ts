@@ -1,22 +1,43 @@
 const limit = 30;
+const maxLength = 600;
+const sensitive = /password|passphrase|^pass$|pwd|auth|cookie|secret|token|credential|api[-_]?key|^otp$/i;
 export type Invocation = { n: number; name: string; args: string };
+
+function describeArguments(args: unknown[]) {
+    const ancestors = new WeakSet<object>();
+    let budget = 100;
+    function inspect(value: unknown, depth: number): unknown {
+        if (--budget < 0 || depth > 6) return "[truncated]";
+        if (typeof value === "string")
+            return /^(?:bearer |eyJ[\w-]+\.|gh[pousr]_|sk-|glpat-)/i.test(value)
+                ? "[redacted]"
+                : value.slice(0, maxLength);
+        if (typeof value === "bigint") return String(value);
+        if (!value || typeof value !== "object") return value;
+        if (ancestors.has(value)) return "[cycle]";
+        ancestors.add(value);
+        const result: Record<string, unknown> = Object.create(null);
+        let count = 0;
+        for (const key in value) {
+            if (!Object.hasOwn(value, key)) continue;
+            if (++count > 40 || budget <= 0) break;
+            result[key.slice(0, 100)] = sensitive.test(key)
+                ? "[redacted]"
+                : inspect((value as Record<string, unknown>)[key], depth + 1);
+        }
+        ancestors.delete(value);
+        return Array.isArray(value) ? Object.values(result) : result;
+    }
+    return JSON.stringify(inspect(args, 0)).slice(0, maxLength);
+}
 export function appendEvent(log: Invocation[], component: string, name: string, args: unknown[]): Invocation[] {
-    const seen = new WeakSet<object>();
     let text = "[redacted]";
-    if (!/password|otpinput/i.test(component)) {
+    if (!["Password", "OtpInput"].includes(component) && !sensitive.test(name)) {
         try {
-            text = JSON.stringify(args, (key, value) => {
-                if (/password|secret|token|credential/i.test(key)) return "[redacted]";
-                if (typeof value === "bigint") return String(value);
-                if (value && typeof value === "object") {
-                    if (seen.has(value)) return "[cycle]";
-                    seen.add(value);
-                }
-                return value;
-            }).slice(0, 600);
+            text = describeArguments(args);
         } catch {
             text = "[unavailable]";
         }
     }
-    return [...log.slice(1 - limit), { n: (log.at(-1)?.n ?? 0) + 1, name, args: text }];
+    return [...log.slice(-(limit - 1)), { n: (log.at(-1)?.n ?? 0) + 1, name, args: text }];
 }

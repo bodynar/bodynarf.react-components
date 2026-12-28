@@ -7,12 +7,14 @@ export async function patternActions(page, id) {
         case "directory":
             await click("2");
             await wait("Eve");
-            await page.locator("input").first().fill("Ada");
+            await page.getByPlaceholder("Find people").fill("Ada");
             await wait("Ada");
             break;
         case "edit":
             await click("Edit");
-            await name.fill("Bob");
+            await name.fill("   ");
+            await page.getByRole("button", { name: "Save", disabled: true }).waitFor();
+            await name.fill(" Bob ");
             await click("Save");
             await wait("Bob · Design");
             break;
@@ -22,13 +24,17 @@ export async function patternActions(page, id) {
             await wait("No drafts");
             break;
         case "bulk":
-            await page.locator("tbody label").first().click();
+            await page.getByRole("row").filter({ hasText: "Notes" }).locator("label").click();
             await click("Archive");
             await text("Notes").waitFor({ state: "detached" });
             break;
         case "filters":
-            await page.locator('input[type="text"], input[type="search"]').last().fill("Ada");
-            await page.locator("output").getByText("Ada", { exact: true }).waitFor();
+            await page.locator(".bbr-multiselect").first().click();
+            await page.getByRole("option", {name:/Sales/}).press("Space");
+            await page.locator("output").filter({hasText:/^Ada$/}).waitFor();
+            await page.getByRole("option", {name:/Sales/}).press("Escape");
+            await page.locator(".bbr-search input").fill(" Bob ");
+            await page.locator("output").filter({hasText:/No matches/}).waitFor();
             break;
         case "create":
             await click("New record");
@@ -45,10 +51,14 @@ export async function patternActions(page, id) {
         case "upload":
             await page
                 .locator("input[type=file]")
-                .setInputFiles({ name: "demo.pdf", mimeType: "application/pdf", buffer: Buffer.from("sample") });
+                .setInputFiles({
+                    name: "demo.pdf",
+                    mimeType: "application/pdf",
+                    buffer: Buffer.from("%PDF-1.4\n%%EOF")
+                });
             await wait("Upload complete");
             break;
         default:
-            throw Error(id);
+            throw Error("Missing browser actions for pattern " + id);
     }
 }

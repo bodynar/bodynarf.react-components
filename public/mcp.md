@@ -6,7 +6,7 @@ This read-only server runs alongside the documentation checkout. It uses the gen
 
 Use Node.js 24. From the documentation checkout, run `npm ci`, `npx playwright install chromium` and `npm run build`. The build verifies the standalone examples and generates the versioned files under `public/ai`. Repeat the build after changing the documentation or the installed package.
 
-Configure your MCP client to launch Node directly over stdio. Replace the sample path with the absolute path to this checkout. No credentials or environment variables are required at runtime.
+Configure your MCP client to launch Node directly over stdio. Replace the sample path with the absolute path to this checkout. If your client cannot find Node on its PATH, set `command` to the absolute path of the Node executable. No credentials or environment variables are required at runtime.
 
 ```json
 {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { version } from "@app/sharedComponents/docPage/metadata";
 import { validateEntry, type CatalogEntry, type Issue } from "../../shared/validate";
@@ -8,7 +8,7 @@ import styles from "./styles.module.scss";
 const Messages = ({ issues }: { issues: Issue[] }) => (
     <ul>
         {issues.map(({ path, reason }) => (
-            <li key={path + reason}>
+            <li key={JSON.stringify([path, reason])}>
                 <code>{path}</code> {reason}
             </li>
         ))}
@@ -31,7 +31,8 @@ const Editor = ({ entry, entries }: { entry: CatalogEntry; entries: CatalogEntry
     try {
         const input: unknown = JSON.parse(source);
         result = validateEntry(entries, entry.name, input);
-    } catch {
+    } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
         result = {
             valid: false,
             errors: [
@@ -57,12 +58,13 @@ const Editor = ({ entry, entries }: { entry: CatalogEntry; entries: CatalogEntry
                     <textarea
                         spellCheck={false}
                         id="props-input"
+                        maxLength={32768}
                         value={source}
                         onChange={(event) => setSource(event.target.value)}
                         aria-invalid={!result.valid}
                     />
                 </div>
-                <section className={styles.feedback} role="status" aria-live="polite" aria-atomic="true">
+                <section className={styles.feedback} role="status" aria-atomic="true">
                     <h2>
                         <Glyph name={result.valid ? "check-circle" : "exclamation-triangle"} />{" "}
                         {result.valid ? "No errors found" : "Check your input"}
@@ -103,7 +105,11 @@ const Editor = ({ entry, entries }: { entry: CatalogEntry; entries: CatalogEntry
 
 const Validator = ({ entries }: { entries: CatalogEntry[] }) => {
     const [name, setName] = useState("Button");
-    const components = entries.filter((e) => e.kind === "component").sort((a, b) => a.name.localeCompare(b.name));
+    const components = useMemo(
+        () => entries.filter((e) => e.kind === "component").sort((a, b) => a.name.localeCompare(b.name)),
+        [entries]
+    );
+    if (!components.length) return <p role="alert">No components available.</p>;
     const current = components.find((e) => e.name === name) ?? components[0];
     return (
         <>

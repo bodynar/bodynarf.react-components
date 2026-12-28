@@ -21,8 +21,8 @@ export async function exercise(root, id, changed = false) {
         }
         case "Dropdown":
             await root.getByText(changed ? "Select city" : "Choose an item", { exact: true }).click();
-            await root.getByText("Ada", { exact: true }).first().click();
-            await root.locator(".bbr-dropdown__label").filter({ hasText: "Ada" }).waitFor();
+            await root.getByRole("option", { name: "Ada", exact: true }).click();
+            await root.locator(".bbr-dropdown__label").filter({ hasText: /^Ada$/ }).waitFor();
             break;
         case "ModalWrapper":
             await root.getByText("Open dialog").click();
@@ -32,9 +32,9 @@ export async function exercise(root, id, changed = false) {
             break;
         case "ComplexTable":
             await root.getByText("Ada").waitFor();
-            await root.getByText("2", { exact: true }).first().click();
+            await root.getByText("2", { exact: true }).click();
             await root.getByText(changed ? "Bob" : "Eve").waitFor();
-            assert.equal(await root.getByText("Ada").count(), 0);
+            await root.getByText("Ada").waitFor({ state: "detached" });
             break;
         default:
             throw Error(id);

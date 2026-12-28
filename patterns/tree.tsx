@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { TreeView, ContextMenu } from "@bodynarf/react.components";
 const App = () => {
-    const [expanded, setExpanded] = useState(new Set(["folder"]));
-    const [selected, setSelected] = useState(new Set<string>());
+    const [expanded, setExpanded] = useState(() => new Set(["folder"]));
+    const [selected, setSelected] = useState(() => new Set<string>());
     const [summary, setSummary] = useState("");
     return (
         <>
@@ -19,7 +19,14 @@ const App = () => {
                     <TreeView
                         nodes={[{ id: "folder", label: "Folder", children: [{ id: "draft", label: "Draft" }] }]}
                         expandedIds={expanded}
-                        onToggleExpand={(id, on) => setExpanded(on ? new Set([id]) : new Set())}
+                        onToggleExpand={(id, on) =>
+                            setExpanded((current) => {
+                                const next = new Set(current);
+                                if (on) next.add(id);
+                                else next.delete(id);
+                                return next;
+                            })
+                        }
                         selectedIds={selected}
                         onSelectionChange={setSelected}
                     />

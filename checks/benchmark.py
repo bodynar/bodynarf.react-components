@@ -9,7 +9,8 @@ import hashlib
 import tempfile
 import zipfile
 
-root = pathlib.Path('test-results/doc15-1c3d368')
+project = pathlib.Path(__file__).resolve().parents[1]
+root = project / 'test-results/doc15-1c3d368'
 tasks = {
     'choice': 'Show progress of a read-only task, 35 out of 100, as a horizontal bar with a visible caption 35% and an accessible name.',
     'form': 'Create a controlled text field labelled Name and a Save button disabled until nonempty. On Save render the typed name in an output element.',
@@ -22,9 +23,10 @@ pages = {
     'table': ['components/complexTable', 'hooks/useComplexTable'],
     'portal': ['components/modalWrapper', 'components/button']
 }
-instruction = """Write a React 19 strict TSX file for @bodynarf/react.components 2.0.0.
+prefix = """Write a React 19 strict TSX file for @bodynarf/react.components 2.0.0.
 Use the appropriate ready-made library components. Default export a function App. No custom CSS.
-Return raw TSX only, without fences. Use only the documentation supplied here.
+Return raw TSX only, without fences. """
+instruction = prefix + """Use only the documentation supplied here.
 No tools, network or filesystem. One attempt. Task: """
 
 model = 'gpt-6.3-astra'
@@ -35,7 +37,8 @@ hashes = {
 
 
 
-def baseline(name):
+def baseline(name: str) -> str:
+    """Read only the frozen site snapshot."""
     snippets = []
     with zipfile.ZipFile(root / 'site.zip') as archive:
         for page in pages[name]:
@@ -48,7 +51,7 @@ def baseline(name):
                     token = raw.strip().removesuffix(',')
                     if not token:
                         continue
-                    if token[0] == chr(96) and token[-1] == chr(96) and chr(96) not in token[1:-1]:
+                    if token[0] == "`" and token[-1] == "`" and "`" not in token[1:-1]:
                         result.append(token[1:-1])
                     elif token[0] == '"':
                         result.append(json.loads(token))
@@ -66,15 +69,18 @@ def baseline(name):
     return '\n\n'.join(snippets)
 
 
-def files(name):
-    directory = pathlib.Path('public/ai/2.0.0')
+def files(name: str) -> str:
+    """Collect at most two bounded public records."""
+    directory = project / 'public/ai/2.0.0'
     catalog = json.loads((directory / 'catalog.json').read_text(encoding='utf8'))
     if catalog['version'] != '2.0.0' or catalog['schema'] != 1:
         raise ValueError('Unexpected catalog')
     fragments = []
     for page in pages[name]:
         key = page.split('/')[1]
-        entry = next(item for item in catalog['entries'] if item['id'] == key)
+        entry = next((item for item in catalog['entries'] if item['id'] == key), None)
+        if not entry:
+            raise ValueError(f'Missing catalog entry: {key}')
         public = {k: entry[k] for k in ('exportName', 'importStatement', 'purpose', 'constraints')}
         text = (directory / (('components/' if not page.startswith('hooks/') else 'hooks/') + key + '.md')).read_text(encoding='utf8')
         parts = [json.dumps(public, ensure_ascii=False), text]
@@ -85,47 +91,77 @@ def files(name):
     return '\n\n'.join(fragments)
 
 
-def check_docs(text):
+def check_docs(text: str) -> None:
+    """Screen reviewed fragments for common credential and contact formats."""
+    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
+        raise ValueError('Possible credential in documentation')
     if re.search(r'(?i)secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text):
         raise ValueError('Review required before transmission')
 
 
-def run(name, repeat, mode, docs, send):
+def read_events(result):
+    """Fail closed before writing a partial or malformed model response."""
+    if result.returncode:
+        raise RuntimeError(f'Codex CLI exited with status {result.returncode}')
+    try:
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+    except json.JSONDecodeError:
+        raise ValueError('Malformed CLI event stream') from None
+    if not events or any(not isinstance(e, dict) or not e.get('type') for e in events):
+        raise ValueError('Missing or invalid CLI events')
+    usage = events[-1].get('usage')
+    if (events[-1]['type'] != 'turn.completed' or not isinstance(usage, dict)
+            or not all(type(usage.get(k)) is int and usage[k] >= 0 for k in ('input_tokens', 'output_tokens', 'cached_input_tokens'))):
+        raise ValueError('Incomplete CLI usage report')
+    return events
+
+
+def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
+    """Prepare a local prompt or run its approved, unchanged version once."""
     check_docs(docs)
     prompt = instruction + tasks[name] + '\n\nDocumentation:\n' + docs
     if mode == 'mcp':
-        prompt = instruction.split('Use only the documentation')[0] + (
+        prompt = prefix + (
             'Use only local bbr MCP documentation. Call search_components with query "" and version "2.0.0" '
             'then get_component_api for the primary component before answering. '
             'Use at most 5 bbr tool calls total. No other tools, network or filesystem. One attempt. Task: '
         ) + tasks[name]
     digest = hashlib.sha256(prompt.encode()).hexdigest()
     folder = root / mode
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     dest = folder / f'{name}-{repeat}'
     if not send:
-        dest.with_suffix('.txt').write_bytes(prompt.encode())
+        if dest.with_suffix('.json').exists() or dest.with_suffix('.tsx').exists():
+            raise FileExistsError(dest)
+        with dest.with_suffix('.txt').open('xb') as prepared:
+            prepared.write(prompt.encode())
         print(dest, len(docs), digest[:10])
         return
+    records = json.loads((project / 'docs/measurements' / (mode + '.json')).read_text(encoding='utf8'))
+    if not any(row['case'] == dest.name and row['prompt'] == digest for row in records):
+        raise ValueError('Prompt is outside the reviewed benchmark manifest')
     if dest.with_suffix('.txt').read_bytes() != prompt.encode():
         raise ValueError('Prompt changed since review')
-    if dest.with_suffix('.json').exists():
+    if dest.with_suffix('.json').exists() or dest.with_suffix('.tsx').exists():
         raise FileExistsError(dest)
     with tempfile.TemporaryDirectory(prefix='bbr-run-') as cwd:
         args = ['codex', 'exec', '--ignore-user-config', '--no-read-memories', '--no-subagents',
                 '--ephemeral', '--web-search', 'disabled', '--skip-git-repo-check',
                 '--sandbox', 'read-only', '--effort', 'low', '--json', '-m', model, '-']
         if mode == 'mcp':
-            server = pathlib.Path('scripts/mcp.mjs').resolve().as_posix()
+            server = (project / 'scripts/mcp.mjs').as_posix()
             args[2:2] = ['-c', 'mcp_servers.bbr.command="node"',
                          '-c', 'mcp_servers.bbr.args=' + json.dumps([server, '--benchmark', name]),
                          '-c', 'mcp_servers.bbr.required=true']
-        result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=180, encoding='utf8',
-                                input=prompt, errors='replace')
-    events = [json.loads(line) for line in result.stdout.splitlines()]
-    if result.returncode:
-        raise RuntimeError([e.get('message', '')[:300] for e in events if e['type']=='error'] or result.stderr[-250:])
-    items = [e['item'] for e in events if e['type']=='item.completed']
+        try:
+            result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=180, encoding='utf8',
+                                    input=prompt, errors='replace', shell=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError(f'CLI unavailable or timed out for {name}-{repeat}') from exc
+    events = read_events(result)
+    items = [e.get('item') for e in events if e['type'] == 'item.completed']
+    if any(not isinstance(i, dict) or not i.get('type') for i in items):
+        raise ValueError('Invalid completed item')
     calls = [i for i in items if i['type'] == 'mcp_tool_call']
     evidence = []
     if mode == 'mcp':
@@ -133,15 +169,25 @@ def run(name, repeat, mode, docs, send):
         if not 2 <= len(calls) <= 5:
             raise ValueError('Invalid MCP call count')
         for call in calls:
-            result = call.get('result') or {}
+            result = call.get('result')
+            if not isinstance(result, dict) or call.get('tool') not in (
+                    'search_components', 'get_component_api', 'get_component_examples', 'validate_props'):
+                raise ValueError('Invalid MCP operation or result')
             if (call.get('server') != 'bbr' or call.get('status') != 'completed'
                     or result.get('isError') or call.get('error')):
                 raise ValueError('Unsuccessful MCP request: ' + call['tool'])
-            text = result['content'][0]['text']
+            content = result.get('content')
+            if not isinstance(content, list) or not content or not isinstance(content[0], dict) or not isinstance(content[0].get('text'), str):
+                raise ValueError('Missing MCP response text')
+            text = content[0]['text']
             data = json.loads(text)
-            if data['version'] != '2.0.0' or data['schema'] != 1:
-                raise ValueError('Unexpected response version')
-            export = data['result']['exportName'] if call['tool'] == 'get_component_api' else None
+            if not isinstance(data, dict) or data.get('version') != '2.0.0' or data.get('schema') != 1 or 'result' not in data:
+                raise ValueError('Unexpected response format or version')
+            export = None
+            if call['tool'] == 'get_component_api':
+                if not isinstance(data['result'], dict) or not data['result'].get('exportName'):
+                    raise ValueError('Missing MCP component name')
+                export = data['result']['exportName']
             evidence.append(dict(tool=call['tool'], export=export, sha256=hashlib.sha256(text.encode()).hexdigest()))
         if (not any(item['tool'] == 'search_components' for item in evidence)
                 or not any(item['export'] == primary for item in evidence)):
@@ -154,14 +200,20 @@ def run(name, repeat, mode, docs, send):
                   and not (calls and i['type'] == 'tool_call' and i.get('tool') == 'exec')]
     if unexpected:
         raise RuntimeError('Unexpected tool use: ' + str(unexpected))
-    messages = [i['text'] for i in items if i['type']=='agent_message']
+    messages = [i.get('text') for i in items if i['type']=='agent_message']
+    if not messages or not isinstance(messages[-1], str):
+        raise ValueError("Missing CLI answer")
     source = messages[-1].strip().removeprefix('```tsx').removesuffix('```').strip()
-    dest.with_suffix('.tsx').write_bytes(source.encode())
+    if not source:
+        raise ValueError('Empty CLI answer')
+    with dest.with_suffix('.tsx').open('xb') as answer:
+        answer.write(source.encode())
     record = dict(model=model, promptHash=digest, outputHash=hashlib.sha256(source.encode()).hexdigest(),
                   usage=events[-1]['usage'])
     if calls:
         record['tools'] = evidence
-    dest.with_suffix('.json').write_text(json.dumps(record), encoding='utf8')
+    with dest.with_suffix('.json').open('x', encoding='utf8') as receipt:
+        json.dump(record, receipt)
     print(mode, name, repeat, record['usage'], flush=True)
 
 
@@ -176,9 +228,13 @@ if __name__ == '__main__':
         path = root / (archive + '.zip')
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f'Unexpected baseline archive: {path}')
+    fragments = {}
     for repeat in range(2):
+        if options.repeat is not None and repeat != options.repeat:
+            continue
         for name in tasks:
-            if options.case and name != options.case or options.repeat is not None and repeat != options.repeat:
+            if options.case and name != options.case:
                 continue
-            docs = baseline(name) if options.mode == 'baseline' else files(name) if options.mode == 'files' else ''
-            run(name, repeat, options.mode, docs, options.send)
+            if name not in fragments:
+                fragments[name] = baseline(name) if options.mode == 'baseline' else files(name) if options.mode == 'files' else ''
+            run(name, repeat, options.mode, fragments[name], options.send)

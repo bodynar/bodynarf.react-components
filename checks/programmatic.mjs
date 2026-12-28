@@ -3,13 +3,18 @@ import { readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
 import assert from "node:assert/strict";
 const { version } = JSON.parse(readFileSync("public/api-metadata.json"));
-const request = { version, exportName: "Button", scenario: "confirm", values: { caption: "Publish", rounded: false } };
+const request = {
+    version,
+    exportName: "Button",
+    scenario: "confirm",
+    values: { caption: "Publish", rounded: false }
+};
 assert.throws(() => preview({ ...request, version: "invalid" }), /Unknown version/);
 assert.throws(() => preview({ ...request, values: { onClick: "alert(1)" } }), /cannot be shared/);
 assert.throws(() => preview({ ...request, values: { caption: "private text" } }), /cannot be shared/);
 assert.throws(() => preview({ version, exportName: "Password", values: { value: "abc" } }), /cannot be shared/);
 await check(async (page, base) => {
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     const { url, tsx } = preview(request, base);
     await page.goto(url);
     const view = page.getByRole("region", { name: "Preview" });
@@ -28,9 +33,9 @@ await check(async (page, base) => {
     }
     await page.getByRole("button", { name: "Reset", exact: true }).click();
     await view.getByText("Save").waitFor();
-    assert.equal(await page.getByText("Shared settings applied.").count(), 0);
+    await page.getByText("Shared settings applied.").waitFor({ state: "hidden" });
     await page.goto(preview({ version, exportName: "ModalWrapper", scenario: "details" }, base).url);
-    const frame = page.frameLocator("iframe");
+    const frame = view.frameLocator("iframe");
     await frame.getByText("Open dialog").click();
     await frame.getByRole("dialog", { name: "Details" }).waitFor();
     assert.equal(await page.getByRole("dialog").count(), 0);

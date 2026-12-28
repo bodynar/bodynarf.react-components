@@ -2,29 +2,32 @@
 import hashlib
 import json
 import pathlib
-import sys
+import argparse
 from PIL import Image, ImageChops
 
-mode = sys.argv[1]
-if mode not in ('baseline', 'files', 'mcp'):
-    raise ValueError(mode)
-directory = pathlib.Path('test-results/doc15-1c3d368') / mode
+parser = argparse.ArgumentParser()
+parser.add_argument("mode", choices=["baseline", "files", "mcp"])
+mode = parser.parse_args().mode
+project = pathlib.Path(__file__).resolve().parents[1]
+directory = project / 'test-results/doc15-1c3d368' / mode
 first, final = [json.loads((directory / (name + '.json')).read_text(encoding='utf8'))
                 for name in ('results', 'fixed')]
 
 
 def passed(row):
+    """Both viewports must pass without compilation errors."""
     return not row['diagnostics'] and row['results'] == {'390': 'passed', '1440': 'passed'}
 
 
-def pixels(case, width):
+def pixels(case, width, directory, first):
+    """Count differing RGB pixels, leaving compilation failures unmeasured."""
     name = case.split('-')[0]
     path = directory / f'{case}-{width}.png'
     if not path.exists():
         path = directory / f'{case}-{width}-failed.png'
     if first[case]['diagnostics']:
         return None
-    ref = Image.open(f'checks/reference/reference-{name}-{width}.png').convert('RGB')
+    ref = Image.open(project / f'checks/reference/reference-{name}-{width}.png').convert('RGB')
     shot = Image.open(path).convert('RGB')
     if ref.size != shot.size:
         raise ValueError('Inconsistent dimensions')
@@ -53,7 +56,7 @@ for case, row in first.items():
                   input=row['usage']['input_tokens'], cached=row['usage']['cached_input_tokens'],
                   output=row['usage']['output_tokens'], ts=not row['diagnostics'], reuse=row['reuse'],
                   unsupported=row['unsupported'], passed=passed(row), correctionRounds=int(final[case]['repaired']),
-                  completed=passed(final[case]), changedPixels=[pixels(case, w) for w in (390, 1440)])
+                  completed=passed(final[case]), changedPixels=[pixels(case, w, directory, first) for w in (390, 1440)])
     if row['diagnostics']:
         record['tsErrors'] = [code for code, _ in row['diagnostics']]
     if 'tools' in row:
@@ -64,6 +67,8 @@ for case, row in first.items():
 for key in ('input', 'cached', 'output', 'ts', 'reuse', 'passed', 'correctionRounds', 'completed'):
     total = sum(r[key] for r in records)
     print(key, total, total / len(records))
-path = pathlib.Path('docs/measurements') / (mode + '.json')
-path.parent.mkdir(exist_ok=True)
-path.write_text(json.dumps(records, indent=2) + '\n', encoding='utf8')
+path = project / 'docs/measurements' / (mode + '.json')
+path.parent.mkdir(parents=True, exist_ok=True)
+temporary = path.with_suffix('.json.tmp')
+temporary.write_text(json.dumps(records, indent=2) + '\n', encoding='utf8')
+temporary.replace(path)

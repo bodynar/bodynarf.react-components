@@ -3,8 +3,8 @@ import { useState } from "react";
 import type { DemoProps } from "../configs";
 
 const Example = ({ values }: DemoProps) => {
-    const [selected, setSelected] = useState(new Set<string>());
-    const [expanded, setExpanded] = useState(new Set(["team"]));
+    const [selected, setSelected] = useState(() => new Set<string>());
+    const [expanded, setExpanded] = useState(() => new Set(["team"]));
     return (
         <TreeView
             nodes={
@@ -15,7 +15,14 @@ const Example = ({ values }: DemoProps) => {
             multiSelect={!!values.multiSelect}
             expandedIds={expanded}
             selectedIds={selected}
-            onToggleExpand={(id, on) => setExpanded(on ? new Set([id]) : new Set())}
+            onToggleExpand={(id, on) =>
+                setExpanded((current) => {
+                    const next = new Set(current);
+                    if (on) next.add(id);
+                    else next.delete(id);
+                    return next;
+                })
+            }
             onSelectionChange={setSelected}
         />
     );

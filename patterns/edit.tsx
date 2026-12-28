@@ -23,21 +23,21 @@ const App = () => {
                     <Text
                         label={{ caption: "Name" }}
                         value={draft.name}
-                        onValueChange={(name) => setDraft({ ...draft, name })}
+                        onValueChange={(name) => setDraft((current) => ({ ...current, name }))}
                     />
                     <Dropdown
                         label={{ caption: "Team" }}
                         items={teams}
                         value={draft.team}
                         onSelect={(team) => {
-                            if (team) setDraft({ ...draft, team });
+                            if (team) setDraft((current) => ({ ...current, team }));
                         }}
                     />
                     <Button
                         caption="Save"
                         disabled={!draft.name.trim()}
                         onClick={() => {
-                            setPerson(draft);
+                            setPerson({ ...draft, name: draft.name.trim() });
                             setOpen(false);
                         }}
                     />

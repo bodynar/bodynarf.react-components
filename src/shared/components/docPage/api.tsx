@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import type { Entry, Part } from "./metadata";
 import styles from "./workbench.module.scss";
@@ -22,12 +22,13 @@ const Api = ({ entry }: { entry: Entry }) => {
             </section>
         );
 
-    const section = (part: Part, name: string) => {
+    const term = query.trim().toLowerCase();
+    const section = (part: Part, name: string): ReactNode => {
         const rows = part.properties.filter(
             (p) =>
                 (!required || p.required) &&
                 (!deprecated || p.deprecated) &&
-                (p.name + " " + p.description).toLowerCase().includes(query.trim().toLowerCase())
+                (p.name + " " + (p.description ?? "")).toLowerCase().includes(term)
         );
         rows.sort((a, b) => a.source.localeCompare(b.source));
         return (
@@ -57,7 +58,11 @@ const Api = ({ entry }: { entry: Entry }) => {
                                             )}
                                         </small>
                                         {name === entry.name && entry.anchors?.[p.name] ? (
-                                            <Link to={entry.path + "#" + entry.anchors[p.name]}>Example</Link>
+                                            <Link
+                                                to={entry.path + "#" + encodeURIComponent(entry.anchors[p.name])}
+                                            >
+                                                Example
+                                            </Link>
                                         ) : null}
                                         {p.required ? <strong>Required</strong> : null}
                                         {p.deprecated ? <strong>Deprecated</strong> : null}
@@ -67,10 +72,10 @@ const Api = ({ entry }: { entry: Entry }) => {
                                         {p.fields?.length || p.values?.length || p.variants?.length ? (
                                             <details>
                                                 <summary>Details</summary>
-                                                {p.values?.map((v) => (
-                                                    <div key={v}>{v}</div>
+                                                {[...new Set(p.values)].map((v) => (
+                                                    <div key={typeof v + "-" + v}>{v}</div>
                                                 ))}
-                                                {p.fields?.map((field) => (
+                                                {[...new Set(p.fields)].map((field) => (
                                                     <div key={field}>{field}</div>
                                                 ))}
                                                 {p.variants?.map((variant, i) => (
@@ -99,6 +104,7 @@ const Api = ({ entry }: { entry: Entry }) => {
                 ) : (
                     <p>{part.properties.length ? "No matching properties." : "See the parts below."}</p>
                 )}
+                {Object.entries(part.parts ?? {}).map(([key, child]) => section(child, name + "." + key))}
             </section>
         );
     };
@@ -115,7 +121,11 @@ const Api = ({ entry }: { entry: Entry }) => {
                     onChange={(event) => setQuery(event.target.value)}
                 />
                 <label>
-                    <input type="checkbox" checked={required} onChange={(event) => setRequired(event.target.checked)} />{" "}
+                    <input
+                        type="checkbox"
+                        checked={required}
+                        onChange={(event) => setRequired(event.target.checked)}
+                    />{" "}
                     Required
                 </label>
                 <label>
@@ -128,7 +138,6 @@ const Api = ({ entry }: { entry: Entry }) => {
                 </label>
             </div>
             {section(entry, entry.name)}
-            {Object.entries(entry.parts).map(([name, part]) => section(part, entry.name + "." + name))}
         </div>
     );
 };

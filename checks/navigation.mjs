@@ -11,7 +11,7 @@ await check(async (page, base) => {
         await example.getByText("Result").click();
         await page.reload();
         await page.locator("#minimal-use").waitFor();
-        assert.equal(await page.locator("main h1").first().innerText(), "Button");
+        assert.equal(await page.locator("main h1").first().innerText(), "Button", `Reload at ${width}px`);
         await page.screenshot({ path: "test-results/navigation-" + width + ".png" });
         console.log(width, "anchor, reload and Result / Code OK");
     }

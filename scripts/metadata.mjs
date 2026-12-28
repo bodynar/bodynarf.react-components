@@ -1,11 +1,16 @@
+import { versionPattern } from "./load-catalog.mjs";
 import ts from "typescript";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const pkg = "@bodynarf/react.components";
-const dir = resolve("node_modules", pkg);
+const dir = resolve(import.meta.dirname, "../node_modules", pkg);
 const read = (file) => readFileSync(file, "utf8");
-const { version, types } = JSON.parse(read(dir + "/package.json"));
+if (!existsSync(dir + "/package.json")) throw Error("Install " + pkg + " before generating API metadata.");
+const manifest = JSON.parse(read(dir + "/package.json"));
+const { version, types = manifest.typings } = manifest;
+if (typeof types !== "string" || !versionPattern.test(version))
+    throw Error("Invalid package version or missing type declarations for " + pkg);
 const entry = resolve(dir, types);
 const program = ts.createProgram([entry], {
     target: ts.ScriptTarget.ES2022,
@@ -16,7 +21,12 @@ const program = ts.createProgram([entry], {
     types: ["react"]
 });
 const checker = program.getTypeChecker();
-const moduleExports = (file) => checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file)));
+const moduleExports = (file) => {
+    const source = program.getSourceFile(file);
+    const symbol = source && checker.getSymbolAtLocation(source);
+    if (!symbol) throw Error("Cannot resolve declarations for " + file);
+    return checker.getExportsOfModule(symbol);
+};
 const symbols = new Map(
     moduleExports(entry).map((s) => [s.name, s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s])
 );
@@ -32,10 +42,16 @@ function registry(group) {
     function visit(node) {
         if (ts.isObjectLiteralExpression(node)) {
             const values = Object.fromEntries(
-                node.properties.filter(ts.isPropertyAssignment).map((p) => [p.name.getText(tree), p.initializer.text])
+                node.properties
+                    .filter(ts.isPropertyAssignment)
+                    .flatMap((p) =>
+                        ts.isStringLiteralLike(p.initializer) ? [[p.name.getText(tree), p.initializer.text]] : []
+                    )
             );
             if (values.path?.startsWith("/" + group + "/")) {
                 const id = values.path.split("/").pop();
+                if (!/^[a-zA-Z][\w-]*$/.test(id)) throw Error("Invalid documentation route " + values.path);
+                // The route ID differs from the package export for these pages.
                 const name =
                     { notification: "NotificationContainer", number: "NumberInput", color: "Color" }[id] ??
                     id[0].toUpperCase() + id.slice(1);
@@ -61,7 +77,9 @@ function source(symbol) {
 function property(symbol, owner, path) {
     const type = checker.getTypeOfPropertyOfType(owner, symbol.name) ?? checker.getTypeOfSymbol(symbol);
     const bare = checker.getNonNullableType(type);
-    const tags = Object.fromEntries(symbol.getJsDocTags(checker).map((t) => [t.name, ts.displayPartsToString(t.text)]));
+    const tags = Object.fromEntries(
+        symbol.getJsDocTags(checker).map((t) => [t.name, ts.displayPartsToString(t.text)])
+    );
     const description = [describe(symbol), tags.description].filter(Boolean).join(" ");
     if (!description) report.missing.push(path + "." + symbol.name);
     const values = alternatives(bare).flatMap((t) => (t.isLiteral() ? [t.value] : []));
@@ -113,7 +131,8 @@ function inspect(type, path, seen = new Set()) {
         .map((name) => {
             const owners = variants.filter((v) => v.getProperty(name));
             const first =
-                owners.find((v) => typeName(checker.getTypeOfPropertyOfType(v, name)) !== "undefined") ?? owners[0];
+                owners.find((v) => typeName(checker.getTypeOfPropertyOfType(v, name)) !== "undefined") ??
+                owners[0];
             const symbol = first.getProperty(name);
             // Some forwarded components inline the public alias without its JSDoc.
             const alias = symbols.get(path + "Props");
@@ -135,7 +154,9 @@ function inspect(type, path, seen = new Set()) {
                 });
                 const values = [
                     ...new Set(
-                        prop.variants.flatMap((v) => v?.literals ?? []).filter((value) => typeof value !== "boolean")
+                        prop.variants
+                            .flatMap((v) => v?.literals ?? [])
+                            .filter((value) => typeof value !== "boolean")
                     )
                 ];
                 if (values.length) prop.values = values;
@@ -181,6 +202,7 @@ const components = [];
 for (const page of [...registry("components"), ...registry("controls")]) {
     if (page.id === "animations") {
         const classes = [...read(dir + "/animations.scss").matchAll(/^\.(bbr-[\w-]+)/gm)].map((m) => m[1]);
+        if (!classes.length) throw Error("No animation classes in animations.scss");
         components.push({
             ...page,
             kind: "stylesheet",
@@ -204,18 +226,28 @@ for (const page of [...registry("components"), ...registry("controls")]) {
         ...result
     });
 }
-mkdirSync("public", { recursive: true });
-mkdirSync("src/generated", { recursive: true });
-writeFileSync("src/generated/api-metadata.json", JSON.stringify({ version, components }));
-writeFileSync("public/api-metadata.json", JSON.stringify({ version, components }));
-writeFileSync("api-report.json", JSON.stringify(report, null, 2));
-console.log(
-    pkg,
-    version,
-    components.length,
-    "pages,",
-    report.missing.length,
-    "missing descriptions. See api-report.json"
-);
-if (report.unresolved.length) throw Error("Unresolved exports: " + JSON.stringify(report.unresolved));
+export function writeReport() {
+    console.log(
+        pkg,
+        version,
+        components.length,
+        "pages,",
+        report.missing.length,
+        "missing descriptions. See api-report.json"
+    );
+    writeFileSync("api-report.json", JSON.stringify(report, null, 2));
+    if (report.unresolved.length) throw Error("Unresolved exports: " + JSON.stringify(report.unresolved));
+}
+export function publishMetadata() {
+    mkdirSync("public", { recursive: true });
+    mkdirSync("src/generated", { recursive: true });
+    const payload = JSON.stringify({ version, components });
+    writeFileSync("src/generated/api-metadata.json", payload);
+    writeFileSync("public/api-metadata.json", payload);
+}
+if (import.meta.main) {
+    writeReport();
+    publishMetadata();
+}
+
 export { components, version, symbols, checker, describe, inspect, dir, pkg };

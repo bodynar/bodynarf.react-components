@@ -34,7 +34,8 @@ export function validateEntry(entries: CatalogEntry[], name: string, input: unkn
     const error = (path: string, reason: string) => errors.push({ path, reason });
     const result = () => ({ valid: errors.length === 0, errors, unchecked });
     const entry = entries.find((e) => e.exportName === name && e.kind === "component");
-    if (!entry?.properties) error("export", "Unknown component: " + name);
+    if (!entry) error("export", "Unknown component: " + name);
+    else if (!entry.properties) error("export", "Missing property metadata for " + name);
     if (!input || typeof input !== "object" || Array.isArray(input)) error("props", "Expected a property object.");
     if (!entry?.properties || errors.length) return result();
     const fields = entry.properties;
@@ -53,18 +54,22 @@ export function validateEntry(entries: CatalogEntry[], name: string, input: unkn
         if (["number", "string", "boolean"].includes(p.type)) {
             if (typeof value !== p.type || (p.type === "number" && !Number.isFinite(value)))
                 error(path, "Expected " + p.type);
-        } else if (p.values?.length && !p.type.includes("string |") && !p.type.includes("number |")) {
+        } else if (
+            p.values?.length &&
+            !p.type.split("|").some((part) => ["string", "number"].includes(part.trim()))
+        ) {
             if (!p.values.includes(value)) error(path, "Expected one of " + p.values.join(", "));
         } else if (p.type === "ElementIcon") {
-            if (
-                !value ||
-                typeof value !== "object" ||
+            if (!value || typeof value !== "object" || Array.isArray(value))
+                error(path, "Expected an icon object.");
+            else if (
                 !("name" in value) ||
+                !Object.hasOwn(value, "name") ||
                 typeof value.name !== "string" ||
                 !value.name.trim()
             )
                 error(path + ".name", "Expected a non-empty icon name.");
-            unchecked.push({ path, reason: "Verify the glyph and optional icon fields at runtime." });
+            else unchecked.push({ path, reason: "Verify the glyph and optional icon fields at runtime." });
         } else unchecked.push({ path, reason: "Check against TypeScript: " + p.type });
         const conditions = p.conditions?.filter(
             (condition) =>
@@ -76,14 +81,22 @@ export function validateEntry(entries: CatalogEntry[], name: string, input: unkn
         );
         if (conditions?.length) unchecked.push({ path, reason: conditions.join(" ") });
     }
-    if (name === "Button" && !(typeof values.caption === "string" && values.caption.trim()) && !values.icon) {
+    if (
+        name === "Button" &&
+        !(has("caption") && typeof values.caption === "string" && values.caption.trim()) &&
+        !has("icon") &&
+        !errors.some((issue) => issue.path === "props.caption")
+    ) {
         error("props.caption", "Button needs a caption or icon.");
     }
-    const variants = fields.find((p) => p.variants)?.variants;
-    if (variants) {
+    const variants = fields.find((p) => p.variants?.length)?.variants;
+    if (variants && fields.some((p) => p.variants && p.variants.length !== variants.length)) {
+        error("export", "Inconsistent property variants.");
+    } else if (variants) {
         const failures = variants.map((_, i) => {
             const incompatible = fields.filter((p) => {
-                const v = p.variants?.[i];
+                if (!p.variants) return false;
+                const v = p.variants[i];
                 if (!has(p.name)) return v?.required;
                 return !v || !matchesVariant(v, values[p.name]);
             });

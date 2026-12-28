@@ -18,6 +18,7 @@ test("all editable examples compile as standalone TSX with strict types", () => 
     const files = new Map<string, string>();
     for (const [name, config] of Object.entries(configs)) {
         const source = sources["./examples/" + name + ".tsx"];
+        expect(source, "Missing example " + name).toBeTruthy();
         const file = host.getCurrentDirectory().replaceAll("\\", "/") + "/" + name + ".tsx";
         files.set(file, generateTsx(source, config.initial));
     }
@@ -33,6 +34,6 @@ test("all editable examples compile as standalone TSX with strict types", () => 
     const program = ts.createProgram([...files.keys()], options, host);
     const errors = ts
         .getPreEmitDiagnostics(program)
-        .map((d) => d.file?.fileName + " " + ts.flattenDiagnosticMessageText(d.messageText, "\n"));
+        .map((d) => (d.file?.fileName ?? "Global") + " " + ts.flattenDiagnosticMessageText(d.messageText, "\n"));
     expect(errors).toEqual([]);
 }, 30000);

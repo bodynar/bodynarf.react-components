@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { ComplexTable, useComplexTable } from "@bodynarf/react.components";
 const people = ["Ada", "Bob", "Eve"].map((name) => ({ id: name, name }));
+const pageSize = 2;
 const App = () => {
-    const [rows, setRows] = useState(people.slice(0, 2));
+    const [rows, setRows] = useState(() => people.slice(0, pageSize));
     const { tableProps, error } = useComplexTable({
-        pageSize: 2,
+        pageSize,
         totalCount: people.length,
         loadPage: async ({ search, offset, limit, signal }) => {
-            const matches = people.filter((p) => p.name.toLowerCase().includes(search?.toLowerCase() ?? ""));
+            const term = search?.trim().toLowerCase() ?? "";
+            const matches = people.filter((p) => p.name.toLowerCase().includes(term));
             signal?.throwIfAborted();
             setRows(matches.slice(offset, offset + limit));
             return matches.length;

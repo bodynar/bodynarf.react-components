@@ -10,7 +10,7 @@ export default defineConfig({
 	],
 	build: {
 		sourcemap: true,
-        rollupOptions: { input: ["index.html", "preview.html"] },
+		rollupOptions: { input: ["index.html", "preview.html"] },
 	},
 	base: "/bodynarf.react-components/",
 });

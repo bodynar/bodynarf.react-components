@@ -6,9 +6,11 @@ import { resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const records = JSON.parse(readFileSync("docs/measurements/mcp.json", "utf8"));
+const records = JSON.parse(readFileSync(new URL("../docs/measurements/mcp.json", import.meta.url), "utf8"));
 const version = "2.0.0";
-assert.equal(records.length, 8);
+const byId = new Map(records.map((row) => [row.case, row]));
+assert.equal(byId.size, records.length, "Duplicate MCP record");
+assert.equal(records.length, 8, "Expected two repetitions of four tasks");
 let count = 0;
 for (const [task, primary] of Object.entries({
     choice: "Progress",
@@ -21,12 +23,13 @@ for (const [task, primary] of Object.entries({
         await client.connect(
             new StdioClientTransport({
                 command: process.execPath,
-                args: [resolve("scripts/mcp.mjs"), "--benchmark", task]
+                args: [resolve(import.meta.dirname, "../scripts/mcp.mjs"), "--benchmark", task]
             })
         );
         const digest = async (name, args) => {
             const response = await client.callTool({ name, arguments: { version, ...args } });
             assert.ok(!response.isError, name);
+            assert.equal(response.content?.[0]?.type, "text", task + " " + name + " missing text response");
             const text = response.content[0].text;
             const data = JSON.parse(text);
             assert.equal(data.version, version);
@@ -39,7 +42,8 @@ for (const [task, primary] of Object.entries({
             examples.add((await digest("get_component_examples", { exportName })).hash);
         for (const repeat of [0, 1]) {
             const id = task + "-" + repeat;
-            const { tools } = records.find((row) => row.case === id);
+            const tools = byId.get(id)?.tools;
+            assert.ok(Array.isArray(tools), "Missing recorded MCP tools for " + id);
             assert.ok(tools.length >= 2 && tools.length <= 5);
             assert.ok(tools.some((t) => t.tool === "search_components"));
             assert.ok(tools.some((t) => t.tool === "get_component_api" && t.export === primary));

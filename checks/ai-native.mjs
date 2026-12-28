@@ -4,8 +4,22 @@ import { check } from "./browser.mjs";
 import { patternActions } from "./patterns.mjs";
 import { validateProps } from "../scripts/validate-props.mjs";
 
-const { version } = JSON.parse(readFileSync("dist/api-metadata.json"));
-const { patterns } = JSON.parse(readFileSync("dist/ai/" + version + "/patterns/index.json"));
+import { versionPattern } from "../scripts/load-catalog.mjs";
+const read = (url) => {
+    try {
+        return readFileSync(new URL("../dist/" + url, import.meta.url), "utf8");
+    } catch (error) {
+        throw new Error("Cannot read dist/" + url + ". Run npm run build before browser checks.", {
+            cause: error
+        });
+    }
+};
+const { version } = JSON.parse(read("api-metadata.json"));
+assert.match(version, versionPattern);
+const manifest = JSON.parse(read("ai/" + version + "/patterns/index.json"));
+assert.equal(manifest.version, version);
+const { patterns } = manifest;
+assert.ok(Array.isArray(patterns) && patterns.length === 8, "DOC-19 requires eight usage patterns");
 const routes = {
     overview: "AI Native",
     llms: "LLMs documentation",
@@ -15,7 +29,7 @@ const routes = {
 };
 await check(async (page, base) => {
     page.setDefaultTimeout(9000);
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     const main = page.locator("main");
     const open = async (key) => {
         await page.goto(base + "#/ai-native/" + key);
@@ -32,8 +46,8 @@ await check(async (page, base) => {
             expected.replaceAll("\r", "")
         );
     };
-    const frames = page.frameLocator("iframe");
-    const read = (url) => readFileSync("dist/" + url, "utf8");
+    const frames = main.frameLocator("iframe[title]");
+
     for (const width of [1440, 320, 390, 768]) {
         await page.setViewportSize({ width, height: 900 });
         for (const key of Object.keys(routes)) {
@@ -63,7 +77,10 @@ await check(async (page, base) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(base + "#/ai-native");
     for (const key of Object.keys(routes)) {
-        await main.locator('a[href$="/ai-native/' + key + '"]').first().waitFor();
+        await main
+            .locator('a[href$="/ai-native/' + key + '"]')
+            .first()
+            .waitFor();
     }
     await page.getByRole("button", { name: "Collapse AI Native" }).press("Enter");
     await page.getByRole("button", { name: "Expand AI Native" }).press("Space");
@@ -71,7 +88,9 @@ await check(async (page, base) => {
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
     await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt");
-    for (const link of await main.locator("a[target=_blank]").all()) {
+    const links = main.locator("a[target=_blank]");
+    assert.equal(await links.count(), 4, "Overview references");
+    for (const link of await links.all()) {
         const response = await page.request.get(new URL(await link.getAttribute("href"), base).href);
         assert.ok(response.ok() && !response.headers()["content-type"]?.includes("text/html"));
     }
@@ -83,7 +102,10 @@ await check(async (page, base) => {
         ["useComplexTable", "ai/" + version + "/hooks/useComplexTable.md"]
     ]) {
         await file.selectOption(id);
-        await main.getByRole("link", { name: new RegExp(path.split("/").pop()) }).waitFor();
+        await main
+            .locator("a[target=_blank]")
+            .filter({ hasText: path.split("/").pop() })
+            .waitFor();
         await copy(main.getByRole("button", { name: "Copy text" }), read(path));
     }
     await page.reload();
@@ -98,11 +120,12 @@ await check(async (page, base) => {
     await page.getByLabel("Search pages").fill("MCP Server");
     await page.keyboard.press("Enter");
     await main.getByText("search_components", { exact: true }).waitFor();
-    assert.equal(await main.locator("dt code").count(), 8);
-    await copy(
-        main.getByTitle("Copy to clipboard json code").first(),
-        read("mcp.md").split("```json")[1].split("```")[0].trim()
-    );
+    assert.equal(await main.locator("dt code").count(), 8, "DOC-24 requires eight MCP operations");
+    const config = read("mcp.md")
+        .match(/```json\s*([\s\S]*?)```/i)?.[1]
+        ?.trim();
+    assert.ok(config, "Missing MCP config");
+    await copy(main.getByTitle("Copy to clipboard json code").first(), config);
     await page.route("**/catalog.json", (route) => route.fulfill({ json: { version, schema: 1, entries: [] } }), {
         times: 1
     });
@@ -118,8 +141,8 @@ await check(async (page, base) => {
     ]) {
         await input.fill(JSON.stringify(props));
         const { errors, unchecked } = validateProps(version, "Button", props);
-        for (const issue of [...errors, ...unchecked])
-            assert.ok((await main.getByRole("status").innerText()).includes(issue.reason));
+        const report = await main.locator("section[role=status]").innerText();
+        for (const issue of [...errors, ...unchecked]) assert.ok(report.includes(issue.reason));
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();
@@ -137,7 +160,7 @@ await check(async (page, base) => {
     for (const item of patterns) {
         await main.getByRole("combobox", { name: "Pattern" }).selectOption(item.id);
         await main.getByRole("heading", { name: item.title, exact: true }).waitFor();
-        const frame = page.frameLocator("iframe[title='" + item.title + "']");
+        const frame = main.getByTitle(item.title, { exact: true }).contentFrame();
         await patternActions(frame, item.id);
         assert.equal(await page.getByRole("dialog").count(), 0);
         await main.getByRole("button", { name: "Code", exact: true }).click();
@@ -148,7 +171,7 @@ await check(async (page, base) => {
         await main.getByRole("button", { name: "Result", exact: true }).click();
         await main.getByRole("button", { name: "Reset", exact: true }).click();
         await frame.locator("#preview > div > *").first().waitFor({ state: "attached" });
-        console.log(item.id, "OK");
+        console.log("Passed", item.id);
     }
     await main.getByRole("link", { name: "NotificationContainer", exact: true }).click();
     await main.getByRole("link", { name: /notification.md/ }).waitFor();

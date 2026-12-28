@@ -1,14 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { loadCatalog } from "./load-catalog.mjs";
+import { loadCatalog, catalogRoot, readDocument, CatalogError, versionPattern } from "./load-catalog.mjs";
 import { validateProps } from "./validate-props.mjs";
 import { preview } from "./preview.mjs";
 
-// Resolve the generated catalog next to the server even when the client has a different cwd.
-process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const scopes = {
     choice: ["Progress", "CircularMeter"],
     form: ["Text", "Button"],
@@ -21,10 +17,22 @@ if (args.length && (args.length !== 2 || args[0] !== "--benchmark" || !Object.ha
 const allowed = args.length ? scopes[args[1]] : null;
 const server = new McpServer({ name: "bbr-docs", version: "1.0.0" });
 const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,80}$/);
-const version = z.string().min(1).max(64).describe("Exact installed package version, e.g. 2.0.0");
-const values = z.record(z.string().max(80), z.unknown());
+const version = z.string().max(64).regex(versionPattern).describe("Exact installed package version, e.g. 2.0.0");
+const values = z.record(z.string().max(80), z.unknown()).refine((input) => {
+    const stack = [[input, 0]];
+    let count = 0;
+    while (stack.length) {
+        const [node, depth] = stack.pop();
+        if (++count > 2048 || depth > 16 || (typeof node === "string" && node.length > 16384)) return false;
+        if (node && typeof node === "object") {
+            if (Object.keys(node).length > 512) return false;
+            for (const child of Object.values(node)) stack.push([child, depth + 1]);
+        }
+    }
+    return true;
+}, "Properties exceed the supported size or depth");
 const component = { exportName: identifier };
-const read = (file) => readFileSync(file, "utf8");
+const read = (file) => readDocument(catalogRoot, file);
 const summarize = ({ name, kind, exportName, importStatement, purpose, constraints }) => ({
     name,
     kind,
@@ -52,7 +60,7 @@ function register(name, description, shape, execute) {
         name,
         {
             description,
-            inputSchema: z.strictObject({ version, ...shape }),
+            inputSchema: z.strictObject({ ...shape, version }),
             annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
         },
         async (input) => {
@@ -64,13 +72,14 @@ function register(name, description, shape, execute) {
                 const entry = input.exportName
                     ? entries.find((e) => e.exportName === input.exportName)
                     : undefined;
-                if (input.exportName && !entry) throw Error("Unknown export in this catalog");
-                const directory = "public/ai/" + catalog.version + "/";
-                const result = execute(input, { directory, entries, entry });
+                if (input.exportName && !entry) throw new CatalogError("Unknown export in this catalog");
+                const directory = catalog.version + "/";
+                const result = await execute(input, { directory, entries, entry });
                 const text = JSON.stringify({ version: catalog.version, schema: catalog.schema, result });
+                if (text.length > 2_000_000) throw new CatalogError("Response exceeds the size limit");
                 if (
                     allowed &&
-                    /secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
+                    /eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}|secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
                         text
                     )
                 )
@@ -78,12 +87,11 @@ function register(name, description, shape, execute) {
                 return { content: [{ type: "text", text }] };
             } catch (error) {
                 // Do not leak filesystem paths or arbitrary request values on operational failures.
-                const message =
-                    error.code || error instanceof SyntaxError
-                        ? "Generated documentation unavailable. Run npm run build."
-                        : allowed
-                          ? "Check the version and component for this task."
-                          : error.message;
+                const message = allowed
+                    ? "Check the version and component for this task."
+                    : error instanceof CatalogError
+                      ? error.message
+                      : "Documentation or settings unavailable. Check the arguments and run npm run build.";
                 return { isError: true, content: [{ type: "text", text: message }] };
             }
         }
@@ -110,6 +118,8 @@ register(
     component,
     (_, { directory, entry }) =>
         (entry.examples ?? []).map((example) => {
+            if (example.path !== "examples/" + entry.id + "-basic.tsx")
+                throw new CatalogError("Unexpected example path");
             const source = read(directory + example.path);
             return allowed ? { id: example.id, source } : { ...example, source };
         })
@@ -129,7 +139,7 @@ if (!allowed) {
             const { patterns } = JSON.parse(read(directory + "patterns/index.json"));
             if (!id) return patterns;
             const item = patterns.find((p) => p.id === id);
-            if (!item) throw Error("Unknown pattern");
+            if (!item) throw new CatalogError("Unknown pattern");
             return {
                 ...item,
                 markdown: read(directory + "patterns/" + item.id + ".md"),

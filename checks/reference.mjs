@@ -19,6 +19,7 @@ await check(async (page, base) => {
     await page.locator("#minimal-use").waitFor();
     await tab("Documentation").press("ArrowRight");
     await search.fill("rounded");
+    await page.locator("tbody tr").getByText("rounded", { exact: true }).waitFor();
     assert.equal(await page.locator("tbody tr").count(), 1);
     await search.fill("onClick");
     await page.locator("td code").filter({ hasText: "MouseEvent" }).first().waitFor();

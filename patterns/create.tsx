@@ -24,7 +24,7 @@ const App = () => {
                         caption="Create"
                         disabled={!name.trim()}
                         onClick={() => {
-                            setSaved(name + (shared ? " (public)" : ""));
+                            setSaved(name.trim() + (shared ? " (public)" : ""));
                             setOpen(false);
                         }}
                     />

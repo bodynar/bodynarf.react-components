@@ -22,6 +22,7 @@ async function connect(t, ...args) {
     );
     const call = async (name, args = {}, failure = false) => {
         const result = await client.callTool({ name, arguments: { version, ...args } });
+        assert.equal(result.content?.[0]?.type, "text", name);
         const text = result.content[0].text;
         assert.equal(Boolean(result.isError), failure, text.slice(0, 200));
         if (failure) return text;
@@ -81,8 +82,13 @@ test("all eight MCP tools use generated files, validators and version checks ove
         await call("get_preview_url", requests.get_preview_url),
         preview({ version, ...requests.get_preview_url })
     );
-    await call("get_preview_url", { ...button, values: { caption: "personal note" } }, true);
+    const error = await call("get_preview_url", { ...button, values: { caption: "personal note" } }, true);
+    assert.match(error, /cannot be shared/);
+    assert.doesNotMatch(error, /personal note/);
+    assert.match(await call("get_preview_url", { ...button, scenario: "unknown" }, true), /Unknown scenario/);
     await call("get_usage_pattern", { id: "../migration" }, true);
+    await call("search_components", { version: "../2.0.0", query: "" }, true);
+    await call("validate_props", { ...button, values: { caption: "a".repeat(17000) } }, true);
     await call("get_component_api", { exportName: "Unknown" }, true);
 });
 test("measurement profile discloses only task documentation", async (t) => {
@@ -101,11 +107,15 @@ test("measurement profile discloses only task documentation", async (t) => {
         ]);
         assert.deepEqual(
             (await call("search_components", { query: "" })).map((e) => e.exportName).sort(),
-            exports.sort()
+            [...exports].sort()
         );
         for (const exportName of exports) {
             assert.equal((await call("get_component_api", { exportName })).exportName, exportName);
-            await call("get_component_examples", { exportName });
+            const examples = await call("get_component_examples", { exportName });
+            assert.ok(
+                Array.isArray(examples) &&
+                    examples.every((x) => typeof x.source === "string" && typeof x.id === "string")
+            );
         }
         await call("get_component_api", { exportName: "Password" }, true);
         await call("get_component_examples", { exportName: "Password" }, true);

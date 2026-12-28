@@ -1,7 +1,7 @@
 import { check } from "./browser.mjs";
 import assert from "node:assert/strict";
 await check(async (page, base) => {
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     const go = (path) => page.goto(base + "#/components/" + path);
     await go("button?tab=api");
     const row = page
@@ -12,16 +12,16 @@ await check(async (page, base) => {
     await row.getByText("primary", { exact: true }).waitFor();
     await row.getByText("Example", { exact: true }).click();
     await page.locator("#style").waitFor();
-    assert.ok(page.url().endsWith("#style"));
+    await page.waitForURL(/#style$/);
     await go("button?tab=api");
     await page.getByText("BaseElementProps", { exact: true }).first().click();
     await page.waitForURL(/props\/base/);
     await go("button?tab=sandbox");
     const preview = page.getByRole("region", { name: "Preview" });
-    await preview.getByRole("button").click();
+    await preview.getByRole("button", { name: "Save", exact: true }).click();
     await page.locator("details ol li").filter({ hasText: "1. onClick" }).waitFor();
     await page.getByText("Clear events", { exact: true }).click();
-    assert.equal(await page.locator("details ol li").count(), 0);
+    await page.locator("details ol li").first().waitFor({ state: "detached" });
     await page.getByLabel("Scenario").selectOption("confirm");
     await page.getByText("rounded", { exact: true }).first().click();
     await preview.getByText("Confirm", { exact: true }).waitFor();
@@ -41,7 +41,9 @@ await check(async (page, base) => {
     );
     await fresh.close();
     await page.getByRole("textbox", { name: "caption" }).fill("abc-priv");
-    assert.ok(!(await copyLink()).includes("abc-priv"));
+    const privateLink = await copyLink();
+    assert.ok(privateLink.startsWith(base + "#/components/button?tab=sandbox"));
+    assert.ok(!decodeURIComponent(privateLink).includes("abc-priv"));
     await go("button?tab=sandbox&v=0.1&props=bad");
     await preview.getByText("Save").waitFor();
     await go("modalWrapper?tab=sandbox");

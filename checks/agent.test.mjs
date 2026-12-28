@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { validateProps } from "../scripts/validate-props.mjs";
 import { readFileSync } from "node:fs";
 
-const { version } = JSON.parse(readFileSync("public/api-metadata.json"));
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const { version } = JSON.parse(read("node_modules/@bodynarf/react.components/package.json"));
 test("checks components and combinations, returning paths and unverified constraints", () => {
     const check = (props, name = "Button") => validateProps(version, name, props);
     for (const value of [
@@ -20,7 +21,7 @@ test("checks components and combinations, returning paths and unverified constra
         [{ caption: "Hi", weird: false }, "weird"],
         [{ caption: "OK", style: "bad" }, "style"]
     ]) {
-        assert.ok(check(values).errors.some((e) => e.path === "props." + path && e.reason));
+        assert.ok(check(values).errors.some((e) => e.path === "props." + path && e.reason?.trim()));
     }
     assert.ok(check({ caption: "OK", onClick: () => {} }).unchecked.length);
     assert.ok(check({}, "Dropdown").errors.some((e) => e.path === "props.items"));
@@ -31,12 +32,12 @@ test("checks components and combinations, returning paths and unverified constra
 });
 test("both indexes expose every standalone page and exact import", () => {
     const root = "public/ai/" + version + "/";
-    const { entries } = JSON.parse(readFileSync(root + "catalog.json"));
-    const index = readFileSync("public/llms.txt", "utf8");
-    const full = readFileSync("public/llms-full.txt", "utf8");
+    const { entries } = JSON.parse(read(root + "catalog.json"));
+    const index = read("public/llms.txt");
+    const full = read("public/llms-full.txt");
     for (const e of entries) {
         const path = (e.kind === "hook" ? "hooks" : "components") + "/" + e.id + ".md";
-        const text = readFileSync(root + path, "utf8");
+        const text = read(root + path);
         assert.ok(
             index.includes(path) &&
                 text.includes(version) &&

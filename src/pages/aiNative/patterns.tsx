@@ -7,7 +7,8 @@ import { External, FileText, Glyph, Resource } from "./shared";
 import { base, library, decodeCatalog } from "./resources";
 import styles from "./styles.module.scss";
 
-const Example = ({ pattern, entries }: { pattern: (typeof patterns)[number]; entries: CatalogEntry[] }) => {
+type Pattern = (typeof patterns)[number];
+const Example = ({ pattern, entries }: { pattern: Pattern; entries: CatalogEntry[] }) => {
     const [reset, setReset] = useState(0);
     const [code, setCode] = useState(false);
     const url = library + "patterns/" + pattern.id;
@@ -69,15 +70,16 @@ const Example = ({ pattern, entries }: { pattern: (typeof patterns)[number]; ent
                     <External url={url + ".md"}>Markdown</External>
                 </div>
                 <div className={styles.links}>
-                    {pattern.related.map((name) => (
-                        <Link
-                            className={styles.tag}
-                            key={name}
-                            to={"/ai-native/llms?file=" + entries.find((e) => e.exportName === name)?.id}
-                        >
-                            {name}
-                        </Link>
-                    ))}
+                    {pattern.related.map((name) => {
+                        const entry = entries.find((e) => e.exportName === name);
+                        return entry ? (
+                            <Link key={name} className={styles.tag} to={"/ai-native/llms?file=" + entry.id}>
+                                {name}
+                            </Link>
+                        ) : (
+                            <span key={name}>{name}</span>
+                        );
+                    })}
                 </div>
                 <dl className={styles.facts}>
                     <dt>Sample data</dt>
@@ -95,11 +97,20 @@ const Example = ({ pattern, entries }: { pattern: (typeof patterns)[number]; ent
 const Patterns = () => {
     const [query, setQuery] = useSearchParams();
     const pattern = patterns.find((p) => p.id === query.get("pattern")) ?? patterns[0];
+    if (!pattern) return <p role="alert">No patterns available.</p>;
     return (
         <>
             <label className={styles.field}>
                 <span>Pattern</span>
-                <select value={pattern.id} onChange={(event) => setQuery({ pattern: event.target.value })}>
+                <select
+                    value={pattern.id}
+                    onChange={(event) =>
+                        setQuery((previous) => {
+                            previous.set("pattern", event.target.value);
+                            return previous;
+                        })
+                    }
+                >
                     {patterns.map((item) => (
                         <option key={item.id} value={item.id}>
                             {item.title}

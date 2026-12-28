@@ -26,18 +26,20 @@ const Overview = () => {
                 </div>
             </section>
             <nav className={styles.cards} aria-label="AI Native tools">
-                {pages.slice(1).map((item) => (
-                    <Link className={styles.card} key={item.path} to={item.path}>
-                        <span className={styles.icon}>
-                            <Glyph name={item.icon} />
-                        </span>
-                        <span>
-                            <strong>{item.caption}</strong>
-                            <span>{item.description}</span>
-                        </span>
-                        <Glyph name="arrow-right" />
-                    </Link>
-                ))}
+                {pages
+                    .filter((item) => item.path !== "/ai-native/overview")
+                    .map((item) => (
+                        <Link className={styles.card} key={item.path} to={item.path}>
+                            <span className={styles.icon}>
+                                <Glyph name={item.icon} />
+                            </span>
+                            <span>
+                                <strong>{item.caption}</strong>
+                                <span>{item.description}</span>
+                            </span>
+                            <Glyph name="arrow-right" />
+                        </Link>
+                    ))}
             </nav>
             <section>
                 <h2>Reference files</h2>
@@ -52,29 +54,32 @@ const Overview = () => {
     );
 };
 
+const Content = ({ page }: { page: AiRoute }) => {
+    switch (page.path) {
+        case "/ai-native/overview":
+            return <Overview />;
+        case "/ai-native/patterns":
+            return <Patterns />;
+        case "/ai-native/mcp":
+            return <Mcp />;
+        case "/ai-native/llms":
+        case "/ai-native/validator": {
+            const Viewer = page.path === "/ai-native/llms" ? Docs : Validator;
+            return (
+                <Resource url={library + "catalog.json"} parse={decodeCatalog}>
+                    {(entries) => <Viewer entries={entries} />}
+                </Resource>
+            );
+        }
+    }
+};
 const AiPage = ({ page }: { page: AiRoute }) => {
     const overview = page.path === "/ai-native/overview";
     return (
         <div className={styles.page}>
             <PageHead title={overview ? "AI Native" : page.caption} lead={page.description} />
             <div className={styles.stack}>
-                {overview ? (
-                    <Overview />
-                ) : page.path === "/ai-native/patterns" ? (
-                    <Patterns />
-                ) : page.path === "/ai-native/mcp" ? (
-                    <Mcp />
-                ) : (
-                    <Resource url={library + "catalog.json"} parse={decodeCatalog}>
-                        {(entries) =>
-                            page.path === "/ai-native/llms" ? (
-                                <Docs entries={entries} />
-                            ) : (
-                                <Validator entries={entries} />
-                            )
-                        }
-                    </Resource>
-                )}
+                <Content page={page} />
             </div>
         </div>
     );

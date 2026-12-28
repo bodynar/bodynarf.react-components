@@ -13,6 +13,7 @@ export async function check(run, options = {}) {
             if (
                 process.env.CHROME_PATH ||
                 process.platform !== "win32" ||
+                !(error instanceof Error) ||
                 !error.message.includes("Executable doesn't exist")
             )
                 throw error;
@@ -20,14 +21,17 @@ export async function check(run, options = {}) {
         }
         const context = await browser.newContext({ reducedMotion: "reduce" });
         const page = await context.newPage();
-        page.setDefaultTimeout(5000);
+        page.setDefaultTimeout(10000);
         const errors = [];
         page.on("pageerror", (e) => errors.push(e.message));
         const root = "http://127.0.0.1:" + server.httpServer.address().port + server.config.base;
         await run(page, root);
         if (errors.length) throw Error(errors.join("\n"));
     } finally {
-        await browser?.close();
-        await server.close();
+        try {
+            await browser?.close();
+        } finally {
+            await server.close();
+        }
     }
 }

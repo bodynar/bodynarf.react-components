@@ -1,27 +1,19 @@
 import { Suspense } from "react";
 import CodeExample from "@app/sharedComponents/codeExample";
 import { version } from "@app/sharedComponents/docPage/metadata";
-import { External, FileText } from "./shared";
+import { External, Resource } from "./shared";
 import { base } from "./resources";
+import { parseGuide } from "./guide";
 import styles from "./styles.module.scss";
 
-const Guide = ({ text }: { text: string }) => {
-    const config = text.split("```json")[1]?.split("```")[0].trim();
-    const tools = text
-        .split("\n")
-        .filter((line) => line.startsWith("| `"))
-        .map((line) =>
-            line
-                .split("|")
-                .slice(1, 4)
-                .map((cell) => cell.trim().replaceAll("`", ""))
-        );
+const guideUrl = base + "mcp.md";
+const Guide = ({ config, tools }: ReturnType<typeof parseGuide>) => {
     return (
         <>
             <section>
                 <div className={styles.bar}>
                     <h2>1. Build the documentation</h2>
-                    <External url={base + "mcp.md"}>Setup guide</External>
+                    <External url={guideUrl}>Setup guide</External>
                 </div>
                 <p>
                     Use Node.js 24 in the documentation checkout. The build verifies the examples and generates the
@@ -85,12 +77,12 @@ const Guide = ({ text }: { text: string }) => {
     );
 };
 const Mcp = () => (
-    <FileText url={base + "mcp.md"}>
-        {(text) => (
+    <Resource url={guideUrl} parse={parseGuide}>
+        {(guide) => (
             <Suspense fallback={<p role="status">Preparing configuration…</p>}>
-                <Guide text={text} />
+                <Guide {...guide} />
             </Suspense>
         )}
-    </FileText>
+    </Resource>
 );
 export default Mcp;

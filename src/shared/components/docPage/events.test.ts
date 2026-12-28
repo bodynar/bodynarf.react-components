@@ -11,3 +11,18 @@ test("bounds history and avoids secrets and cycles", () => {
     expect(log.at(-1)?.args).not.toContain("secret");
     expect(appendEvent([], "Password", "onValueChange", ["abc"])[0].args).toBe("[redacted]");
 });
+test("redacts sensitive values, bounds nesting and allows shared references", () => {
+    const show = (...args: unknown[]) => appendEvent([], "Text", "change", args)[0].args;
+    const obj = { ok: 1 };
+    expect(show(obj, obj)).toBe('[{"ok":1},{"ok":1}]');
+    expect(show({ pwd: "leak", authorization: "leak", cookie: "leak" }, "Bearer leak")).not.toContain("leak");
+    expect(show("a".repeat(900))).toHaveLength(600);
+    expect(
+        show({
+            get value() {
+                throw Error("broken");
+            }
+        })
+    ).toBe("[unavailable]");
+    expect(appendEvent([], "OtpInput", "value", ["123"])[0].args).toBe("[redacted]");
+});

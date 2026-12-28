@@ -2,20 +2,20 @@ import { useState } from "react";
 import { DateRangePicker, Multiselect, Search } from "@bodynarf/react.components";
 import type { DateRange } from "@bodynarf/react.components";
 const records = [
-    { name: "Ada", team: "Sales", day: 5 },
-    { name: "Bob", team: "Design", day: 10 }
+    { name: "Ada", team: "Sales", date: new Date(2026, 0, 5) },
+    { name: "Bob", team: "Design", date: new Date(2026, 0, 10) }
 ];
 const App = () => {
     const [range, setRange] = useState<DateRange>();
     const [teams, setTeams] = useState<string[]>([]);
     const [query, setQuery] = useState("");
-    const matches = records.filter((r) => {
-        const date = new Date(2026, 0, r.day);
+    const term = query.trim().toLowerCase();
+    const matches = records.filter(({ date, team, name }) => {
         return (
             (!range?.start || date >= range.start) &&
             (!range?.end || date <= range.end) &&
-            (!teams.length || teams.includes(r.team)) &&
-            r.name.toLowerCase().includes(query.toLowerCase())
+            (!teams.length || teams.includes(team)) &&
+            name.toLowerCase().includes(term)
         );
     });
     return (
@@ -23,11 +23,18 @@ const App = () => {
             <DateRangePicker value={range} onChange={setRange} asPopover />
             <Multiselect
                 label={{ caption: "Teams" }}
-                items={records.map(({ team }) => ({ id: team, displayValue: team, value: team, selected: false }))}
+                items={records.map(({ team }) => ({
+                    id: team,
+                    displayValue: team,
+                    value: team,
+                    selected: teams.includes(team)
+                }))}
                 value={teams}
                 onClear={() => setTeams([])}
                 onChange={(item, selected) =>
-                    setTeams(selected ? [...teams, item.id] : teams.filter((id) => id !== item.id))
+                    setTeams((current) =>
+                        selected ? [...new Set([...current, item.id])] : current.filter((id) => id !== item.id)
+                    )
                 }
             />
             <Search caption="Find" searchType="byTyping" onSearch={setQuery} />

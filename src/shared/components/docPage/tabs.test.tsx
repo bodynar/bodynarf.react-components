@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router";
-import { expect, test } from "vitest";
+import { expect, test, onTestFinished } from "vitest";
 import DocumentTabs from "./tabs";
 
 test("hash links, keyboard, history, anchors and partial rollout", async () => {
@@ -10,12 +10,21 @@ test("hash links, keyboard, history, anchors and partial rollout", async () => {
     const target = document.createElement("main");
     document.body.append(target);
     const root = createRoot(target);
+    onTestFinished(async () => {
+        await act(() => root.unmount());
+        target.remove();
+        Reflect.deleteProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+    });
     const mount = async (path: string, both = true) => {
         window.history.replaceState(null, "", "#/components/button" + path);
         await act(() =>
             root.render(
                 <HashRouter key={path}>
-                    <DocumentTabs documentation="Result / Code" api="Properties" sandbox={both ? "Preview" : null} />
+                    <DocumentTabs
+                        documentation="Result / Code"
+                        api="Properties"
+                        sandbox={both ? "Preview" : null}
+                    />
                 </HashRouter>
             )
         );
@@ -23,6 +32,12 @@ test("hash links, keyboard, history, anchors and partial rollout", async () => {
     const content = () => target.querySelector("[role=tabpanel]:not([hidden])")?.textContent;
     await mount("?tab=api");
     expect(content()).toBe("Properties");
+    const active = target.querySelector("[role=tab][aria-selected=true]");
+    expect(active?.getAttribute("tabindex")).toBe("0");
+    expect(target.querySelectorAll('[role=tab][tabindex="-1"]')).toHaveLength(2);
+    expect(
+        document.getElementById(active?.getAttribute("aria-controls") ?? "")?.getAttribute("aria-labelledby")
+    ).toBe(active?.id);
     await act(() => {
         target
             .querySelector("[aria-selected=true]")
@@ -51,6 +66,4 @@ test("hash links, keyboard, history, anchors and partial rollout", async () => {
         expect(content()).toBe("Result / Code");
         expect(target.querySelectorAll("[role=tab]")).toHaveLength(2);
     }
-    await act(() => root.unmount());
-    target.remove();
 });

@@ -1,4 +1,4 @@
-import { type Values, configs, invalid } from "./configs.ts";
+import { type Values, configs, invalid, validNumber } from "./configs.ts";
 
 export const presets: Record<string, Record<string, Values>> = {
     Button: {
@@ -16,39 +16,40 @@ export type LinkEntry = {
     properties?: Array<{ name: string; type: string; values?: (string | number)[] }>;
 };
 const icons = ["check", "heart", "plus", "star", "pencil", "trash", "gear", "arrow-right"];
-export const iconChoices = icons;
+export const iconChoices = Object.freeze(icons);
+const maxQueryLength = 4096;
 export function isAllowed(entry: LinkEntry, key: string, value: unknown) {
     const config = configs[entry.name];
-    if (!config?.fields.includes(key)) return false;
+    if (!Object.hasOwn(configs, entry.name) || !config.fields.includes(key)) return false;
     if (entry.name === "Button" && key === "caption")
         return (
             typeof value === "string" &&
-            ["Save", "Send", "Cancel", "Edit", "Publish", "Confirm", "Delete", "Continue", "Apply", "Submit"].includes(
-                value
-            )
+            [
+                "Save",
+                "Send",
+                "Cancel",
+                "Edit",
+                "Publish",
+                "Confirm",
+                "Delete",
+                "Continue",
+                "Apply",
+                "Submit"
+            ].includes(value)
         );
     const prop = entry.properties?.find((p) => p.name === key);
     const choices = config.options?.[key] ?? (key === "icon" ? icons : prop?.values);
-    if (choices?.length) return typeof value === "string" && choices.some((option) => option === value);
+    if (choices?.length) return choices.some((option) => option === value);
     const initial = config.initial[key];
     if (typeof initial === "boolean" || prop?.type === "boolean") return typeof value === "boolean";
     if (typeof initial === "number" || prop?.type === "number") {
-        const [min, max] = (
-            {
-                pageSize: [1, 4],
-                length: [2, 8],
-                step: [1, 100],
-                columns: [1, 6],
-                lines: [1, 10],
-                rows: [1, 20],
-                maxVisible: [1, 3]
-            } as Record<string, number[]>
-        )[key] ?? [0, 100];
-        return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+        return validNumber(key, value);
     }
     return entry.name === "Color" && key === "value" && typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 }
 export function scenario(name: string, id: string): Values {
+    if (!Object.hasOwn(configs, name)) throw Error("Unknown component");
+    if (id !== "default" && !Object.hasOwn(presets[name] ?? {}, id)) throw Error("Unknown scenario");
     return { ...configs[name].initial, ...presets[name]?.[id] };
 }
 export function encode(entry: LinkEntry, version: string, id: string, values: Values) {
@@ -64,12 +65,14 @@ export function encode(entry: LinkEntry, version: string, id: string, values: Va
     const omitted = Object.keys(values).filter((k) => values[k] !== base[k] && !Object.hasOwn(props, k));
     const query = new URLSearchParams({ tab: "sandbox", v: version, scenario: id, props: JSON.stringify(props) });
     if (removed.length) query.set("unset", removed.join(","));
+    if (query.toString().length + 1 > maxQueryLength) throw Error("Settings URL too long");
     return { href: "#" + entry.path + "?" + query, omitted };
 }
 export function restore(entry: LinkEntry, version: string, search: string) {
+    const fallback = { id: "default", values: scenario(entry.name, "default"), applied: false };
+    if (search.length > maxQueryLength) return fallback;
     const query = new URLSearchParams(search);
-    const fallback = { id: "default", values: configs[entry.name].initial, applied: false };
-    if (query.get("v") !== version || search.length > 4096) return fallback;
+    if (query.get("v") !== version) return fallback;
     const id = query.get("scenario");
     if (!id || (id !== "default" && !Object.hasOwn(presets[entry.name] ?? {}, id))) return fallback;
     try {
@@ -94,7 +97,8 @@ export function restore(entry: LinkEntry, version: string, search: string) {
                 delete values[key];
             }
         return invalid(entry.name, values) ? fallback : { id, values, applied: true };
-    } catch {
+    } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
         return fallback;
     }
 }

@@ -17,7 +17,15 @@ const Docs = ({ entries }: { entries: CatalogEntry[] }) => {
             <div className={styles.bar}>
                 <label className={styles.field}>
                     <span>Reference</span>
-                    <select value={file} onChange={(event) => setQuery({ file: event.target.value })}>
+                    <select
+                        value={file}
+                        onChange={(event) =>
+                            setQuery((previous) => {
+                                previous.set("file", event.target.value);
+                                return previous;
+                            })
+                        }
+                    >
                         <option value="llms.txt">llms.txt — Index</option>
                         <option value="llms-full.txt">llms-full.txt — Full reference</option>
                         {["component", "hook", "stylesheet"].map((kind) => (
@@ -39,6 +47,7 @@ const Docs = ({ entries }: { entries: CatalogEntry[] }) => {
                 </label>
                 <span className={styles.badge}>v{version}</span>
             </div>
+            {id && id !== file ? <p role="status">Unknown reference. Showing the index.</p> : null}
             <section className={styles.panel} aria-label="Document viewer">
                 <FileText key={url} url={url}>
                     {(text) => (
