@@ -156,7 +156,7 @@ test("Search keeps the clear button hover color in local themes", async ({ page 
     const color = (control) =>
         control.evaluate(async (node) => {
             const transitions = node.getAnimations().filter((animation) => animation instanceof CSSTransition);
-            await Promise.all(transitions.map((animation) => animation.finished));
+            await Promise.allSettled(transitions.map((animation) => animation.finished));
             return getComputedStyle(node).color;
         });
     const idle = await color(originalClear);
@@ -170,13 +170,19 @@ test("Search keeps the clear button hover color in local themes", async ({ page 
         const clear = area.getByRole("button", { name: "Clear" });
         await input.fill("Design");
         await input.hover();
+        const searchIcon = area.locator(".bbr-search .icon.is-left");
         const restingColor = reference ? idle : await color(input);
         await expect(clear).toHaveCSS("color", restingColor);
         expect(restingColor).not.toBe(hover);
         await clear.hover();
         await expect(clear).toHaveCSS("color", hover);
+        if (!reference) await expect(searchIcon).toHaveCSS("color", restingColor);
         await input.hover();
         await expect(clear).toHaveCSS("color", restingColor);
+        await page.keyboard.press("Tab");
+        await expect(clear).toBeFocused();
+        await expect(clear).toHaveCSS("outline-style", "solid");
+        if (!reference) await expect(clear).toHaveCSS("color", restingColor);
 
         await area.getByRole("button", { name: "Remove theme" }).click();
         await input.focus();
