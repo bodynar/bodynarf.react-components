@@ -126,7 +126,7 @@
     }
 
     @container style(--bbr-input-text) {
-        input.input[type="search"]:not(:disabled) ~ .icon {
+        input.input[type="search"]:not(:disabled) ~ .icon:not(.bbr-search__clear:hover) {
             color: var(--bbr-input-text);
         }
     }
