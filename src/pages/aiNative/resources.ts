@@ -18,7 +18,7 @@ export function useResource<T>(url: string, parse: (text: string) => T) {
         const timer = window.setTimeout(() => controller.abort(), 15000);
         fetch(url, { signal })
             .then(async (response) => {
-                if (!response.ok || response.headers.get("content-type")?.includes("text/html"))
+                if (!response.ok || response.headers.get("content-type")?.toLowerCase().includes("text/html"))
                     throw Error("File not found");
                 const data = await response.text();
                 if (!data.trim() || /^\s*<(?:!doctype html|html)\b/i.test(data)) throw Error("Invalid file");
@@ -56,9 +56,15 @@ export function useResource<T>(url: string, parse: (text: string) => T) {
     return { ...current, retry };
 }
 
+const literals = (items: unknown) =>
+    Array.isArray(items) &&
+    items.every(
+        (value) =>
+            typeof value === "string" || typeof value === "number" || typeof value === "boolean" || value === null
+    );
 export const decodeCatalog = (text: string): CatalogEntry[] => {
     const catalog = JSON.parse(text);
-    if (catalog.version !== version || catalog.schema !== 1 || !Array.isArray(catalog.entries))
+    if (catalog?.version !== version || catalog.schema !== 1 || !Array.isArray(catalog.entries))
         throw Error("Unsupported catalog");
     const entries: CatalogEntry[] = catalog.entries;
     if (
@@ -94,7 +100,7 @@ export const decodeCatalog = (text: string): CatalogEntry[] => {
                     typeof p.required === "boolean" &&
                     Array.isArray(p.conditions) &&
                     p.conditions.every((c) => typeof c === "string") &&
-                    (p.values == null || Array.isArray(p.values)) &&
+                    (p.values == null || literals(p.values)) &&
                     (p.variants == null ||
                         (Array.isArray(p.variants) &&
                             p.variants.every(
@@ -102,7 +108,7 @@ export const decodeCatalog = (text: string): CatalogEntry[] => {
                                     v === null ||
                                     (typeof v?.type === "string" &&
                                         typeof v.required === "boolean" &&
-                                        (v.literals == null || Array.isArray(v.literals)))
+                                        (v.literals == null || literals(v.literals)))
                             )))
             )
         )

@@ -15,7 +15,7 @@ const App = () => {
                     setOpen(true);
                 }}
             />
-            <output>{saved}</output>
+            <output aria-label="Created record">{saved}</output>
             {open ? (
                 <ModalWrapper title="New record" onCloseClick={() => setOpen(false)}>
                     <Text label={{ caption: "Name" }} required value={name} onValueChange={setName} />

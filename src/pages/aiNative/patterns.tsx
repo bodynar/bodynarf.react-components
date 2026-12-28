@@ -106,8 +106,9 @@ const Patterns = () => {
                     value={pattern.id}
                     onChange={(event) =>
                         setQuery((previous) => {
-                            previous.set("pattern", event.target.value);
-                            return previous;
+                            const next = new URLSearchParams(previous);
+                            next.set("pattern", event.target.value);
+                            return next;
                         })
                     }
                 >
@@ -118,6 +119,9 @@ const Patterns = () => {
                     ))}
                 </select>
             </label>
+            {query.has("pattern") && query.get("pattern") !== pattern.id && (
+                <p role="status">Unknown pattern. Showing the first example.</p>
+            )}
             <Resource url={library + "catalog.json"} parse={decodeCatalog}>
                 {(entries) => <Example key={pattern.id} pattern={pattern} entries={entries} />}
             </Resource>

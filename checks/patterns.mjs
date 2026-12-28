@@ -9,6 +9,8 @@ export async function patternActions(page, id) {
             await wait("Eve");
             await page.getByPlaceholder("Find people").fill("Ada");
             await wait("Ada");
+            await text("Eve").waitFor({ state: "detached" });
+            await text("Bob").waitFor({ state: "detached" });
             break;
         case "edit":
             await click("Edit");
@@ -21,7 +23,7 @@ export async function patternActions(page, id) {
         case "delete":
             await click("Delete Plan");
             await click("Delete");
-            await wait("No drafts");
+            await page.getByRole("status").and(page.locator(":focus")).filter({ hasText: "No drafts" }).waitFor();
             break;
         case "bulk":
             await page.getByRole("row").filter({ hasText: "Notes" }).locator("label").click();
@@ -30,11 +32,14 @@ export async function patternActions(page, id) {
             break;
         case "filters":
             await page.locator(".bbr-multiselect").first().click();
-            await page.getByRole("option", {name:/Sales/}).press("Space");
-            await page.locator("output").filter({hasText:/^Ada$/}).waitFor();
-            await page.getByRole("option", {name:/Sales/}).press("Escape");
+            await page.getByRole("option", { name: /Sales/ }).press("Space");
+            await page.locator("output").filter({ hasText: /^Ada$/ }).waitFor();
+            await page.getByRole("option", { name: /Sales/ }).press("Escape");
             await page.locator(".bbr-search input").fill(" Bob ");
-            await page.locator("output").filter({hasText:/No matches/}).waitFor();
+            await page
+                .locator("output")
+                .filter({ hasText: /No matches/ })
+                .waitFor();
             break;
         case "create":
             await click("New record");
@@ -49,13 +54,11 @@ export async function patternActions(page, id) {
             await wait("draft");
             break;
         case "upload":
-            await page
-                .locator("input[type=file]")
-                .setInputFiles({
-                    name: "demo.pdf",
-                    mimeType: "application/pdf",
-                    buffer: Buffer.from("%PDF-1.4\n%%EOF")
-                });
+            await page.locator("input[type=file]").setInputFiles({
+                name: "demo.pdf",
+                mimeType: "application/pdf",
+                buffer: Buffer.from("%PDF-1.4\n%%EOF")
+            });
             await wait("Upload complete");
             break;
         default:

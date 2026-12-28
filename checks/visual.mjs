@@ -1,3 +1,4 @@
+import { configs } from "../src/shared/components/docPage/configs.ts";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
@@ -36,9 +37,9 @@ await check(async (page, base) => {
                 .first()
                 .waitFor();
             await preview.locator(":scope > *").first().waitFor({ state: "attached" });
-            if (await preview.locator("iframe").count())
+            if (configs[entry.name]?.isolated)
                 await preview
-                    .frameLocator("iframe")
+                    .frameLocator('iframe[title="Isolated preview"]')
                     .locator("#preview > *")
                     .first()
                     .waitFor({ state: "attached" });
@@ -64,6 +65,7 @@ await check(async (page, base) => {
             };
             if (Object.hasOwn(changes, entry.name)) {
                 const [selector, value] = changes[entry.name];
+                const before = await page.locator("details pre").first().innerText();
                 await page
                     .locator("details")
                     .filter({ has: page.locator("summary", { hasText: "Properties" }) })
@@ -73,7 +75,13 @@ await check(async (page, base) => {
                     .fill(value);
                 if (entry.name === "ModalWrapper")
                     await page.frameLocator("iframe").getByText("Open dialog").click();
-                await page.locator("details pre").filter({ hasText: value }).first().waitFor();
+                await page.waitForFunction(
+                    ({ before, value }) => {
+                        const text = document.querySelector("details pre")?.innerText;
+                        return !!text && text !== before && text.includes(value);
+                    },
+                    { before, value }
+                );
                 await page.getByText("Preparing TSX…", { exact: true }).waitFor({ state: "hidden" });
                 await snap("-changed");
             }

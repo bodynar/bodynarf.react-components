@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { versionPattern } from "./load-catalog.mjs";
 import ts from "typescript";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -245,7 +246,7 @@ export function publishMetadata() {
     writeFileSync("src/generated/api-metadata.json", payload);
     writeFileSync("public/api-metadata.json", payload);
 }
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     writeReport();
     publishMetadata();
 }

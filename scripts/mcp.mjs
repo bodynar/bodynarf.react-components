@@ -135,8 +135,16 @@ if (!allowed) {
         "get_usage_pattern",
         "List patterns or get the guide and TSX for a pattern id.",
         { id: identifier.optional() },
-        ({ id }, { directory }) => {
-            const { patterns } = JSON.parse(read(directory + "patterns/index.json"));
+        ({ id, version: catalogVersion }, { directory }) => {
+            const manifest = JSON.parse(read(directory + "patterns/index.json"));
+            const patterns = manifest?.patterns;
+            if (
+                manifest?.version !== catalogVersion ||
+                !Array.isArray(patterns) ||
+                !patterns.length ||
+                patterns.some((p) => typeof p?.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id))
+            )
+                throw new CatalogError("Invalid generated patterns. Run npm run build.");
             if (!id) return patterns;
             const item = patterns.find((p) => p.id === id);
             if (!item) throw new CatalogError("Unknown pattern");

@@ -26,3 +26,20 @@ test("redacts sensitive values, bounds nesting and allows shared references", ()
     ).toBe("[unavailable]");
     expect(appendEvent([], "OtpInput", "value", ["123"])[0].args).toBe("[redacted]");
 });
+test("masks compound secret fields and credentials inside event text", () => {
+    const args = [
+        {
+            otpCode: "leak",
+            otpValue: "leak",
+            userPass: "leak",
+            passConfirm: "leak",
+            nested: { details: "Authorization: Bearer leak" },
+            status: "ready"
+        },
+        "prefix ghp_leak"
+    ];
+    const row = appendEvent([], "Text", "change", args)[0];
+    expect(row.args).not.toContain("leak");
+    expect(row.args).toContain("ready");
+    expect(appendEvent([], "Text", "onOtpChange", args)[0].args).toBe("[redacted]");
+});

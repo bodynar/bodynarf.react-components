@@ -21,8 +21,9 @@ const Docs = ({ entries }: { entries: CatalogEntry[] }) => {
                         value={file}
                         onChange={(event) =>
                             setQuery((previous) => {
-                                previous.set("file", event.target.value);
-                                return previous;
+                                const next = new URLSearchParams(previous);
+                                next.set("file", event.target.value);
+                                return next;
                             })
                         }
                     >

@@ -14,9 +14,12 @@ const Upload = () => {
                 disabled={progress > 0 && progress < 100}
                 onReject={() => add({ content: "PDF required" })}
                 onValueChange={(files) => {
-                    if (!files.length) return;
-                    setProgress(50);
                     window.clearTimeout(timer.current);
+                    if (!files.length) {
+                        setProgress(0);
+                        return;
+                    }
+                    setProgress(50);
                     timer.current = window.setTimeout(() => {
                         setProgress(100);
                         add({ content: "Upload complete" });

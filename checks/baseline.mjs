@@ -42,7 +42,14 @@ try {
             const info = JSON.parse(readFileSync(folder + "/" + id + ".json", "utf8"));
             if (createHash("sha256").update(original).digest("hex") !== info.outputHash)
                 throw Error("Changed submission " + id);
-            report[id] = { ...info, repaired, diagnostics: [], results: {} };
+            // outputHash always identifies the original answer. Record the bytes actually tested separately.
+            report[id] = {
+                ...info,
+                repaired,
+                testedHash: createHash("sha256").update(source).digest("hex"),
+                diagnostics: [],
+                results: {}
+            };
         }
         const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
         const tags = Object.create(null);
@@ -100,14 +107,15 @@ try {
                                   !entry.properties.some((p) => p.name === k)
                           )
                           .map((k) => tag + "." + k)
-                    : imports.has(tag)
+                    : [...imports.values()].includes(tag)
                       ? [tag + ".<unknown component>"]
                       : [];
             });
         }
         for (const statement of ast.statements)
             if (
-                ts.isImportDeclaration(statement) &&
+                (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
+                statement.moduleSpecifier &&
                 !/^(?:react|react-dom|@bodynarf\/react\.components(?:\/[a-zA-Z/]+)?)$/.test(
                     statement.moduleSpecifier.text
                 )
@@ -170,7 +178,9 @@ createRoot(document.getElementById("root")).render(<App />);
         await check(
             async (page, base) => {
                 await page.route("**/*", (route) =>
-                    route.request().url().startsWith(base) ? route.continue() : route.abort()
+                    new URL(route.request().url()).origin === new URL(base).origin
+                        ? route.continue()
+                        : route.abort()
                 );
                 page.setDefaultTimeout(10000);
                 for (const width of [390, 1440]) {

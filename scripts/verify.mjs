@@ -8,6 +8,12 @@ export function checkEntry(entry, expected, version) {
     if (entry.version !== version || entry.schema !== 1) throw Error(file + ": incompatible version or schema");
     if (
         !entry.purpose ||
+        !["component", "stylesheet", "hook"].includes(entry.kind) ||
+        ["examples", "patterns"].some(
+            (key) =>
+                entry[key] !== undefined &&
+                (!Array.isArray(entry[key]) || entry[key].some((item) => typeof item?.path !== "string"))
+        ) ||
         !entry.importStatement ||
         !Array.isArray(entry.related) ||
         !Array.isArray(entry.accessibility) ||
@@ -28,7 +34,12 @@ export function checkEntry(entry, expected, version) {
 export function checkLinks(file, text, exists = existsSync, root = dirname(file)) {
     for (const [, target] of text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
         if (/^(https?:|mailto:|#)/.test(target)) continue;
-        const path = decodeURIComponent(target.split("#")[0]);
+        let path;
+        try {
+            path = decodeURIComponent(target.split("#")[0]);
+        } catch {
+            throw Error(file + ": invalid encoded link " + target);
+        }
         inside(resolve(root), resolve(dirname(file), path));
         if (!exists(resolve(dirname(file), path))) throw Error(file + ": broken link " + target);
     }
@@ -50,7 +61,8 @@ export function verify(out, entries, version, components, symbols, root = "publi
     const byName = new Map(expected.map((item) => [item.name, item]));
     const byComponent = new Map(components.map((item) => [item.name, item]));
     for (const e of catalog.entries) {
-        if (!/^[\w-]+$/.test(e.id) || byName.get(e.name)?.id !== e.id) throw Error("Invalid catalog id: " + e.id);
+        if (typeof e.id !== "string" || !/^[\w-]+$/.test(e.id) || byName.get(e.name)?.id !== e.id)
+            throw Error("Invalid catalog id: " + e.id);
         checkEntry(e, byName.get(e.name), version);
         if (e.exportName && !symbols.has(e.exportName))
             throw Error(out + "/catalog.json: missing export " + e.name);
@@ -69,7 +81,14 @@ export function verify(out, entries, version, components, symbols, root = "publi
         }
     }
     const tokens = JSON.parse(read(out + "/tokens.json"));
-    if (tokens.version !== version || tokens.schema !== 1 || !Object.keys(tokens.tokens).length)
+    if (
+        tokens.version !== version ||
+        tokens.schema !== 1 ||
+        !tokens.tokens ||
+        typeof tokens.tokens !== "object" ||
+        Array.isArray(tokens.tokens) ||
+        !Object.keys(tokens.tokens).length
+    )
         throw Error(out + "/tokens.json: invalid tokens");
     for (const file of [root + "/llms.txt", root + "/llms-full.txt", out + "/migration.md", out + "/readme.md"])
         checkLinks(file, read(file), existsSync, root);

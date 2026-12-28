@@ -4,19 +4,42 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import benchmark
+from measure import verify_sources
 import unittest
 from types import SimpleNamespace
 from benchmark import check_docs, read_events
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_original_and_repair_are_hashed_separately(self):
+        """A valid repair preserves the hash of the first submitted TSX."""
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            def put(suffix, data):
+                (root / ('form-0.' + suffix)).write_bytes(data)
+                return benchmark.hashlib.sha256(data).hexdigest()
+            original = put('tsx', b'first')
+            first = dict(promptHash=put('txt', b'prompt'), outputHash=original,
+                         testedHash=original, repaired=False)
+            last = dict(first, repaired=True, testedHash=put('fixed.tsx', b'fixed'))
+            verify_sources(root, 'form-0', first, last)
+            put('fixed.tsx', b'changed')
+            with self.assertRaisesRegex(ValueError, 'testedHash'):
+                verify_sources(root, 'form-0', first, last)
+
+    def test_cli_environment_excludes_unrelated_variables(self):
+        with patch.dict(benchmark.os.environ, {"PATH": "local", "EXAMPLE_TOKEN": "secret"}, clear=True):
+            self.assertEqual(benchmark.cli_environment(), {"PATH": "local"})
+
     def test_denies_credential_formats(self):
+        """Only documentation can be submitted."""
         check_docs("Button caption")
         for text in ("-----BEGIN", "eyJheader.body.signature", "ghp_" + "a" * 22, "sk-" + "x" * 30):
             with self.assertRaises(ValueError):
                 check_docs(text)
 
     def test_frozen_mcp_prompts_and_no_overwrite(self):
+        """The reviewed inputs remain byte-identical across repeats."""
         manifest = benchmark.project / "docs/measurements/mcp.json"
         with TemporaryDirectory() as folder, patch.object(benchmark, 'root', Path(folder)):
             for row in json.loads(manifest.read_text(encoding="utf8")):
@@ -28,6 +51,7 @@ class BenchmarkTests(unittest.TestCase):
                     benchmark.run(case, int(repeat), 'mcp', '', False)
 
     def test_cli_errors_do_not_become_measurements(self):
+        """Incomplete CLI sessions must not count as results."""
         for text in ("", "noise", "{}", '{"type":"turn.completed"}'):
             with self.assertRaises(ValueError):
                 read_events(SimpleNamespace(returncode=0, stdout=text))

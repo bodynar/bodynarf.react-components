@@ -5,7 +5,7 @@ export function parseGuide(text: string) {
     const section = text.split(/^## Tools\s*$/m)[1]?.split(/^## /m)[0] ?? "";
     const tools = section
         .split(/\r?\n/)
-        .filter((line) => /^\s*\|\s*`/.test(line))
+        .filter((line) => /^\s*\|/.test(line) && !/^\s*\|\s*(?:Tool\s*\||:?-{3,})/.test(line))
         .map((line) => {
             const cells = line
                 .trim()
@@ -13,7 +13,8 @@ export function parseGuide(text: string) {
                 .replace(/\|$/, "")
                 .split(/(?<!\\)\|/)
                 .map((cell) => cell.trim().replaceAll("\\|", "|").replaceAll("`", ""));
-            if (cells.length !== 3 || cells.some((cell) => !cell)) throw Error("Malformed MCP tool row");
+            if (cells.length !== 3 || !/^[a-z][a-z0-9_]*$/.test(cells[0]) || cells.some((cell) => !cell))
+                throw Error("Malformed MCP tool row");
             return cells;
         });
     if (!tools.length || new Set(tools.map(([name]) => name)).size !== tools.length)

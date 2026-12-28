@@ -84,9 +84,11 @@ export function isFrameData(data: unknown): data is { name: string; values: Valu
     if (
         !data ||
         typeof data !== "object" ||
+        !Object.hasOwn(data, "name") ||
         !("name" in data) ||
         typeof data.name !== "string" ||
         !Object.hasOwn(configs, data.name) ||
+        !Object.hasOwn(data, "values") ||
         !("values" in data) ||
         !data.values ||
         typeof data.values !== "object" ||
@@ -104,7 +106,7 @@ export function isFrameData(data: unknown): data is { name: string; values: Valu
             return typeof value === "string" && ["small", "normal", "medium", "large"].includes(value);
         const initial = config.initial[key];
         if (typeof initial === "number") return validNumber(key, value);
-        if (typeof initial === "string") return typeof value === "string";
+        if (typeof initial === "string") return typeof value === "string" && value.length <= 32768;
         return typeof value === "boolean";
     });
 }

@@ -37,10 +37,10 @@ await check(async (page, base) => {
     };
     const copy = async (button, expected) => {
         await button.click();
-        await page
-            .getByText(/Copied/i)
-            .first()
-            .waitFor();
+        await page.waitForFunction(
+            async (text) => (await navigator.clipboard.readText()).replaceAll("\r", "") === text,
+            expected.replaceAll("\r", "")
+        );
         assert.equal(
             (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r", ""),
             expected.replaceAll("\r", "")
@@ -141,7 +141,10 @@ await check(async (page, base) => {
     ]) {
         await input.fill(JSON.stringify(props));
         const { errors, unchecked } = validateProps(version, "Button", props);
-        const report = await main.locator("section[role=status]").innerText();
+        const status = main.locator("section[role=status]");
+        const marker = props.bogus ? "props.bogus" : props.disabled ? "props.disabled" : "props.icon";
+        await status.filter({ hasText: marker }).waitFor();
+        const report = await status.innerText();
         for (const issue of [...errors, ...unchecked]) assert.ok(report.includes(issue.reason));
         assert.ok(!page.url().includes("private"));
     }

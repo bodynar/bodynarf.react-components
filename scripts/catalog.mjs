@@ -78,7 +78,8 @@ export function createCatalog(staging) {
     const names = new Set(entries.map((entry) => entry.name));
     for (const item of entries) {
         if (!item.purpose) throw Error(item.name + ": missing purpose");
-        if (!/^[\w-]+$/.test(item.id)) throw Error(item.name + ": invalid catalog ID");
+        if (typeof item.id !== "string" || !/^[\w-]+$/.test(item.id))
+            throw Error(item.name + ": invalid catalog ID");
         for (const name of item.related)
             if (!names.has(name)) throw Error(item.name + ": missing related entry " + name);
     }

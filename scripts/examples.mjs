@@ -1,4 +1,6 @@
-import { mkdtempSync, cpSync, copyFileSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, copyFileSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { publishVersion } from "./publish-version.mjs";
+import { pathToFileURL } from "node:url";
 import { publishPatterns } from "./patterns.mjs";
 import { configs } from "../src/shared/components/docPage/configs.ts";
 import { generateTsx } from "../src/shared/components/docPage/generate.ts";
@@ -58,11 +60,11 @@ export async function buildExamples() {
         writeMarkdown(out, entries, version, staging);
         copyFileSync("public/mcp.md", staging + "/mcp.md");
         verify(out, entries, version, components, symbols, staging);
-        cpSync(staging + "/ai", "public/ai", { recursive: true });
+        publishVersion(out, "public/ai", version);
         for (const name of ["llms.txt", "llms-full.txt"]) copyFileSync(staging + "/" + name, "public/" + name);
         publishMetadata();
     } finally {
         rmSync(staging, { recursive: true, force: true });
     }
 }
-if (import.meta.main) await buildExamples();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildExamples();

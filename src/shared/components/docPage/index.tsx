@@ -48,7 +48,11 @@ const DocPage: FC<{ children: ReactNode }> = ({ children }) => {
                     </PageDescription.Provider>
                 }
                 api={entry ? <Api entry={entry} /> : null}
-                sandbox={entry && configs[entry.name] ? <Sandbox key={search} entry={entry} /> : undefined}
+                sandbox={
+                    entry && Object.hasOwn(configs, entry.name) ? (
+                        <Sandbox key={search} entry={entry} />
+                    ) : undefined
+                }
             />
             {(previous != null || next != null) && (
                 <nav className={styles.pager} aria-label="Neighbouring pages">

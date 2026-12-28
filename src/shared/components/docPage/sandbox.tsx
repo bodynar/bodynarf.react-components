@@ -66,6 +66,7 @@ const Sandbox = ({ entry }: { entry: Entry }) => {
         const value = values[key];
         const change = (next?: string | number | boolean) => {
             const state = { ...values };
+            if (config.isolated && typeof next === "string" && next.length > 32768) next = next.slice(0, 32768);
             if (next === undefined && key in config.initial) state[key] = config.initial[key];
             else if (next === undefined) delete state[key];
             else state[key] = next;
