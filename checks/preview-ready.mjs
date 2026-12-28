@@ -6,15 +6,9 @@ export async function previewReady(preview, name) {
     await expect(preview).toHaveAttribute("data-component", name);
     await preview.locator(":scope > *").first().waitFor({ state: "attached" });
     const isolated = Boolean(configs[name].isolated);
-    assert.equal(
-        await preview.locator(":scope > iframe").count(),
-        Number(isolated),
-        "Unexpected preview isolation for " + name
-    );
-    if (isolated)
-        await preview
-            .frameLocator('iframe[title="Isolated preview"]')
-            .locator("#preview > *")
-            .first()
-            .waitFor({ state: "attached" });
+    const frame = preview.locator(":scope > iframe");
+    await expect(frame, "Unexpected preview isolation for " + name).toHaveCount(Number(isolated));
+    if (!isolated) return;
+    await expect(frame, "Preview title for " + name).toHaveAttribute("title", "Isolated preview");
+    await frame.contentFrame().locator("#preview > *").first().waitFor({ state: "attached" });
 }

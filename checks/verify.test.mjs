@@ -1,5 +1,14 @@
-import { publishVersion } from "../scripts/publish-version.mjs";
-import { renameSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { backupPath, publishVersion } from "../scripts/publish-version.mjs";
+import {
+    readdirSync,
+    renameSync,
+    readFileSync,
+    mkdtempSync,
+    mkdirSync,
+    writeFileSync,
+    existsSync,
+    rmSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { validatePatterns } from "../scripts/patterns.mjs";
@@ -8,25 +17,27 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkLinks, checkEntry, readRecord, indexedFiles } from "../scripts/verify.mjs";
 
-test("rejects stale props, incompatible versions, wrong imports and broken links", () => {
-    const entry = {
-        kind: "component",
-        name: "Button",
-        purpose: "Run",
-        version: "2.0.0",
-        schema: 1,
-        importStatement: "import {Button} from 'package';",
-        properties: [{ name: "caption" }],
-        constraints: [],
-        accessibility: [],
-        related: []
-    };
-    const verify = (e) => checkEntry(e, entry, entry.version);
+const entry = {
+    kind: "component",
+    name: "Button",
+    purpose: "Run",
+    version: "2.0.0",
+    schema: 1,
+    importStatement: "import {Button} from 'package';",
+    properties: [{ name: "caption" }],
+    constraints: [],
+    accessibility: [],
+    related: []
+};
+const verify = (e) => checkEntry(e, entry, entry.version);
+test("rejects stale props, incompatible versions and wrong imports", () => {
     verify(entry);
     for (const invalid of [{ kind: "typo" }, { patterns: {} }, { examples: [{}] }])
         assert.throws(() => verify({ ...entry, ...invalid }), /incomplete/);
-    assert.throws(() => checkLinks("file.md", "[bad](%ZZ)", () => true), /invalid encoded link/);
-    assert.equal(inside("root", "file"), resolve("root", "file"));
+    assert.throws(
+        () => verify({ ...entry, examples: [{ id: "bad.id", path: "examples/bad.id.tsx" }] }),
+        /incomplete/
+    );
     assert.throws(
         () => verify({ ...entry, properties: [{ name: "stale" }] }),
         /catalog\.json.*stale properties/
@@ -42,6 +53,10 @@ test("rejects stale props, incompatible versions, wrong imports and broken links
     }
     assert.throws(() => verify({ ...entry, version: "1.0.0" }), /catalog\.json.*version/);
     assert.throws(() => verify({ ...entry, importStatement: "wrong" }), /catalog\.json.*import/);
+});
+test("rejects malformed or missing links", () => {
+    assert.throws(() => checkLinks("file.md", "[bad](%ZZ)", () => true), /invalid encoded link/);
+    assert.equal(inside("root", "file"), resolve("root", "file"));
     assert.throws(
         () => checkLinks("file.md", "[missing](other.md)", () => false),
         /file.md.*broken link other.md/
@@ -56,6 +71,8 @@ test("confines generated links and files to their roots", () => {
         "[here](#section) [remote](https://example.org) [ok](page.md?x=1#test) [self](?key=value)",
         (file) => file.endsWith("page.md")
     );
+});
+test("distinguishes pattern manifest errors", () => {
     const item = {
         id: "test",
         title: "Test",
@@ -65,8 +82,14 @@ test("confines generated links and files to their roots", () => {
         states: "None"
     };
     const names = new Set(["Button"]);
-    for (const manifest of [{ patterns: [item] }, { version: "2.0.0", patterns: [item, item] }])
-        assert.throws(() => patternList(manifest, "2.0.0"), /Invalid generated patterns/);
+    assert.throws(() => patternList({}, "invalid"), /requested pattern version/);
+    assert.throws(() => patternList({}, "2.0.0"), /version mismatch/);
+    for (const [patterns, reason] of [
+        [[], /empty/],
+        [[{ id: "../" }], /Invalid pattern id/],
+        [[item, item], /Duplicate pattern id/]
+    ])
+        assert.throws(() => patternList({ version: "2.0.0", patterns }, "2.0.0"), reason);
     validatePatterns([item], names);
     for (const rows of [
         [],
@@ -91,13 +114,13 @@ test("rebuild removes stale generated examples only in the selected version and 
     const adjacent = join(root, "ai", "1.9.0");
     mkdirSync(adjacent);
     writeFileSync(join(adjacent, "obsolete.tsx"), "keep");
-    const backup = join(root, "ai", ".bbr-previous-2.0.0");
+    const backup = backupPath(root, "2.0.0");
     renameSync(target, backup);
-    assert.throws(() => publishVersion(join(root, "missing"), join(root, "ai"), "2.0.0"), /ENOENT/);
+    assert.throws(() => publishVersion(join(root, "missing"), join(root, "ai"), "2.0.0", root), /unrecognised/);
     assert.ok(existsSync(join(target, "obsolete.tsx")));
     assert.equal(readFileSync(join(target, "catalog.json"), "utf8"), previous);
     assert.ok(!existsSync(backup));
-    publishVersion(source, join(root, "ai"), "2.0.0");
+    publishVersion(source, join(root, "ai"), "2.0.0", root);
     assert.ok(!existsSync(join(target, "obsolete.tsx")));
     assert.equal(readFileSync(join(adjacent, "obsolete.tsx"), "utf8"), "keep");
     assert.ok(!existsSync(backup));
@@ -108,18 +131,24 @@ test("corrupt JSON diagnostics identify the affected file", (t) => {
     const file = join(dir, "tokens.json");
     for (const data of ["null", "[]", "{"]) {
         writeFileSync(file, data);
-        assert.throws(() => readRecord(file), /tokens\.json: invalid JSON/);
+        assert.throws(
+            () => readRecord(file),
+            data === "{"
+                ? /tokens\.json: invalid JSON syntax/
+                : { name: "TypeError", message: /tokens\.json: expected a JSON object/ }
+        );
     }
 });
 test("installs a verified tree from the system temp area into the workspace", (t) => {
     const source = mkdtempSync(join(tmpdir(), "bbr-staged-"));
     t.after(() => rmSync(source, { recursive: true, force: true }));
-    const dir = mkdtempSync(resolve("node_modules", ".bbr-verify-"));
+    const dir = mkdtempSync(resolve(import.meta.dirname, ".bbr-verify-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const data = JSON.stringify({ version: "2.0.0" });
     writeFileSync(join(source, "catalog.json"), data);
-    publishVersion(source, dir, "2.0.0");
-    assert.equal(readFileSync(join(dir, "2.0.0", "catalog.json"), "utf8"), data);
+    publishVersion(source, join(dir, "ai"), "2.0.0", dir);
+    assert.ok(existsSync(join(source, "catalog.json")));
+    assert.equal(readFileSync(join(dir, "ai", "2.0.0", "catalog.json"), "utf8"), data);
 });
 test("rejects a null catalog and mismatched recovery directory", (t) => {
     const root = mkdtempSync(join(tmpdir(), "bbr-catalog-"));
@@ -128,10 +157,10 @@ test("rejects a null catalog and mismatched recovery directory", (t) => {
     mkdirSync(target);
     writeFileSync(join(target, "catalog.json"), "null");
     assert.throws(() => loadCatalog("2.0.0", root), { name: "CatalogError" });
-    const backup = join(root, ".bbr-previous-2.0.0");
+    const backup = backupPath(root, "2.0.0");
     mkdirSync(backup);
     writeFileSync(join(backup, "catalog.json"), '{"version":"1.0.0"}');
-    assert.throws(() => publishVersion(join(root, "unused"), root, "2.0.0"), /unrecognised/);
+    assert.throws(() => publishVersion(join(root, "unused"), join(root, "ai"), "2.0.0", root), /unrecognised/);
     assert.ok(existsSync(join(backup, "catalog.json")));
 });
 test("checks link spelling and case even on Windows", (t) => {
@@ -139,10 +168,41 @@ test("checks link spelling and case even on Windows", (t) => {
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const file = join(root, "readme.md");
     writeFileSync(join(root, "migration.md"), "");
+    assert.throws(() => indexedFiles(join(root, "missing"))(file), /Cannot index.*missing/);
     const exists = indexedFiles(root);
     checkLinks(file, "[guide](./migration.md#1-install-and-build)", exists);
     assert.throws(
         () => checkLinks(file, "[guide](MIGRATION.md#1-install-and-build)", exists),
         /broken link MIGRATION/
     );
+});
+test("preserves malformed recovery data outside the public directory", (t) => {
+    const work = mkdtempSync(join(tmpdir(), "bbr-restore-"));
+    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const root = join(work, "public", "ai"),
+        version = "2.0.0";
+    const target = join(root, version),
+        backup = backupPath(work, version),
+        source = join(work, "source");
+    for (const dir of [backup, source]) {
+        mkdirSync(dir);
+        writeFileSync(join(dir, "catalog.json"), dir === backup ? "{" : JSON.stringify({ version }));
+    }
+    assert.throws(() => publishVersion(source, root, version, work), /catalog\.json: invalid JSON syntax/);
+    assert.ok(existsSync(backup));
+    mkdirSync(target);
+    writeFileSync(join(target, "catalog.json"), JSON.stringify({ version }));
+    publishVersion(source, root, version, work);
+    assert.deepEqual(readdirSync(root), [version]);
+    const quarantine = readdirSync(work).find((name) => name.startsWith("recovery-"));
+    assert.equal(readFileSync(join(work, quarantine, "catalog", "catalog.json"), "utf8"), "{");
+});
+test("blocks accidental inclusion of legacy backups in public", (t) => {
+    const work = mkdtempSync(join(tmpdir(), "bbr-legacy-"));
+    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const root = join(work, "ai"),
+        old = join(root, ".bbr-previous-2.0.0");
+    mkdirSync(old, { recursive: true });
+    assert.throws(() => publishVersion(join(work, "unused"), root, "2.0.0", work), /legacy/);
+    assert.ok(existsSync(old));
 });

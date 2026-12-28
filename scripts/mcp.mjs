@@ -95,7 +95,7 @@ function register(name, description, shape, execute) {
                 if (text.length > 2_000_000) throw new CatalogError("Response exceeds the size limit");
                 if (
                     allowed &&
-                    /eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}|secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
+                    /eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}|secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
                         text
                     )
                 )

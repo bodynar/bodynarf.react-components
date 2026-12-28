@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
@@ -39,20 +40,34 @@ await check(async (page, base) => {
     };
     const copy = async (button, expected, feedback = false) => {
         await page.bringToFront();
-        await button.click();
-        if (feedback) await main.getByRole("button", { name: "Copied", exact: true }).waitFor();
-        await page.waitForFunction(
-            async (text) => {
-                try {
-                    return (await navigator.clipboard.readText()).replaceAll("\r", "") === text;
-                } catch (error) {
-                    if (error.name === "NotAllowedError") return false;
-                    throw error;
-                }
-            },
-            expected.replaceAll("\r", ""),
-            { polling: 100 }
-        );
+        if (feedback) {
+            const target = await button.elementHandle();
+            try {
+                await target.click();
+                await page.waitForFunction((el) => el.innerText.trim() === "Copied", target);
+            } finally {
+                await target.dispose();
+            }
+        } else await button.click();
+        await expect
+            .poll(
+                () =>
+                    page.evaluate(
+                        async (text) => {
+                            try {
+                                return (await navigator.clipboard.readText()).replaceAll("\r", "") === text
+                                    ? "matched"
+                                    : "content differs";
+                            } catch (error) {
+                                if (error.name === "NotAllowedError") return "clipboard access denied";
+                                throw error;
+                            }
+                        },
+                        expected.replaceAll("\r", "")
+                    ),
+                { message: "Reading copied documentation", timeout: 9000, intervals: [100, 200, 500] }
+            )
+            .toBe("matched");
     };
     const frames = main.frameLocator("iframe[title]");
 

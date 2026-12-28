@@ -36,3 +36,24 @@ test("handles short table separators, fenced snippets and escaped pipes", () => 
     expect(parseGuide(text).tools).toEqual([["Server.read-all", "a\\", "A | B"]]);
     expect(() => parseGuide(text + "\n| only two | columns |")).toThrow(/line 11/);
 });
+test("reads repeated tables and ignores fenced examples inside Tools", () => {
+    const config = [
+        "```json",
+        '{"mcpServers":{"bbr":{"command":"node"}}}',
+        "```",
+        "~~~",
+        "## Tools",
+        "~~~~",
+        "##   TOOLS ##"
+    ].join("\n");
+    const header = "\n| Tool | Args | Response |\n| - | - | - |";
+    const table =
+        config + header + "\n| one | x | y |\n```ts\n| ignored | x | y |\n````" + header + "\n| two | x | y |";
+    expect(parseGuide(table + "\n~~~\n| ignored | x | y |").tools.map(([name]) => name)).toEqual([
+        "one",
+        "two"
+    ]);
+    expect(() => parseGuide(config + "\n| Tool | Other arguments | Result |")).toThrow(/separator/);
+    expect(() => parseGuide(config + "\n~~~\n| only | x | y |")).toThrow();
+    expect(() => parseGuide(table.replace("one", "x".repeat(129)))).toThrow(/line/);
+});

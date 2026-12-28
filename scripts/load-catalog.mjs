@@ -50,15 +50,14 @@ export function loadCatalog(version, dir = catalogRoot) {
 }
 export function patternList(manifest, version) {
     const list = manifest?.patterns;
-    if (
-        typeof version !== "string" ||
-        !versionPattern.test(version) ||
-        manifest?.version !== version ||
-        !Array.isArray(list) ||
-        !list.length ||
-        list.some((p) => typeof p?.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id)) ||
-        new Set(list.map((p) => p.id)).size !== list.length
-    )
-        throw new CatalogError("Invalid generated patterns. Run npm run build.");
+    if (typeof version !== "string" || !versionPattern.test(version))
+        throw new CatalogError("Invalid requested pattern version");
+    if (manifest?.version !== version) throw new CatalogError("Pattern version mismatch. Run npm run build.");
+    if (!Array.isArray(list) || !list.length)
+        throw new CatalogError("Missing or empty pattern list. Run npm run build.");
+    if (list.some((p) => typeof p?.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id)))
+        throw new CatalogError("Invalid pattern id. Run npm run build.");
+    if (new Set(list.map((p) => p.id)).size !== list.length)
+        throw new CatalogError("Duplicate pattern id. Run npm run build.");
     return list;
 }

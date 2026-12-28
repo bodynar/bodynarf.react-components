@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { progress, updateProgress } from "../scripts/progress.mjs";
@@ -33,11 +33,12 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
         plan.replace("—", "DOC-99"),
         plan.replace("—", "see DOC-02")
     ])
-        assert.throws(() => progress(broken, tasks, []), /Invalid/);
+        assert.throws(() => progress(broken, tasks, []), /Invalid/, broken);
+    assert.throws(() => progress(plan.replace("—", "DOC-02"), tasks, []), /cycle: DOC-01 -> DOC-02 -> DOC-01/);
     assert.ok(result.plan.startsWith("| [x] | DOC-01 | P10 | Price $& |"));
     assert.ok(result.tasks.includes("- [x] 1.2 DOC-02"));
 });
-test("stages both checklists and rolls back a failed second replacement", (t) => {
+function fixture(t) {
     const dir = mkdtempSync(join(tmpdir(), "bbr-progress-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const ideas = join(dir, "ideas.md"),
@@ -46,6 +47,10 @@ test("stages both checklists and rolls back a failed second replacement", (t) =>
         second = "- [ ] 1.1 DOC-01";
     writeFileSync(ideas, first);
     writeFileSync(tasks, second);
+    return { dir, ideas, tasks, first, second };
+}
+test("stages both checklists and rolls back a failed second replacement", (t) => {
+    const { dir, ideas, tasks, first, second } = fixture(t);
     assert.throws(
         () =>
             updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
@@ -58,16 +63,12 @@ test("stages both checklists and rolls back a failed second replacement", (t) =>
     assert.equal(readFileSync(tasks, "utf8"), second);
     updateProgress(ideas, tasks, ["DOC-01"]);
     assert.equal(readFileSync(tasks, "utf8"), "- [x] 1.1 DOC-01");
+    assert.equal(readFileSync(ideas, "utf8"), first.replace("[ ]", "[x]"));
+    assert.equal(existsSync(join(dir, ".bbr-progress")), false);
+    assert.deepEqual(updateProgress(ideas, tasks, []).messages, ["Ready: "]);
 });
 test("preserves both originals and reports both errors if rollback fails", (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "bbr-progress-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const ideas = join(dir, "ideas.md"),
-        tasks = join(dir, "tasks.md");
-    const first = "| [ ] | DOC-01 | P0 | A | — |",
-        second = "- [ ] 1.1 DOC-01";
-    writeFileSync(ideas, first);
-    writeFileSync(tasks, second);
+    const { dir, ideas, tasks, first, second } = fixture(t);
     assert.throws(
         () =>
             updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
@@ -77,10 +78,23 @@ test("preserves both originals and reports both errors if rollback fails", (t) =
             }),
         (error) =>
             error instanceof AggregateError &&
-            error.cause.message === "write failed" &&
-            error.errors[1].message === "rollback failed"
+            error.cause?.message === "write failed" &&
+            error.errors.some((item) => item.message === "rollback failed")
     );
     assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
     assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
     assert.throws(() => updateProgress(ideas, tasks, []), /interrupted/);
+});
+test("preserves an edit made between the two replacements", (t) => {
+    const { ideas, tasks, first } = fixture(t);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                renameSync(from, to);
+                if (from.endsWith("ideas.new")) writeFileSync(tasks, "edited");
+            }),
+        /File changed/
+    );
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.equal(readFileSync(tasks, "utf8"), "edited");
 });

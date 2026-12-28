@@ -2,6 +2,14 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { components, version, symbols, checker, describe, inspect, dir, pkg } from "./metadata.mjs";
 
 const schema = 1;
+// Standalone documents share a directory. Only rewrite the local link target.
+export function normalizeMigrationLinks(text) {
+    return text
+        .replace(/(\]\(\s*<?(?:\.\/)?)MIGRATION\.md(?=[#?)>\s])/g, "$1migration.md")
+        .replace(/^( {0,3}\[[^\]\r\n]+\]:[ \t]*<?(?:\.\/)?)MIGRATION\.md(?=[#?>\s]|$)/gm, "$1migration.md")
+        .replace(/(<a\b[^>]*?\shref\s*=\s*["'](?:\.\/)?)MIGRATION\.md(?=[#?"'])/gi, "$1migration.md");
+}
+
 export function createCatalog(staging) {
     const out = staging + "/ai/" + version;
     mkdirSync(out, { recursive: true });
@@ -91,10 +99,7 @@ export function createCatalog(staging) {
     for (const file of ["MIGRATION.md", "changelog.md", "readme.md", "COMPONENTS.md", "LICENSE"]) {
         writeFileSync(
             out + "/" + (file === "MIGRATION.md" ? "migration.md" : file),
-            readFileSync(dir + "/" + file, "utf8").replace(
-                /(\]\((?:\.\/)?)MIGRATION\.md(?=[#?)\s])/g,
-                "$1migration.md"
-            )
+            normalizeMigrationLinks(readFileSync(dir + "/" + file, "utf8"))
         );
     }
     writeFileSync(out + "/tokens.json", JSON.stringify({ schema, version, tokens }, null, 2));

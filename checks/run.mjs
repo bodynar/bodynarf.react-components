@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-const scriptTimeoutMs = 10 * 60 * 1000;
+import { scriptTimeoutMs } from "./timeouts.mjs";
 for (const script of [
     "navigation",
     "reference",

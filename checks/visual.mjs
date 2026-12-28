@@ -35,12 +35,13 @@ await check(async (page, base) => {
             const preview = page.getByRole("region", { name: "Preview" });
             await preview.waitFor();
             const sandbox = page.getByRole("tabpanel", { name: "Sandbox" });
-            const code = sandbox
+            const blocks = sandbox
                 .locator("details")
                 .filter({ has: page.locator("summary", { hasText: /^Code$/ }) })
                 .locator("pre")
-                .first();
-            await code.filter({ hasText: entry.classes ? "animations.scss" : entry.name }).waitFor();
+                .filter({ hasText: entry.classes ? "animations.scss" : entry.name });
+            const code = blocks.first();
+            await code.waitFor();
             await previewReady(preview, entry.name);
             await page.evaluate(() => document.fonts.ready);
             const snap = async (suffix) => {
@@ -74,9 +75,10 @@ await check(async (page, base) => {
                     .fill(value);
                 if (entry.name === "ModalWrapper")
                     await page.frameLocator("iframe").getByText("Open dialog").click();
-                await code.filter({ hasText: value }).waitFor();
+                const changed = blocks.filter({ hasText: value }).first();
+                await changed.waitFor();
                 await page.getByText("Preparing TSX…", { exact: true }).waitFor({ state: "hidden" });
-                await expect(code, entry.name).not.toHaveText(before, { useInnerText: true });
+                await expect(changed, entry.name).not.toHaveText(before, { useInnerText: true });
                 await snap("-changed");
             }
             console.log(width, entry.name);

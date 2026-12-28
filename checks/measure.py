@@ -7,18 +7,20 @@ import pathlib
 from PIL import Image, ImageChops
 
 WIDTHS = (390, 1440)
+PASSED_RESULTS = {str(w): 'passed' for w in WIDTHS}
+REPEATS = range(2)
 CASES = ('choice', 'form', 'table', 'portal')
 project = pathlib.Path(__file__).resolve().parents[1]
 
 
 def passed(row):
     """Both viewports must pass without compilation errors."""
-    return not row['diagnostics'] and row['results'] == {str(w): 'passed' for w in WIDTHS}
+    return not row['diagnostics'] and row['results'] == PASSED_RESULTS
 
 
 def pixels(case, width, directory, first):
     """Count differing RGB pixels, leaving compilation failures unmeasured."""
-    name = case.split('-')[0]
+    name = case.rsplit('-', 1)[0]
     if first[case]['diagnostics']:
         return None
     status = first[case]['results'][str(width)]
@@ -58,7 +60,7 @@ def main():
     directory = project / 'test-results/doc15-1c3d368' / mode
     first = json.loads((directory / 'results.json').read_text(encoding='utf8'))
     final = json.loads((directory / 'fixed.json').read_text(encoding='utf8'))
-    expected = {f'{case}-{n}' for n in (0, 1) for case in CASES}
+    expected = {f'{case}-{n}' for n in REPEATS for case in CASES}
     if set(first) != expected or set(final) != expected:
         raise ValueError('Incomplete experiment')
     if len({r['model'] for r in first.values()}) != 1:
@@ -66,11 +68,11 @@ def main():
     records = []
     for case, row in first.items():
         verify_sources(directory, case, row, final[case])
-        if row['promptHash'] != first[case[:-1] + '0']['promptHash']:
+        if row['promptHash'] != first[case.rsplit('-', 1)[0] + '-0']['promptHash']:
             raise ValueError('Inconsistent repeat for ' + case)
-        if any(not r['diagnostics'] and set(r['results']) != {str(w) for w in WIDTHS}
+        if any(not r['diagnostics'] and r['results'].keys() != PASSED_RESULTS.keys()
                for r in (row, final[case])):
-            raise ValueError('Missing first attempt or browser checks for ' + case)
+            raise ValueError(f'Expected browser results at {WIDTHS} for ' + case)
         record = dict(case=case, model=row['model'], prompt=row['promptHash'], source=row['outputHash'],
                       input=row['usage']['input_tokens'], cached=row['usage']['cached_input_tokens'],
                       output=row['usage']['output_tokens'], ts=not row['diagnostics'], reuse=row['reuse'],

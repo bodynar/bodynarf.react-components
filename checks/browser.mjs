@@ -1,3 +1,4 @@
+import { scenarioTimeoutMs } from "./timeouts.mjs";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import { mkdirSync } from "node:fs";
@@ -28,8 +29,11 @@ export async function check(run, options = {}) {
         // Leave time for cleanup before the runner's hard process timeout.
         const deadline = new Promise((_, reject) => {
             timeout = setTimeout(
-                () => reject(Error("Browser scenario timed out: " + process.argv[1])),
-                9 * 60 * 1000
+                () =>
+                    reject(
+                        Error("Browser scenario timed out: " + (process.argv[1] || run.name || "inline check"))
+                    ),
+                scenarioTimeoutMs
             );
         });
         await Promise.race([run(page, root), deadline]);

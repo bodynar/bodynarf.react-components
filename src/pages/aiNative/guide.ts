@@ -25,7 +25,7 @@ export function parseGuide(text: string) {
     for (const [index, raw] of lines.entries()) {
         const line = raw.trim();
         if (fence) {
-            if (line.startsWith(fence) && !line.slice(fence.length).trim()) fence = "";
+            if (line.startsWith(fence) && /^(`+|~+)$/.test(line)) fence = "";
             continue;
         }
         const start = line.match(/^(`{3,}|~{3,})/);
@@ -35,7 +35,7 @@ export function parseGuide(text: string) {
         }
         if (/^##\s/.test(line)) {
             if (inTools) break;
-            inTools = line === "## Tools";
+            inTools = /^##\s+tools(?:\s+#+)?$/i.test(line);
             continue;
         }
         if (!inTools || !line.startsWith("|")) continue;
@@ -43,11 +43,17 @@ export function parseGuide(text: string) {
         const separator = (row: string[]) => row.length === 3 && row.every((cell) => /^:?-+:?$/.test(cell));
         if (separator(cells)) continue;
         const next = lines[index + 1]?.trim();
-        if (!tools.length && next?.startsWith("|") && separator(cellsOf(next))) continue;
-        if (cells.length !== 3 || !/^[A-Za-z0-9_.-]+$/.test(cells[0]) || cells.some((cell) => !cell))
+        if (next?.startsWith("|") && separator(cellsOf(next))) continue;
+        if (
+            /^(tool|name)$/i.test(cells[0]) &&
+            /^(?:other\s+)?(?:args|arguments|input|parameters)$/i.test(cells[1])
+        )
+            throw Error("Missing MCP table separator at line " + (index + 1));
+        if (cells.length !== 3 || !/^[A-Za-z0-9_.-]{1,128}$/.test(cells[0]) || cells.some((cell) => !cell))
             throw Error("Malformed MCP tool row at line " + (index + 1));
         tools.push(cells);
     }
+    if (!inTools) throw Error("Missing MCP Tools section");
     if (!tools.length || new Set(tools.map(([name]) => name)).size !== tools.length)
         throw Error("Invalid MCP tool list");
     return { config, tools };

@@ -1,4 +1,13 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync } from "node:fs";
+import {
+    statSync,
+    chmodSync,
+    readFileSync,
+    writeFileSync,
+    mkdirSync,
+    existsSync,
+    renameSync,
+    rmSync
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { isEntryPoint } from "./entry-point.mjs";
 
@@ -15,6 +24,18 @@ export function progress(plan, tasks, ids) {
     for (const row of rows)
         for (const dep of row.deps)
             if (!names.has(dep) || row.id === dep) throw Error("Invalid dependency " + dep + " for " + row.id);
+    const graph = new Map(rows.map((row) => [row.id, row.deps]));
+    const visited = new Set(),
+        active = new Set();
+    function visit(id) {
+        if (visited.has(id)) return;
+        if (active.has(id)) throw Error("Dependency cycle: " + [...active, id].join(" -> "));
+        active.add(id);
+        for (const dep of graph.get(id)) visit(dep);
+        active.delete(id);
+        visited.add(id);
+    }
+    for (const id of names) visit(id);
     const done = new Set(rows.filter((r) => r.status === "x").map((r) => r.id));
     const pending = rows.filter((r) => r.status === " ").sort((a, b) => a.priority - b.priority);
     const ready = () => pending.filter((r) => !done.has(r.id) && r.deps.every((dep) => done.has(dep)));
@@ -24,11 +45,16 @@ export function progress(plan, tasks, ids) {
     for (const id of ids) {
         const row = queue.find((r) => r.id === id);
         if (!row) throw Error("Blocked or already handled: " + id);
-        const marker = new RegExp("^- \\[ \\] 1\\." + Number(id.slice(4)) + " " + id + "(?=\\s|$)", "gm");
-        if (tasks.match(marker)?.length !== 1)
-            throw Error("Expected one matching open OpenSpec task for " + id);
+        const matches = [...tasks.matchAll(/^- \[ \] 1\.(\d+) (DOC-\d+)(?=\s|$)/gm)].filter(
+            ([, n, key]) => key === id && n === String(Number(id.slice(4)))
+        );
+        if (matches.length !== 1) throw Error("Expected one matching open OpenSpec task for " + id);
         plan = plan.replace(row.line, () => row.line.replace("[ ]", "[x]"));
-        tasks = tasks.replace(marker, (match) => match.replace("[ ]", "[x]"));
+        const { index } = matches[0];
+        tasks =
+            tasks.slice(0, index) +
+            matches[0][0].replace("[ ]", "[x]") +
+            tasks.slice(index + matches[0][0].length);
         done.add(id);
         queue = ready();
         messages.push("After " + id + " ready: " + list());
@@ -44,21 +70,39 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const prior = readFileSync(tasks, "utf8");
     const next = progress(original, prior, ids);
     if (!ids.length) return next;
-    mkdirSync(temp);
+    const ideasInfo = statSync(ideas),
+        tasksInfo = statSync(tasks);
+    if (ideasInfo.dev !== tasksInfo.dev) throw Error("Progress files must be on the same filesystem");
+    mkdirSync(temp, { mode: 0o700 });
     let keep = false;
     const file = (name) => join(temp, name);
+    const stage = (name, content, info) => {
+        const path = file(name);
+        writeFileSync(path, content, { flag: "wx", mode: info.mode });
+        if (process.platform !== "win32") {
+            const written = statSync(path);
+            if (written.uid !== info.uid || written.gid !== info.gid)
+                throw Error("Progress update would change ownership");
+            chmodSync(path, info.mode & 0o777);
+        }
+    };
+    const unchanged = (path, content) => {
+        if (readFileSync(path, "utf8") !== content) throw Error("File changed during progress update: " + path);
+    };
     try {
-        writeFileSync(file("ideas.old"), original);
-        writeFileSync(file("tasks.old"), prior);
-        writeFileSync(file("ideas.new"), next.plan);
-        writeFileSync(file("tasks.new"), next.tasks);
-        if (readFileSync(ideas, "utf8") !== original || readFileSync(tasks, "utf8") !== prior)
-            throw Error("Plan changed while preparing progress update");
+        stage("ideas.old", original, ideasInfo);
+        stage("tasks.old", prior, tasksInfo);
+        stage("ideas.new", next.plan, ideasInfo);
+        stage("tasks.new", next.tasks, tasksInfo);
+        unchanged(tasks, prior);
+        unchanged(ideas, original);
         replace(file("ideas.new"), ideas);
         try {
+            unchanged(tasks, prior);
             replace(file("tasks.new"), tasks);
         } catch (error) {
             try {
+                unchanged(ideas, next.plan);
                 replace(file("ideas.old"), ideas);
             } catch (rollback) {
                 keep = true;
@@ -69,7 +113,13 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             throw error;
         }
     } finally {
-        if (!keep) rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
+        if (!keep) {
+            try {
+                rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
+            } catch (error) {
+                console.warn("Check progress recovery files in " + temp, error.message);
+            }
+        }
     }
     return next;
 }

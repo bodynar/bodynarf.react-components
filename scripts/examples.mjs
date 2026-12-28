@@ -1,14 +1,12 @@
 import { isEntryPoint } from "./entry-point.mjs";
 import { mkdtempSync, copyFileSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { publishVersion } from "./publish-version.mjs";
-
 import { publishPatterns } from "./patterns.mjs";
 import { configs } from "../src/shared/components/docPage/configs.ts";
 import { generateTsx } from "../src/shared/components/docPage/generate.ts";
 import { pilot, exercise } from "../checks/pilot-actions.mjs";
 import { standalone } from "../checks/standalone.mjs";
 import { createCatalog } from "./catalog.mjs";
-
 import { verify } from "./verify.mjs";
 import { components, symbols, writeReport, publishMetadata } from "./metadata.mjs";
 import { writeMarkdown } from "./markdown.mjs";
@@ -61,7 +59,7 @@ export async function buildExamples() {
         writeMarkdown(out, entries, version, staging);
         copyFileSync("public/mcp.md", staging + "/mcp.md");
         verify(out, entries, version, components, symbols, staging);
-        publishVersion(out, "public/ai", version);
+        publishVersion(out, "public/ai", version, ".bbr-publish");
         for (const name of ["llms.txt", "llms-full.txt"]) copyFileSync(staging + "/" + name, "public/" + name);
         publishMetadata();
     } finally {

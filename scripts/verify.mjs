@@ -11,13 +11,16 @@ function validAsset(key, item) {
     );
 }
 export function readRecord(file) {
+    const text = readFileSync(file, "utf8");
+    let data;
     try {
-        const data = JSON.parse(readFileSync(file, "utf8"));
-        if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Expected an object");
-        return data;
+        data = JSON.parse(text);
     } catch (cause) {
-        throw Error(file + ": invalid JSON record", { cause });
+        throw Error(file + ": invalid JSON syntax", { cause });
     }
+    if (!data || typeof data !== "object" || Array.isArray(data))
+        throw new TypeError(file + ": expected a JSON object");
+    return data;
 }
 export function checkEntry(entry, expected, version) {
     const file = "catalog.json/" + entry.name;
@@ -48,7 +51,7 @@ export function checkEntry(entry, expected, version) {
 }
 
 export function checkLinks(file, text, exists = existsSync, root = dirname(file)) {
-    for (const [, target] of text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    for (const [, target] of text.matchAll(/\]\(\s*<?([^)>\s]+)>?(?:\s+"[^"]*")?\)/g)) {
         if (/^(https?:|mailto:|#)/.test(target)) continue;
         let path;
         try {
@@ -64,12 +67,21 @@ export function checkLinks(file, text, exists = existsSync, root = dirname(file)
 
 // Match the spelling that will be served on Linux even on case-insensitive development drives.
 export function indexedFiles(root) {
-    const paths = new Set(
-        readdirSync(root, { recursive: true, withFileTypes: true })
-            .filter((entry) => entry.isFile())
-            .map((entry) => resolve(entry.parentPath, entry.name))
-    );
-    return (path) => paths.has(resolve(path));
+    let paths;
+    return (path) => {
+        if (!paths) {
+            let items;
+            try {
+                items = readdirSync(root, { recursive: true, withFileTypes: true });
+            } catch (cause) {
+                throw Error("Cannot index documentation files in " + root, { cause });
+            }
+            paths = new Set(
+                items.filter((entry) => entry.isFile()).map((entry) => resolve(entry.parentPath, entry.name))
+            );
+        }
+        return paths.has(resolve(path));
+    };
 }
 export function verify(out, entries, version, components, symbols, root = "public") {
     const exists = indexedFiles(root);
