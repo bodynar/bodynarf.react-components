@@ -43,7 +43,7 @@
                 {
                     "component": "Search, Dropdown and Checkbox",
                     "type": "add",
-                    "description": "Apply scoped theme roles to filter controls and dropdown menus."
+                    "description": "Apply scoped theme roles to filter controls and dropdown menus while preserving the Search clear button’s hover color."
                 },
                 {
                     "component": "Table and ComplexTable",

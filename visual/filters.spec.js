@@ -144,6 +144,54 @@ test("filters at opposite edges", async ({ page }, info) => {
     writeFileSync(file + ".json", JSON.stringify(report, null, 2));
 });
 
+test("Search keeps the clear button hover color in local themes", async ({ page }, info) => {
+    await page.goto("/?bulma=" + info.project.metadata.version + "&case=filters");
+    const reference = process.env.BBR_REFERENCE === "true";
+    const original = page.getByRole("region", { name: "Original" });
+    const originalInput = original.getByRole("searchbox");
+    const originalClear = original.getByRole("button", { name: "Clear" });
+    await originalInput.fill("Design");
+    await originalInput.hover();
+    // Bulma can transition the icon color. Compare the final colors in the same focus state.
+    const color = (control) =>
+        control.evaluate(async (node) => {
+            const transitions = node.getAnimations().filter((animation) => animation instanceof CSSTransition);
+            await Promise.allSettled(transitions.map((animation) => animation.finished));
+            return getComputedStyle(node).color;
+        });
+    const idle = await color(originalClear);
+    await originalClear.hover();
+    const hover = await color(originalClear);
+    expect(hover).not.toBe(idle);
+
+    for (const name of ["Light", "Dark"]) {
+        const area = page.getByRole("region", { name });
+        const input = area.getByRole("searchbox");
+        const clear = area.getByRole("button", { name: "Clear" });
+        await input.fill("Design");
+        await input.hover();
+        const searchIcon = area.locator(".bbr-search .icon.is-left");
+        const restingColor = reference ? idle : await color(input);
+        await expect(clear).toHaveCSS("color", restingColor);
+        expect(restingColor).not.toBe(hover);
+        await clear.hover();
+        await expect(clear).toHaveCSS("color", hover);
+        if (!reference) await expect(searchIcon).toHaveCSS("color", restingColor);
+        await input.hover();
+        await expect(clear).toHaveCSS("color", restingColor);
+        await page.keyboard.press("Tab");
+        await expect(clear).toBeFocused();
+        await expect(clear).toHaveCSS("outline-style", "solid");
+        if (!reference) await expect(clear).toHaveCSS("color", restingColor);
+
+        await area.getByRole("button", { name: "Remove theme" }).click();
+        await input.focus();
+        await expect(clear).toHaveCSS("color", idle);
+        await clear.hover();
+        await expect(clear).toHaveCSS("color", hover);
+    }
+});
+
 test("filter contrast, focus and restoration", async ({ page }, info) => {
     const version = info.project.metadata.version;
     const reference = process.env.BBR_REFERENCE === "true";
