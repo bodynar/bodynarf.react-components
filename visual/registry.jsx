@@ -5,15 +5,20 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
+async function loadBulma(version) {
+    if (version === "1.0.4") {
+        await import("bulma-modern/css/bulma.css");
+    } else if (version === "0.9.4") {
+        await import("bulma/css/bulma.css");
+    } else throw new Error("Expected an explicit supported Bulma version");
+}
+
 async function renderRegistry() {
     const root = document.querySelector("main");
     if (!root) throw new Error("Missing registry mount point");
     const query = new URLSearchParams(location.search);
-    if (query.get("bulma") === "1.0.4") {
-        await import("bulma-modern/css/bulma.css");
-    } else if (query.get("bulma") === "0.9.4") {
-        await import("bulma/css/bulma.css");
-    } else throw new Error("Expected an explicit supported Bulma version");
+    const bulmaLast = query.get("case") === "dropdown" && query.get("bulmaLast") === "1";
+    if (!bulmaLast) await loadBulma(query.get("bulma"));
     root.dataset.bulma = query.get("bulma");
 
     const {
@@ -33,6 +38,19 @@ async function renderRegistry() {
         Table,
         Tag
     } = await import("@bodynarf/react.components");
+
+    if (bulmaLast) await loadBulma(query.get("bulma"));
+
+    if (query.get("case") === "dropdown") {
+        const items = ["Published", "Archived"].map((value) => ({ id: value, value, displayValue: value }));
+        createRoot(root).render(
+            <>
+                <Dropdown items={items} label={{ caption: "Status" }} placeholder="Any status" />
+                <Dropdown items={items} label={{ caption: "Locked" }} placeholder="Locked status" disabled />
+            </>
+        );
+        return;
+    }
 
     if (query.get("case") === "courses") {
         const { default: CourseRegistry } = await import("./registry-example/index.tsx");

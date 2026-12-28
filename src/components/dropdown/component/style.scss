@@ -209,7 +209,8 @@
             }
         }
 
-        .bbr-dropdown-item:not(.is-active) {
+        // Only this enabled dropdown owns these options. Keep selected colors separate.
+        > .dropdown-menu > .dropdown-content > .bbr-dropdown-item:not(.is-active) {
             color: var(--bbr-dropdown-text);
         }
     }

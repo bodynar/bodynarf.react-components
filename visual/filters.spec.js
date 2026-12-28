@@ -152,35 +152,45 @@ const color = (control) =>
         return getComputedStyle(node).color;
     });
 
-test("Dropdown keeps a text-only theme during hover and press", async ({ page }, info) => {
-    test.skip(process.env.BBR_REFERENCE === "true", "Local themes require 2.1");
-    const version = info.project.metadata.version;
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/?bulma=" + version + "&case=filters");
-    const area = page.getByRole("region", { name: "Original" });
-    // Bulma 0.9.4 keeps a white menu even when the OS prefers dark colors.
-    const text = version === "1.0.4" ? "rgb(255, 255, 255)" : "rgb(32, 48, 64)";
-    await area.evaluate((node, value) => {
-        node.dataset.bbrTheme = "partial";
-        node.style.setProperty("--bbr-dropdown-text", value);
-    }, text);
-    const trigger = area.getByRole("button", { name: "Status", exact: true });
-    await expect(trigger).toContainText("Any status");
-    await trigger.click();
-    const option = area.getByRole("option", { name: "Published", exact: true });
-    await expect(option).toBeVisible();
-    await trigger.hover();
-    expect(await color(option)).toBe(text);
-    await option.hover();
-    expect.soft(await color(option), "hover").toBe(text);
-    await page.mouse.down();
-    try {
-        expect(await color(option), "press").toBe(text);
-    } finally {
-        await page.mouse.up();
-    }
-    await expect(trigger).toContainText("Published");
-});
+for (const bulmaLast of [false, true]) {
+    const order = bulmaLast ? "Bulma last" : "Bulma first";
+    test("Dropdown keeps a text-only theme during hover and press, " + order, async ({ page }, info) => {
+        test.skip(process.env.BBR_REFERENCE === "true", "Local themes require 2.1");
+        await page.emulateMedia({ colorScheme: "dark" });
+        await page.goto("/?case=dropdown&bulma=" + info.project.metadata.version + "&bulmaLast=" + Number(bulmaLast));
+        const trigger = page.getByRole("button", { name: "Status", exact: true });
+        const disabled = page.getByRole("button", { name: "Locked", exact: true });
+        await expect(disabled).toBeDisabled();
+        const disabledColor = await color(disabled);
+        await trigger.click();
+        const option = page.getByRole("option", { name: "Published", exact: true });
+        await expect(option).toBeVisible();
+
+        // A distinct test color must not match the fallback in either state.
+        const text = "rgb(131, 77, 183)";
+        await trigger.hover();
+        expect(await color(option)).not.toBe(text);
+        await option.hover();
+        expect(await color(option)).not.toBe(text);
+        await trigger.hover();
+        await page.getByRole("main").evaluate((node, value) => {
+            node.dataset.bbrTheme = "partial";
+            node.style.setProperty("--bbr-dropdown-text", value);
+        }, text);
+        expect(await color(option)).toBe(text);
+        await option.hover();
+        expect.soft(await color(option), "hover").toBe(text);
+        await page.mouse.down();
+        try {
+            expect(await color(option), "press").toBe(text);
+        } finally {
+            await page.mouse.up();
+        }
+        await expect(trigger).toContainText("Published");
+        await expect(disabled).toBeDisabled();
+        expect(await color(disabled)).toBe(disabledColor);
+    });
+}
 
 test("Search respects reduced motion in a placeholder-only theme", async ({ page }, info) => {
     test.skip(process.env.BBR_REFERENCE === "true", "Local themes require 2.1");
