@@ -5,11 +5,32 @@ export function mapProse(text, transform) {
     let result = "";
     function flush() {
         if (!prose) return;
-        const spans = /(`+)(?!`)[\s\S]*?\1(?!`)/g;
+        // Only whole runs of the same length can delimit an inline code span.
+        const runs = [...prose.matchAll(/`+/g)];
+        const next = new Map();
+        const closing = [];
+        for (let i = runs.length - 1; i >= 0; i--) {
+            const size = runs[i][0].length;
+            // Escaping applies only to the opener. Backslashes are literal inside code.
+            let start = runs[i].index;
+            while (start > 0 && prose[start - 1] === "\\") start--;
+            const escaped = (runs[i].index - start) % 2;
+            closing[i] = next.get(size - escaped);
+            next.set(size, i);
+        }
         let offset = 0;
-        for (const match of prose.matchAll(spans)) {
-            result += transform(prose.slice(offset, match.index)) + match[0];
-            offset = match.index + match[0].length;
+        let index = 0;
+        while (index < runs.length) {
+            const open = runs[index];
+            const close = closing[index++];
+            if (close === undefined) continue;
+            const size = runs[close][0].length;
+            // A leading escaped backtick stays in prose. The closing run gives the effective opener width.
+            const start = open.index + open[0].length - size;
+            const end = runs[close].index + size;
+            result += transform(prose.slice(offset, start)) + prose.slice(start, end);
+            offset = end;
+            index = close + 1;
         }
         result += transform(prose.slice(offset));
         prose = "";
@@ -19,6 +40,9 @@ export function mapProse(text, transform) {
         if (fence) {
             result += line;
             if (marker?.[1].startsWith(fence) && !line.slice(marker[0].length).trim()) fence = "";
+        } else if (/^[ \t]*\r?\n$/.test(line)) {
+            flush();
+            result += line;
         } else if (marker) {
             flush();
             fence = marker[1];

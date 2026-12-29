@@ -37,3 +37,13 @@ test("all editable examples compile as standalone TSX with strict types", () => 
         .map((d) => (d.file?.fileName ?? "Global") + " " + ts.flattenDiagnosticMessageText(d.messageText, "\n"));
     expect(errors).toEqual([]);
 }, 30000);
+
+test("standalone TSX stays identical across line endings", () => {
+    const lf = sources["./examples/ComplexTable.tsx"].replaceAll("\r\n", "\n");
+    const crlf = lf.replaceAll("\n", "\r\n");
+    const values = configs.ComplexTable.initial;
+    const expected = generateTsx(lf, values);
+    expect(generateTsx(crlf, values)).toBe(expected);
+    expect(generateTsx(lf.replaceAll("\n", "\r"), values)).toBe(expected);
+    expect(() => generateTsx("bad\r\nnext", values)).toThrow(/signature: bad$/);
+});

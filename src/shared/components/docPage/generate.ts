@@ -3,11 +3,13 @@ import type { Values } from "./configs";
 // The preview and the downloadable file share the entire example body.
 // Only the injected settings and the site event sink change at the boundary.
 export function generateTsx(source: string, values: Values): string {
+    // Keep recorded MCP examples byte-identical across checkouts.
+    const normalized = source?.replace(/\r\n?/g, "\n");
     const start =
         /const\s+Example\s*=\s*\(\s*\{\s*values\s*(,\s*report)?\s*,?\s*\}\s*:\s*DemoProps\s*\)\s*=>\s*\{/;
-    if (!source || !start.test(source))
-        throw Error("Missing example or unexpected Example signature: " + source?.split("\n")[0]);
-    return source
+    if (!normalized || !start.test(normalized))
+        throw Error("Missing example or unexpected Example signature: " + normalized?.split("\n")[0]);
+    return normalized
         .replace(/import\s+type\s*\{\s*DemoProps\s*\}\s+from\s+["']\.\.\/configs(?:\.ts)?["'];?\s*/, "")
         .replace(
             start,

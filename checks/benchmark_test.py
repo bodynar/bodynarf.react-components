@@ -15,7 +15,8 @@ else:
 
 
 class BenchmarkTests(unittest.TestCase):
-    response = dict(version="2.0.0", schema=1, result="OK")
+    def setUp(self):
+        self.response = dict(version=benchmark.EXPECTED_VERSION, schema=benchmark.EXPECTED_SCHEMA, result="OK")
 
     def test_catalog_schema_must_be_an_integer(self):
         for record in [None, {}, dict(self.response, schema=True), dict(self.response, schema=1.0)]:
@@ -28,21 +29,23 @@ class BenchmarkTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
 
+            case = "form-0"
+
             def put(suffix, data):
                 """Write one attempt and return its digest."""
-                (root / ('form-0.' + suffix)).write_bytes(data)
+                (root / (case + '.' + suffix)).write_bytes(data)
                 return hashlib.sha256(data).hexdigest()
             with self.assertRaisesRegex(ValueError, "Missing first attempt"):
-                measure.verify_sources(root, "form-0", {"repaired": True}, {})
+                measure.verify_sources(root, case, {"repaired": True}, {})
 
             original = put('tsx', b'first')
             first = dict(promptHash=put('txt', b'prompt'), outputHash=original,
                          testedHash=original, repaired=False)
             last = dict(first, repaired=True, testedHash=put('fixed.tsx', b'fixed'))
-            measure.verify_sources(root, 'form-0', first, last)
+            measure.verify_sources(root, case, first, last)
             put('fixed.tsx', b'changed')
             with self.assertRaisesRegex(ValueError, 'testedHash'):
-                measure.verify_sources(root, 'form-0', first, last)
+                measure.verify_sources(root, case, first, last)
 
     def test_cli_environment_excludes_unrelated_variables(self):
         """Pass only the process settings needed by the CLI."""
@@ -66,23 +69,58 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_rejects_malformed_mcp_records(self):
         record = self.response
-        for value in [None, [], {}, dict(record, version="1.0.0"), dict(record, schema=True),
-                      dict(record, schema=1.0), dict(record, schema=2), {k: v for k, v in record.items() if k != "result"}]:
-            with self.subTest(value=value), self.assertRaises(ValueError):
+        for value in [
+            None, [], {},
+            dict(record, version=benchmark.EXPECTED_VERSION + "-other"),
+            dict(record, schema=True),
+            dict(record, schema=1.0),
+            dict(record, schema=benchmark.EXPECTED_SCHEMA + 1),
+            {k: v for k, v in record.items() if k != "result"},
+        ]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Unexpected response"):
                 benchmark.parse_mcp_response(json.dumps(value))
+
+        raw_response = self.raw_response
+
         for literal in ("NaN", "Infinity", "-Infinity", "1e999"):
             with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Non-finite"):
-                benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', literal))
+                benchmark.parse_mcp_response(raw_response(literal))
         with self.assertRaisesRegex(ValueError, "nested"):
-            benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', "[" * 100 + "]" * 100))
-        with self.assertRaises(ValueError):
-            benchmark.parse_mcp_response(json.dumps(record).replace("OK", r"https\u003a//example.org"))
+            benchmark.parse_mcp_response(raw_response("[" * 100 + "]" * 100))
+        with self.assertRaisesRegex(ValueError, "Review required"):
+            benchmark.parse_mcp_response(raw_response(r'"https\u003a//example.org"'))
+
+    def raw_response(self, literal):
+        """Keep valid metadata when testing syntax that json.dumps cannot encode."""
+        marker = "__RAW_RESULT__"
+        envelope = json.dumps(dict(self.response, result=marker))
+        return envelope.replace(json.dumps(marker), literal)
+
+    def test_rejects_duplicate_fields_even_when_nested_or_escaped(self):
+        for literal in [r'1,"res\u0075lt":0', r'{"a":1,"a":2}']:
+            with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Duplicate"):
+                benchmark.parse_mcp_response(self.raw_response(literal))
+
+    def test_screens_long_strings_and_email_addresses(self):
+        # These words resemble a JWT prefix but contain no encoded header.
+        for sentence in ("TheyJustDo.", "Eyja.", "eyjafjallajokull."):
+            benchmark.check_docs(sentence)
+        benchmark.check_docs("eyJ" * 100_000)
+        for sample in ["eyJheader.", "prefixeyJheader.body.signature", "xeyJhbGciOiJIUzI1NiJ9. ",
+                       "xeyJhbGci.", "truncated eyJhbGciOiJIUzI1NiJ9"]:
+            with self.subTest(sample=sample), self.assertRaisesRegex(ValueError, "Possible credential"):
+                benchmark.check_docs(sample)
+        for prefix in ("ghp_", "github_pat_", "xoxb-", "glpat-"):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Possible credential"):
+                benchmark.check_docs("word" + prefix + "a" * 30)
+        with self.assertRaisesRegex(ValueError, "Review required"):
+            benchmark.check_docs("Email: name+tag@example.org")
 
     def test_denies_credential_formats(self):
         """Only documentation can be submitted."""
         benchmark.check_docs("Button caption task-123456789012")
         for text in ("-----BEGIN", "eyJheader.body.signature", "ghp_" + "a" * 22, "sk-" + "x" * 30):
-            with self.subTest(text=text), self.assertRaises(ValueError):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "Possible credential"):
                 benchmark.check_docs(text)
 
     def test_frozen_mcp_prompts_and_no_overwrite(self):

@@ -30,7 +30,7 @@ pages = {
     'table': ['components/complexTable', 'hooks/useComplexTable'],
     'portal': ['components/modalWrapper', 'components/button']
 }
-prefix = """Write a React 19 strict TSX file for @bodynarf/react.components 2.0.0.
+prefix = f"""Write a React 19 strict TSX file for @bodynarf/react.components {EXPECTED_VERSION}.
 Use the appropriate ready-made library components. Default export a function App. No custom CSS.
 Return raw TSX only, without fences. """
 instruction = prefix + """Use only the documentation supplied here.
@@ -103,11 +103,39 @@ def files(name: str) -> str:
     return '\n\n'.join(fragments)
 
 
+CREDENTIAL = re.compile(
+    r'-----BEGIN|AKIA[0-9A-Z]{16}|'
+    r'(?:gh[pousr]_|github_pat_|(?<![a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}',
+    re.I,
+)
+SENSITIVE = re.compile(
+    r'secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|'
+    r'(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}',
+    re.I,
+)
+
+
+def has_jwt_header(text: str) -> bool:
+    """Scan each dotted word once. Base64 is case sensitive."""
+    # Even a fragment of a common JSON header (alg, typ or kid) may lack its final dot.
+    if re.search(r'eyJ(?:hbGci|0eXAi|raWQi)', text):
+        return True
+    for match in re.finditer(r'(?<![\w-])[\w-]+\.', text):
+        word = match[0][:-1]
+        start = word.find('eyJ')
+        if start < 0 or start + 3 == len(word):
+            continue
+        # An embedded prefix may be prose. Also flag a full header cut off before its payload.
+        if start == 0 or len(word) - start >= 12 or re.match(r'[\w-]', text[match.end():match.end() + 1]):
+            return True
+    return False
+
+
 def check_docs(text: str) -> None:
     """Screen reviewed fragments for common credential and contact formats."""
-    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
+    if CREDENTIAL.search(text) or has_jwt_header(text):
         raise ValueError('Possible credential in documentation')
-    if re.search(r'(?i)secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text):
+    if SENSITIVE.search(text):
         raise ValueError('Review required before transmission')
 
 
@@ -145,13 +173,23 @@ def check_depth(value: object, depth: int = 0) -> None:
             check_depth(child, depth + 1)
 
 
+def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject ambiguous objects before a duplicate can hide an earlier value."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate MCP response field')
+        result[key] = value
+    return result
+
+
 def parse_mcp_response(text: str) -> dict:
     """Apply the same disclosure limits as the restricted MCP profile."""
     if len(text) > MAX_MCP_CHARS:
         raise ValueError('Oversized MCP response')
     check_docs(text)
     try:
-        data = json.loads(text, parse_constant=reject_constant)
+        data = json.loads(text, parse_constant=reject_constant, object_pairs_hook=unique_fields)
         check_depth(data)
         check_docs(json.dumps(data, ensure_ascii=False, allow_nan=False))
     except RecursionError as exc:
@@ -174,7 +212,7 @@ def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
     prompt = instruction + tasks[name] + '\n\nDocumentation:\n' + docs
     if mode == 'mcp':
         prompt = prefix + (
-            'Use only local bbr MCP documentation. Call search_components with query "" and version "2.0.0" '
+            f'Use only local bbr MCP documentation. Call search_components with query "" and version "{EXPECTED_VERSION}" '
             'then get_component_api for the primary component before answering. '
             'Use at most 5 bbr tool calls total. No other tools, network or filesystem. One attempt. Task: '
         ) + tasks[name]

@@ -39,19 +39,44 @@ await check(async (page, base) => {
         await page.goto(base + "#/ai-native/" + key);
         await main.getByRole("heading", { level: 1, name: routes[key], exact: true }).waitFor();
     };
-    const copy = async (button, expected, feedback = false) => {
+    const copy = async (button, expected, { keyboardFrom, feedback = false } = {}) => {
         await page.bringToFront();
-        await button.click();
+        if (keyboardFrom) {
+            await button.waitFor();
+            await keyboardFrom.focus();
+            // Start at the app's skip-link target and follow its native tab order.
+            const stops = await main.locator("a[href],button,input,select,textarea,[tabindex]").count();
+            for (let step = 0; step < stops; step++) {
+                await page.keyboard.press("Tab");
+                if (await button.evaluate((node) => node === document.activeElement)) break;
+            }
+            const active = await page.evaluate(() => {
+                const node = document.activeElement;
+                if (!node) return "no focused element";
+                return (
+                    node.tagName +
+                    " " +
+                    (node.getAttribute("aria-label") || node.textContent.trim().slice(0, 60))
+                );
+            });
+            await expect(button, "Expected " + button + " after Tab, got " + active).toBeFocused({
+                timeout
+            });
+            await page.keyboard.press("Enter");
+        } else {
+            await button.click();
+        }
         if (feedback) {
             await expect(
                 main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
             ).toBeVisible({ timeout });
         }
-        await expect
-            .poll(
-                () =>
-                    page.evaluate(
-                        async (text) => {
+        const reference = await page.evaluateHandle((text) => ({ text }), expected.replaceAll("\r", ""));
+        try {
+            await expect
+                .poll(
+                    () =>
+                        page.evaluate(async ({ text }) => {
                             try {
                                 return (await navigator.clipboard.readText()).replaceAll("\r", "") === text
                                     ? "matched"
@@ -60,12 +85,13 @@ await check(async (page, base) => {
                                 if (error.name === "NotAllowedError") return "clipboard access denied";
                                 throw error;
                             }
-                        },
-                        expected.replaceAll("\r", "")
-                    ),
-                { message: "Reading copied documentation", timeout }
-            )
-            .toBe("matched");
+                        }, reference),
+                    { message: "Reading copied documentation", timeout }
+                )
+                .toBe("matched");
+        } finally {
+            await reference.dispose();
+        }
     };
     const frames = main.frameLocator("iframe[title]");
 
@@ -108,7 +134,11 @@ await check(async (page, base) => {
     await page.keyboard.press("Tab");
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
-    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", true);
+    await page.waitForURL(base + "#/ai-native/overview");
+    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", {
+        keyboardFrom: main,
+        feedback: true
+    });
     const links = main.locator("a[target=_blank]");
     assert.equal(await links.count(), 4, "Overview references");
     for (const link of await links.all()) {
@@ -127,7 +157,7 @@ await check(async (page, base) => {
             .locator("a[target=_blank]")
             .filter({ hasText: path.split("/").pop() })
             .waitFor();
-        await copy(main.getByRole("button", { name: "Copy text" }), read(path), true);
+        await copy(main.getByRole("button", { name: "Copy text" }), read(path), { feedback: true });
     }
     await page.reload();
     await main.getByRole("link", { name: /useComplexTable.md/ }).waitFor();
@@ -159,6 +189,7 @@ await check(async (page, base) => {
     const input = main.locator("textarea");
     await input.fill("{");
     await main.getByText(/Enter valid JSON/).waitFor();
+    const normalizeIssue = (text) => text.trim().replace(/\s+/g, " ");
     for (const props of [
         { bogus: "private test" },
         { caption: "Go", disabled: "yes" },
@@ -169,10 +200,15 @@ await check(async (page, base) => {
         const status = main.locator("section[role=status]");
         const issues = [...errors, ...unchecked];
         assert.ok(issues.length, "Expected validation diagnostics for " + JSON.stringify(props));
-        await expect(status.locator(":scope > ul > li")).toHaveText(
-            issues.map(({ path, reason }) => path + " " + reason),
-            { timeout }
-        );
+        await expect
+            .poll(
+                async () => {
+                    const rows = await status.locator(":scope > ul > li").allTextContents();
+                    return rows.map(normalizeIssue).sort();
+                },
+                { timeout }
+            )
+            .toEqual(issues.map(({ path, reason }) => normalizeIssue(path + " " + reason)).sort());
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();

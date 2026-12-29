@@ -31,7 +31,13 @@ export async function check(run, options = {}) {
             timeout = setTimeout(
                 () =>
                     reject(
-                        Error("Browser scenario timed out: " + (run.name || process.argv[1] || "inline check"))
+                        Error(
+                            [
+                                "Browser scenario timed out: " +
+                                    (run.name || process.argv[1] || "inline check"),
+                                ...errors
+                            ].join("\n")
+                        )
                     ),
                 scenarioTimeoutMs
             );

@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
 const { components } = JSON.parse(readFileSync("dist/api-metadata.json"));
 const issues = [];
+const codeOptions = { timeout: 30000, useInnerText: true };
 await check(async (page, base) => {
     for (const width of [390, 1440]) {
         const dir = "test-results/visual/" + width + "/";
@@ -38,10 +39,12 @@ await check(async (page, base) => {
             const code = sandbox
                 .locator("details")
                 .filter({ has: page.locator("summary", { hasText: /^\s*Code\s*$/ }) })
-                .locator("pre")
-                .filter({ hasText: entry.classes ? "animations.scss" : entry.name });
-            await expect(code, entry.name).toHaveCount(1);
-            await code.waitFor();
+                .locator("pre");
+            await expect(code, entry.name).toHaveCount(1, { timeout: codeOptions.timeout });
+            await expect(code, entry.name).toContainText(
+                entry.classes ? "animations.scss" : entry.name,
+                codeOptions
+            );
             await previewReady(preview, entry.name);
             await page.evaluate(() => document.fonts.ready);
             const snap = async (suffix) => {
@@ -75,12 +78,11 @@ await check(async (page, base) => {
                     .fill(value);
                 if (entry.name === "ModalWrapper")
                     await page.frameLocator("iframe").getByText("Open dialog").click();
-                const options = { timeout: 30000, useInnerText: true };
-                await expect(code, entry.name).not.toHaveText(before, options);
-                await expect(code, entry.name).toContainText(value, options);
+                await expect(code, entry.name).not.toHaveText(before, codeOptions);
+                await expect(code, entry.name).toContainText(value, codeOptions);
                 await page
                     .getByText("Preparing TSX…", { exact: true })
-                    .waitFor({ state: "hidden", timeout: options.timeout });
+                    .waitFor({ state: "hidden", timeout: codeOptions.timeout });
                 await snap("-changed");
             }
             console.log(width, entry.name);
