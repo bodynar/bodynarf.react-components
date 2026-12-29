@@ -5,11 +5,23 @@ export function mapProse(text, transform) {
     let result = "";
     function flush() {
         if (!prose) return;
-        const spans = /(`+)(?!`)[\s\S]*?\1(?!`)/g;
+        // Only whole runs of the same length can delimit an inline code span.
+        const runs = [...prose.matchAll(/`+/g)];
+        const next = new Map();
+        const closing = [];
+        for (let i = runs.length - 1; i >= 0; i--) {
+            const size = runs[i][0].length;
+            closing[i] = next.get(size);
+            next.set(size, i);
+        }
         let offset = 0;
-        for (const match of prose.matchAll(spans)) {
-            result += transform(prose.slice(offset, match.index)) + match[0];
-            offset = match.index + match[0].length;
+        for (let i = 0; i < runs.length; i++) {
+            if (closing[i] === undefined) continue;
+            const start = runs[i].index;
+            i = closing[i];
+            const end = runs[i].index + runs[i][0].length;
+            result += transform(prose.slice(offset, start)) + prose.slice(start, end);
+            offset = end;
         }
         result += transform(prose.slice(offset));
         prose = "";

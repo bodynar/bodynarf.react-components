@@ -20,6 +20,8 @@ export function readDocument(root, file) {
 }
 export function isValidCatalog(catalog, version) {
     return !(
+        typeof version !== "string" ||
+        !versionPattern.test(version) ||
         catalog?.version !== version ||
         catalog.schema !== 1 ||
         !Array.isArray(catalog.entries) ||

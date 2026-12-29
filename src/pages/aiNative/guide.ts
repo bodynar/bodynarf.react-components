@@ -31,6 +31,7 @@ export function parseGuide(text: string) {
     let configError: Error | undefined;
     const tools: string[][] = [];
     let inTools = false;
+    let foundTools = false;
     let fence = "";
     const lines = text.split(/\r?\n/);
     for (const [index, raw] of lines.entries()) {
@@ -59,8 +60,8 @@ export function parseGuide(text: string) {
             continue;
         }
         if (/^##\s/.test(line)) {
-            if (inTools) break;
             inTools = /^##\s+tools(?:\s+#+)?$/i.test(line);
+            foundTools ||= inTools;
             continue;
         }
         if (!inTools || !line.startsWith("|")) continue;
@@ -83,7 +84,7 @@ export function parseGuide(text: string) {
         tools.push(cells);
     }
     if (!config) throw configError ?? new Error("Missing MCP configuration");
-    if (!inTools) throw Error("Missing MCP Tools section");
+    if (!foundTools) throw Error("Missing MCP Tools section");
     if (!tools.length || new Set(tools.map(([name]) => name)).size !== tools.length)
         throw Error("Invalid MCP tool list");
     return { config, tools };

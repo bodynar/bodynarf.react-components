@@ -27,7 +27,7 @@ test("handles short table separators, fenced snippets and escaped pipes", () => 
         "```"
     ].join("\n");
     expect(parseGuide(text).tools).toEqual([["Server.read-all", "a\\", "A | B"]]);
-    expect(() => parseGuide(text + "\n| only two | columns |")).toThrow(/line 11/);
+    expect(() => parseGuide(text + "\n| only two | columns |")).toThrow(/line 11$/);
 });
 test("reads repeated tables and ignores fenced examples inside Tools", () => {
     const config = [...setup, "~~~", "## Tools", "~~~~", "##   TOOLS ##"].join("\n");
@@ -43,13 +43,16 @@ test("reads repeated tables and ignores fenced examples inside Tools", () => {
     const limit = 128;
     expect(parseGuide(table.replace("one", "x".repeat(limit))).tools[0][0]).toHaveLength(limit);
     expect(() => parseGuide(table.replace("one", "x".repeat(limit + 1)))).toThrow(
-        /Malformed MCP tool row at line 10/
+        /Malformed MCP tool row at line 10$/
     );
 });
 test("selects configuration by content and preserves inline code in tool cells", () => {
     const body = ["## Tools", "    ```", "    | ignore | x | y |", "| sample | `a|b` | \\`example\\` |"];
     const text = ["~~~json", "{}", "~~~", ...setup, ...body].join("\n");
-    expect(parseGuide(text).tools).toEqual([["sample", "a|b", "`example`"]]);
+    const expected = { config: setup[1], tools: [["sample", "a|b", "`example`"]] };
+    expect(parseGuide(text)).toEqual(expected);
+    const reordered = [...body, "## Setup", "| not | a | tool |", ...setup].join("\n");
+    expect(parseGuide(reordered)).toEqual(expected);
     expect(() => parseGuide(text + "\n| Tool | Description | Args |")).toThrow(/separator/);
-    expect(() => parseGuide(["```json", "{", "```", ...body].join("\n"))).toThrow(/JSON.*line 2/);
+    expect(() => parseGuide(["```json", "{", "```", ...body].join("\n"))).toThrow(/JSON.*line 2$/);
 });

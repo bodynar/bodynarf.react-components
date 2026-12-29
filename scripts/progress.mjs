@@ -1,4 +1,5 @@
 import {
+    lstatSync,
     statSync,
     chmodSync,
     readFileSync,
@@ -14,10 +15,18 @@ import { isEntryPoint } from "./entry-point.mjs";
 export function progress(plan, tasks, ids) {
     const rows = [
         ...plan.matchAll(/^\| \[([^\]\r\n]*)\] \| (DOC-\d+) \| P(\d+) \| [^|\r\n]+\| ([^|\r\n]+) \|[ \t]*$/gm)
-    ].map(([line, status, id, priority, deps]) => {
+    ].map((match) => {
+        const [line, status, id, priority, deps] = match;
         if (![" ", "x", "~"].includes(status)) throw Error("Invalid status for " + id);
         if (!/^(?:—|DOC-\d+(?:,\s*DOC-\d+)*)$/.test(deps)) throw Error("Invalid dependency list for " + id);
-        return { line, status, id, priority: Number(priority), deps: deps === "—" ? [] : deps.split(/,\s*/) };
+        return {
+            index: match.index,
+            line,
+            status,
+            id,
+            priority: Number(priority),
+            deps: deps === "—" ? [] : deps.split(/,\s*/)
+        };
     });
     const names = new Set(rows.map((r) => r.id));
     if (!rows.length || names.size !== rows.length) throw Error("Missing or duplicate plan rows");
@@ -42,19 +51,28 @@ export function progress(plan, tasks, ids) {
     let queue = ready();
     const list = () => queue.map((r) => r.id).join(", ");
     const messages = ["Ready: " + list()];
+    const open = new Map();
+    for (const match of tasks.matchAll(/^- \[ \] 1\.(\d+) (DOC-\d+)(?=\s|$)/gm)) {
+        const [, number, id] = match;
+        if (number !== String(Number(id.slice(4)))) continue;
+        open.set(id, open.has(id) ? null : match);
+    }
+    const mark = (text, index, line) =>
+        text.slice(0, index) + line.replace("[ ]", "[x]") + text.slice(index + line.length);
     for (const id of ids) {
         const row = queue.find((r) => r.id === id);
-        if (!row) throw Error("Blocked or already handled: " + id);
-        const matches = [...tasks.matchAll(/^- \[ \] 1\.(\d+) (DOC-\d+)(?=\s|$)/gm)].filter(
-            ([, n, key]) => key === id && n === String(Number(id.slice(4)))
-        );
-        if (matches.length !== 1) throw Error("Expected one matching open OpenSpec task for " + id);
-        plan = plan.replace(row.line, () => row.line.replace("[ ]", "[x]"));
-        const { index } = matches[0];
-        tasks =
-            tasks.slice(0, index) +
-            matches[0][0].replace("[ ]", "[x]") +
-            tasks.slice(index + matches[0][0].length);
+        if (!row) {
+            const blocked = rows.find((item) => item.id === id);
+            if (blocked?.status === "~") throw Error("Excluded task: " + id);
+            const missing = blocked?.deps.filter((dep) => !done.has(dep)) ?? [];
+            if (missing.length) throw Error("Blocked " + id + " by " + missing.join(", "));
+            throw Error("Blocked or already handled: " + id);
+        }
+        const task = open.get(id);
+        if (!task) throw Error("Expected one matching open OpenSpec task for " + id);
+        // Both markers have the same width, so offsets stay valid for the whole batch.
+        plan = mark(plan, row.index, row.line);
+        tasks = mark(tasks, task.index, task[0]);
         done.add(id);
         queue = ready();
         messages.push("After " + id + " ready: " + list());
@@ -67,12 +85,17 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const temp = join(dirname(ideas), ".bbr-progress");
     const interrupted = () => Error("Check interrupted progress update in " + temp);
     if (existsSync(temp)) throw interrupted();
+    const regular = (path) => {
+        const info = lstatSync(path);
+        if (!info.isFile()) throw Error("Expected regular progress file: " + path);
+        return info;
+    };
+    const ideasInfo = regular(ideas);
+    const tasksInfo = regular(tasks);
     const original = readFileSync(ideas, "utf8");
     const prior = readFileSync(tasks, "utf8");
     const next = progress(original, prior, ids);
     if (!ids.length) return next;
-    const ideasInfo = statSync(ideas),
-        tasksInfo = statSync(tasks);
     if (ideasInfo.dev !== tasksInfo.dev) throw Error("Progress files must be on the same filesystem");
     try {
         mkdirSync(temp, { mode: 0o700 });
@@ -84,7 +107,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const file = (name) => join(temp, name);
     const stage = (name, content, info) => {
         const path = file(name);
-        writeFileSync(path, content, { flag: "wx", mode: info.mode & 0o777 });
+        writeFileSync(path, content, { flag: "wx", flush: true, mode: info.mode & 0o777 });
         if (process.platform !== "win32") {
             const written = statSync(path);
             if (written.uid !== info.uid || written.gid !== info.gid)
@@ -93,6 +116,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
         }
     };
     const unchanged = (path, content) => {
+        regular(path);
         if (readFileSync(path, "utf8") !== content) throw Error("File changed during progress update: " + path);
     };
     try {
@@ -123,7 +147,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             try {
                 rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
             } catch (error) {
-                console.warn("Check progress recovery files in %s", temp, error);
+                console.warn("Check progress recovery files in %s: %o", temp, error);
             }
         }
     }

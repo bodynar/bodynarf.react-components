@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import ts from "typescript";
 import manifest from "@bodynarf/react.components/package.json" with { type: "json" };
 const approved = new Set([
@@ -5,19 +6,32 @@ const approved = new Set([
     "react-dom",
     "react-dom/client",
     manifest.name,
-    ...Object.keys(manifest.exports)
+    ...Object.keys(manifest.exports ?? {})
         .filter((key) => key.startsWith("./") && key !== "./" && key !== "./package.json" && !key.includes("*"))
         .map((key) => manifest.name + key.slice(1))
 ]);
 // Resolve lexical bindings only in this reviewed example. Never load other files for this check.
 function localChecker(ast) {
     const options = { noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.Latest };
-    const host = ts.createCompilerHost(options);
-    host.getSourceFile = (name) => (name === ast.fileName ? ast : undefined);
+    const file = resolve(ast.fileName);
+    const matches = (name) => resolve(name) === file;
+    const host = {
+        getSourceFile: (name) => (matches(name) ? ast : undefined),
+        fileExists: matches,
+        readFile: (name) => (matches(name) ? ast.text : undefined),
+        getDefaultLibFileName: () => "",
+        getCurrentDirectory: () => process.cwd(),
+        getCanonicalFileName: (name) => name,
+        useCaseSensitiveFileNames: () => true,
+        getNewLine: () => "\n",
+        writeFile: () => {
+            throw Error("Unexpected emit");
+        }
+    };
     return ts.createProgram([ast.fileName], options, host).getTypeChecker();
 }
-function requireReference(node) {
-    if (!ts.isIdentifier(node) || node.text !== "require") return false;
+function isReference(node) {
+    if (!ts.isIdentifier(node)) return false;
     const parent = node.parent;
     return !(
         parent?.name === node &&
@@ -38,15 +52,35 @@ function accessName(node) {
         return node.argumentExpression.text;
     return undefined;
 }
-function loaderAccess(node) {
-    const name = accessName(node);
-    if (name === "getBuiltinModule" || name === "createRequire") return true;
+const loaders = new Set(["require", "getBuiltinModule", "createRequire", "eval", "Function"]);
+const globals = new Set(["globalThis", "global", "window", "self", "module", "process"]);
+function loaderAccess(node, isLocal) {
+    if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
+        const key = node.propertyName ?? node.name;
+        const field = ts.isComputedPropertyName(key) ? ts.skipOuterExpressions(key.expression) : key;
+        if ((!ts.isComputedPropertyName(key) || ts.isStringLiteralLike(field)) && loaders.has(field.text))
+            return true;
+    }
     if (
-        name === "require" &&
-        ts.isIdentifier(node.expression) &&
-        ["globalThis", "window", "module"].includes(node.expression.text)
+        isReference(node) &&
+        (node.text === "eval" || node.text === "Function") &&
+        !ts.isTypeReferenceNode(node.parent)
     )
         return true;
+    if (isReference(node) && globals.has(node.text) && !isLocal(node)) {
+        // Only allow statically named non-loader properties of browser globals.
+        const parent = node.parent;
+        if (
+            parent.expression !== node ||
+            !ts.isPropertyAccessExpression(parent) ||
+            globals.has(parent.name.text) ||
+            parent.name.text === "mainModule" ||
+            loaders.has(parent.name.text)
+        )
+            return true;
+    }
+    const name = accessName(node);
+    if (name && name !== "require" && loaders.has(name)) return true;
     if (!ts.isCallExpression(node)) return false;
     const callee = ts.skipOuterExpressions(node.expression);
     return ts.isIdentifier(callee)
@@ -58,6 +92,16 @@ export function checkImports(ast, id) {
     if (ast.referencedFiles.length || ast.typeReferenceDirectives.length || ast.libReferenceDirectives.length)
         throw Error("Unexpected reference dependency " + id);
     let checker;
+    // TypeScript also resolves the built-in globalThis symbol without any local declaration.
+    const isLocal = (node) => {
+        const symbol = (checker ??= localChecker(ast)).resolveName(
+            node.text,
+            node,
+            ts.SymbolFlags.Value,
+            false
+        );
+        return symbol?.declarations?.some((declaration) => declaration.getSourceFile() === ast) ?? false;
+    };
     function visit(node) {
         if (
             ts.isImportEqualsDeclaration(node) ||
@@ -65,9 +109,8 @@ export function checkImports(ast, id) {
             node.kind === ts.SyntaxKind.ImportKeyword ||
             node.kind === ts.SyntaxKind.DeclareKeyword ||
             ts.isModuleDeclaration(node) ||
-            loaderAccess(node) ||
-            (requireReference(node) &&
-                !(checker ??= localChecker(ast)).resolveName("require", node, ts.SymbolFlags.Value, false))
+            loaderAccess(node, isLocal) ||
+            (isReference(node) && node.text === "require" && !isLocal(node))
         )
             throw Error("Unexpected dynamic dependency " + id);
         if (
@@ -75,7 +118,7 @@ export function checkImports(ast, id) {
             node.moduleSpecifier &&
             !approved.has(node.moduleSpecifier.text)
         )
-            throw Error("Unexpected dependency " + id);
+            throw Error("Unexpected dependency " + id + ": " + JSON.stringify(node.moduleSpecifier.text));
         ts.forEachChild(node, visit);
     }
     visit(ast);

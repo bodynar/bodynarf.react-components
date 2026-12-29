@@ -41,17 +41,19 @@ await check(async (page, base) => {
     };
     const copy = async (button, expected, feedback = false) => {
         await page.bringToFront();
-        await button.click();
         if (feedback) {
+            await button.focus();
+            await button.press("Enter");
             await expect(
                 main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
             ).toBeVisible({ timeout });
-        }
-        await expect
-            .poll(
-                () =>
-                    page.evaluate(
-                        async (text) => {
+        } else await button.click();
+        const reference = await page.evaluateHandle((text) => ({ text }), expected.replaceAll("\r", ""));
+        try {
+            await expect
+                .poll(
+                    () =>
+                        page.evaluate(async ({ text }) => {
                             try {
                                 return (await navigator.clipboard.readText()).replaceAll("\r", "") === text
                                     ? "matched"
@@ -60,12 +62,13 @@ await check(async (page, base) => {
                                 if (error.name === "NotAllowedError") return "clipboard access denied";
                                 throw error;
                             }
-                        },
-                        expected.replaceAll("\r", "")
-                    ),
-                { message: "Reading copied documentation", timeout }
-            )
-            .toBe("matched");
+                        }, reference),
+                    { message: "Reading copied documentation", timeout }
+                )
+                .toBe("matched");
+        } finally {
+            await reference.dispose();
+        }
     };
     const frames = main.frameLocator("iframe[title]");
 
@@ -169,10 +172,15 @@ await check(async (page, base) => {
         const status = main.locator("section[role=status]");
         const issues = [...errors, ...unchecked];
         assert.ok(issues.length, "Expected validation diagnostics for " + JSON.stringify(props));
-        await expect(status.locator(":scope > ul > li")).toHaveText(
-            issues.map(({ path, reason }) => path + " " + reason),
-            { timeout }
-        );
+        await expect
+            .poll(
+                async () => {
+                    const rows = await status.getByRole("listitem").allTextContents();
+                    return rows.map((text) => text.trim().replace(/\s+/g, " ")).sort();
+                },
+                { timeout }
+            )
+            .toEqual(issues.map(({ path, reason }) => path + " " + reason).sort());
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();

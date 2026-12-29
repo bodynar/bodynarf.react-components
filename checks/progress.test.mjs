@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { symlinkSync, existsSync, mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { progress, updateProgress } from "../scripts/progress.mjs";
@@ -15,7 +15,8 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     ].join("\n");
     const tasks = "- [ ] 1.1 DOC-01 Price\n- [ ] 1.2 DOC-02 A";
     assert.throws(() => progress(plan, tasks, ["DOC-02"]), /Blocked/);
-    assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked/);
+    assert.throws(() => progress(plan, tasks, ["DOC-03"]), /Excluded task: DOC-03/);
+    assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked DOC-04 by DOC-03/);
     assert.throws(() => progress(plan, "", ["DOC-01"]), /OpenSpec/);
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
     assert.equal(result.messages[0], "Ready: DOC-05, DOC-06, DOC-01");
@@ -25,7 +26,7 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     const updateFirst = (status, dep) =>
         plan.replace(
             /^\| .*?\| DOC-01 \|.*$/m,
-            () => `| [${status}] | DOC-01 | P10 | Price     for (const broken of [ | ${dep} |`
+            () => `| [${status}] | DOC-01 | P10 | Price Price     for (const broken of [ | ${dep} |`
         );
     for (const broken of [updateFirst("X", "—"), updateFirst(" ", "DOC-99"), updateFirst(" ", "see DOC-02")])
         assert.throws(() => progress(broken, tasks, []), /Invalid/, broken);
@@ -96,4 +97,25 @@ test("preserves an edit made between the two replacements", (t) => {
 test("preserves blank lines and CRLF while updating a plan", () => {
     const plan = "| [ ] | DOC-01 | P0 | A | — |  \r\n\r\nNext\r\n";
     assert.equal(progress(plan, "- [ ] 1.1 DOC-01", ["DOC-01"]).plan, plan.replace("[ ]", "[x]"));
+});
+test("marks the matched plan row even if a prose example contains the same text", () => {
+    const row = "| [ ] | DOC-01 | P0 | A | — |";
+    const prefix = "Example: " + row + "\n";
+    assert.equal(
+        progress(prefix + row, "- [ ] 1.1 DOC-01", ["DOC-01"]).plan,
+        prefix + row.replace("[ ]", "[x]")
+    );
+});
+test("rejects links before replacing either progress file", (t) => {
+    const { dir, ideas, tasks, first } = fixture(t);
+    const link = join(dir, "linked.md");
+    try {
+        symlinkSync(tasks, link, "file");
+    } catch (error) {
+        if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+        symlinkSync(dir, link, "junction");
+    }
+    assert.throws(() => updateProgress(ideas, link, ["DOC-01"]), /regular progress file/);
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.ok(!existsSync(join(dir, ".bbr-progress")));
 });

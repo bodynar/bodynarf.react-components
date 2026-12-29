@@ -8,7 +8,7 @@ import {
     readdirSync,
     realpathSync
 } from "node:fs";
-import { dirname, join, relative, isAbsolute, sep } from "node:path";
+import { dirname, join, relative, isAbsolute, sep, resolve, basename } from "node:path";
 import { inside, isValidCatalog, versionPattern } from "./load-catalog.mjs";
 import { readRecord } from "./verify.mjs";
 
@@ -26,14 +26,43 @@ function validateDirectory(path, version) {
         throw Error("Refusing to replace unrecognised documentation directory: " + path);
 }
 
-function checkLayout(root, work) {
+function contains(parent, child) {
+    const local = relative(parent, child);
+    return !isAbsolute(local) && local !== ".." && !local.startsWith(".." + sep);
+}
+function plannedPath(path) {
+    const absolute = resolve(path);
+    if (inspect(absolute)) return realpathSync(absolute);
+    const parent = dirname(absolute);
+    if (parent === absolute) throw Error("Unavailable filesystem root: " + absolute);
+    return join(plannedPath(parent), basename(absolute));
+}
+function cleanUp(path) {
+    try {
+        remove(path);
+    } catch (error) {
+        console.warn("Clean up documentation files in %s: %o", path, error);
+    }
+}
+
+function checkLayout(root, work, source, previous) {
     const publicDir = dirname(root);
+    const assets = plannedPath(publicDir);
+    const recovery = plannedPath(work);
+    const staging = plannedPath(source);
+    const saved = plannedPath(previous);
+    if (contains(assets, recovery)) throw Error("Recovery directory must be outside public: " + work);
+    if (
+        contains(staging, recovery) ||
+        contains(staging, assets) ||
+        contains(assets, staging) ||
+        contains(saved, staging) ||
+        contains(staging, saved)
+    )
+        throw Error("Staging overlaps documentation or recovery paths: " + source);
     requireDirectory(publicDir);
     requireDirectory(root);
     requireDirectory(work);
-    const local = relative(realpathSync(publicDir), realpathSync(work));
-    if (!isAbsolute(local) && local !== ".." && !local.startsWith(".." + sep))
-        throw Error("Recovery directory must be outside public: " + work);
     if (lstatSync(work).dev !== lstatSync(root).dev)
         throw Error("Recovery and public directories must be on the same filesystem");
     for (const [dir, pattern] of [
@@ -55,7 +84,12 @@ function checkBackup(previous, version, installed) {
         if (!installed || !inspect(previous)?.isDirectory())
             throw Error("Inspect recovery directory before rebuilding: " + previous, { cause: error });
         const quarantine = mkdtempSync(join(dirname(previous), "recovery-"));
-        renameSync(previous, join(quarantine, "catalog"));
+        try {
+            renameSync(previous, join(quarantine, "catalog"));
+        } catch (failure) {
+            cleanUp(quarantine);
+            throw failure;
+        }
         console.warn("Preserved incomplete backup in %s", quarantine, error);
         return false;
     }
@@ -71,17 +105,18 @@ function restore(previous, target, error) {
 }
 
 // The caller owns staging, which may be on another volume. Only rename between work and public.
-export function publishVersion(source, root, version, work) {
+export function publishVersion(source, root, version, work, move = renameSync) {
     if (typeof version !== "string" || !versionPattern.test(version))
         throw Error("Invalid documentation version");
-    checkLayout(root, work);
     const target = inside(root, version),
         previous = backupPath(work, version);
+    checkLayout(root, work, source, previous);
     const installed = Boolean(inspect(target));
     if (installed) validateDirectory(target, version);
     const backup = checkBackup(previous, version, installed);
     let temp;
-    let rollback = !installed && backup;
+    let keepTemp = false;
+    let rollback = !installed && backup ? previous : undefined;
     try {
         validateDirectory(source, version);
         temp = mkdtempSync(join(work, "copy-"));
@@ -96,20 +131,24 @@ export function publishVersion(source, root, version, work) {
             }
         });
         if (installed) {
-            if (backup) remove(previous);
-            renameSync(target, previous);
-            rollback = true;
+            // Keep a pre-existing, verified backup in place until the new version is installed.
+            const saved = backup ? join(temp, "installed") : previous;
+            move(target, saved);
+            rollback = saved;
         }
-        renameSync(copy, target);
+        move(copy, target);
     } catch (error) {
-        if (rollback && !inspect(target)) restore(previous, target, error);
+        if (rollback) {
+            // Keep the installed version on disk if restoring it fails.
+            keepTemp = rollback !== previous;
+            if (!inspect(target)) {
+                restore(rollback, target, error);
+                keepTemp = false;
+            }
+        }
         throw error;
     } finally {
-        try {
-            if (temp) remove(temp);
-        } catch (error) {
-            console.warn("Clean up temporary documentation in %s", temp, error);
-        }
+        if (temp && !keepTemp) cleanUp(temp);
     }
-    if (installed || backup) remove(previous);
+    if (installed || backup) cleanUp(previous);
 }

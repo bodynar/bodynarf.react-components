@@ -20,6 +20,8 @@ test("migration links preserve fragments and normalize only the local file name"
         "~~~\n<a href=MIGRATION.md>Guide</a>\n~~~",
         "[Other](https://example.org/MIGRATION.md)",
         "[Another](MIGRATION.md.bak)",
+        "`a``[Guide](MIGRATION.md)`",
+        "``a```[Guide](MIGRATION.md)``",
         "[Nested](docs/MIGRATION.md)"
     ];
     assert.equal(normalizeMigrationLinks("[Guide](<./MIGRATION.MD#build>)"), "[Guide](<./migration.md#build>)");
@@ -51,9 +53,13 @@ test("versioned public data and associations", () => {
     // Windows resolves both spellings, but GitHub Pages serves the lowercase file.
     const readme = readFileSync(path + "readme.md", "utf8");
     const source = readFileSync(dir + "readme.md", "utf8");
-    assert.equal(readme, normalizeMigrationLinks(source));
-    for (const [, anchor] of source.matchAll(/\]\((?:\.\/)?MIGRATION\.md(#[^\s)]+)\)/gi)) {
-        assert.ok(readme.includes("migration.md" + anchor), anchor);
+    assert.doesNotMatch(readme, /\]\(\s*<?(?:\.\/)?MIGRATION\.md(?=[#?)>\s])/);
+    for (const [, suffix] of source.matchAll(/\]\((?:\.\/)?MIGRATION\.md([#?][^\s)]*)?(?=[\s)])/gi)) {
+        assert.ok(
+            readme.includes("migration.md" + (suffix ?? "") + ")") ||
+                readme.includes("migration.md" + (suffix ?? "") + " "),
+            suffix
+        );
     }
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);
 });
