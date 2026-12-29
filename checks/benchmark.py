@@ -157,9 +157,9 @@ def check_depth(value: object, depth: int = 0) -> None:
             check_depth(child, depth + 1)
 
 
-def unique_fields(pairs: list) -> dict:
+def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
     """Reject ambiguous objects before a duplicate can hide an earlier value."""
-    result = {}
+    result: dict[str, object] = {}
     for key, value in pairs:
         if key in result:
             raise ValueError('Duplicate MCP response field')

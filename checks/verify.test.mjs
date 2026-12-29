@@ -18,6 +18,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkLinks, checkEntry, readRecord, indexedFiles } from "../scripts/verify.mjs";
 
+function temporaryDirectory(t, prefix) {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    return dir;
+}
+
 const entry = {
     kind: "component",
     name: "Button",
@@ -102,8 +108,7 @@ test("distinguishes pattern manifest errors", () => {
         assert.throws(() => validatePatterns(rows, names), /pattern|unknown export/i, JSON.stringify(rows));
 });
 test("rebuild removes stale generated examples only in the selected version and restores a failed swap", (t) => {
-    const root = mkdtempSync(join(tmpdir(), "bbr-version-"));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const root = temporaryDirectory(t, "bbr-version-");
     const target = join(root, "public", "ai", "2.0.0");
     const source = join(root, "new");
     mkdirSync(target, { recursive: true });
@@ -130,8 +135,7 @@ test("rebuild removes stale generated examples only in the selected version and 
     assert.ok(!existsSync(backup));
 });
 test("corrupt JSON diagnostics identify the affected file", (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "bbr-json-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const dir = temporaryDirectory(t, "bbr-json-");
     const file = join(dir, "tokens.json");
     const read = () => readRecord(file);
     writeFileSync(file, "{");
@@ -142,10 +146,8 @@ test("corrupt JSON diagnostics identify the affected file", (t) => {
     }
 });
 test("copies a staged tree without consuming its source", (t) => {
-    const source = mkdtempSync(join(tmpdir(), "bbr-staged-"));
-    t.after(() => rmSync(source, { recursive: true, force: true }));
-    const dir = mkdtempSync(join(tmpdir(), "bbr-verify-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const source = temporaryDirectory(t, "bbr-staged-");
+    const dir = temporaryDirectory(t, "bbr-verify-");
     const data = sampleCatalog();
     writeFileSync(join(source, "catalog.json"), data);
     publishVersion(source, join(dir, "public", "ai"), "2.0.0", dir);
@@ -153,8 +155,7 @@ test("copies a staged tree without consuming its source", (t) => {
     assert.equal(readFileSync(join(dir, "public", "ai", "2.0.0", "catalog.json"), "utf8"), data);
 });
 test("rejects a null catalog and mismatched recovery directory", (t) => {
-    const root = mkdtempSync(join(tmpdir(), "bbr-catalog-"));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const root = temporaryDirectory(t, "bbr-catalog-");
     const target = join(root, "2.0.0");
     mkdirSync(target);
     writeFileSync(join(target, "catalog.json"), "null");
@@ -169,8 +170,7 @@ test("rejects a null catalog and mismatched recovery directory", (t) => {
     assert.ok(existsSync(join(backup, "catalog.json")));
 });
 test("checks link spelling and case even on Windows", (t) => {
-    const root = mkdtempSync(join(tmpdir(), "bbr-links-"));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const root = temporaryDirectory(t, "bbr-links-");
     const file = join(root, "readme.md");
     writeFileSync(join(root, "migration.md"), "");
     assert.throws(() => indexedFiles(join(root, "missing"))(file), /Cannot index.*missing/);
@@ -182,8 +182,7 @@ test("checks link spelling and case even on Windows", (t) => {
     );
 });
 test("preserves malformed recovery data outside the public directory", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-restore-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-restore-");
     const root = join(work, "public", "ai");
     const version = "2.0.0";
     const target = join(root, version);
@@ -195,7 +194,8 @@ test("preserves malformed recovery data outside the public directory", (t) => {
     }
     assert.throws(
         () => publishVersion(source, root, version, work),
-        (e) => /Inspect recovery/.test(e.message) && /catalog\.json: invalid JSON syntax/.test(e.cause?.message)
+        (e) =>
+            /Inspect recovery/.test(e.message) && /catalog\.json: invalid JSON syntax/.test(e.cause?.message)
     );
     assert.ok(existsSync(backup));
     mkdirSync(target);
@@ -214,8 +214,7 @@ test("preserves malformed recovery data outside the public directory", (t) => {
     assert.equal(readFileSync(join(files[0].parentPath, files[0].name), "utf8"), "{");
 });
 test("blocks accidental inclusion of legacy backups in public", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-legacy-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-legacy-");
     const root = join(work, "public", "ai");
     const old = join(root, ".bbr-previous-2.0.0");
     mkdirSync(old, { recursive: true });
@@ -232,8 +231,7 @@ function sampleCatalog(extra = {}) {
 }
 
 test("preserves the backup when the installed catalog or the next build is incomplete", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-preserve-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-preserve-");
     const root = join(work, "public", "ai");
     const version = "2.0.0";
     const target = join(root, version);
@@ -249,11 +247,15 @@ test("preserves the backup when the installed catalog or the next build is incom
     writeFileSync(join(target, "catalog.json"), sampleCatalog());
     assert.throws(() => publishVersion(join(work, "missing"), root, version, work), /unrecognised/);
     assert.equal(readFileSync(join(backup, "catalog.json"), "utf8"), saved);
-    for (const failAt of [1, 2]) {
-        let moves = 0;
+    for (const step of ["save", "install", "after save"]) {
         const failMove = (from, to) => {
-            if (++moves === failAt) throw Error("Simulated move failure");
+            if (
+                (step === "save" && from === target) ||
+                (step === "install" && to === target && from.endsWith("catalog"))
+            )
+                throw new Error("Simulated move failure");
             renameSync(from, to);
+            if (step === "after save" && from === target) throw new Error("Simulated move failure");
         };
         assert.throws(() => publishVersion(source, root, version, work, failMove), /Simulated move failure/);
         assert.equal(readFileSync(join(backup, "catalog.json"), "utf8"), saved);
@@ -264,8 +266,7 @@ test("preserves the backup when the installed catalog or the next build is incom
     assert.ok(!existsSync(backup));
 });
 test("rejects recovery storage inside public and old public backups", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-paths-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-paths-");
     const root = join(work, "public", "ai");
     const source = join(work, "source");
     for (const dir of [root, join(root, "tmp"), join(work, "public", "tmp")])
@@ -278,8 +279,7 @@ test("rejects recovery storage inside public and old public backups", (t) => {
     assert.ok(existsSync(legacy));
 });
 test("rejects malformed or linked staging without replacing the current catalog", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-stage-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-stage-");
     const root = join(work, "public", "ai");
     const target = join(root, "2.0.0");
     const source = join(work, "source");
@@ -301,14 +301,30 @@ test("checks links with spaces but ignores link examples inside code", () => {
     checkLinks("file.md", "`[sample](missing.md)`\n~~~\n[bad](<not there>)\n~~~", () => false);
 });
 test("rejects invalid versions and overlapping staging before writing", (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "bbr-layout-"));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const dir = temporaryDirectory(t, "bbr-layout-");
     const root = join(dir, "public", "ai");
     const work = join(dir, "work");
     assert.equal(isValidCatalog(null, "2.0.0"), false);
     assert.equal(isValidCatalog(null, undefined), false);
-    for (const version of ["../escape", join(dir, "absolute"), "2.0.0/child", undefined, null]) {
+    for (const version of [
+        "",
+        ".",
+        "./2.0.0",
+        "2.0.0/",
+        "..\\escape",
+        "2.0.0\\child",
+        "../escape",
+        join(dir, "absolute"),
+        "2.0.0/child"
+    ]) {
         assert.equal(isValidCatalog(JSON.parse(sampleCatalog({ version })), version), false);
+        assert.throws(
+            () => publishVersion(join(dir, "source"), root, version, work),
+            /Invalid documentation version/
+        );
+    }
+    for (const version of [undefined, null]) {
+        assert.equal(isValidCatalog(JSON.parse(sampleCatalog()), version), false);
         assert.throws(
             () => publishVersion(join(dir, "source"), root, version, work),
             /Invalid documentation version/
@@ -319,8 +335,7 @@ test("rejects invalid versions and overlapping staging before writing", (t) => {
     assert.deepEqual(readdirSync(dir), []);
 });
 test("reports the last installed copy left by an interrupted swap before rebuilding", (t) => {
-    const work = mkdtempSync(join(tmpdir(), "bbr-interrupted-"));
-    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const work = temporaryDirectory(t, "bbr-interrupted-");
     const version = "2.0.0";
     const root = join(work, "public", "ai");
     const saved = join(work, "copy-kept", "installed");
@@ -337,4 +352,80 @@ test("reports the last installed copy left by an interrupted swap before rebuild
     for (const dir of [saved, previous, source])
         assert.equal(readFileSync(join(dir, "catalog.json"), "utf8"), sampleCatalog({ revision: dir }));
     assert.ok(!existsSync(join(root, version)));
+});
+
+test("preserves both existing catalogs on late install errors and failed rollback", (t) => {
+    for (const afterInstall of [true, false]) {
+        const work = temporaryDirectory(t, "bbr-late-");
+        const root = join(work, "public", "ai");
+        const version = "2.0.0";
+        const target = join(root, version);
+        const previous = backupPath(work, version);
+        const source = join(work, "source");
+        for (const dir of [target, previous, source]) {
+            mkdirSync(dir, { recursive: true });
+            writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
+        }
+        let saved;
+        const move = (from, to) => {
+            if (from === target) {
+                saved = to;
+                renameSync(from, to);
+                return;
+            }
+            if (afterInstall) renameSync(from, to);
+            throw new Error("Simulated failure");
+        };
+        assert.throws(
+            () => publishVersion(source, root, version, work, move),
+            (error) =>
+                error.message.includes(saved) &&
+                (afterInstall ? error.cause.message === "Simulated failure" : error instanceof AggregateError)
+        );
+        assert.equal(readFileSync(join(saved, "catalog.json"), "utf8"), sampleCatalog({ revision: target }));
+        assert.equal(
+            readFileSync(join(previous, "catalog.json"), "utf8"),
+            sampleCatalog({ revision: previous })
+        );
+        assert.equal(existsSync(target), afterInstall);
+        if (afterInstall)
+            assert.equal(
+                readFileSync(join(target, "catalog.json"), "utf8"),
+                sampleCatalog({ revision: source })
+            );
+    }
+});
+test("rejects a linked backup before writing to public", (t) => {
+    const work = temporaryDirectory(t, "bbr-link-");
+    const other = join(work, "other");
+    mkdirSync(other);
+    symlinkSync(other, backupPath(work, "2.0.0"), process.platform === "win32" ? "junction" : "dir");
+    assert.throws(
+        () => publishVersion(join(work, "source"), join(work, "public", "ai"), "2.0.0", work),
+        /Inspect recovery/
+    );
+    assert.ok(!existsSync(join(work, "public")));
+    assert.deepEqual(readdirSync(other), []);
+});
+
+test("reports the original error when both save and rollback fail after renaming", (t) => {
+    const work = temporaryDirectory(t, "bbr-restored-");
+    const root = join(work, "public", "ai");
+    const version = "2.0.0";
+    const target = join(root, version);
+    const previous = backupPath(work, version);
+    const source = join(work, "source");
+    for (const dir of [target, previous, source]) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
+    }
+    const original = new Error("Late save failure");
+    const move = (from, to) => {
+        renameSync(from, to);
+        throw from === target ? original : new Error("Late rollback failure");
+    };
+    assert.throws(() => publishVersion(source, root, version, work, move), (error) => error === original);
+    for (const dir of [target, previous, source])
+        assert.equal(readFileSync(join(dir, "catalog.json"), "utf8"), sampleCatalog({ revision: dir }));
+    assert.ok(!readdirSync(work).some((item) => item.startsWith("copy-")));
 });

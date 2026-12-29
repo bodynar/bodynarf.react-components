@@ -1,6 +1,6 @@
 # Проверка исправлений в PR #59
 
-29 декабря 2026 года. [PR #55](https://github.com/bodynar/bodynarf.react-components/pull/55) уже был слит в `gh-pages`, публикация Pages прошла. Владелец согласовал коммит и отправку [исправлений третьего раунда](review-55-round-3.md) в `new-ui`, а также [новый PR #59](https://github.com/bodynar/bodynarf.react-components/pull/59). Отправлен один коммит [d3ed9e8](https://github.com/bodynar/bodynarf.react-components/commit/d3ed9e8d073ff807c9342f4b1eb46e8f36dcded6). Повторно проверены линтер, 58 тестов проекта, десять тестов Python, сборка и OpenSpec.
+29 декабря 2026 года. [PR #55](https://github.com/bodynar/bodynarf.react-components/pull/55) уже был слит в `gh-pages`, публикация Pages прошла. Владелец согласовал коммит и отправку [исправлений третьего раунда](review-55-round-3.md) в `new-ui`, а также [новый PR #59](https://github.com/bodynar/bodynarf.react-components/pull/59). Отправлен один коммит [d3ed9e8](https://github.com/bodynar/bodynarf.react-components/commit/d3ed9e8d073ff807c9342f4b1eb46e8f36dcded6). Перед отправкой d3ed9e8 проверены линтер, 58 тестов проекта, десять тестов Python, сборка и OpenSpec.
 
 ## Первый отчёт
 
@@ -48,7 +48,7 @@
 
 Страницы Codebear не показывают SHA. Сверены событие webhook после открытия PR, ссылки на PR, ветки, объём изменений (+467 / −154, 21 файл) и неизменившийся HEAD в GitHub. Ожидание публикации через ai-dev-loop истекло. Отчёты и все карточки прочитаны в Codebear. В GitHub нет комментариев и ревью. Для PR нет запуска Actions, demo.yml настроен на push в gh-pages и ручной запуск.
 
-Исправления после обоих отчётов проверены локально. В опубликованный коммит d3ed9e8 они не входят.
+После обоих отчётов число тестов проекта выросло с 58 до 68. Приведённые ниже результаты относятся к исправлениям, отправленным следующим коммитом [b028cab](https://github.com/bodynar/bodynarf.react-components/commit/b028cabb882fdcd15c706c355c788019cf871bda). Его ревью разобрано [отдельно](review-59-round-2.md).
 
 ## Итоговые проверки
 

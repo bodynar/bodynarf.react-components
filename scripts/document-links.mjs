@@ -25,6 +25,7 @@ export function mapProse(text, transform) {
             const close = closing[index++];
             if (close === undefined) continue;
             const size = runs[close][0].length;
+            // A leading escaped backtick stays in prose. The closing run gives the effective opener width.
             const start = open.index + open[0].length - size;
             const end = runs[close].index + size;
             result += transform(prose.slice(offset, start)) + prose.slice(start, end);

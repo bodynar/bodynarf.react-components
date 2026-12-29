@@ -30,8 +30,9 @@ test("rejects unapproved static modules and external references", () => {
         () => check('import "@bodynarf/react.components/unknown"'),
         /Unexpected dependency .*components\/unknown/
     );
-    for (const ref of ['path="local.ts"', 'types="node"', 'lib="esnext"'])
-        assert.throws(() => check("/// <reference " + ref + " />"), /Unexpected reference dependency/);
+    for (const ref of ['path="local.ts"', 'types="node"', 'lib="esnext"']) {
+        assert.throws(() => check("/// <reference " + ref + " />"), /Unexpected reference dependency/, ref);
+    }
 });
 test("rejects dynamic loading, constructed functions and Node globals", () => {
     for (const source of [
@@ -72,4 +73,48 @@ test("rejects dynamic loading, constructed functions and Node globals", () => {
     ]) {
         assert.throws(() => check(source), /Unexpected dynamic dependency/, source);
     }
+});
+test("limits computed access and browser code loading in reviewed examples", () => {
+    for (const source of [
+        'const field = "constructor"; const ref = obj[field]',
+        "const { [method]: read } = obj",
+        'const result = obj["ev" + "al"]',
+        "const ref = document.defaultView",
+        "const ref = top[method]",
+        "const meta = import.meta.url",
+        "new Worker(url)",
+        "importScripts(url)",
+        'window.setTimeout("code", 0)',
+        "setInterval(code, 1)",
+        "const load = exports"
+    ])
+        assert.throws(() => check(source), /Unexpected dynamic dependency/, source);
+    check("function at(i: number) { return rows[i]; }");
+    check("const key = 'title'; const name = row[key];");
+    check("const parent = row; const value = parent.name;");
+    check("const Function = () => null; const child = <Function />;");
+    check("setTimeout(() => {}, 1); const tick = () => {}; window.setInterval(tick, 1);");
+});
+test("reports missing syntax tree parent links explicitly", () => {
+    const ast = ts.createSourceFile(
+        "example.tsx",
+        "const value = window.innerWidth;",
+        ts.ScriptTarget.Latest
+    );
+    assert.throws(() => checkImports(ast, "example"), /parent links/);
+});
+test("distinguishes browser guards and boolean flags from reflective access and calls", () => {
+    check("if (window) console.log(window.innerWidth); const test = window ? true : false;");
+    check("const { require: enabled } = { require: true }; const view = <Foo enabled={enabled} />");
+    check("const { require } = { require: false }; const enabled = !require;");
+    check("const el = document.getElementById('sample');");
+    for (const source of [
+        'const v = Reflect.get(window.parent, "eval")',
+        'const v = Object.getOwnPropertyDescriptor(document.defaultView, "eval")',
+        "const v = window.opener",
+        'const w = obj as { require: boolean }; w.require("other")',
+        'const w = obj as { require: boolean }; (w["require"] as any)("other")',
+        'const { require: load } = obj; load("other")'
+    ])
+        assert.throws(() => check(source), /Unexpected dynamic dependency/, source);
 });

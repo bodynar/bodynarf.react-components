@@ -7,7 +7,9 @@ export function generateTsx(source: string, values: Values): string {
         /const\s+Example\s*=\s*\(\s*\{\s*values\s*(,\s*report)?\s*,?\s*\}\s*:\s*DemoProps\s*\)\s*=>\s*\{/;
     if (!source || !start.test(source))
         throw Error("Missing example or unexpected Example signature: " + source?.split("\n")[0]);
+    // The recorded MCP examples must have the same bytes on Windows and Linux.
     return source
+        .replaceAll("\r\n", "\n")
         .replace(/import\s+type\s*\{\s*DemoProps\s*\}\s+from\s+["']\.\.\/configs(?:\.ts)?["'];?\s*/, "")
         .replace(
             start,

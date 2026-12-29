@@ -41,12 +41,16 @@ await check(async (page, base) => {
     };
     const copy = async (button, expected, feedback = false) => {
         await page.bringToFront();
-        if (feedback) {
+        if (feedback === "keyboard") {
             await button.press("Enter");
+        } else {
+            await button.click();
+        }
+        if (feedback) {
             await expect(
                 main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
             ).toBeVisible({ timeout });
-        } else await button.click();
+        }
         const reference = await page.evaluateHandle((text) => ({ text }), expected.replaceAll("\r", ""));
         try {
             await expect
@@ -110,7 +114,7 @@ await check(async (page, base) => {
     await page.keyboard.press("Tab");
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
-    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", true);
+    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", "keyboard");
     const links = main.locator("a[target=_blank]");
     assert.equal(await links.count(), 4, "Overview references");
     for (const link of await links.all()) {
@@ -129,7 +133,7 @@ await check(async (page, base) => {
             .locator("a[target=_blank]")
             .filter({ hasText: path.split("/").pop() })
             .waitFor();
-        await copy(main.getByRole("button", { name: "Copy text" }), read(path), true);
+        await copy(main.getByRole("button", { name: "Copy text" }), read(path), "click");
     }
     await page.reload();
     await main.getByRole("link", { name: /useComplexTable.md/ }).waitFor();
@@ -175,7 +179,7 @@ await check(async (page, base) => {
         await expect
             .poll(
                 async () => {
-                    const rows = await status.getByRole("listitem").allTextContents();
+                    const rows = await status.locator(":scope > ul > li").allTextContents();
                     return rows.map(normalizeIssue).sort();
                 },
                 { timeout }

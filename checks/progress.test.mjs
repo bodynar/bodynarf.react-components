@@ -25,7 +25,7 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     const tasks = "- [ ] 1.1 DOC-01 Price\n- [ ] 1.2 DOC-02 A";
     assert.throws(() => progress(plan, tasks, ["DOC-02"]), /Blocked/);
     assert.throws(() => progress(plan, tasks, ["DOC-03"]), /Excluded task: DOC-03/);
-    assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked DOC-04 by DOC-03/);
+    assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked DOC-04 by DOC-03 \(excluded\)/);
     assert.throws(() => progress(plan, "", ["DOC-01"]), /OpenSpec/);
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
     assert.equal(result.messages[0], "Ready: DOC-05, DOC-06, DOC-01");
@@ -33,7 +33,7 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Unknown task: DOC-99/);
     assert.throws(() => progress(plan, tasks + "\n" + tasks, ["DOC-01"]), /OpenSpec/);
     assert.throws(() => progress(plan, tasks.replace("1.2", "1.9"), []), /number mismatch: 1.9 for DOC-02/);
-    assert.throws(() => progress(plan, tasks + "\n" + tasks, []), /Duplicate open OpenSpec task/);
+    assert.throws(() => progress(plan, tasks + "\n" + tasks, []), /Duplicate OpenSpec task/);
     const updateFirst = (status, dep) =>
         plan.replace(/^\| .*?\| DOC-01 \|.*$/m, () => `| [${status}] | DOC-01 | P10 | Price $& | ${dep} |`);
     for (const broken of [updateFirst("X", "—"), updateFirst(" ", "DOC-99"), updateFirst(" ", "see DOC-02")])
@@ -77,7 +77,7 @@ test("preserves both originals and reports both errors if rollback fails", (t) =
         () =>
             updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
                 if (to === tasks) throw Error("write failed");
-                if (from.endsWith(".old")) throw Error("rollback failed");
+                if (from.endsWith("rollback")) throw Error("rollback failed");
                 renameSync(from, to);
             }),
         (error) =>
@@ -150,4 +150,47 @@ test("preserves both originals if a move reports a late failure", (t) => {
         assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
         assert.throws(() => updateProgress(ideas, tasks, []), /interrupted/);
     }
+});
+
+test("diagnoses inconsistent checklists and dependencies without blocking independent tasks", () => {
+    const plan = [
+        "| [~] | DOC-01 | P0 | A | — |",
+        "| [ ] | DOC-02 | P0 | B | DOC-01 |",
+        "| [ ] | DOC-03 | P0 | C | — |"
+    ].join("\n");
+    const tasks = "- [ ] 1.2 DOC-02\n- [ ] 1.3 DOC-03";
+    const result = progress(plan, tasks, ["DOC-03"]);
+    assert.ok(result.messages.includes("Excluded dependencies for DOC-02: DOC-01"));
+    assert.ok(result.plan.includes("[x] | DOC-03"));
+    assert.throws(() => progress(result.plan, tasks, []), /no pending plan row: DOC-03/);
+    assert.throws(() => progress(plan, "- [ ] 1.4 DOC-04", []), /no pending plan row: DOC-04/);
+    assert.throws(() => progress(plan, "- [ ] 1.1 DOC-01", []), /no pending plan row: DOC-01/);
+    assert.throws(() => progress(plan.replace("[ ]", "[x]"), "", []), /Completed task DOC-02.*DOC-01/);
+});
+
+test("retains both originals after partial replacement and late rollback errors", (t) => {
+    for (const step of ["ideas", "tasks", "rollback"]) {
+        const { dir, ideas, tasks, first, second } = fixture(t);
+        const replace = (from, to) => {
+            if (from.endsWith(step + ".new")) {
+                writeFileSync(to, readFileSync(from));
+                throw new Error("partial replacement");
+            }
+            if (to === tasks) throw new Error("install failed");
+            renameSync(from, to);
+            if (from.endsWith("rollback")) throw new Error("late rollback failure");
+        };
+        assert.throws(
+            () => updateProgress(ideas, tasks, ["DOC-01"], replace),
+            /Originals in|recovery needed/
+        );
+        assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
+        assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
+    }
+});
+test("rejects duplicate OpenSpec IDs across statuses before editing", () => {
+    const plan = "| [ ] | DOC-01 | P0 | A | — |";
+    const tasks = "- [ ] 1.1 DOC-01\n- [x] 1.1 DOC-01";
+    assert.throws(() => progress(plan, tasks, ["DOC-01"]), /Duplicate OpenSpec task/);
+    assert.throws(() => progress(plan, "- [x] 1.1 DOC-01", []), /status mismatch/);
 });

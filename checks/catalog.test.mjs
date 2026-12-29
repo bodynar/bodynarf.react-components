@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { mapProse, normalizeMigrationLinks } from "../scripts/document-links.mjs";
 import { loadCatalog } from "../scripts/load-catalog.mjs";
 
@@ -56,7 +56,10 @@ test("migration links preserve fragments and normalize only the local file name"
 const dir = "node_modules/@bodynarf/react.components/";
 const { version } = JSON.parse(readFileSync(dir + "package.json"));
 test("versioned public data and associations", () => {
-    assert.throws(() => loadCatalog("0.0.0"), /Unknown version.*Available/);
+    const available = new Set(readdirSync("public/ai"));
+    let patch = 0;
+    while (available.has("0.0." + patch)) patch++;
+    assert.throws(() => loadCatalog("0.0." + patch), /Unknown version.*Available/);
     const { entries } = loadCatalog(version);
     assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
     for (const entry of entries) {
@@ -96,5 +99,5 @@ test("escaped backticks in prose do not hide links or start a code span", () => 
         slash + tick + tick + link + tick,
         tick + link + slash + tick
     ])
-        assert.equal(normalizeMigrationLinks(sample), sample);
+        assert.equal(normalizeMigrationLinks(sample), sample, JSON.stringify(sample));
 });

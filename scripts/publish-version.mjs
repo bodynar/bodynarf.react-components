@@ -12,18 +12,24 @@ import { dirname, join, relative, isAbsolute, sep, resolve, basename } from "nod
 import { inside, isValidCatalog, versionPattern } from "./load-catalog.mjs";
 import { readRecord } from "./verify.mjs";
 
+const copyPrefix = "copy-";
+const installedName = "installed";
 const inspect = (path) => lstatSync(path, { throwIfNoEntry: false });
 const remove = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 3 });
 export const backupPath = (work, version) => inside(work, "previous-" + version);
 
 function requireDirectory(path) {
     mkdirSync(path, { recursive: true });
-    if (!lstatSync(path).isDirectory()) throw Error("Unexpected documentation directory: " + path);
+    if (!lstatSync(path).isDirectory()) throw new Error("Unexpected documentation directory: " + path);
 }
 function validateDirectory(path, version) {
     const file = join(path, "catalog.json");
-    if (!inspect(path)?.isDirectory() || !inspect(file)?.isFile() || !isValidCatalog(readRecord(file), version))
-        throw Error("Refusing to replace unrecognised documentation directory: " + path);
+    if (
+        !inspect(path)?.isDirectory() ||
+        !inspect(file)?.isFile() ||
+        !isValidCatalog(readRecord(file), version)
+    )
+        throw new Error("Refusing to replace unrecognised documentation directory: " + path);
 }
 
 function containsOrEquals(parent, child) {
@@ -38,7 +44,7 @@ function plannedPath(path) {
         throw new Error("Cannot resolve documentation path " + absolute, { cause: error });
     }
     const parent = dirname(absolute);
-    if (parent === absolute) throw Error("Unavailable filesystem root: " + absolute);
+    if (parent === absolute) throw new Error("Unavailable filesystem root: " + absolute);
     return join(plannedPath(parent), basename(absolute));
 }
 function cleanUp(path) {
@@ -54,8 +60,11 @@ function checkLayout(root, work, source, previous) {
     const assets = plannedPath(publicDir);
     const recovery = plannedPath(work);
     const staging = plannedPath(source);
+    if (inspect(previous)?.isSymbolicLink())
+        throw new Error("Inspect recovery directory before rebuilding: " + previous);
     const saved = plannedPath(previous);
-    if (containsOrEquals(assets, recovery)) throw Error("Recovery directory must be outside public: " + work);
+    if (containsOrEquals(assets, recovery))
+        throw new Error("Recovery directory must be outside public: " + work);
     if (
         containsOrEquals(staging, recovery) ||
         containsOrEquals(staging, assets) ||
@@ -63,16 +72,16 @@ function checkLayout(root, work, source, previous) {
         containsOrEquals(saved, staging) ||
         containsOrEquals(staging, saved)
     )
-        throw Error("Staging overlaps documentation or recovery paths: " + source);
+        throw new Error("Staging overlaps documentation or recovery paths: " + source);
     requireDirectory(publicDir);
     requireDirectory(root);
     requireDirectory(work);
     if (lstatSync(work).dev !== lstatSync(root).dev)
-        throw Error("Recovery and public directories must be on the same filesystem");
+        throw new Error("Recovery and public directories must be on the same filesystem");
     // A previous run may have stopped between the two renames with an older backup present.
     for (const entry of readdirSync(work, { withFileTypes: true })) {
-        if (!entry.isDirectory() || !entry.name.startsWith("copy-")) continue;
-        const pending = join(work, entry.name, "installed");
+        if (!entry.isDirectory() || !entry.name.startsWith(copyPrefix)) continue;
+        const pending = join(work, entry.name, installedName);
         if (inspect(pending)) throw new Error("Inspect interrupted catalog replacement at " + pending);
     }
     for (const [dir, pattern] of [
@@ -81,7 +90,9 @@ function checkLayout(root, work, source, previous) {
     ]) {
         const legacy = readdirSync(dir).find((name) => pattern.test(name));
         if (legacy)
-            throw Error("Recover legacy build files outside public before continuing: " + join(dir, legacy));
+            throw new Error(
+                "Recover legacy build files outside public before continuing: " + join(dir, legacy)
+            );
     }
 }
 
@@ -92,7 +103,7 @@ function checkBackup(previous, version, installed) {
         return true;
     } catch (error) {
         if (!installed || !inspect(previous)?.isDirectory())
-            throw Error("Inspect recovery directory before rebuilding: " + previous, { cause: error });
+            throw new Error("Inspect recovery directory before rebuilding: " + previous, { cause: error });
         const quarantine = mkdtempSync(join(dirname(previous), "recovery-"));
         try {
             renameSync(previous, join(quarantine, "catalog"));
@@ -105,11 +116,27 @@ function checkBackup(previous, version, installed) {
     }
 }
 
-function restore(previous, target, error) {
+function restore(previous, target, error, move, version) {
+    const saved = inspect(previous);
     try {
-        renameSync(previous, target);
+        move(previous, target);
     } catch (rollback) {
-        throw new AggregateError([error, rollback], "Catalog recovery needed at " + previous, { cause: error });
+        // A late failure can leave the original directory fully restored at its destination.
+        const current = inspect(target);
+        if (
+            saved &&
+            current?.isDirectory() &&
+            !inspect(previous) &&
+            current.dev === saved.dev &&
+            current.ino === saved.ino
+        ) {
+            validateDirectory(target, version);
+            console.warn("Confirmed restored documentation at %s after a reported move failure", target);
+            return;
+        }
+        throw new AggregateError([error, rollback], "Catalog recovery needed at " + previous, {
+            cause: error
+        });
     }
     console.warn("Restored previous documentation from %s to %s", previous, target);
 }
@@ -117,7 +144,7 @@ function restore(previous, target, error) {
 // The caller owns staging, which may be on another volume. Only rename between work and public.
 export function publishVersion(source, root, version, work, move = renameSync) {
     if (typeof version !== "string" || !versionPattern.test(version))
-        throw Error("Invalid documentation version");
+        throw new Error("Invalid documentation version");
     const target = inside(root, version),
         previous = backupPath(work, version);
     checkLayout(root, work, source, previous);
@@ -129,23 +156,23 @@ export function publishVersion(source, root, version, work, move = renameSync) {
     let rollback = fallback ? previous : undefined;
     try {
         validateDirectory(source, version);
-        temp = mkdtempSync(join(work, "copy-"));
+        temp = mkdtempSync(join(work, copyPrefix));
         const copy = join(temp, "catalog");
         cpSync(source, copy, {
             recursive: true,
             filter(path) {
                 const item = lstatSync(path);
                 if (!item.isDirectory() && !item.isFile())
-                    throw Error("Unexpected staged documentation entry: " + path);
+                    throw new Error("Unexpected staged documentation entry: " + path);
                 return true;
             }
         });
         if (installed) {
             // Keep a pre-existing, verified backup in place until the new version is installed.
             const backup = checkBackup(previous, version, true);
-            const saved = backup ? join(temp, "installed") : previous;
-            move(target, saved);
-            rollback = saved;
+            // The move may report a failure after the rename has taken effect.
+            rollback = backup ? join(temp, installedName) : previous;
+            move(target, rollback);
         }
         move(copy, target);
     } catch (error) {
@@ -153,9 +180,13 @@ export function publishVersion(source, root, version, work, move = renameSync) {
             // Keep the installed version on disk if restoring it fails.
             keepTemp = rollback !== previous;
             if (!inspect(target)) {
-                restore(rollback, target, error);
-                keepTemp = false;
+                restore(rollback, target, error, move, version);
+            } else if (inspect(rollback)) {
+                throw new Error("Check installed catalog and preserved version at " + rollback, {
+                    cause: error
+                });
             }
+            keepTemp = false;
         }
         throw error;
     } finally {

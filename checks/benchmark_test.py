@@ -79,13 +79,18 @@ class BenchmarkTests(unittest.TestCase):
         ]:
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Unexpected response"):
                 benchmark.parse_mcp_response(json.dumps(value))
+
+        def raw_response(literal):
+            header = json.dumps({k: v for k, v in record.items() if k != "result"})
+            return header[:-1] + ', "result": ' + literal + '}'
+
         for literal in ("NaN", "Infinity", "-Infinity", "1e999"):
             with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Non-finite"):
-                benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', literal))
+                benchmark.parse_mcp_response(raw_response(literal))
         with self.assertRaisesRegex(ValueError, "nested"):
-            benchmark.parse_mcp_response(json.dumps(record).replace('"OK"', "[" * 100 + "]" * 100))
+            benchmark.parse_mcp_response(raw_response("[" * 100 + "]" * 100))
         with self.assertRaisesRegex(ValueError, "Review required"):
-            benchmark.parse_mcp_response(json.dumps(record).replace("OK", r"https\u003a//example.org"))
+            benchmark.parse_mcp_response(raw_response(r'"https\u003a//example.org"'))
 
     def test_rejects_duplicate_fields_even_when_nested_or_escaped(self):
         for raw in [r'{"result":1,"res\u0075lt":0}', r'{"result":{"a":1,"a":2}}']:
