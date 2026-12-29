@@ -7,8 +7,19 @@ import { loadCatalog } from "../scripts/load-catalog.mjs";
 function inlineMigrationLinks(text) {
     const links = [];
     mapProse(text, (prose) => {
-        for (const match of prose.matchAll(/\]\(\s*<?(?:\.\/)?(migration\.md)([?#][^\s>)]*)?(?=[\s>)])/gi))
-            links.push([match[1], match[2] ?? ""]);
+        for (const match of prose.matchAll(/\]\(\s*<?(?:\.\/)?(migration\.md)(?=[?#\s>)])/gi)) {
+            const start = match.index + match[0].length;
+            let end = start,
+                depth = 0;
+            while (end < prose.length && !/[\s>]/.test(prose[end])) {
+                const c = prose[end];
+                if (c === ")" && !depth) break;
+                if (c === "(") depth++;
+                if (c === ")") depth--;
+                end++;
+            }
+            links.push([match[1], prose.slice(start, end)]);
+        }
         return prose;
     });
     return links;
@@ -17,6 +28,7 @@ test("checks migration link spelling and suffixes outside code samples", () => {
     const input = [
         "[a](<./MIGRATION.MD#build>)",
         "[b](Migration.md?test=1)",
+        "[c](migration.md#a(b)c)",
         "`[c](MIGRATION.md)`",
         "~~~",
         "[d](MIGRATION.md)",
@@ -24,7 +36,8 @@ test("checks migration link spelling and suffixes outside code samples", () => {
     ].join("\n");
     assert.deepEqual(inlineMigrationLinks(normalizeMigrationLinks(input)), [
         ["migration.md", "#build"],
-        ["migration.md", "?test=1"]
+        ["migration.md", "?test=1"],
+        ["migration.md", "#a(b)c"]
     ]);
 });
 test("migration links preserve fragments and normalize only the local file name", () => {
@@ -47,7 +60,10 @@ test("migration links preserve fragments and normalize only the local file name"
         "``a```[Guide](MIGRATION.md)``",
         "[Nested](docs/MIGRATION.md)"
     ];
-    assert.equal(normalizeMigrationLinks("[Guide](<./MIGRATION.MD#build>)"), "[Guide](<./migration.md#build>)");
+    assert.equal(
+        normalizeMigrationLinks("[Guide](<./MIGRATION.MD#build>)"),
+        "[Guide](<./migration.md#build>)"
+    );
     const input = [...links, ...unchanged].join("\n");
     const expected = [...links.map((link) => link.replace("MIGRATION.md", "migration.md")), ...unchanged];
     assert.equal(normalizeMigrationLinks(input), expected.join("\n"));

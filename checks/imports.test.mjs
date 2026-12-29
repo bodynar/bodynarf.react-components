@@ -118,3 +118,66 @@ test("distinguishes browser guards and boolean flags from reflective access and 
     ])
         assert.throws(() => check(source), /Unexpected dynamic dependency/, source);
 });
+
+test("matches the complete static module specifier and reports its location", () => {
+    for (const name of [
+        "@bodynarf/react.components-evil",
+        "react-dom-evil",
+        "@bodynarf/react.components/../../other",
+        "./local",
+        "react/jsx-runtime"
+    ]) {
+        assert.throws(
+            () => check('\nimport "' + name + '"'),
+            (error) => error.message === 'Unexpected dependency example:2:8: "' + name + '"',
+            name
+        );
+    }
+});
+test("identifies dynamic access, optional calls and non-static browser dependencies", () => {
+    for (const [source, kind] of [
+        ['obj?.require?.("other")', "PropertyAccessExpression"],
+        ['(0, eval)("code")', "Identifier"],
+        ["Reflect.construct(Function, [])", "Identifier"],
+        ['globalThis["eval"]', "ElementAccessExpression"],
+        ['document.createElement("script")', "Identifier"],
+        ["document.createElement(tag)", "Identifier"],
+        ["document.write(text)", "Identifier"],
+        ["location.assign(url)", "Identifier"],
+        ['import.meta.resolve("other")', "MetaProperty"],
+        ["setTimeout(`code`, 0)", "Identifier"],
+        ['type X = typeof import("other")', ts.SyntaxKind[ts.SyntaxKind.ImportType]],
+        ["obj[`constructor`]", "ElementAccessExpression"],
+        ['const key = "con" + "structor"; obj[key]', "ElementAccessExpression"],
+        ["obj[atob(encoded)]", "ElementAccessExpression"]
+    ]) {
+        assert.throws(
+            () => check(source),
+            (error) =>
+                /^Unexpected dynamic dependency example:1:\d+ /.test(error.message) &&
+                error.message.endsWith("(" + kind + ")"),
+            source
+        );
+    }
+    check('const el = document.createElement("div");');
+    check('document.createElement("div" as const);');
+    check('const tag = "div"; document.createElement(tag);');
+    assert.throws(
+        () => check('const tag = "script"; document.createElement(tag);'),
+        /Unexpected dynamic dependency/
+    );
+    assert.throws(
+        () => check('const tag = input as "div"; document.createElement(tag);'),
+        /Unexpected dynamic dependency/
+    );
+    check(
+        "function render(props: { require?: boolean }) { const { require: flag } = props; return flag || props.require; }"
+    );
+    assert.throws(
+        () => check("function f(p: {require?: () => void}) {return p.require}"),
+        /Unexpected dynamic dependency/
+    );
+});
+test("reports excessive AST depth before overflowing the visitor", () => {
+    assert.throws(() => check("const value = a" + ".value".repeat(500)), /nesting limit/);
+});

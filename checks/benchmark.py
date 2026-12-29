@@ -109,9 +109,10 @@ def check_docs(text: str) -> None:
         r'-----BEGIN|AKIA[0-9A-Z]{16}|'
         r'(?:gh[pousr]_|github_pat_|(?<![a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}'
     )
-    # Scan each candidate once, even for long repeated strings without a delimiter.
+    # A JWT header starts a token or precedes a payload. Ignore prose like "TheyJustDo.".
     if re.search(credential, text, re.I) or any(
         re.search(r'eyJ[\w-]', match[0], re.I)
+        and (match[0][:3].lower() == "eyj" or re.match(r'[\w-]', text[match.end():match.end() + 1]))
         for match in re.finditer(r'(?<![\w-])[\w-]+\.', text)
     ):
         raise ValueError('Possible credential in documentation')

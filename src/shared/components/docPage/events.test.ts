@@ -1,5 +1,5 @@
-import { test, expect } from "vitest";
-import { appendEvent, previewLimit, type Invocation } from "./events";
+import { test, expect, vi } from "vitest";
+import { appendEvent, previewLimit, maxKeys, maxScannedLength, type Invocation } from "./events";
 test("bounds history and avoids secrets and cycles", () => {
     const loop: Record<string, unknown> = { password: "secret" };
     loop.self = loop;
@@ -81,15 +81,20 @@ test("preserves own __proto__ data without inheriting it", () => {
     expect(result.ok).toBeUndefined();
     const array = [1];
     Object.defineProperty(array, "__proto__", { enumerable: true, value: value.__proto__ });
-    expect(JSON.parse(appendEvent([], "Text", "change", [array])[0].args)).toEqual([
-        [1, { token: "[redacted]", ok: true }]
-    ]);
+    Object.defineProperty(array, "extra", {
+        enumerable: true,
+        get() {
+            throw Error("not an element");
+        }
+    });
+    expect(JSON.parse(appendEvent([], "Text", "change", [array])[0].args)).toEqual([[1]]);
 });
 test("redacts passkeys and bounds scanning before inspecting long strings", () => {
-    const args = [{ passkeyId: "private", passkeys: ["private"] }, "eyJ".repeat(2000)];
+    const args = [{ passkeyId: "private", passkeys: ["private"] }, "x".repeat(maxScannedLength + 1)];
     const row = appendEvent([], "Text", "change", args)[0];
     expect(row.args).not.toContain("private");
-    expect(row.args).not.toContain("eyJ");
+    expect(row.args).toBe('[{"passkeyId":"[redacted]","passkeys":"[redacted]"},"[redacted]"]');
+    expect(appendEvent([], "Text", "change", ["x".repeat(maxScannedLength)])[0].args).toContain("xxx");
     expect(appendEvent([], "Passkey", "change", ["private"])[0].args).toBe("[redacted]");
 });
 test("stops inspecting arguments after a full text preview", () => {
@@ -123,9 +128,10 @@ test("logs an unavailable preview for a failed read", () => {
 });
 test("shows omitted arguments and counts key lengths before reading more values", () => {
     const show = (args: unknown[]) => appendEvent([], "Button", "click", args)[0].args;
-    expect(show(Array(41).fill(1)).endsWith("…")).toBe(true);
+    expect(show(Array(maxKeys).fill(1))).toBe(JSON.stringify(Array(maxKeys).fill(1)));
+    expect(show(Array(maxKeys + 1).fill(1)).endsWith("…")).toBe(true);
     // Distinct labels alone fill the preview before the final accessor.
-    const width = 50;
+    const width = Math.ceil(previewLimit / (maxKeys - 2));
     const data = Object.fromEntries(
         Array.from({ length: Math.ceil(previewLimit / width) }, (_, i) => [String(i).padEnd(width, "x"), 1])
     );
@@ -146,7 +152,7 @@ test("hides credentials in labels and text before invoking sensitive getters", (
         "?token=private",
         "password=private",
         "-----BEGIN PRIVATE KEY-----",
-        "x".repeat(5000)
+        "x".repeat(maxScannedLength + 1)
     ]) {
         const data = {
             get [value]() {
@@ -168,7 +174,7 @@ test("clips escaped text and Unicode without reading beyond the preview", () => 
         const text = appendEvent([], "Text", "change", [value, later])[0].args;
         expect(text.endsWith("…")).toBe(true);
         expect(text.length).toBeLessThanOrEqual(previewLimit);
-        expect(() => JSON.parse(text.slice(0, -1) + '"]')).not.toThrow();
+        expect(text).not.toMatch(/\\(?:u[\da-f]{0,3})?…$/i);
         expect(text).not.toMatch(/[\uD800-\uDBFF]…$/);
     }
 });
@@ -186,7 +192,7 @@ test("stops at the key that fills the budget and keeps redaction markers whole",
             throw Error("unnecessary access");
         }
     };
-    const overhead = JSON.stringify(["", { final: null }]).indexOf("null");
+    const overhead = '["",{"final":'.length;
     const show = (...args: unknown[]) => appendEvent([], "Button", "click", args)[0].args;
     const text = show("x".repeat(previewLimit - overhead), data);
     expect(text).toHaveLength(previewLimit);
@@ -207,9 +213,26 @@ test("preserves sparse argument positions and bounds large gaps", () => {
 });
 
 test("distinguishes Basic credentials from ordinary labels", () => {
-    const show = (value: string) => appendEvent([], "Text", "change", [value, { [value]: "visible" }])[0].args;
-    expect(show("Basic settings")).toBe('["Basic settings",{"Basic settings":"visible"}]');
+    const show = (value: string) =>
+        appendEvent([], "Text", "change", [value, { [value]: "visible" }])[0].args;
+    for (const label of ["Basic settings", "Basic input", "Basic setup", "Basic configuration"]) {
+        expect(show(label)).toBe(JSON.stringify([label, { [label]: "visible" }]));
+    }
     for (const header of ["Basic YTpi", "Authorization: basic YTpi", "Basic dXNlcjpwYXNz"]) {
         expect(show(header)).toBe('["[redacted]",{"[redacted]":"[redacted]"}]');
+    }
+});
+
+test("redacts Basic credentials even if the decoder is unavailable", () => {
+    try {
+        vi.stubGlobal("atob", () => {
+            throw new Error("decoder failure");
+        });
+        expect(appendEvent([], "Text", "change", ["Basic YTpi"])[0].args).toBe('["[redacted]"]');
+        vi.stubGlobal("atob", undefined);
+        const row = appendEvent([], "Text", "change", ["Basic YTpi", { "Basic YTpi": "private" }])[0];
+        expect(row.args).toBe('["[redacted]",{"[redacted]":"[redacted]"}]');
+    } finally {
+        vi.unstubAllGlobals();
     }
 });

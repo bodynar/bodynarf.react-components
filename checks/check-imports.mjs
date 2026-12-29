@@ -16,7 +16,13 @@ const approved = new Set([
 ]);
 // Resolve lexical bindings only in this reviewed example. Never load other files for this check.
 function localChecker(ast) {
-    const options = { noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.Latest };
+    const options = {
+        noLib: true,
+        noResolve: true,
+        strictNullChecks: true,
+        types: [],
+        target: ts.ScriptTarget.Latest
+    };
     const canonical = ts.sys.useCaseSensitiveFileNames ? (name) => name : (name) => name.toLowerCase();
     const file = canonical(resolve(ast.fileName));
     const matches = (name) => canonical(resolve(name)) === file;
@@ -95,6 +101,7 @@ const globals = new Set([
     "parent",
     "frames",
     "opener",
+    "location",
     "Reflect"
 ]);
 function isLocal(node, checker) {
@@ -105,13 +112,34 @@ function isLocal(node, checker) {
         false
     );
 }
+function isBooleanFlag(type) {
+    const parts = type.isUnion() ? type.types : [type];
+    const boolean = (part) => Boolean(part.flags & ts.TypeFlags.BooleanLike);
+    return parts.some(boolean) && parts.every((part) => boolean(part) || part.flags & ts.TypeFlags.Undefined);
+}
+function staticTag(tag, getChecker) {
+    if (!tag) return undefined;
+    let value = ts.skipOuterExpressions(tag);
+    if (ts.isIdentifier(value)) {
+        const declaration = getChecker().getSymbolAtLocation(value)?.valueDeclaration;
+        if (
+            !declaration ||
+            !ts.isVariableDeclaration(declaration) ||
+            !(declaration.parent.flags & ts.NodeFlags.Const) ||
+            !declaration.initializer
+        )
+            return undefined;
+        value = ts.skipOuterExpressions(declaration.initializer);
+    }
+    return ts.isStringLiteralLike(value) ? value.text : undefined;
+}
 function loaderAccess(node, getChecker) {
     let name;
     if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
         const key = node.propertyName ?? node.name;
         name = ts.isComputedPropertyName(key) ? propertyName(key.expression, getChecker) : key.text;
         if (name === "require" && ts.isIdentifier(node.name) && !node.dotDotDotToken) {
-            return !(getChecker().getTypeAtLocation(node.name).flags & ts.TypeFlags.BooleanLike);
+            return !isBooleanFlag(getChecker().getTypeAtLocation(node.name));
         }
         return name === undefined || restrictedProperties.has(name) || timers.has(name);
     }
@@ -143,6 +171,16 @@ function loaderAccess(node, getChecker) {
         )
             return false;
         if (!browserObjects.has(node.text)) return true;
+        if (node.text === "document" && ts.isPropertyAccessExpression(parent)) {
+            const method = parent.name.text;
+            if (["write", "writeln", "location"].includes(method)) return true;
+            if (method === "createElement" || method === "createElementNS") {
+                const call = parent.parent;
+                if (!ts.isCallExpression(call) || call.expression !== parent) return true;
+                const tag = staticTag(call.arguments[method === "createElement" ? 0 : 1], getChecker);
+                return !tag || /^(?:.*:)?script$/i.test(tag);
+            }
+        }
         if (
             ts.isBinaryExpression(parent) &&
             parent.left === node &&
@@ -167,7 +205,7 @@ function loaderAccess(node, getChecker) {
         )
             return true;
         const type = getChecker().getTypeAtLocation(node);
-        return !(type.flags & ts.TypeFlags.BooleanLike);
+        return !isBooleanFlag(type);
     }
     if (!ts.isCallExpression(node)) return false;
     const callee = ts.skipOuterExpressions(node.expression);
@@ -179,7 +217,12 @@ export function checkImports(ast, id) {
         throw Error("Unexpected reference dependency " + id);
     let checker;
     const getChecker = () => (checker ??= localChecker(ast));
-    function visit(node) {
+    function position(node) {
+        const { line, character } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
+        return id + ":" + (line + 1) + ":" + (character + 1);
+    }
+    function visit(node, depth) {
+        if (depth > 256) throw new Error("Example nesting limit exceeded: " + id);
         if (node !== ast && !node.parent) throw new Error("Expected TSX with parent links: " + id);
         if (
             (ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.ImportKeyword) ||
@@ -191,14 +234,21 @@ export function checkImports(ast, id) {
             loaderAccess(node, getChecker) ||
             (isReference(node) && node.text === "require" && !isLocal(node, getChecker()))
         )
-            throw Error("Unexpected dynamic dependency " + id);
+            throw new Error(
+                "Unexpected dynamic dependency " + position(node) + " (" + ts.SyntaxKind[node.kind] + ")"
+            );
         if (
             (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
             node.moduleSpecifier &&
             !approved.has(node.moduleSpecifier.text)
         )
-            throw Error("Unexpected dependency " + id + ": " + JSON.stringify(node.moduleSpecifier.text));
-        ts.forEachChild(node, visit);
+            throw new Error(
+                "Unexpected dependency " +
+                    position(node.moduleSpecifier) +
+                    ": " +
+                    JSON.stringify(node.moduleSpecifier.text)
+            );
+        ts.forEachChild(node, (child) => visit(child, depth + 1));
     }
-    visit(ast);
+    visit(ast, 0);
 }

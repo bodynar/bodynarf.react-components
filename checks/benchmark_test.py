@@ -98,7 +98,11 @@ class BenchmarkTests(unittest.TestCase):
                 benchmark.parse_mcp_response(raw)
 
     def test_screens_long_strings_and_email_addresses(self):
+        benchmark.check_docs("TheyJustDo.")
         benchmark.check_docs("eyJ" * 100_000)
+        for sample in ["eyJheader.", "prefixeyJheader.body.signature"]:
+            with self.subTest(sample=sample), self.assertRaisesRegex(ValueError, "Possible credential"):
+                benchmark.check_docs(sample)
         for prefix in ("ghp_", "github_pat_", "xoxb-", "glpat-"):
             with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Possible credential"):
                 benchmark.check_docs("word" + prefix + "a" * 30)

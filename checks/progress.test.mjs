@@ -123,11 +123,11 @@ test("rejects links before replacing either progress file", (t) => {
         if (process.platform !== "win32" || !["EPERM", "EACCES", "UNKNOWN"].includes(error.code)) throw error;
         return t.skip("Windows file symlink unavailable: " + error.code);
     }
-    const before = readdirSync(dir);
+    const before = readdirSync(dir).sort();
     assert.throws(() => updateProgress(ideas, link, ["DOC-01"]), /regular progress file/);
     assert.equal(readFileSync(ideas, "utf8"), first);
     assert.equal(readFileSync(tasks, "utf8"), second);
-    assert.deepEqual(readdirSync(dir), before);
+    assert.deepEqual(readdirSync(dir).sort(), before);
 });
 test("rejects a directory in place of a progress file", (t) => {
     const { dir, ideas, first } = fixture(t);
@@ -171,26 +171,49 @@ test("diagnoses inconsistent checklists and dependencies without blocking indepe
 test("retains both originals after partial replacement and late rollback errors", (t) => {
     for (const step of ["ideas", "tasks", "rollback"]) {
         const { dir, ideas, tasks, first, second } = fixture(t);
+        const partial = new Error("partial replacement");
+        const install = new Error("install failed");
+        const late = new Error("late rollback failure");
+        let saved = false;
         const replace = (from, to) => {
-            if (from.endsWith(step + ".new")) {
+            if (to === (step === "ideas" ? ideas : tasks) && step !== "rollback") {
                 writeFileSync(to, readFileSync(from));
-                throw new Error("partial replacement");
+                throw partial;
             }
-            if (to === tasks) throw new Error("install failed");
+            if (to === tasks) throw install;
             renameSync(from, to);
-            if (from.endsWith("rollback")) throw new Error("late rollback failure");
+            if (saved) throw late;
+            saved = true;
         };
         assert.throws(
             () => updateProgress(ideas, tasks, ["DOC-01"], replace),
-            /Originals in|recovery needed/
+            (error) => {
+                assert.ok(error instanceof AggregateError);
+                if (step === "rollback") {
+                    assert.match(error.message, /Progress recovery needed/);
+                    assert.equal(error.cause, install);
+                    assert.equal(error.errors[1], late);
+                    assert.equal(readFileSync(ideas, "utf8"), first);
+                } else {
+                    assert.match(error.message, /Originals in/);
+                    assert.equal(error.cause, partial);
+                    assert.match(error.errors[1].message, /File changed/);
+                }
+                return true;
+            },
+            step
         );
         assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
         assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
     }
 });
-test("rejects duplicate OpenSpec IDs across statuses before editing", () => {
-    const plan = "| [ ] | DOC-01 | P0 | A | — |";
-    const tasks = "- [ ] 1.1 DOC-01\n- [x] 1.1 DOC-01";
-    assert.throws(() => progress(plan, tasks, ["DOC-01"]), /Duplicate OpenSpec task/);
-    assert.throws(() => progress(plan, "- [x] 1.1 DOC-01", []), /status mismatch/);
+test("rejects duplicate OpenSpec IDs across statuses before editing", (t) => {
+    const { dir, ideas, tasks, first, second } = fixture(t);
+    const duplicate = second + "\n- [x] 1.1 DOC-01";
+    writeFileSync(tasks, duplicate);
+    assert.throws(() => updateProgress(ideas, tasks, ["DOC-01"]), /Duplicate OpenSpec task/);
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.equal(readFileSync(tasks, "utf8"), duplicate);
+    assert.ok(!existsSync(join(dir, ".bbr-progress")));
+    assert.throws(() => progress(first, "- [x] 1.1 DOC-01", []), /status mismatch/);
 });

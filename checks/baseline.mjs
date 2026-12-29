@@ -53,6 +53,7 @@ try {
             };
         }
         const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+        checkImports(ast, id);
         const tags = Object.create(null);
         const imports = new Map();
         for (const statement of ast.statements) {
@@ -113,7 +114,6 @@ try {
                       : [];
             });
         }
-        checkImports(ast, id);
         if (
             /\b(?:fetch|eval|XMLHttpRequest|WebSocket|localStorage|sessionStorage|document\.cookie)/.test(
                 source

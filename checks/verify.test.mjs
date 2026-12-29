@@ -330,8 +330,26 @@ test("rejects invalid versions and overlapping staging before writing", (t) => {
             /Invalid documentation version/
         );
     }
-    for (const source of [dir, work, root, join(root, "2.0.0"), backupPath(work, "2.0.0")])
+    for (const source of [
+        dir,
+        work,
+        root,
+        join(root, "2.0.0"),
+        backupPath(work, "2.0.0"),
+        join(work, "copy-old", "catalog"),
+        join(work, "recovery-old")
+    ])
         assert.throws(() => publishVersion(source, root, "2.0.0", work), /Staging overlaps/);
+    if (["darwin", "win32"].includes(process.platform)) {
+        assert.throws(
+            () => publishVersion(join(dir, "WORK", "copy-old"), root, "2.0.0", work),
+            /Staging overlaps/
+        );
+        assert.throws(
+            () => publishVersion(join(dir, "PUBLIC", "source"), root, "2.0.0", work),
+            /Staging overlaps/
+        );
+    }
     assert.deepEqual(readdirSync(dir), []);
 });
 test("reports the last installed copy left by an interrupted swap before rebuilding", (t) => {
@@ -380,7 +398,9 @@ test("preserves both existing catalogs on late install errors and failed rollbac
             () => publishVersion(source, root, version, work, move),
             (error) =>
                 error.message.includes(saved) &&
-                (afterInstall ? error.cause.message === "Simulated failure" : error instanceof AggregateError)
+                (afterInstall
+                    ? error.cause?.message === "Simulated failure"
+                    : error instanceof AggregateError)
         );
         assert.equal(readFileSync(join(saved, "catalog.json"), "utf8"), sampleCatalog({ revision: target }));
         assert.equal(
@@ -424,8 +444,42 @@ test("reports the original error when both save and rollback fail after renaming
         renameSync(from, to);
         throw from === target ? original : new Error("Late rollback failure");
     };
-    assert.throws(() => publishVersion(source, root, version, work, move), (error) => error === original);
+    assert.throws(
+        () => publishVersion(source, root, version, work, move),
+        (error) => error === original
+    );
     for (const dir of [target, previous, source])
         assert.equal(readFileSync(join(dir, "catalog.json"), "utf8"), sampleCatalog({ revision: dir }));
     assert.ok(!readdirSync(work).some((item) => item.startsWith("copy-")));
+});
+
+test("keeps all errors if a late rollback leaves an invalid restored catalog", (t) => {
+    const work = temporaryDirectory(t, "bbr-invalid-restore-");
+    const root = join(work, "public", "ai");
+    const version = "2.0.0";
+    const target = join(root, version);
+    const source = join(work, "source");
+    for (const dir of [target, source]) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "catalog.json"), sampleCatalog());
+    }
+    const save = new Error("save failed");
+    const rollback = new Error("rollback failed");
+    const move = (from, to) => {
+        renameSync(from, to);
+        if (from === target) throw save;
+        writeFileSync(join(to, "catalog.json"), "{");
+        throw rollback;
+    };
+    assert.throws(
+        () => publishVersion(source, root, version, work, move),
+        (error) => {
+            assert.ok(error instanceof AggregateError);
+            assert.equal(error.cause, save);
+            assert.equal(error.errors[1], rollback);
+            assert.match(error.errors[2].message, /invalid JSON/);
+            assert.ok(error.message.includes(target));
+            return true;
+        }
+    );
 });

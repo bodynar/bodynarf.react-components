@@ -2,9 +2,9 @@ const limit = 30;
 export const previewLimit = 600;
 const maxDepth = 6;
 const maxNodes = 100;
-const maxKeys = 40;
+export const maxKeys = 40;
 const maxLabel = 100;
-const maxScannedLength = 4096;
+export const maxScannedLength = 4096;
 const privateField =
     /password|passwd|passphrase|passkey|passcode|pwd|auth(?!or)|authori[sz]|cookie|secret|token|credential|api[-_]?key|otp(?:code|value|input)|userpass|passconfirm/i;
 const privateWord = /(?:^|[^a-z])(?:pass|[th]?otp|auth)(?:$|[^a-z])/i;
@@ -15,10 +15,14 @@ function containsCredential(text: string) {
     for (const [, token] of text.matchAll(/\bbasic[ \t]+([a-z0-9+/]+=*)/gi)) {
         // A Basic credential encodes user:password. Ordinary words can also be valid Base64.
         if (token.endsWith("=")) return true;
+        // An unpadded Base64 token cannot have just one character in its last group.
+        if (token.length % 4 === 1) continue;
+        if (typeof atob !== "function") return true;
         try {
             if (atob(token).includes(":")) return true;
         } catch {
-            // The token is not Base64.
+            // A broken decoder must not expose a credential.
+            return true;
         }
     }
     return false;
@@ -69,6 +73,8 @@ function describeArguments(args: unknown[]) {
                 break;
             }
             if (!Object.hasOwn(value, key)) continue;
+            // Only indexed elements belong to the array preview. Never read custom accessors.
+            if (array && (!/^(0|[1-9][0-9]{0,9})$/.test(key) || Number(key) >= value.length)) continue;
             const hidden = containsCredential(key);
             if (!array) {
                 const label = hidden ? "[redacted]" : key.slice(0, maxLabel);
@@ -80,14 +86,12 @@ function describeArguments(args: unknown[]) {
                 write((first ? "" : ",") + JSON.stringify(label) + ":");
             } else {
                 // Preserve holes without iterating up to an unbounded array length.
-                if (/^(0|[1-9][0-9]{0,9})$/.test(key) && Number(key) < value.length) {
-                    while (nextIndex < Number(key) && !omitted) {
-                        write(first ? "null" : ",null");
-                        first = false;
-                        nextIndex++;
-                    }
+                while (nextIndex < Number(key) && !omitted) {
+                    write(first ? "null" : ",null");
+                    first = false;
                     nextIndex++;
                 }
+                nextIndex++;
                 if (!first) write(",");
             }
             first = false;

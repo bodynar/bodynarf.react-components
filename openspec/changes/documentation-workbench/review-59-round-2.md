@@ -8,8 +8,8 @@
 
 | Запуск | Высокие | Средние | Низкие | Инфо | Охват основной проверки |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Автоматический](https://codebear.lasmera.ru/reviews/044c74655a9e) | 2 | 9 | 33 | 1 | Проверено 16 файлов, учтены прошлые результаты ещё трёх. Пропущены checks/catalog.test.mjs, checks/imports.test.mjs, checks/progress.test.mjs. |
-| [Повтор без публикации](https://codebear.lasmera.ru/reviews/b92931f1fb2b) | 2 | 10 | 16 | 2 | Проверено 19 файлов. Пропущены checks/benchmark_test.py, checks/browser.mjs, checks/progress.test.mjs. |
+| Автоматический | 2 | 9 | 33 | 1 | Проверено 16 файлов, учтены прошлые результаты ещё трёх. Пропущены checks/catalog.test.mjs, checks/imports.test.mjs, checks/progress.test.mjs. |
+| Повтор без публикации | 2 | 10 | 16 | 2 | Проверено 19 файлов. Пропущены checks/benchmark_test.py, checks/browser.mjs, checks/progress.test.mjs. |
 
 В обоих запусках модель вернула некорректный ответ для трёх файлов. Остальные анализаторы завершились. Единственный общий пропуск — checks/progress.test.mjs. Для него проведено независимое локальное ревью и выполнены тесты в Linux. Полное покрытие Codebear не подтверждено. Числа отражают два анализа одного состояния ветки до перечисленных ниже локальных исправлений.
 

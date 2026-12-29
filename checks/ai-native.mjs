@@ -39,10 +39,19 @@ await check(async (page, base) => {
         await page.goto(base + "#/ai-native/" + key);
         await main.getByRole("heading", { level: 1, name: routes[key], exact: true }).waitFor();
     };
-    const copy = async (button, expected, feedback = false) => {
+    const copy = async (button, expected, { activation = "click", feedback = false } = {}) => {
+        assert.ok(["keyboard", "click"].includes(activation), "Unknown copy activation: " + activation);
         await page.bringToFront();
-        if (feedback === "keyboard") {
-            await button.press("Enter");
+        if (activation === "keyboard") {
+            await button.waitFor();
+            const focused = button.and(page.locator(":focus"));
+            // The desktop navigation can contain the entire component registry.
+            const stops = await page.evaluate(
+                () => Array.from(document.querySelectorAll("*")).filter((node) => node.tabIndex >= 0).length
+            );
+            for (let i = 0; i <= stops && !(await focused.count()); i++) await page.keyboard.press("Tab");
+            await expect(button).toBeFocused({ timeout });
+            await page.keyboard.press("Enter");
         } else {
             await button.click();
         }
@@ -114,7 +123,10 @@ await check(async (page, base) => {
     await page.keyboard.press("Tab");
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
-    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", "keyboard");
+    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", {
+        activation: "keyboard",
+        feedback: true
+    });
     const links = main.locator("a[target=_blank]");
     assert.equal(await links.count(), 4, "Overview references");
     for (const link of await links.all()) {
@@ -133,7 +145,7 @@ await check(async (page, base) => {
             .locator("a[target=_blank]")
             .filter({ hasText: path.split("/").pop() })
             .waitFor();
-        await copy(main.getByRole("button", { name: "Copy text" }), read(path), "click");
+        await copy(main.getByRole("button", { name: "Copy text" }), read(path), { feedback: true });
     }
     await page.reload();
     await main.getByRole("link", { name: /useComplexTable.md/ }).waitFor();

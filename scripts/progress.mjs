@@ -153,6 +153,21 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
         )
             throw new Error("File changed during progress update: " + path);
     };
+    const cleanUp = (errors) => {
+        if (keep) return;
+        try {
+            rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
+        } catch (cleanup) {
+            if (errors)
+                throw new AggregateError([...errors, cleanup], "Check recovery files in " + temp, {
+                    cause: errors[0]
+                });
+            throw new Error(
+                "Progress updated. Inspect and move the recovery directory before retrying: " + temp,
+                { cause: cleanup }
+            );
+        }
+    };
     try {
         stage("ideas.old", original, ideasInfo);
         stage("tasks.old", prior, tasksInfo);
@@ -207,27 +222,10 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             throw error;
         }
     } catch (error) {
-        if (!keep) {
-            try {
-                rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
-            } catch (cleanup) {
-                throw new AggregateError([error, cleanup], "Check recovery files in " + temp, {
-                    cause: error
-                });
-            }
-        }
+        cleanUp([error]);
         throw error;
     }
-    if (!keep) {
-        try {
-            rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
-        } catch (error) {
-            throw new Error(
-                "Progress updated. Inspect and move the recovery directory before retrying: " + temp,
-                { cause: error }
-            );
-        }
-    }
+    cleanUp();
     return next;
 }
 if (isEntryPoint(import.meta)) {

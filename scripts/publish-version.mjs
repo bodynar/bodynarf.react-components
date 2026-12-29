@@ -32,8 +32,14 @@ function validateDirectory(path, version) {
         throw new Error("Refusing to replace unrecognised documentation directory: " + path);
 }
 
+function layoutRelative(parent, child) {
+    // Resolve existing ancestors first. Conservatively check planned paths on case-insensitive macOS volumes.
+    return process.platform === "darwin"
+        ? relative(parent.toLowerCase(), child.toLowerCase())
+        : relative(parent, child);
+}
 function containsOrEquals(parent, child) {
-    const local = relative(parent, child);
+    const local = layoutRelative(parent, child);
     return !isAbsolute(local) && local !== ".." && !local.startsWith(".." + sep);
 }
 function plannedPath(path) {
@@ -63,6 +69,10 @@ function checkLayout(root, work, source, previous) {
     if (inspect(previous)?.isSymbolicLink())
         throw new Error("Inspect recovery directory before rebuilding: " + previous);
     const saved = plannedPath(previous);
+    // Staging may be a sibling of the backup under work. Never use a recovery artifact as input.
+    const child = layoutRelative(recovery, staging).split(sep)[0];
+    if (containsOrEquals(recovery, staging) && /^(?:copy|previous|recovery)-/i.test(child))
+        throw new Error("Staging overlaps a recovery artifact: " + source);
     if (containsOrEquals(assets, recovery))
         throw new Error("Recovery directory must be outside public: " + work);
     if (
@@ -80,7 +90,10 @@ function checkLayout(root, work, source, previous) {
         throw new Error("Recovery and public directories must be on the same filesystem");
     // A previous run may have stopped between the two renames with an older backup present.
     for (const entry of readdirSync(work, { withFileTypes: true })) {
-        if (!entry.isDirectory() || !entry.name.startsWith(copyPrefix)) continue;
+        if (!entry.isDirectory()) continue;
+        if (entry.name.startsWith("recovery-"))
+            console.warn("Check preserved documentation backup at %s", join(work, entry.name));
+        if (!entry.name.startsWith(copyPrefix)) continue;
         const pending = join(work, entry.name, installedName);
         if (inspect(pending)) throw new Error("Inspect interrupted catalog replacement at " + pending);
     }
@@ -108,8 +121,12 @@ function checkBackup(previous, version, installed) {
         try {
             renameSync(previous, join(quarantine, "catalog"));
         } catch (failure) {
-            cleanUp(quarantine);
-            throw failure;
+            if (!inspect(join(quarantine, "catalog"))) cleanUp(quarantine);
+            throw new AggregateError(
+                [error, failure],
+                "Cannot quarantine backup. Check " + previous + " and " + quarantine,
+                { cause: error }
+            );
         }
         console.warn("Preserved incomplete backup in %s: %s", quarantine, error.message);
         return false;
@@ -130,7 +147,13 @@ function restore(previous, target, error, move, version) {
             current.dev === saved.dev &&
             current.ino === saved.ino
         ) {
-            validateDirectory(target, version);
+            try {
+                validateDirectory(target, version);
+            } catch (invalid) {
+                throw new AggregateError([error, rollback, invalid], "Check restored catalog at " + target, {
+                    cause: error
+                });
+            }
             console.warn("Confirmed restored documentation at %s after a reported move failure", target);
             return;
         }

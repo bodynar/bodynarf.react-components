@@ -38,9 +38,12 @@ test("all editable examples compile as standalone TSX with strict types", () => 
     expect(errors).toEqual([]);
 }, 30000);
 
-test("standalone TSX stays identical across LF and CRLF checkouts", () => {
+test("standalone TSX stays identical across line endings", () => {
     const lf = sources["./examples/ComplexTable.tsx"].replaceAll("\r\n", "\n");
     const crlf = lf.replaceAll("\n", "\r\n");
     const values = configs.ComplexTable.initial;
-    expect(generateTsx(crlf, values)).toBe(generateTsx(lf, values));
+    const expected = generateTsx(lf, values);
+    expect(generateTsx(crlf, values)).toBe(expected);
+    expect(generateTsx(lf.replaceAll("\n", "\r"), values)).toBe(expected);
+    expect(() => generateTsx("bad\r\nnext", values)).toThrow(/signature: bad$/);
 });
