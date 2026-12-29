@@ -206,7 +206,10 @@ test("Search respects reduced motion in a placeholder-only theme", async ({ page
         node.style.setProperty("--bbr-input-placeholder", "var(--bbr-grey-dark)");
     });
     expect(await durations()).toEqual(["0s", "0s"]);
+    // Leave the token in place to verify that removing the theme attribute alone restores the original transitions.
     await area.evaluate((node) => delete node.dataset.bbrTheme);
+    expect(await durations()).toEqual(original);
+    await area.evaluate((node) => node.style.removeProperty("--bbr-input-placeholder"));
     expect(await durations()).toEqual(original);
 });
 
