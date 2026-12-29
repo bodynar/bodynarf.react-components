@@ -117,3 +117,13 @@ test("escaped backticks in prose do not hide links or start a code span", () => 
     ])
         assert.equal(normalizeMigrationLinks(sample), sample, JSON.stringify(sample));
 });
+
+test("a blank line ends inline code without changing line endings", () => {
+    const link = "[Guide](MIGRATION.md)";
+    for (const newline of ["\n", "\r\n"]) {
+        const text = ["` literal", "  ", link, "", "literal `"].join(newline);
+        assert.equal(normalizeMigrationLinks(text), text.replace("MIGRATION", "migration"));
+        const inline = ["` literal", link, "literal `"].join(newline);
+        assert.equal(normalizeMigrationLinks(inline), inline);
+    }
+});

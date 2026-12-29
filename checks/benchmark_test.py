@@ -16,7 +16,7 @@ else:
 
 class BenchmarkTests(unittest.TestCase):
     def setUp(self):
-        self.response = dict(version=benchmark.EXPECTED_VERSION, schema=1, result="OK")
+        self.response = dict(version=benchmark.EXPECTED_VERSION, schema=benchmark.EXPECTED_SCHEMA, result="OK")
 
     def test_catalog_schema_must_be_an_integer(self):
         for record in [None, {}, dict(self.response, schema=True), dict(self.response, schema=1.0)]:
@@ -71,18 +71,16 @@ class BenchmarkTests(unittest.TestCase):
         record = self.response
         for value in [
             None, [], {},
-            dict(record, version="1.0.0"),
+            dict(record, version=benchmark.EXPECTED_VERSION + "-other"),
             dict(record, schema=True),
             dict(record, schema=1.0),
-            dict(record, schema=2),
+            dict(record, schema=benchmark.EXPECTED_SCHEMA + 1),
             {k: v for k, v in record.items() if k != "result"},
         ]:
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Unexpected response"):
                 benchmark.parse_mcp_response(json.dumps(value))
 
-        def raw_response(literal):
-            header = json.dumps({k: v for k, v in record.items() if k != "result"})
-            return header[:-1] + ', "result": ' + literal + '}'
+        raw_response = self.raw_response
 
         for literal in ("NaN", "Infinity", "-Infinity", "1e999"):
             with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Non-finite"):
@@ -92,15 +90,23 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Review required"):
             benchmark.parse_mcp_response(raw_response(r'"https\u003a//example.org"'))
 
+    def raw_response(self, literal):
+        """Keep valid metadata when testing syntax that json.dumps cannot encode."""
+        marker = "__RAW_RESULT__"
+        envelope = json.dumps(dict(self.response, result=marker))
+        return envelope.replace(json.dumps(marker), literal)
+
     def test_rejects_duplicate_fields_even_when_nested_or_escaped(self):
-        for raw in [r'{"result":1,"res\u0075lt":0}', r'{"result":{"a":1,"a":2}}']:
-            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "Duplicate"):
-                benchmark.parse_mcp_response(raw)
+        for literal in [r'1,"res\u0075lt":0', r'{"a":1,"a":2}']:
+            with self.subTest(literal=literal), self.assertRaisesRegex(ValueError, "Duplicate"):
+                benchmark.parse_mcp_response(self.raw_response(literal))
 
     def test_screens_long_strings_and_email_addresses(self):
-        benchmark.check_docs("TheyJustDo.")
+        # These words resemble a JWT prefix but contain no encoded header.
+        for sentence in ("TheyJustDo.", "Eyja.", "eyjafjallajokull."):
+            benchmark.check_docs(sentence)
         benchmark.check_docs("eyJ" * 100_000)
-        for sample in ["eyJheader.", "prefixeyJheader.body.signature"]:
+        for sample in ["eyJheader.", "prefixeyJheader.body.signature", "xeyJhbGciOiJIUzI1NiJ9. "]:
             with self.subTest(sample=sample), self.assertRaisesRegex(ValueError, "Possible credential"):
                 benchmark.check_docs(sample)
         for prefix in ("ghp_", "github_pat_", "xoxb-", "glpat-"):

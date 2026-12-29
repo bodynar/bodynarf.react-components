@@ -16,7 +16,7 @@ test("redacts sensitive values, bounds nesting and allows shared references", ()
     const obj = { ok: 1 };
     expect(show(obj, obj)).toBe('[{"ok":1},{"ok":1}]');
     expect(show({ pwd: "leak", authorization: "leak", cookie: "leak" }, "Bearer leak")).not.toContain("leak");
-    expect(show("a".repeat(900))).toHaveLength(previewLimit);
+    expect(show("a".repeat(previewLimit + 1))).toHaveLength(previewLimit);
     expect(
         show({
             get value() {
@@ -99,7 +99,7 @@ test("redacts passkeys and bounds scanning before inspecting long strings", () =
 });
 test("stops inspecting arguments after a full text preview", () => {
     const row = appendEvent([], "Text", "change", [
-        "x".repeat(900),
+        "x".repeat(previewLimit + 1),
         {
             get later() {
                 throw Error("unnecessary access");
@@ -170,7 +170,7 @@ test("clips escaped text and Unicode without reading beyond the preview", () => 
             throw Error("unnecessary access");
         }
     };
-    for (const value of ["\u0000".repeat(120), "😁".repeat(320)]) {
+    for (const value of ["\u0000".repeat(previewLimit / 6 + 1), "😁".repeat(previewLimit / 2 + 1)]) {
         const text = appendEvent([], "Text", "change", [value, later])[0].args;
         expect(text.endsWith("…")).toBe(true);
         expect(text.length).toBeLessThanOrEqual(previewLimit);
@@ -192,7 +192,7 @@ test("stops at the key that fills the budget and keeps redaction markers whole",
             throw Error("unnecessary access");
         }
     };
-    const overhead = '["",{"final":'.length;
+    const overhead = JSON.stringify(["", { final: null }]).indexOf("null");
     const show = (...args: unknown[]) => appendEvent([], "Button", "click", args)[0].args;
     const text = show("x".repeat(previewLimit - overhead), data);
     expect(text).toHaveLength(previewLimit);
@@ -223,7 +223,7 @@ test("distinguishes Basic credentials from ordinary labels", () => {
     }
 });
 
-test("redacts Basic credentials even if the decoder is unavailable", () => {
+test.sequential("redacts Basic credentials even if the decoder is unavailable", () => {
     try {
         vi.stubGlobal("atob", () => {
             throw new Error("decoder failure");
@@ -235,4 +235,62 @@ test("redacts Basic credentials even if the decoder is unavailable", () => {
     } finally {
         vi.unstubAllGlobals();
     }
+});
+
+test("never invokes accessors in object or indexed previews", () => {
+    const get = vi.fn(() => "should not run");
+    for (const data of [{}, []]) {
+        Object.defineProperty(data, "0", { enumerable: true, get });
+        expect(appendEvent([], "Text", "change", [data])[0].args).toBe("[unavailable]");
+        expect(get).not.toHaveBeenCalled();
+    }
+});
+test("keeps safe fields after multiple redacted keys and preserves trailing holes", () => {
+    const data = { ghp_first: "hidden", ghp_second: "hidden", status: "ready" };
+    const trailing = [1];
+    trailing.length = 2;
+    const args = appendEvent([], "Text", "change", [data, Array(3), trailing])[0].args;
+    expect(args).not.toContain("hidden");
+    expect(JSON.parse(args)).toEqual([
+        { "[redacted]": "[redacted]", "[redacted] 2": "[redacted]", status: "ready" },
+        [null, null, null],
+        [1, null]
+    ]);
+});
+test("masks session, key and payment fields without hiding similar ordinary words", () => {
+    const show = (value: unknown) => appendEvent([], "Text", "change", [value])[0].args;
+    for (const key of [
+        "privateKey",
+        "privkey",
+        "sessionId",
+        "sid",
+        "jwt",
+        "sig",
+        "signature",
+        "nonce",
+        "csrf",
+        "xsrf",
+        "pin",
+        "cardNumber",
+        "cvv",
+        "ssn"
+    ]) {
+        expect(show({ [key]: "hidden" }), key).not.toContain("hidden");
+    }
+    for (const key of ["spinner", "side", "assigned", "lesson", "signal"])
+        expect(show({ [key]: "visible" }), key).toContain("visible");
+    for (const prefix of ["sk_live_", "rk_live_", "AIza", "npm_", "SK", "SG.", "ya29.", "dop_v1_"]) {
+        const sample = prefix + "a".repeat(32);
+        expect(show(sample)).toBe('["[redacted]"]');
+    }
+    expect(show("npm_package_name")).toContain("npm_package_name");
+});
+
+test("enforces the documented 600 character and six level limits", () => {
+    const show = (value: unknown) => appendEvent([], "Button", "click", [value])[0].args;
+    expect(show("a".repeat(601))).toHaveLength(600);
+    const atLimit = [[[[["visible"]]]]];
+    expect(show(atLimit)).toContain("visible");
+    expect(show([atLimit])).toContain("[truncated]");
+    expect(show([atLimit])).not.toContain("visible");
 });

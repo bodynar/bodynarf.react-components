@@ -30,7 +30,16 @@ test("rejects unapproved static modules and external references", () => {
         () => check('import "@bodynarf/react.components/unknown"'),
         /Unexpected dependency .*components\/unknown/
     );
-    for (const ref of ['path="local.ts"', 'types="node"', 'lib="esnext"']) {
+    for (const ref of [
+        'path="local.ts"',
+        'types="node"',
+        'lib="esnext"',
+        'path="/absolute.ts"',
+        'types="https://example.invalid"',
+        'path=""',
+        'path=" "',
+        'no-default-lib="true"'
+    ]) {
         assert.throws(() => check("/// <reference " + ref + " />"), /Unexpected reference dependency/, ref);
     }
 });
@@ -125,11 +134,22 @@ test("matches the complete static module specifier and reports its location", ()
         "react-dom-evil",
         "@bodynarf/react.components/../../other",
         "./local",
-        "react/jsx-runtime"
+        "react/jsx-runtime",
+        "@bodynarf/react.components\\..\\other",
+        "react/%2e%2e",
+        "React",
+        "//host/x",
+        "/absolute",
+        "node:path",
+        "data:text/plain,x",
+        "blob:local",
+        "react/",
+        "react?query",
+        "react#hash"
     ]) {
         assert.throws(
-            () => check('\nimport "' + name + '"'),
-            (error) => error.message === 'Unexpected dependency example:2:8: "' + name + '"',
+            () => check("\nimport " + JSON.stringify(name)),
+            (error) => error.message === "Unexpected dependency example:2:8: " + JSON.stringify(name),
             name
         );
     }
@@ -141,6 +161,11 @@ test("identifies dynamic access, optional calls and non-static browser dependenc
         ["Reflect.construct(Function, [])", "Identifier"],
         ['globalThis["eval"]', "ElementAccessExpression"],
         ['document.createElement("script")', "Identifier"],
+        ['document.createElement("iframe")', "Identifier"],
+        ['document.createElementNS(ns, "svg:object")', "Identifier"],
+        ['document.createElement("EMBED")', "Identifier"],
+        ['document.createElement("link")', "Identifier"],
+        ['document.createElement(" script")', "Identifier"],
         ["document.createElement(tag)", "Identifier"],
         ["document.write(text)", "Identifier"],
         ["location.assign(url)", "Identifier"],
@@ -159,6 +184,16 @@ test("identifies dynamic access, optional calls and non-static browser dependenc
             source
         );
     }
+    for (const expression of [
+        'let tag = "div"; tag = "script"; document.createElement(tag)',
+        "document.createElement(`script`)",
+        'document.createElement("scr" + "ipt")',
+        'document.createElement(ok ? "div" : "iframe")',
+        "document.createElement(tags.name)",
+        "document.createElement(tags[0])"
+    ])
+        assert.throws(() => check(expression), /Unexpected dynamic dependency/, expression);
+    check("function label(document, window) { return document.title + window.name; }");
     check('const el = document.createElement("div");');
     check('document.createElement("div" as const);');
     check('const tag = "div"; document.createElement(tag);');
@@ -179,5 +214,7 @@ test("identifies dynamic access, optional calls and non-static browser dependenc
     );
 });
 test("reports excessive AST depth before overflowing the visitor", () => {
-    assert.throws(() => check("const value = a" + ".value".repeat(500)), /nesting limit/);
+    // SourceFile, ExpressionStatement and 254 nested accesses put the identifier at depth 256.
+    check("a" + ".value".repeat(254));
+    assert.throws(() => check("a" + ".value".repeat(255)), /nesting limit exceeded: example:1:1/);
 });

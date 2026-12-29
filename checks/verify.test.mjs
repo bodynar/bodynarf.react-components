@@ -11,7 +11,7 @@ import {
     rmSync
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve, relative } from "node:path";
+import { basename, join, resolve, relative } from "node:path";
 import { validatePatterns } from "../scripts/patterns.mjs";
 import { inside, isValidCatalog, loadCatalog, patternList } from "../scripts/load-catalog.mjs";
 import { test } from "node:test";
@@ -20,7 +20,7 @@ import { checkLinks, checkEntry, readRecord, indexedFiles } from "../scripts/ver
 
 function temporaryDirectory(t, prefix) {
     const dir = mkdtempSync(join(tmpdir(), prefix));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
     return dir;
 }
 
@@ -251,7 +251,7 @@ test("preserves the backup when the installed catalog or the next build is incom
         const failMove = (from, to) => {
             if (
                 (step === "save" && from === target) ||
-                (step === "install" && to === target && from.endsWith("catalog"))
+                (step === "install" && to === target && basename(from) === "catalog")
             )
                 throw new Error("Simulated move failure");
             renameSync(from, to);
@@ -340,6 +340,7 @@ test("rejects invalid versions and overlapping staging before writing", (t) => {
         join(work, "recovery-old")
     ])
         assert.throws(() => publishVersion(source, root, "2.0.0", work), /Staging overlaps/);
+    // These platforms apply case folding to planned paths before the directories exist.
     if (["darwin", "win32"].includes(process.platform)) {
         assert.throws(
             () => publishVersion(join(dir, "WORK", "copy-old"), root, "2.0.0", work),
@@ -372,18 +373,22 @@ test("reports the last installed copy left by an interrupted swap before rebuild
     assert.ok(!existsSync(join(root, version)));
 });
 
+function swapFixture(t) {
+    const work = temporaryDirectory(t, "bbr-swap-");
+    const root = join(work, "public", "ai");
+    const version = entry.version;
+    const target = join(root, version);
+    const previous = backupPath(work, version);
+    const source = join(work, "source");
+    for (const dir of [target, previous, source]) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
+    }
+    return { work, root, version, target, previous, source };
+}
 test("preserves both existing catalogs on late install errors and failed rollback", (t) => {
     for (const afterInstall of [true, false]) {
-        const work = temporaryDirectory(t, "bbr-late-");
-        const root = join(work, "public", "ai");
-        const version = "2.0.0";
-        const target = join(root, version);
-        const previous = backupPath(work, version);
-        const source = join(work, "source");
-        for (const dir of [target, previous, source]) {
-            mkdirSync(dir, { recursive: true });
-            writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
-        }
+        const { work, root, version, target, previous, source } = swapFixture(t);
         let saved;
         const move = (from, to) => {
             if (from === target) {
@@ -429,16 +434,7 @@ test("rejects a linked backup before writing to public", (t) => {
 });
 
 test("reports the original error when both save and rollback fail after renaming", (t) => {
-    const work = temporaryDirectory(t, "bbr-restored-");
-    const root = join(work, "public", "ai");
-    const version = "2.0.0";
-    const target = join(root, version);
-    const previous = backupPath(work, version);
-    const source = join(work, "source");
-    for (const dir of [target, previous, source]) {
-        mkdirSync(dir, { recursive: true });
-        writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
-    }
+    const { work, root, version, target, previous, source } = swapFixture(t);
     const original = new Error("Late save failure");
     const move = (from, to) => {
         renameSync(from, to);
@@ -473,13 +469,44 @@ test("keeps all errors if a late rollback leaves an invalid restored catalog", (
     };
     assert.throws(
         () => publishVersion(source, root, version, work, move),
-        (error) => {
-            assert.ok(error instanceof AggregateError);
-            assert.equal(error.cause, save);
-            assert.equal(error.errors[1], rollback);
-            assert.match(error.errors[2].message, /invalid JSON/);
-            assert.ok(error.message.includes(target));
-            return true;
-        }
+        (error) =>
+            error instanceof AggregateError &&
+            error.cause === save &&
+            error.errors.includes(rollback) &&
+            error.errors.some((item) => /invalid JSON/.test(item.message)) &&
+            error.message.includes(target)
     );
+});
+
+test("detects interrupted swaps with mixed-case directory prefixes", (t) => {
+    const work = temporaryDirectory(t, "bbr-case-");
+    const saved = join(work, "Copy-kept", "installed");
+    mkdirSync(saved, { recursive: true });
+    assert.throws(
+        () => publishVersion(join(work, "source"), join(work, "public", "ai"), entry.version, work),
+        /interrupted catalog replacement.*Copy-kept/
+    );
+    assert.ok(existsSync(saved));
+});
+
+test("retains validation and move errors if quarantine reports a late failure", (t) => {
+    const { work, root, version, target, previous, source } = swapFixture(t);
+    writeFileSync(join(previous, "catalog.json"), "{");
+    const late = new Error("late quarantine failure");
+    let preserved;
+    const move = (from, to) => {
+        assert.equal(from, previous);
+        renameSync(from, to);
+        preserved = to;
+        throw late;
+    };
+    assert.throws(
+        () => publishVersion(source, root, version, work, move),
+        (error) =>
+            error instanceof AggregateError &&
+            /invalid JSON/.test(error.cause?.message) &&
+            error.errors.includes(late)
+    );
+    assert.equal(readFileSync(join(preserved, "catalog.json"), "utf8"), "{");
+    assert.equal(readFileSync(join(target, "catalog.json"), "utf8"), sampleCatalog({ revision: target }));
 });

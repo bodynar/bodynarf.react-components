@@ -103,24 +103,36 @@ def files(name: str) -> str:
     return '\n\n'.join(fragments)
 
 
+CREDENTIAL = re.compile(
+    r'-----BEGIN|AKIA[0-9A-Z]{16}|'
+    r'(?:gh[pousr]_|github_pat_|(?<![a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}',
+    re.I,
+)
+SENSITIVE = re.compile(
+    r'secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|'
+    r'(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}',
+    re.I,
+)
+
+
+def has_jwt_header(text: str) -> bool:
+    """Scan each dotted word once. Base64 is case sensitive."""
+    for match in re.finditer(r'(?<![\w-])[\w-]+\.', text):
+        word = match[0][:-1]
+        start = word.find('eyJ')
+        if start < 0 or start + 3 == len(word):
+            continue
+        # An embedded prefix may be prose. Also flag a full header cut off before its payload.
+        if start == 0 or len(word) - start >= 12 or re.match(r'[\w-]', text[match.end():match.end() + 1]):
+            return True
+    return False
+
+
 def check_docs(text: str) -> None:
     """Screen reviewed fragments for common credential and contact formats."""
-    credential = (
-        r'-----BEGIN|AKIA[0-9A-Z]{16}|'
-        r'(?:gh[pousr]_|github_pat_|(?<![a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}'
-    )
-    # A JWT header starts a token or precedes a payload. Ignore prose like "TheyJustDo.".
-    if re.search(credential, text, re.I) or any(
-        re.search(r'eyJ[\w-]', match[0], re.I)
-        and (match[0][:3].lower() == "eyj" or re.match(r'[\w-]', text[match.end():match.end() + 1]))
-        for match in re.finditer(r'(?<![\w-])[\w-]+\.', text)
-    ):
+    if CREDENTIAL.search(text) or has_jwt_header(text):
         raise ValueError('Possible credential in documentation')
-    sensitive = (
-        r'secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|'
-        r'(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}'
-    )
-    if re.search(sensitive, text, re.I):
+    if SENSITIVE.search(text):
         raise ValueError('Review required before transmission')
 
 

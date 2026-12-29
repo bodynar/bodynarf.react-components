@@ -91,9 +91,9 @@ function checkLayout(root, work, source, previous) {
     // A previous run may have stopped between the two renames with an older backup present.
     for (const entry of readdirSync(work, { withFileTypes: true })) {
         if (!entry.isDirectory()) continue;
-        if (entry.name.startsWith("recovery-"))
+        if (/^recovery-/i.test(entry.name))
             console.warn("Check preserved documentation backup at %s", join(work, entry.name));
-        if (!entry.name.startsWith(copyPrefix)) continue;
+        if (!entry.name.toLowerCase().startsWith(copyPrefix)) continue;
         const pending = join(work, entry.name, installedName);
         if (inspect(pending)) throw new Error("Inspect interrupted catalog replacement at " + pending);
     }
@@ -109,7 +109,7 @@ function checkLayout(root, work, source, previous) {
     }
 }
 
-function checkBackup(previous, version, installed) {
+function prepareBackup(previous, version, installed, move) {
     if (!inspect(previous)) return false;
     try {
         validateDirectory(previous, version);
@@ -117,14 +117,15 @@ function checkBackup(previous, version, installed) {
     } catch (error) {
         if (!installed || !inspect(previous)?.isDirectory())
             throw new Error("Inspect recovery directory before rebuilding: " + previous, { cause: error });
-        const quarantine = mkdtempSync(join(dirname(previous), "recovery-"));
+        let quarantine;
         try {
-            renameSync(previous, join(quarantine, "catalog"));
+            quarantine = mkdtempSync(join(dirname(previous), "recovery-"));
+            move(previous, join(quarantine, "catalog"));
         } catch (failure) {
-            if (!inspect(join(quarantine, "catalog"))) cleanUp(quarantine);
+            if (quarantine && !inspect(join(quarantine, "catalog"))) cleanUp(quarantine);
             throw new AggregateError(
                 [error, failure],
-                "Cannot quarantine backup. Check " + previous + " and " + quarantine,
+                "Cannot quarantine backup. Check " + previous + (quarantine ? " and " + quarantine : ""),
                 { cause: error }
             );
         }
@@ -134,16 +135,17 @@ function checkBackup(previous, version, installed) {
 }
 
 function restore(previous, target, error, move, version) {
-    const saved = inspect(previous);
+    const saved = lstatSync(previous, { bigint: true, throwIfNoEntry: false });
     try {
         move(previous, target);
     } catch (rollback) {
         // A late failure can leave the original directory fully restored at its destination.
-        const current = inspect(target);
+        const current = lstatSync(target, { bigint: true, throwIfNoEntry: false });
         if (
             saved &&
             current?.isDirectory() &&
             !inspect(previous) &&
+            saved.ino !== 0n &&
             current.dev === saved.dev &&
             current.ino === saved.ino
         ) {
@@ -157,9 +159,13 @@ function restore(previous, target, error, move, version) {
             console.warn("Confirmed restored documentation at %s after a reported move failure", target);
             return;
         }
-        throw new AggregateError([error, rollback], "Catalog recovery needed at " + previous, {
-            cause: error
-        });
+        throw new AggregateError(
+            [error, rollback],
+            "Catalog recovery needed at " + (current ? target + " or " : "") + previous,
+            {
+                cause: error
+            }
+        );
     }
     console.warn("Restored previous documentation from %s to %s", previous, target);
 }
@@ -173,7 +179,7 @@ export function publishVersion(source, root, version, work, move = renameSync) {
     checkLayout(root, work, source, previous);
     const installed = Boolean(inspect(target));
     if (installed) validateDirectory(target, version);
-    const fallback = !installed && checkBackup(previous, version, false);
+    const fallback = !installed && prepareBackup(previous, version, false, move);
     let temp;
     let keepTemp = false;
     let rollback = fallback ? previous : undefined;
@@ -192,7 +198,7 @@ export function publishVersion(source, root, version, work, move = renameSync) {
         });
         if (installed) {
             // Keep a pre-existing, verified backup in place until the new version is installed.
-            const backup = checkBackup(previous, version, true);
+            const backup = prepareBackup(previous, version, true, move);
             // The move may report a failure after the rename has taken effect.
             rollback = backup ? join(temp, installedName) : previous;
             move(target, rollback);
@@ -200,7 +206,7 @@ export function publishVersion(source, root, version, work, move = renameSync) {
         move(copy, target);
     } catch (error) {
         if (rollback) {
-            // Keep the installed version on disk if restoring it fails.
+            // When rollback is inside temp, preserve it until the saved copy has left that directory.
             keepTemp = rollback !== previous;
             if (!inspect(target)) {
                 restore(rollback, target, error, move, version);

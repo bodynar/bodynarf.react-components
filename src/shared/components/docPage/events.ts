@@ -6,12 +6,14 @@ export const maxKeys = 40;
 const maxLabel = 100;
 export const maxScannedLength = 4096;
 const privateField =
-    /password|passwd|passphrase|passkey|passcode|pwd|auth(?!or)|authori[sz]|cookie|secret|token|credential|api[-_]?key|otp(?:code|value|input)|userpass|passconfirm/i;
-const privateWord = /(?:^|[^a-z])(?:pass|[th]?otp|auth)(?:$|[^a-z])/i;
+    /password|passwd|passphrase|passkey|passcode|pwd|auth(?!or)|authori[sz]|cookie|secret|token|credential|api[-_]?key|otp(?:code|value|input)|userpass|passconfirm|priv(?:ate)?[-_]?key|card[-_]?number/i;
+const privateWord =
+    /(?:^|[^a-z])(?:pass|[th]?otp|auth|session|sid|jwt|sig|signature|nonce|csrf|xsrf|pin|cvv|ssn)(?:$|[^a-z])/i;
 const credential =
     /(?:bearer\s+|-----BEGIN|(?:token|password|api[-_]?key)\s*=|eyJ[\w-]+\.|gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|glpat-|xox[baprs]-|AKIA[0-9A-Z]{16})/i;
+const serviceKey = /(?:[sr]k_(?:test|live)_|AIza|npm_|SG\.|ya29\.|dop_v1_)[\w-]{16,}|\bSK[\da-f]{32}\b/i;
 function containsCredential(text: string) {
-    if (text.length > maxScannedLength || credential.test(text)) return true;
+    if (text.length > maxScannedLength || credential.test(text) || serviceKey.test(text)) return true;
     for (const [, token] of text.matchAll(/\bbasic[ \t]+([a-z0-9+/]+=*)/gi)) {
         // A Basic credential encodes user:password. Ordinary words can also be valid Base64.
         if (token.endsWith("=")) return true;
@@ -65,6 +67,15 @@ function describeArguments(args: unknown[]) {
         let scanned = 0;
         let first = true;
         let nextIndex = 0;
+        function fillHoles(end: number) {
+            // The preview limit bounds the work even for a sparse array with a huge length.
+            while (nextIndex < end && !omitted) {
+                write(first ? "null" : ",null");
+                first = false;
+                nextIndex++;
+            }
+        }
+        let redactions = 0;
         write(array ? "[" : "{");
         for (const key in value) {
             // Bound the walk even on objects with many enumerable prototype properties.
@@ -77,7 +88,13 @@ function describeArguments(args: unknown[]) {
             if (array && (!/^(0|[1-9][0-9]{0,9})$/.test(key) || Number(key) >= value.length)) continue;
             const hidden = containsCredential(key);
             if (!array) {
-                const label = hidden ? "[redacted]" : key.slice(0, maxLabel);
+                let label = key.slice(0, maxLabel);
+                if (hidden) {
+                    do {
+                        redactions++;
+                        label = redactions === 1 ? "[redacted]" : "[redacted] " + redactions;
+                    } while (labels.has(label));
+                }
                 if (labels.has(label)) {
                     omitted = true;
                     break;
@@ -85,12 +102,7 @@ function describeArguments(args: unknown[]) {
                 labels.add(label);
                 write((first ? "" : ",") + JSON.stringify(label) + ":");
             } else {
-                // Preserve holes without iterating up to an unbounded array length.
-                while (nextIndex < Number(key) && !omitted) {
-                    write(first ? "null" : ",null");
-                    first = false;
-                    nextIndex++;
-                }
+                fillHoles(Number(key));
                 nextIndex++;
                 if (!first) write(",");
             }
@@ -100,9 +112,14 @@ function describeArguments(args: unknown[]) {
                 break;
             }
             if (hidden || sensitive(key)) marker('"[redacted]"');
-            else inspect((value as Record<string, unknown>)[key], depth + 1);
+            else {
+                const descriptor = Object.getOwnPropertyDescriptor(value, key);
+                if (!descriptor || !Object.hasOwn(descriptor, "value"))
+                    throw new Error("Cannot preview an accessor");
+                inspect(descriptor.value, depth + 1);
+            }
         }
-        if (array && nextIndex < value.length) omitted = true;
+        if (array) fillHoles(value.length);
         ancestors.delete(value);
         if (!omitted) write(array ? "]" : "}");
     }

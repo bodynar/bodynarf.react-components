@@ -109,7 +109,7 @@ export function progress(plan, tasks, ids) {
 }
 
 // Prepare both replacements before changing either file. Preserve recovery data after an interrupted write.
-export function updateProgress(ideas, tasks, ids, replace = renameSync) {
+export function updateProgress(ideas, tasks, ids, replace = renameSync, remove = rmSync) {
     const temp = join(dirname(ideas), ".bbr-progress");
     const interrupted = () => new Error("Check interrupted progress update in " + temp);
     if (existsSync(temp)) throw interrupted();
@@ -153,19 +153,25 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
         )
             throw new Error("File changed during progress update: " + path);
     };
-    const cleanUp = (errors) => {
+    // Preserve uncertain updates for manual inspection. Successful writes are never retried here.
+    const cleanUp = (failure) => {
         if (keep) return;
         try {
-            rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
+            remove(temp, { recursive: true, force: true, maxRetries: 3 });
         } catch (cleanup) {
-            if (errors)
-                throw new AggregateError([...errors, cleanup], "Check recovery files in " + temp, {
-                    cause: errors[0]
-                });
-            throw new Error(
-                "Progress updated. Inspect and move the recovery directory before retrying: " + temp,
-                { cause: cleanup }
-            );
+            if (failure)
+                throw new AggregateError(
+                    [failure, cleanup],
+                    "Progress update and cleanup failed at " + temp,
+                    {
+                        cause: failure
+                    }
+                );
+            const error = new Error("Progress updated. Inspect remaining files at " + temp, {
+                cause: cleanup
+            });
+            error.code = "PROGRESS_UPDATED_CLEANUP_FAILED";
+            throw error;
         }
     };
     try {
@@ -222,7 +228,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             throw error;
         }
     } catch (error) {
-        cleanUp([error]);
+        cleanUp(error);
         throw error;
     }
     cleanUp();

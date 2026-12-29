@@ -40,6 +40,9 @@ export function mapProse(text, transform) {
         if (fence) {
             result += line;
             if (marker?.[1].startsWith(fence) && !line.slice(marker[0].length).trim()) fence = "";
+        } else if (/^[ \t]*\r?\n$/.test(line)) {
+            flush();
+            result += line;
         } else if (marker) {
             flush();
             fence = marker[1];

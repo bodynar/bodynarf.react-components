@@ -44,13 +44,25 @@ await check(async (page, base) => {
         await page.bringToFront();
         if (activation === "keyboard") {
             await button.waitFor();
-            const focused = button.and(page.locator(":focus"));
-            // The desktop navigation can contain the entire component registry.
-            const stops = await page.evaluate(
-                () => Array.from(document.querySelectorAll("*")).filter((node) => node.tabIndex >= 0).length
-            );
-            for (let i = 0; i <= stops && !(await focused.count()); i++) await page.keyboard.press("Tab");
-            await expect(button).toBeFocused({ timeout });
+            // Enter the content from its heading without traversing the entire sidebar.
+            const heading = main.getByRole("heading", { name: "Start with the documentation index" });
+            await heading.evaluate((node) => {
+                const initial = node.getAttribute("tabindex");
+                node.tabIndex = -1;
+                node.focus();
+                if (initial === null) node.removeAttribute("tabindex");
+                else node.setAttribute("tabindex", initial);
+            });
+            await page.keyboard.press("Tab");
+            const active = await page.evaluate(() => {
+                const node = document.activeElement;
+                return (
+                    node?.tagName +
+                    " " +
+                    (node?.getAttribute("aria-label") || node?.textContent?.trim().slice(0, 60))
+                );
+            });
+            await expect(button, "Expected Copy URL after Tab, got " + active).toBeFocused({ timeout });
             await page.keyboard.press("Enter");
         } else {
             await button.click();
