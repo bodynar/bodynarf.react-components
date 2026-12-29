@@ -11,10 +11,12 @@ await check(async (page, base) => {
         for (const name of ["Code", "Result"]) {
             const tab = example.getByRole("tab", { name, exact: true });
             await tab.click();
-            assert.equal(await tab.getAttribute("aria-selected"), "true");
+            await example.getByRole("tab", { name, exact: true, selected: true }).waitFor();
             const panel = await tab.getAttribute("aria-controls");
             assert.ok(panel);
-            await page.locator('[id="' + panel + '"]').waitFor({ state: "visible" });
+            const content = page.getByRole("tabpanel", { name, exact: true }).filter({ visible: true });
+            await page.waitForFunction((id) => document.getElementById(id)?.getClientRects().length > 0, panel);
+            assert.ok(await content.evaluateAll((els, id) => els.some((el) => el.id === id), panel));
         }
         await page.reload();
         await page.waitForURL(/#minimal-use$/);

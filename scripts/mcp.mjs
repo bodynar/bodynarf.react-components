@@ -1,7 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { loadCatalog, catalogRoot, readDocument, CatalogError, versionPattern } from "./load-catalog.mjs";
+import {
+    patternList,
+    loadCatalog,
+    catalogRoot,
+    readDocument,
+    CatalogError,
+    versionPattern
+} from "./load-catalog.mjs";
 import { validateProps } from "./validate-props.mjs";
 import { preview } from "./preview.mjs";
 
@@ -17,7 +24,11 @@ if (args.length && (args.length !== 2 || args[0] !== "--benchmark" || !Object.ha
 const allowed = args.length ? scopes[args[1]] : null;
 const server = new McpServer({ name: "bbr-docs", version: "1.0.0" });
 const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,80}$/);
-const version = z.string().max(64).regex(versionPattern).describe("Exact installed package version, e.g. 2.0.0");
+const version = z
+    .string()
+    .max(64)
+    .regex(versionPattern)
+    .describe("Exact installed package version, e.g. 2.0.0");
 const values = z.record(z.string().max(80), z.unknown()).refine((input) => {
     const stack = [[input, 0]];
     let count = 0;
@@ -61,7 +72,12 @@ function register(name, description, shape, execute) {
         {
             description,
             inputSchema: z.strictObject({ ...shape, version }),
-            annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false
+            }
         },
         async (input) => {
             try {
@@ -79,7 +95,7 @@ function register(name, description, shape, execute) {
                 if (text.length > 2_000_000) throw new CatalogError("Response exceeds the size limit");
                 if (
                     allowed &&
-                    /eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}|secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
+                    /eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}|secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?:\/\/|process\.env|@app\/|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(
                         text
                     )
                 )
@@ -137,14 +153,7 @@ if (!allowed) {
         { id: identifier.optional() },
         ({ id, version: catalogVersion }, { directory }) => {
             const manifest = JSON.parse(read(directory + "patterns/index.json"));
-            const patterns = manifest?.patterns;
-            if (
-                manifest?.version !== catalogVersion ||
-                !Array.isArray(patterns) ||
-                !patterns.length ||
-                patterns.some((p) => typeof p?.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(p.id))
-            )
-                throw new CatalogError("Invalid generated patterns. Run npm run build.");
+            const patterns = patternList(manifest, catalogVersion);
             if (!id) return patterns;
             const item = patterns.find((p) => p.id === id);
             if (!item) throw new CatalogError("Unknown pattern");

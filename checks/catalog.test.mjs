@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { normalizeMigrationLinks } from "../scripts/catalog.mjs";
+import { normalizeMigrationLinks } from "../scripts/document-links.mjs";
 import { loadCatalog } from "../scripts/load-catalog.mjs";
 
 test("migration links preserve fragments and normalize only the local file name", () => {
@@ -9,14 +9,20 @@ test("migration links preserve fragments and normalize only the local file name"
         "[Guide](MIGRATION.md)",
         '[Build](./MIGRATION.md#build "Setup")',
         "[guide]: MIGRATION.md#install",
+        "[guide]:\n  MIGRATION.md#install",
+        "<a href=MIGRATION.md>Guide</a>",
         '<a href="./MIGRATION.md#intro">Intro</a>'
     ];
     const unchanged = [
         "See MIGRATION.md for details.",
+        "Example: `[Guide](MIGRATION.md)`.",
+        "```md\n[Guide](MIGRATION.md)\n````",
+        "~~~\n<a href=MIGRATION.md>Guide</a>\n~~~",
         "[Other](https://example.org/MIGRATION.md)",
         "[Another](MIGRATION.md.bak)",
         "[Nested](docs/MIGRATION.md)"
     ];
+    assert.equal(normalizeMigrationLinks("[Guide](<./MIGRATION.MD#build>)"), "[Guide](<./migration.md#build>)");
     const input = [...links, ...unchanged].join("\n");
     const expected = [...links.map((link) => link.replace("MIGRATION.md", "migration.md")), ...unchanged];
     assert.equal(normalizeMigrationLinks(input), expected.join("\n"));
@@ -44,10 +50,10 @@ test("versioned public data and associations", () => {
     assert.deepEqual(readFileSync(path + "migration.md"), readFileSync(dir + "MIGRATION.md"));
     // Windows resolves both spellings, but GitHub Pages serves the lowercase file.
     const readme = readFileSync(path + "readme.md", "utf8");
-    assert.doesNotMatch(readme, /\]\((?:\.\/)?MIGRATION\.md\b/);
     const source = readFileSync(dir + "readme.md", "utf8");
-    for (const [link] of source.matchAll(/\]\((?:\.\/)?MIGRATION\.md(?:#[^)]*)?\)/g)) {
-        assert.ok(readme.includes(link.replace("MIGRATION.md", "migration.md")), link);
+    assert.equal(readme, normalizeMigrationLinks(source));
+    for (const [, anchor] of source.matchAll(/\]\((?:\.\/)?MIGRATION\.md(#[^\s)]+)\)/gi)) {
+        assert.ok(readme.includes("migration.md" + anchor), anchor);
     }
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);
 });

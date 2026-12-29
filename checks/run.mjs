@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { scriptTimeoutMs } from "./timeouts.mjs";
 for (const script of [
     "navigation",
     "reference",
@@ -15,10 +16,12 @@ for (const script of [
     console.log("Checking", script);
     const result = spawnSync(process.execPath, ["checks/" + script + ".mjs"], {
         cwd: new URL("../", import.meta.url),
-        timeout: 10 * 60 * 1000,
+        timeout: scriptTimeoutMs,
         stdio: "inherit"
     });
-    if (result.error) throw result.error;
+    if (result.error?.code === "ETIMEDOUT")
+        throw Error(script + " timed out after " + scriptTimeoutMs + " ms", { cause: result.error });
+    if (result.error) throw Error(script + " failed: " + result.error.message, { cause: result.error });
     if (result.signal) throw Error(script + " stopped by " + result.signal);
     if (result.status !== 0) process.exit(result.status ?? 1);
 }

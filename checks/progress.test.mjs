@@ -1,21 +1,99 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { progress } from "../scripts/progress.mjs";
+import { existsSync, mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { progress, updateProgress } from "../scripts/progress.mjs";
 test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     const plan = [
         "| [ ] | DOC-01 | P10 | Price $& | — |",
         "| [ ] | DOC-02 | P0 | A | DOC-01 |",
         "| [~] | DOC-03 | P0 | B | — |",
         "| [ ] | DOC-04 | P0 | C | DOC-03 |",
-        "| [ ] | DOC-05 | P1 | D | — |"
+        "| [ ] | DOC-05 | P1 | D | — |",
+        "| [ ] | DOC-06 | P2 | E | — |"
     ].join("\n");
     const tasks = "- [ ] 1.1 DOC-01 Price\n- [ ] 1.2 DOC-02 A";
     assert.throws(() => progress(plan, tasks, ["DOC-02"]), /Blocked/);
     assert.throws(() => progress(plan, tasks, ["DOC-04"]), /Blocked/);
     assert.throws(() => progress(plan, "", ["DOC-01"]), /OpenSpec/);
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
-    assert.equal(result.messages[0], "Ready: DOC-05, DOC-01");
-    assert.equal(result.messages[1], "After DOC-01 ready: DOC-02, DOC-05");
+    assert.equal(result.messages[0], "Ready: DOC-05, DOC-06, DOC-01");
+    assert.equal(result.messages[1], "After DOC-01 ready: DOC-02, DOC-05, DOC-06");
+    assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Blocked/);
+    assert.throws(() => progress(plan, tasks + "\n" + tasks, ["DOC-01"]), /OpenSpec/);
+    const updateFirst = (status, dep) =>
+        plan.replace(
+            /^\| .*?\| DOC-01 \|.*$/m,
+            () => `| [${status}] | DOC-01 | P10 | Price     for (const broken of [ | ${dep} |`
+        );
+    for (const broken of [updateFirst("X", "—"), updateFirst(" ", "DOC-99"), updateFirst(" ", "see DOC-02")])
+        assert.throws(() => progress(broken, tasks, []), /Invalid/, broken);
+    assert.throws(() => progress(updateFirst(" ", "DOC-02"), tasks, []), /cycle: DOC-01 -> DOC-02 -> DOC-01/);
     assert.ok(result.plan.startsWith("| [x] | DOC-01 | P10 | Price $& |"));
     assert.ok(result.tasks.includes("- [x] 1.2 DOC-02"));
+});
+function fixture(t) {
+    const dir = mkdtempSync(join(tmpdir(), "bbr-progress-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const ideas = join(dir, "ideas.md"),
+        tasks = join(dir, "tasks.md");
+    const first = "| [ ] | DOC-01 | P0 | A | — |",
+        second = "- [ ] 1.1 DOC-01";
+    writeFileSync(ideas, first);
+    writeFileSync(tasks, second);
+    return { dir, ideas, tasks, first, second };
+}
+test("stages both checklists and rolls back a failed second replacement", (t) => {
+    const { dir, ideas, tasks, first, second } = fixture(t);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                if (to === tasks) throw Error("write failed");
+                renameSync(from, to);
+            }),
+        /write failed/
+    );
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.equal(readFileSync(tasks, "utf8"), second);
+    updateProgress(ideas, tasks, ["DOC-01"]);
+    assert.equal(readFileSync(tasks, "utf8"), "- [x] 1.1 DOC-01");
+    assert.equal(readFileSync(ideas, "utf8"), first.replace("[ ]", "[x]"));
+    assert.equal(existsSync(join(dir, ".bbr-progress")), false);
+    assert.deepEqual(updateProgress(ideas, tasks, []).messages, ["Ready: "]);
+});
+test("preserves both originals and reports both errors if rollback fails", (t) => {
+    const { dir, ideas, tasks, first, second } = fixture(t);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                if (to === tasks) throw Error("write failed");
+                if (from.endsWith(".old")) throw Error("rollback failed");
+                renameSync(from, to);
+            }),
+        (error) =>
+            error instanceof AggregateError &&
+            error.cause?.message === "write failed" &&
+            error.errors.some((item) => item.message === "rollback failed")
+    );
+    assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
+    assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
+    assert.throws(() => updateProgress(ideas, tasks, []), /interrupted/);
+});
+test("preserves an edit made between the two replacements", (t) => {
+    const { ideas, tasks, first } = fixture(t);
+    assert.throws(
+        () =>
+            updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                renameSync(from, to);
+                if (to === ideas && readFileSync(to, "utf8") !== first) writeFileSync(tasks, "edited");
+            }),
+        /File changed/
+    );
+    assert.equal(readFileSync(ideas, "utf8"), first);
+    assert.equal(readFileSync(tasks, "utf8"), "edited");
+});
+test("preserves blank lines and CRLF while updating a plan", () => {
+    const plan = "| [ ] | DOC-01 | P0 | A | — |  \r\n\r\nNext\r\n";
+    assert.equal(progress(plan, "- [ ] 1.1 DOC-01", ["DOC-01"]).plan, plan.replace("[ ]", "[x]"));
 });

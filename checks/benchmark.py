@@ -1,14 +1,20 @@
 """Prepare prompts offline. Explicit --send uses only reviewed documentation snippets."""
 import argparse
-import os
 import ast
+import hashlib
+import json
+import math
+from typing import NoReturn
+import os
+import pathlib
 import re
 import subprocess
-import json
-import pathlib
-import hashlib
 import tempfile
 import zipfile
+
+EXPECTED_VERSION = '2.0.0'
+EXPECTED_SCHEMA = 1
+MAX_MCP_CHARS = 2_000_000
 
 project = pathlib.Path(__file__).resolve().parents[1]
 root = project / 'test-results/doc15-1c3d368'
@@ -35,7 +41,6 @@ hashes = {
     'site': 'c804b8bdbac242307359b96218601315601c5b0b9be34d21cfef24c7f49a3b4a',
     'package': '359112f1450a6a0726d355883e79999e1309949a7494d5e6cb6196050c2ce7d6',
 }
-
 
 
 def baseline(name: str) -> str:
@@ -70,11 +75,17 @@ def baseline(name: str) -> str:
     return '\n\n'.join(snippets)
 
 
+def expected_header(data: object) -> bool:
+    """Check the frozen experiment version and require an integer schema."""
+    return (isinstance(data, dict) and data.get('version') == EXPECTED_VERSION
+            and type(data.get('schema')) is int and data['schema'] == EXPECTED_SCHEMA)
+
+
 def files(name: str) -> str:
     """Collect at most two bounded public records."""
-    directory = project / 'public/ai/2.0.0'
+    directory = project / 'public/ai' / EXPECTED_VERSION
     catalog = json.loads((directory / 'catalog.json').read_text(encoding='utf8'))
-    if catalog['version'] != '2.0.0' or catalog['schema'] != 1:
+    if not expected_header(catalog) or not isinstance(catalog.get('entries'), list):
         raise ValueError('Unexpected catalog')
     fragments = []
     for page in pages[name]:
@@ -94,7 +105,7 @@ def files(name: str) -> str:
 
 def check_docs(text: str) -> None:
     """Screen reviewed fragments for common credential and contact formats."""
-    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|\b(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
+    if re.search(r'(?i)eyJ[\w-]+\.|-----BEGIN|AKIA[0-9A-Z]{16}|(?:gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}', text):
         raise ValueError('Possible credential in documentation')
     if re.search(r'(?i)secret|password|api[-_]?key|bearer |private key|access[-_]?token|https?://|process\.env|@app/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text):
         raise ValueError('Review required before transmission')
@@ -115,6 +126,39 @@ def read_events(result):
             or not all(type(usage.get(k)) is int and usage[k] >= 0 for k in ('input_tokens', 'output_tokens', 'cached_input_tokens'))):
         raise ValueError('Incomplete CLI usage report')
     return events
+
+
+def reject_constant(value: str) -> NoReturn:
+    """JSON does not permit NaN or infinity."""
+    raise ValueError('Non-finite JSON number: ' + value)
+
+
+def check_depth(value: object, depth: int = 0) -> None:
+    """Bound nesting independently of Python's recursion limit."""
+    if depth > 64:
+        raise ValueError('MCP response nested too deeply')
+    if isinstance(value, float) and not math.isfinite(value):
+        reject_constant(str(value))
+    if isinstance(value, (dict, list)):
+        children = value.values() if isinstance(value, dict) else value
+        for child in children:
+            check_depth(child, depth + 1)
+
+
+def parse_mcp_response(text: str) -> dict:
+    """Apply the same disclosure limits as the restricted MCP profile."""
+    if len(text) > MAX_MCP_CHARS:
+        raise ValueError('Oversized MCP response')
+    check_docs(text)
+    try:
+        data = json.loads(text, parse_constant=reject_constant)
+        check_depth(data)
+        check_docs(json.dumps(data, ensure_ascii=False, allow_nan=False))
+    except RecursionError as exc:
+        raise ValueError('MCP response nested too deeply') from exc
+    if not expected_header(data) or 'result' not in data:
+        raise ValueError('Unexpected response format or version')
+    return data
 
 
 def cli_environment():
@@ -190,12 +234,7 @@ def run(name: str, repeat: int, mode: str, docs: str, send: bool) -> None:
             if not isinstance(content, list) or not content or not isinstance(content[0], dict) or not isinstance(content[0].get('text'), str):
                 raise ValueError('Missing MCP response text')
             text = content[0]['text']
-            if len(text) > 2_000_000:
-                raise ValueError('Oversized MCP response')
-            check_docs(text)
-            data = json.loads(text)
-            if not isinstance(data, dict) or data.get('version') != '2.0.0' or data.get('schema') != 1 or 'result' not in data:
-                raise ValueError('Unexpected response format or version')
+            data = parse_mcp_response(text)
             export = None
             if call['tool'] == 'get_component_api':
                 if not isinstance(data['result'], dict) or not data['result'].get('exportName'):

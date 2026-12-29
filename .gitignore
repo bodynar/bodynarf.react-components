@@ -30,3 +30,5 @@ dist-ssr
 /src/generated/api-metadata.json
 /public/ai/
 /public/llms*.txt
+/docs/.bbr-progress/
+/.bbr-publish/

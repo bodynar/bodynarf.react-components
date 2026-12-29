@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { isEntryPoint } from "./entry-point.mjs";
 import { versionPattern } from "./load-catalog.mjs";
 import ts from "typescript";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -46,7 +46,9 @@ function registry(group) {
                 node.properties
                     .filter(ts.isPropertyAssignment)
                     .flatMap((p) =>
-                        ts.isStringLiteralLike(p.initializer) ? [[p.name.getText(tree), p.initializer.text]] : []
+                        ts.isStringLiteralLike(p.initializer)
+                            ? [[p.name.getText(tree), p.initializer.text]]
+                            : []
                     )
             );
             if (values.path?.startsWith("/" + group + "/")) {
@@ -148,7 +150,8 @@ function inspect(type, path, seen = new Set()) {
                     if (!s) return null;
                     const t = checker.getTypeOfPropertyOfType(v, name);
                     const literals = alternatives(checker.getNonNullableType(t)).flatMap((option) => {
-                        if (option.flags & ts.TypeFlags.BooleanLiteral) return [option.intrinsicName === "true"];
+                        if (option.flags & ts.TypeFlags.BooleanLiteral)
+                            return [option.intrinsicName === "true"];
                         return option.isLiteral() ? [option.value] : [];
                     });
                     return { type: typeName(t), literals, required: !(s.flags & ts.SymbolFlags.Optional) };
@@ -177,7 +180,11 @@ function inspect(type, path, seen = new Set()) {
         const part = inspect(checker.getTypeOfSymbol(child), path + "." + child.name, new Set([...seen, type]));
         if (part) parts[child.name] = { ...part, description: describe(child) };
     }
-    return { properties, parts, constraints: type.getCallSignatures().map((s) => checker.signatureToString(s)) };
+    return {
+        properties,
+        parts,
+        constraints: type.getCallSignatures().map((s) => checker.signatureToString(s))
+    };
 }
 
 function exampleAnchors(page) {
@@ -246,7 +253,7 @@ export function publishMetadata() {
     writeFileSync("src/generated/api-metadata.json", payload);
     writeFileSync("public/api-metadata.json", payload);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta)) {
     writeReport();
     publishMetadata();
 }

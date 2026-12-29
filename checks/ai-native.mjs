@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { check } from "./browser.mjs";
@@ -28,23 +29,43 @@ const routes = {
     validator: "API Validator"
 };
 await check(async (page, base) => {
-    page.setDefaultTimeout(9000);
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
+    const timeout = 9000;
+    page.setDefaultTimeout(timeout);
+    await page
+        .context()
+        .grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
     const main = page.locator("main");
     const open = async (key) => {
         await page.goto(base + "#/ai-native/" + key);
         await main.getByRole("heading", { level: 1, name: routes[key], exact: true }).waitFor();
     };
-    const copy = async (button, expected) => {
+    const copy = async (button, expected, feedback = false) => {
+        await page.bringToFront();
         await button.click();
-        await page.waitForFunction(
-            async (text) => (await navigator.clipboard.readText()).replaceAll("\r", "") === text,
-            expected.replaceAll("\r", "")
-        );
-        assert.equal(
-            (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r", ""),
-            expected.replaceAll("\r", "")
-        );
+        if (feedback) {
+            await expect(
+                main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
+            ).toBeVisible({ timeout });
+        }
+        await expect
+            .poll(
+                () =>
+                    page.evaluate(
+                        async (text) => {
+                            try {
+                                return (await navigator.clipboard.readText()).replaceAll("\r", "") === text
+                                    ? "matched"
+                                    : "content differs";
+                            } catch (error) {
+                                if (error.name === "NotAllowedError") return "clipboard access denied";
+                                throw error;
+                            }
+                        },
+                        expected.replaceAll("\r", "")
+                    ),
+                { message: "Reading copied documentation", timeout }
+            )
+            .toBe("matched");
     };
     const frames = main.frameLocator("iframe[title]");
 
@@ -87,7 +108,7 @@ await check(async (page, base) => {
     await page.keyboard.press("Tab");
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
-    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt");
+    await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", true);
     const links = main.locator("a[target=_blank]");
     assert.equal(await links.count(), 4, "Overview references");
     for (const link of await links.all()) {
@@ -106,7 +127,7 @@ await check(async (page, base) => {
             .locator("a[target=_blank]")
             .filter({ hasText: path.split("/").pop() })
             .waitFor();
-        await copy(main.getByRole("button", { name: "Copy text" }), read(path));
+        await copy(main.getByRole("button", { name: "Copy text" }), read(path), true);
     }
     await page.reload();
     await main.getByRole("link", { name: /useComplexTable.md/ }).waitFor();
@@ -126,9 +147,13 @@ await check(async (page, base) => {
         ?.trim();
     assert.ok(config, "Missing MCP config");
     await copy(main.getByTitle("Copy to clipboard json code").first(), config);
-    await page.route("**/catalog.json", (route) => route.fulfill({ json: { version, schema: 1, entries: [] } }), {
-        times: 1
-    });
+    await page.route(
+        "**/catalog.json",
+        (route) => route.fulfill({ json: { version, schema: 1, entries: [] } }),
+        {
+            times: 1
+        }
+    );
     await open("validator");
     await main.getByRole("button", { name: "Retry" }).click();
     const input = main.locator("textarea");
@@ -142,10 +167,12 @@ await check(async (page, base) => {
         await input.fill(JSON.stringify(props));
         const { errors, unchecked } = validateProps(version, "Button", props);
         const status = main.locator("section[role=status]");
-        const marker = props.bogus ? "props.bogus" : props.disabled ? "props.disabled" : "props.icon";
-        await status.filter({ hasText: marker }).waitFor();
-        const report = await status.innerText();
-        for (const issue of [...errors, ...unchecked]) assert.ok(report.includes(issue.reason));
+        const issues = [...errors, ...unchecked];
+        assert.ok(issues.length, "Expected validation diagnostics for " + JSON.stringify(props));
+        await expect(status.locator(":scope > ul > li")).toHaveText(
+            issues.map(({ path, reason }) => path + " " + reason),
+            { timeout }
+        );
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();

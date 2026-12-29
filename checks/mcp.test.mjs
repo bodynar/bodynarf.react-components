@@ -20,7 +20,7 @@ async function connect(t, ...args) {
             cwd: resolve("checks")
         })
     );
-    const call = async (name, args = {}, failure = false) => {
+    const call = async (name, args = {}, { failure = false } = {}) => {
         const result = await client.callTool({ name, arguments: { version, ...args } });
         assert.equal(result.content?.[0]?.type, "text", name);
         const text = result.content[0].text;
@@ -49,7 +49,7 @@ test("all eight MCP tools use generated files, validators and version checks ove
     };
     assert.deepEqual(names.sort(), Object.keys(requests).sort());
     for (const [name, args] of Object.entries(requests)) {
-        assert.match(await call(name, { ...args, version: "0.0.0" }, true), /Unknown version/);
+        assert.match(await call(name, { ...args, version: "0.0.0" }, { failure: true }), /Unknown version/);
     }
     assert.ok((await call("search_components", { query: "butToN" })).some((e) => e.exportName === "Button"));
     for (const exportName of ["Button", "ComplexTable", "useComplexTable", "ModalWrapper"]) {
@@ -63,6 +63,9 @@ test("all eight MCP tools use generated files, validators and version checks ove
             { ...example, source: read(base + example.path) }
         ]);
     const { patterns } = JSON.parse(read(base + "patterns/index.json"));
+    // JSON omits undefined on the wire. Explicit null must also fail.
+    await call("get_usage_pattern", { version: null }, { failure: true });
+    await call("get_usage_pattern", { version: undefined }, { failure: true });
     assert.deepEqual(await call("get_usage_pattern"), patterns);
     for (const item of patterns)
         assert.deepEqual(await call("get_usage_pattern", { id: item.id }), {
@@ -81,14 +84,21 @@ test("all eight MCP tools use generated files, validators and version checks ove
         await call("get_preview_url", requests.get_preview_url),
         preview({ version, ...requests.get_preview_url })
     );
-    const error = await call("get_preview_url", { ...button, values: { caption: "personal note" } }, true);
+    const error = await call(
+        "get_preview_url",
+        { ...button, values: { caption: "personal note" } },
+        { failure: true }
+    );
     assert.match(error, /cannot be shared/);
     assert.doesNotMatch(error, /personal note/);
-    assert.match(await call("get_preview_url", { ...button, scenario: "unknown" }, true), /Unknown scenario/);
-    await call("get_usage_pattern", { id: "../migration" }, true);
-    await call("search_components", { version: "../2.0.0", query: "" }, true);
-    await call("validate_props", { ...button, values: { caption: "a".repeat(17000) } }, true);
-    await call("get_component_api", { exportName: "Unknown" }, true);
+    assert.match(
+        await call("get_preview_url", { ...button, scenario: "unknown" }, { failure: true }),
+        /Unknown scenario/
+    );
+    await call("get_usage_pattern", { id: "../migration" }, { failure: true });
+    await call("search_components", { version: "../2.0.0", query: "" }, { failure: true });
+    await call("validate_props", { ...button, values: { caption: "a".repeat(17000) } }, { failure: true });
+    await call("get_component_api", { exportName: "Unknown" }, { failure: true });
 });
 test("measurement profile discloses only task documentation", async (t) => {
     for (const [task, exports] of Object.entries({
@@ -116,9 +126,9 @@ test("measurement profile discloses only task documentation", async (t) => {
                     examples.every((x) => typeof x.source === "string" && typeof x.id === "string")
             );
         }
-        await call("get_component_api", { exportName: "Password" }, true);
-        await call("get_component_examples", { exportName: "Password" }, true);
-        await call("validate_props", { exportName: "Password", values: {} }, true);
+        await call("get_component_api", { exportName: "Password" }, { failure: true });
+        await call("get_component_examples", { exportName: "Password" }, { failure: true });
+        await call("validate_props", { exportName: "Password", values: {} }, { failure: true });
         if (task === "form") {
             const values = { caption: "Save" };
             assert.deepEqual(

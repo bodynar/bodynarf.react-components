@@ -1,10 +1,14 @@
+.api h2,
+.sandbox h2,
+.sandbox summary {
+    font-size: 17px;
+    font-weight: 750;
+}
 .api,
 .sandbox {
     color: var(--bbr-docs-text);
     font-size: 15px;
     h2 {
-        font-size: 17px;
-        font-weight: 750;
         margin: 20px 0 12px;
     }
     code {
@@ -80,8 +84,6 @@
         padding: 16px;
     }
     summary {
-        font-size: 17px;
-        font-weight: 750;
         margin: 0;
         cursor: pointer;
     }
@@ -111,7 +113,7 @@
         height: clamp(320px, 55vh, 500px);
         border: none;
     }
-    > :global(.bbr-complex-table__wrapper) {
+    &[data-component="ComplexTable"] > * {
         max-width: 100%;
         overflow: auto;
     }

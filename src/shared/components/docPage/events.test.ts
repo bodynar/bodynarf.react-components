@@ -29,6 +29,8 @@ test("redacts sensitive values, bounds nesting and allows shared references", ()
 test("masks compound secret fields and credentials inside event text", () => {
     const args = [
         {
+            totp: "leak",
+            hotpField: "leak",
             otpCode: "leak",
             otpValue: "leak",
             userPass: "leak",
@@ -42,4 +44,46 @@ test("masks compound secret fields and credentials inside event text", () => {
     expect(row.args).not.toContain("leak");
     expect(row.args).toContain("ready");
     expect(appendEvent([], "Text", "onOtpChange", args)[0].args).toBe("[redacted]");
+});
+test("recognizes credential formats without hiding unrelated words", () => {
+    for (const token of [
+        "key_github_pat_test",
+        "xoxb-test",
+        "AKIA" + "A".repeat(16),
+        "prefix_sk-test",
+        "glpat-test"
+    ]) {
+        expect(appendEvent([], "Text", "change", [token])[0].args).not.toContain(token);
+    }
+    for (const name of [
+        "TotpField",
+        "TOTPField",
+        "HotpField",
+        "PasswordField",
+        "OtpInput",
+        "UserCredentials",
+        "Authorization",
+        "AuthPanel"
+    ])
+        expect(appendEvent([], name, "change", ["private"])[0].args).toBe("[redacted]");
+    for (const key of ["compass", "bypass", "passage", "notpossible", "author"]) {
+        expect(appendEvent([], key, "change", [{ [key]: "visible" }])[0].args).toContain("visible");
+    }
+    expect(appendEvent([], "Text", "change", ["task-123456789012"])[0].args).toContain("task-123456789012");
+    expect(appendEvent([], "Text", "change", null)[0].args).toBe("[unavailable]");
+    expect(appendEvent([], "Text", "change", ["[unavailable]"])[0].args).not.toBe("[unavailable]");
+});
+test("preserves own __proto__ data without inheriting it", () => {
+    const value = JSON.parse('{"__proto__":{"token":"private","ok":true}}');
+    const result = JSON.parse(appendEvent([], "Text", "change", [value])[0].args)[0];
+    expect(Object.hasOwn(result, "__proto__")).toBe(true);
+    expect(result.__proto__).toEqual({ token: "[redacted]", ok: true });
+    expect(result.ok).toBeUndefined();
+});
+test("redacts passkeys and bounds scanning before inspecting long strings", () => {
+    const args = [{ passkeyId: "private", passkeys: ["private"] }, "eyJ".repeat(100000)];
+    const row = appendEvent([], "Text", "change", args)[0];
+    expect(row.args).not.toContain("private");
+    expect(row.args).not.toContain("eyJ");
+    expect(appendEvent([], "Passkey", "change", ["private"])[0].args).toBe("[redacted]");
 });

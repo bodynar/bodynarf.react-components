@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { checkImports } from "./check-imports.mjs";
 import { check } from "./browser.mjs";
 import { build } from "vite";
 import { mkdtempSync, existsSync, rmSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -112,17 +113,9 @@ try {
                       : [];
             });
         }
-        for (const statement of ast.statements)
-            if (
-                (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-                statement.moduleSpecifier &&
-                !/^(?:react|react-dom|@bodynarf\/react\.components(?:\/[a-zA-Z/]+)?)$/.test(
-                    statement.moduleSpecifier.text
-                )
-            )
-                throw Error("Unexpected dependency " + id);
+        checkImports(ast, id);
         if (
-            /\b(?:fetch|eval|XMLHttpRequest|WebSocket|localStorage|sessionStorage|document\.cookie|import\s*\()/.test(
+            /\b(?:fetch|eval|XMLHttpRequest|WebSocket|localStorage|sessionStorage|document\.cookie)/.test(
                 source
             )
         )
