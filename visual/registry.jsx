@@ -10,16 +10,19 @@ async function loadBulma(version) {
         await import("bulma-modern/css/bulma.css");
     } else if (version === "0.9.4") {
         await import("bulma/css/bulma.css");
-    } else throw new Error("Expected an explicit supported Bulma version");
+    } else {
+        const received = version === null ? "missing" : JSON.stringify(version);
+        throw new Error(`Expected a supported Bulma version, received ${received}`);
+    }
 }
 
 async function renderRegistry() {
     const root = document.querySelector("main");
     if (!root) throw new Error("Missing registry mount point");
     const query = new URLSearchParams(location.search);
+    const bulma = query.get("bulma");
     const bulmaLast = query.get("case") === "dropdown" && query.get("bulmaLast") === "1";
-    if (!bulmaLast) await loadBulma(query.get("bulma"));
-    root.dataset.bulma = query.get("bulma");
+    if (!bulmaLast) await loadBulma(bulma);
 
     const {
         Alert,
@@ -39,7 +42,8 @@ async function renderRegistry() {
         Tag
     } = await import("@bodynarf/react.components");
 
-    if (bulmaLast) await loadBulma(query.get("bulma"));
+    if (bulmaLast) await loadBulma(bulma);
+    root.dataset.bulma = bulma;
 
     if (query.get("case") === "dropdown") {
         const items = ["Published", "Archived"].map((value) => ({ id: value, value, displayValue: value }));
@@ -163,5 +167,6 @@ async function renderRegistry() {
 }
 renderRegistry().catch((error) => {
     console.error(error);
-    document.body.textContent = "Registry setup failed: " + error.message;
+    const target = document.querySelector("main") ?? document.body;
+    target.textContent = "Registry setup failed: " + error.message;
 });

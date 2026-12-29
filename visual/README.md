@@ -4,7 +4,8 @@ Use Node.js 22 or 24 and Docker with Linux containers (amd64). Build a trusted c
 
 ```sh
 npm run dryrun
-archive=dist/bodynarf-react.components-2.1.1.tgz
+version=$(node -p "require('./package.json').version")
+archive="dist/bodynarf-react.components-${version}.tgz"
 digest=$(sha256sum "$archive" | cut -d " " -f 1)
 node visual/check.mjs "$archive" "$digest"
 ```
