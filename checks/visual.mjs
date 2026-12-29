@@ -40,7 +40,7 @@ await check(async (page, base) => {
                 .locator("details")
                 .filter({ has: page.locator("summary", { hasText: /^\s*Code\s*$/ }) })
                 .locator("pre");
-            await expect(code, entry.name).toHaveCount(1);
+            await expect(code, entry.name).toHaveCount(1, { timeout: codeOptions.timeout });
             await expect(code, entry.name).toContainText(
                 entry.classes ? "animations.scss" : entry.name,
                 codeOptions

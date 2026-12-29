@@ -59,7 +59,7 @@ export function parseGuide(text: string) {
             if (line.slice(fence.length).trim().toLowerCase() === "json") jsonStart = index + 1;
             continue;
         }
-        if (/^##\s/.test(line)) {
+        if (/^#{1,6}(?:\s|$)/.test(line)) {
             inTools = /^##\s+tools(?:\s+#+)?$/i.test(line);
             foundTools ||= inTools;
             continue;

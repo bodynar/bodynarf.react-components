@@ -107,7 +107,7 @@ def check_docs(text: str) -> None:
     """Screen reviewed fragments for common credential and contact formats."""
     credential = (
         r'-----BEGIN|AKIA[0-9A-Z]{16}|'
-        r'(?<![a-z0-9])(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|glpat-)[\w-]{12,}'
+        r'(?:gh[pousr]_|github_pat_|(?<![a-z0-9])sk-|xox[baprs]-|glpat-)[\w-]{12,}'
     )
     # Scan each candidate once, even for long repeated strings without a delimiter.
     if re.search(credential, text, re.I) or any(

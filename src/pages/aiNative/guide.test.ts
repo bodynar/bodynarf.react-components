@@ -56,3 +56,15 @@ test("selects configuration by content and preserves inline code in tool cells",
     expect(() => parseGuide(text + "\n| Tool | Description | Args |")).toThrow(/separator/);
     expect(() => parseGuide(["```json", "{", "```", ...body].join("\n"))).toThrow(/JSON.*line 2$/);
 });
+test("limits the tool table to its section even when setup follows other headings", () => {
+    for (const heading of ["# Appendix", "### Subsection", "## Setup"]) {
+        const input = [
+            "## Tools",
+            "| sample | None | Result |",
+            heading,
+            "| Unrelated | table |",
+            ...setup
+        ].join("\n");
+        expect(parseGuide(input)).toEqual({ tools: [["sample", "None", "Result"]], config: setup[1] });
+    }
+});

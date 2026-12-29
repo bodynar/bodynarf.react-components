@@ -1,9 +1,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { normalizeMigrationLinks } from "../scripts/document-links.mjs";
+import { mapProse, normalizeMigrationLinks } from "../scripts/document-links.mjs";
 import { loadCatalog } from "../scripts/load-catalog.mjs";
 
+function inlineMigrationLinks(text) {
+    const links = [];
+    mapProse(text, (prose) => {
+        for (const match of prose.matchAll(/\]\(\s*<?(?:\.\/)?(migration\.md)([?#][^\s>)]*)?(?=[\s>)])/gi))
+            links.push([match[1], match[2] ?? ""]);
+        return prose;
+    });
+    return links;
+}
+test("checks migration link spelling and suffixes outside code samples", () => {
+    const input = [
+        "[a](<./MIGRATION.MD#build>)",
+        "[b](Migration.md?test=1)",
+        "`[c](MIGRATION.md)`",
+        "~~~",
+        "[d](MIGRATION.md)",
+        "~~~"
+    ].join("\n");
+    assert.deepEqual(inlineMigrationLinks(normalizeMigrationLinks(input)), [
+        ["migration.md", "#build"],
+        ["migration.md", "?test=1"]
+    ]);
+});
 test("migration links preserve fragments and normalize only the local file name", () => {
     const links = [
         "[Guide](MIGRATION.md)",
@@ -53,13 +76,25 @@ test("versioned public data and associations", () => {
     // Windows resolves both spellings, but GitHub Pages serves the lowercase file.
     const readme = readFileSync(path + "readme.md", "utf8");
     const source = readFileSync(dir + "readme.md", "utf8");
-    assert.doesNotMatch(readme, /\]\(\s*<?(?:\.\/)?MIGRATION\.md(?=[#?)>\s])/);
-    for (const [, suffix] of source.matchAll(/\]\((?:\.\/)?MIGRATION\.md([#?][^\s)]*)?(?=[\s)])/gi)) {
-        assert.ok(
-            readme.includes("migration.md" + (suffix ?? "") + ")") ||
-                readme.includes("migration.md" + (suffix ?? "") + " "),
-            suffix
-        );
-    }
+    assert.equal(readme, normalizeMigrationLinks(source));
+    const expected = inlineMigrationLinks(source).map(([, suffix]) => ["migration.md", suffix]);
+    assert.deepEqual(
+        inlineMigrationLinks(readme),
+        expected,
+        "Published README migration targets and fragments"
+    );
     assert.ok(JSON.parse(readFileSync(path + "tokens.json")).tokens["--bbr-black"]);
+});
+test("escaped backticks in prose do not hide links or start a code span", () => {
+    const link = "[Guide](MIGRATION.md)";
+    const tick = "`";
+    const slash = "\\";
+    const escaped = slash + tick + link + slash + tick;
+    assert.equal(normalizeMigrationLinks(escaped), escaped.replace("MIGRATION", "migration"));
+    for (const sample of [
+        slash + slash + tick + link + tick,
+        slash + tick + tick + link + tick,
+        tick + link + slash + tick
+    ])
+        assert.equal(normalizeMigrationLinks(sample), sample);
 });

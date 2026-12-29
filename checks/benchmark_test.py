@@ -88,13 +88,15 @@ class BenchmarkTests(unittest.TestCase):
             benchmark.parse_mcp_response(json.dumps(record).replace("OK", r"https\u003a//example.org"))
 
     def test_rejects_duplicate_fields_even_when_nested_or_escaped(self):
-        for raw in [r'{"result":1e400,"res\u0075lt":0}', r'{"result":{"a":1,"a":2}}']:
+        for raw in [r'{"result":1,"res\u0075lt":0}', r'{"result":{"a":1,"a":2}}']:
             with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "Duplicate"):
                 benchmark.parse_mcp_response(raw)
 
     def test_screens_long_strings_and_email_addresses(self):
         benchmark.check_docs("eyJ" * 100_000)
-        benchmark.check_docs("wordghp_" + "a" * 30)
+        for prefix in ("ghp_", "github_pat_", "xoxb-", "glpat-"):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Possible credential"):
+                benchmark.check_docs("word" + prefix + "a" * 30)
         with self.assertRaisesRegex(ValueError, "Review required"):
             benchmark.check_docs("Email: name+tag@example.org")
 

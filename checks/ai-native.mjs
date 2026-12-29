@@ -42,7 +42,6 @@ await check(async (page, base) => {
     const copy = async (button, expected, feedback = false) => {
         await page.bringToFront();
         if (feedback) {
-            await button.focus();
             await button.press("Enter");
             await expect(
                 main.getByRole("button", { name: "Copied", exact: true }).and(page.locator(":focus"))
@@ -162,6 +161,7 @@ await check(async (page, base) => {
     const input = main.locator("textarea");
     await input.fill("{");
     await main.getByText(/Enter valid JSON/).waitFor();
+    const normalizeIssue = (text) => text.trim().replace(/\s+/g, " ");
     for (const props of [
         { bogus: "private test" },
         { caption: "Go", disabled: "yes" },
@@ -176,11 +176,11 @@ await check(async (page, base) => {
             .poll(
                 async () => {
                     const rows = await status.getByRole("listitem").allTextContents();
-                    return rows.map((text) => text.trim().replace(/\s+/g, " ")).sort();
+                    return rows.map(normalizeIssue).sort();
                 },
                 { timeout }
             )
-            .toEqual(issues.map(({ path, reason }) => path + " " + reason).sort());
+            .toEqual(issues.map(({ path, reason }) => normalizeIssue(path + " " + reason)).sort());
         assert.ok(!page.url().includes("private"));
     }
     await main.getByRole("button", { name: "Reset" }).click();

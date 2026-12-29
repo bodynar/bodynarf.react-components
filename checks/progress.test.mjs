@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { symlinkSync, existsSync, mkdtempSync, writeFileSync, readFileSync, renameSync, rmSync } from "node:fs";
+import {
+    readdirSync,
+    symlinkSync,
+    existsSync,
+    mkdtempSync,
+    writeFileSync,
+    readFileSync,
+    renameSync,
+    rmSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { progress, updateProgress } from "../scripts/progress.mjs";
@@ -21,13 +30,12 @@ test("keeps the dependency queue and OpenSpec checklist in sync", () => {
     const result = progress(plan, tasks, ["DOC-01", "DOC-02"]);
     assert.equal(result.messages[0], "Ready: DOC-05, DOC-06, DOC-01");
     assert.equal(result.messages[1], "After DOC-01 ready: DOC-02, DOC-05, DOC-06");
-    assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Blocked/);
+    assert.throws(() => progress(plan, tasks, ["DOC-99"]), /Unknown task: DOC-99/);
     assert.throws(() => progress(plan, tasks + "\n" + tasks, ["DOC-01"]), /OpenSpec/);
+    assert.throws(() => progress(plan, tasks.replace("1.2", "1.9"), []), /number mismatch: 1.9 for DOC-02/);
+    assert.throws(() => progress(plan, tasks + "\n" + tasks, []), /Duplicate open OpenSpec task/);
     const updateFirst = (status, dep) =>
-        plan.replace(
-            /^\| .*?\| DOC-01 \|.*$/m,
-            () => `| [${status}] | DOC-01 | P10 | Price Price     for (const broken of [ | ${dep} |`
-        );
+        plan.replace(/^\| .*?\| DOC-01 \|.*$/m, () => `| [${status}] | DOC-01 | P10 | Price $& | ${dep} |`);
     for (const broken of [updateFirst("X", "—"), updateFirst(" ", "DOC-99"), updateFirst(" ", "see DOC-02")])
         assert.throws(() => progress(broken, tasks, []), /Invalid/, broken);
     assert.throws(() => progress(updateFirst(" ", "DOC-02"), tasks, []), /cycle: DOC-01 -> DOC-02 -> DOC-01/);
@@ -107,15 +115,39 @@ test("marks the matched plan row even if a prose example contains the same text"
     );
 });
 test("rejects links before replacing either progress file", (t) => {
-    const { dir, ideas, tasks, first } = fixture(t);
+    const { dir, ideas, tasks, first, second } = fixture(t);
     const link = join(dir, "linked.md");
     try {
         symlinkSync(tasks, link, "file");
     } catch (error) {
-        if (process.platform !== "win32" || error.code !== "EPERM") throw error;
-        symlinkSync(dir, link, "junction");
+        if (process.platform !== "win32" || !["EPERM", "EACCES", "UNKNOWN"].includes(error.code)) throw error;
+        return t.skip("Windows file symlink unavailable: " + error.code);
     }
+    const before = readdirSync(dir);
     assert.throws(() => updateProgress(ideas, link, ["DOC-01"]), /regular progress file/);
     assert.equal(readFileSync(ideas, "utf8"), first);
-    assert.ok(!existsSync(join(dir, ".bbr-progress")));
+    assert.equal(readFileSync(tasks, "utf8"), second);
+    assert.deepEqual(readdirSync(dir), before);
+});
+test("rejects a directory in place of a progress file", (t) => {
+    const { dir, ideas, first } = fixture(t);
+    assert.throws(() => updateProgress(ideas, dir, ["DOC-01"]), /regular progress file/);
+    assert.equal(readFileSync(ideas, "utf8"), first);
+});
+test("preserves both originals if a move reports a late failure", (t) => {
+    for (const late of [1, 2]) {
+        const { dir, ideas, tasks, first, second } = fixture(t);
+        let moves = 0;
+        assert.throws(
+            () =>
+                updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
+                    renameSync(from, to);
+                    if (++moves === late) throw Error("late failure");
+                }),
+            /Originals in/
+        );
+        assert.equal(readFileSync(join(dir, ".bbr-progress", "ideas.old"), "utf8"), first);
+        assert.equal(readFileSync(join(dir, ".bbr-progress", "tasks.old"), "utf8"), second);
+        assert.throws(() => updateProgress(ideas, tasks, []), /interrupted/);
+    }
 });

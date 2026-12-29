@@ -11,17 +11,25 @@ export function mapProse(text, transform) {
         const closing = [];
         for (let i = runs.length - 1; i >= 0; i--) {
             const size = runs[i][0].length;
-            closing[i] = next.get(size);
+            // Escaping applies only to the opener. Backslashes are literal inside code.
+            let start = runs[i].index;
+            while (start > 0 && prose[start - 1] === "\\") start--;
+            const escaped = (runs[i].index - start) % 2;
+            closing[i] = next.get(size - escaped);
             next.set(size, i);
         }
         let offset = 0;
-        for (let i = 0; i < runs.length; i++) {
-            if (closing[i] === undefined) continue;
-            const start = runs[i].index;
-            i = closing[i];
-            const end = runs[i].index + runs[i][0].length;
+        let index = 0;
+        while (index < runs.length) {
+            const open = runs[index];
+            const close = closing[index++];
+            if (close === undefined) continue;
+            const size = runs[close][0].length;
+            const start = open.index + open[0].length - size;
+            const end = runs[close].index + size;
             result += transform(prose.slice(offset, start)) + prose.slice(start, end);
             offset = end;
+            index = close + 1;
         }
         result += transform(prose.slice(offset));
         prose = "";

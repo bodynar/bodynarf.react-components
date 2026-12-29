@@ -17,8 +17,8 @@ export function progress(plan, tasks, ids) {
         ...plan.matchAll(/^\| \[([^\]\r\n]*)\] \| (DOC-\d+) \| P(\d+) \| [^|\r\n]+\| ([^|\r\n]+) \|[ \t]*$/gm)
     ].map((match) => {
         const [line, status, id, priority, deps] = match;
-        if (![" ", "x", "~"].includes(status)) throw Error("Invalid status for " + id);
-        if (!/^(?:—|DOC-\d+(?:,\s*DOC-\d+)*)$/.test(deps)) throw Error("Invalid dependency list for " + id);
+        if (![" ", "x", "~"].includes(status)) throw new Error("Invalid status for " + id);
+        if (!/^(?:—|DOC-\d+(?:,\s*DOC-\d+)*)$/.test(deps)) throw new Error("Invalid dependency list for " + id);
         return {
             index: match.index,
             line,
@@ -29,16 +29,17 @@ export function progress(plan, tasks, ids) {
         };
     });
     const names = new Set(rows.map((r) => r.id));
-    if (!rows.length || names.size !== rows.length) throw Error("Missing or duplicate plan rows");
+    if (!rows.length || names.size !== rows.length) throw new Error("Missing or duplicate plan rows");
     for (const row of rows)
         for (const dep of row.deps)
-            if (!names.has(dep) || row.id === dep) throw Error("Invalid dependency " + dep + " for " + row.id);
+            if (!names.has(dep) || row.id === dep)
+                throw new Error("Invalid dependency " + dep + " for " + row.id);
     const graph = new Map(rows.map((row) => [row.id, row.deps]));
     const visited = new Set(),
         active = new Set();
     function visit(id) {
         if (visited.has(id)) return;
-        if (active.has(id)) throw Error("Dependency cycle: " + [...active, id].join(" -> "));
+        if (active.has(id)) throw new Error("Dependency cycle: " + [...active, id].join(" -> "));
         active.add(id);
         for (const dep of graph.get(id)) visit(dep);
         active.delete(id);
@@ -54,8 +55,10 @@ export function progress(plan, tasks, ids) {
     const open = new Map();
     for (const match of tasks.matchAll(/^- \[ \] 1\.(\d+) (DOC-\d+)(?=\s|$)/gm)) {
         const [, number, id] = match;
-        if (number !== String(Number(id.slice(4)))) continue;
-        open.set(id, open.has(id) ? null : match);
+        if (number !== String(Number(id.slice(4))))
+            throw new Error("OpenSpec number mismatch: 1." + number + " for " + id);
+        if (open.has(id)) throw new Error("Duplicate open OpenSpec task: " + id);
+        open.set(id, match);
     }
     const mark = (text, index, line) =>
         text.slice(0, index) + line.replace("[ ]", "[x]") + text.slice(index + line.length);
@@ -63,13 +66,14 @@ export function progress(plan, tasks, ids) {
         const row = queue.find((r) => r.id === id);
         if (!row) {
             const blocked = rows.find((item) => item.id === id);
-            if (blocked?.status === "~") throw Error("Excluded task: " + id);
-            const missing = blocked?.deps.filter((dep) => !done.has(dep)) ?? [];
-            if (missing.length) throw Error("Blocked " + id + " by " + missing.join(", "));
-            throw Error("Blocked or already handled: " + id);
+            if (!blocked) throw new Error("Unknown task: " + id);
+            if (blocked.status === "~") throw new Error("Excluded task: " + id);
+            const missing = blocked.deps.filter((dep) => !done.has(dep));
+            if (missing.length) throw new Error("Blocked " + id + " by " + missing.join(", "));
+            throw new Error("Already handled: " + id);
         }
         const task = open.get(id);
-        if (!task) throw Error("Expected one matching open OpenSpec task for " + id);
+        if (!task) throw new Error("Expected one matching open OpenSpec task for " + id);
         // Both markers have the same width, so offsets stay valid for the whole batch.
         plan = mark(plan, row.index, row.line);
         tasks = mark(tasks, task.index, task[0]);
@@ -83,11 +87,11 @@ export function progress(plan, tasks, ids) {
 // Prepare both replacements before changing either file. Preserve recovery data after an interrupted write.
 export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const temp = join(dirname(ideas), ".bbr-progress");
-    const interrupted = () => Error("Check interrupted progress update in " + temp);
+    const interrupted = () => new Error("Check interrupted progress update in " + temp);
     if (existsSync(temp)) throw interrupted();
     const regular = (path) => {
         const info = lstatSync(path);
-        if (!info.isFile()) throw Error("Expected regular progress file: " + path);
+        if (!info.isFile()) throw new Error("Expected regular progress file: " + path);
         return info;
     };
     const ideasInfo = regular(ideas);
@@ -96,7 +100,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
     const prior = readFileSync(tasks, "utf8");
     const next = progress(original, prior, ids);
     if (!ids.length) return next;
-    if (ideasInfo.dev !== tasksInfo.dev) throw Error("Progress files must be on the same filesystem");
+    if (ideasInfo.dev !== tasksInfo.dev) throw new Error("Progress files must be on the same filesystem");
     try {
         mkdirSync(temp, { mode: 0o700 });
     } catch (error) {
@@ -111,13 +115,14 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
         if (process.platform !== "win32") {
             const written = statSync(path);
             if (written.uid !== info.uid || written.gid !== info.gid)
-                throw Error("Progress update would change ownership");
+                throw new Error("Progress update would change ownership");
             chmodSync(path, info.mode & 0o777);
         }
     };
     const unchanged = (path, content) => {
         regular(path);
-        if (readFileSync(path, "utf8") !== content) throw Error("File changed during progress update: " + path);
+        if (readFileSync(path, "utf8") !== content)
+            throw new Error("File changed during progress update: " + path);
     };
     try {
         stage("ideas.old", original, ideasInfo);
@@ -126,11 +131,27 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
         stage("tasks.new", next.tasks, tasksInfo);
         unchanged(tasks, prior);
         unchanged(ideas, original);
-        replace(file("ideas.new"), ideas);
+        // A custom move may report a failure after consuming its source.
+        // Retain both originals when the outcome of either move is uncertain.
+        const install = (name, destination) => {
+            const staged = file(name);
+            try {
+                replace(staged, destination);
+            } catch (error) {
+                if (existsSync(staged)) throw error;
+                keep = true;
+                throw new Error(
+                    "Check progress files after move to " + destination + ". Originals in " + temp,
+                    { cause: error }
+                );
+            }
+        };
+        install("ideas.new", ideas);
         try {
             unchanged(tasks, prior);
-            replace(file("tasks.new"), tasks);
+            install("tasks.new", tasks);
         } catch (error) {
+            if (keep) throw error;
             try {
                 unchanged(ideas, next.plan);
                 replace(file("ideas.old"), ideas);
@@ -142,13 +163,24 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync) {
             }
             throw error;
         }
-    } finally {
+    } catch (error) {
         if (!keep) {
             try {
                 rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
-            } catch (error) {
-                console.warn("Check progress recovery files in %s: %o", temp, error);
+            } catch (cleanup) {
+                throw new AggregateError([error, cleanup], "Check recovery files in " + temp, { cause: error });
             }
+        }
+        throw error;
+    }
+    if (!keep) {
+        try {
+            rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
+        } catch (error) {
+            throw new Error(
+                "Progress updated. Inspect and move the recovery directory before retrying: " + temp,
+                { cause: error }
+            );
         }
     }
     return next;
@@ -157,7 +189,7 @@ if (isEntryPoint(import.meta)) {
     const ideas = resolve(import.meta.dirname, "../docs/ideas.md");
     const tasks = resolve(import.meta.dirname, "../openspec/changes/documentation-workbench/tasks.md");
     if (!existsSync(tasks))
-        throw Error(
+        throw new Error(
             "Missing documentation-workbench checklist at " +
                 tasks +
                 ". Check whether the OpenSpec change was archived."

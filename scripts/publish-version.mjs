@@ -26,13 +26,17 @@ function validateDirectory(path, version) {
         throw Error("Refusing to replace unrecognised documentation directory: " + path);
 }
 
-function contains(parent, child) {
+function containsOrEquals(parent, child) {
     const local = relative(parent, child);
     return !isAbsolute(local) && local !== ".." && !local.startsWith(".." + sep);
 }
 function plannedPath(path) {
     const absolute = resolve(path);
-    if (inspect(absolute)) return realpathSync(absolute);
+    try {
+        if (inspect(absolute)) return realpathSync(absolute);
+    } catch (error) {
+        throw new Error("Cannot resolve documentation path " + absolute, { cause: error });
+    }
     const parent = dirname(absolute);
     if (parent === absolute) throw Error("Unavailable filesystem root: " + absolute);
     return join(plannedPath(parent), basename(absolute));
@@ -51,13 +55,13 @@ function checkLayout(root, work, source, previous) {
     const recovery = plannedPath(work);
     const staging = plannedPath(source);
     const saved = plannedPath(previous);
-    if (contains(assets, recovery)) throw Error("Recovery directory must be outside public: " + work);
+    if (containsOrEquals(assets, recovery)) throw Error("Recovery directory must be outside public: " + work);
     if (
-        contains(staging, recovery) ||
-        contains(staging, assets) ||
-        contains(assets, staging) ||
-        contains(saved, staging) ||
-        contains(staging, saved)
+        containsOrEquals(staging, recovery) ||
+        containsOrEquals(staging, assets) ||
+        containsOrEquals(assets, staging) ||
+        containsOrEquals(saved, staging) ||
+        containsOrEquals(staging, saved)
     )
         throw Error("Staging overlaps documentation or recovery paths: " + source);
     requireDirectory(publicDir);
@@ -65,6 +69,12 @@ function checkLayout(root, work, source, previous) {
     requireDirectory(work);
     if (lstatSync(work).dev !== lstatSync(root).dev)
         throw Error("Recovery and public directories must be on the same filesystem");
+    // A previous run may have stopped between the two renames with an older backup present.
+    for (const entry of readdirSync(work, { withFileTypes: true })) {
+        if (!entry.isDirectory() || !entry.name.startsWith("copy-")) continue;
+        const pending = join(work, entry.name, "installed");
+        if (inspect(pending)) throw new Error("Inspect interrupted catalog replacement at " + pending);
+    }
     for (const [dir, pattern] of [
         [publicDir, /^\.bbr-backup-/],
         [root, /^\.bbr-(previous|copy)-/]
@@ -90,7 +100,7 @@ function checkBackup(previous, version, installed) {
             cleanUp(quarantine);
             throw failure;
         }
-        console.warn("Preserved incomplete backup in %s", quarantine, error);
+        console.warn("Preserved incomplete backup in %s: %s", quarantine, error.message);
         return false;
     }
 }
@@ -113,10 +123,10 @@ export function publishVersion(source, root, version, work, move = renameSync) {
     checkLayout(root, work, source, previous);
     const installed = Boolean(inspect(target));
     if (installed) validateDirectory(target, version);
-    const backup = checkBackup(previous, version, installed);
+    const fallback = !installed && checkBackup(previous, version, false);
     let temp;
     let keepTemp = false;
-    let rollback = !installed && backup ? previous : undefined;
+    let rollback = fallback ? previous : undefined;
     try {
         validateDirectory(source, version);
         temp = mkdtempSync(join(work, "copy-"));
@@ -132,6 +142,7 @@ export function publishVersion(source, root, version, work, move = renameSync) {
         });
         if (installed) {
             // Keep a pre-existing, verified backup in place until the new version is installed.
+            const backup = checkBackup(previous, version, true);
             const saved = backup ? join(temp, "installed") : previous;
             move(target, saved);
             rollback = saved;
@@ -150,5 +161,5 @@ export function publishVersion(source, root, version, work, move = renameSync) {
     } finally {
         if (temp && !keepTemp) cleanUp(temp);
     }
-    if (installed || backup) cleanUp(previous);
+    if (installed || fallback) cleanUp(previous);
 }

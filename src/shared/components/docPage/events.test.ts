@@ -104,3 +104,31 @@ test("stops inspecting arguments after a full text preview", () => {
     expect(row.args).toHaveLength(600);
     expect(row.args.endsWith("…")).toBe(true);
 });
+test("ignores inherited event fields and logs an unavailable preview for a failed read", () => {
+    const data = Object.create({ inherited: "ignored" });
+    data.own = 42;
+    const log = appendEvent([], "Button", "click", [data]);
+    expect(log[0].args).toBe('[{"own":42}]');
+    const next = appendEvent(log, "Button", "click", [
+        {
+            get broken() {
+                throw Error("broken");
+            }
+        }
+    ]);
+    expect(next[1]).toEqual({ n: 2, name: "click", args: "[unavailable]" });
+});
+test("shows omitted arguments and counts key lengths before reading more values", () => {
+    const show = (args: unknown[]) => appendEvent([], "Button", "click", args)[0].args;
+    expect(show(Array(41).fill(1)).endsWith("…")).toBe(true);
+    const data = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [String(i) + "x".repeat(99), 1]));
+    Object.defineProperty(data, "later", {
+        enumerable: true,
+        get() {
+            throw Error("unnecessary access");
+        }
+    });
+    const preview = show([data]);
+    expect(preview.endsWith("…")).toBe(true);
+    expect(preview.length).toBeLessThanOrEqual(600);
+});

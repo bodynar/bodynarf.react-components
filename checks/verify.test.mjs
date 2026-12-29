@@ -200,6 +200,8 @@ test("preserves malformed recovery data outside the public directory", (t) => {
     assert.ok(existsSync(backup));
     mkdirSync(target);
     writeFileSync(join(target, "catalog.json"), sampleCatalog());
+    assert.throws(() => publishVersion(join(work, "missing"), root, version, work), /unrecognised/);
+    assert.equal(readFileSync(join(backup, "catalog.json"), "utf8"), "{");
     publishVersion(source, root, version, work);
     assert.deepEqual(readdirSync(root), [version]);
     const files = readdirSync(work, { recursive: true, withFileTypes: true }).filter(
@@ -303,11 +305,36 @@ test("rejects invalid versions and overlapping staging before writing", (t) => {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const root = join(dir, "public", "ai");
     const work = join(dir, "work");
+    assert.equal(isValidCatalog(null, "2.0.0"), false);
+    assert.equal(isValidCatalog(null, undefined), false);
     for (const version of ["../escape", join(dir, "absolute"), "2.0.0/child", undefined, null]) {
-        assert.equal(isValidCatalog(null, version), false);
-        assert.throws(() => publishVersion(dir, root, version, work), /Invalid documentation version/);
+        assert.equal(isValidCatalog(JSON.parse(sampleCatalog({ version })), version), false);
+        assert.throws(
+            () => publishVersion(join(dir, "source"), root, version, work),
+            /Invalid documentation version/
+        );
     }
     for (const source of [dir, work, root, join(root, "2.0.0"), backupPath(work, "2.0.0")])
         assert.throws(() => publishVersion(source, root, "2.0.0", work), /Staging overlaps/);
     assert.deepEqual(readdirSync(dir), []);
+});
+test("reports the last installed copy left by an interrupted swap before rebuilding", (t) => {
+    const work = mkdtempSync(join(tmpdir(), "bbr-interrupted-"));
+    t.after(() => rmSync(work, { recursive: true, force: true }));
+    const version = "2.0.0";
+    const root = join(work, "public", "ai");
+    const saved = join(work, "copy-kept", "installed");
+    const previous = backupPath(work, version);
+    const source = join(work, "source");
+    for (const dir of [saved, previous, source]) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "catalog.json"), sampleCatalog({ revision: dir }));
+    }
+    assert.throws(
+        () => publishVersion(source, root, version, work),
+        /interrupted catalog replacement.*copy-kept/
+    );
+    for (const dir of [saved, previous, source])
+        assert.equal(readFileSync(join(dir, "catalog.json"), "utf8"), sampleCatalog({ revision: dir }));
+    assert.ok(!existsSync(join(root, version)));
 });
