@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { progress, updateProgress } from "../scripts/progress.mjs";
 test("keeps the dependency queue and OpenSpec checklist in sync", () => {
+    // A literal $& in a task title must survive a status replacement.
     const plan = [
         "| [ ] | DOC-01 | P10 | Price $& | — |",
         "| [ ] | DOC-02 | P0 | A | DOC-01 |",
@@ -73,12 +74,14 @@ test("stages both checklists and rolls back a failed second replacement", (t) =>
 });
 test("preserves both originals and reports both errors if rollback fails", (t) => {
     const { dir, ideas, tasks, first, second } = fixture(t);
+    let installed = false;
     assert.throws(
         () =>
             updateProgress(ideas, tasks, ["DOC-01"], (from, to) => {
                 if (to === tasks) throw Error("write failed");
-                if (from.endsWith("rollback")) throw Error("rollback failed");
+                if (installed && to === ideas) throw Error("rollback failed");
                 renameSync(from, to);
+                installed = true;
             }),
         (error) =>
             error instanceof AggregateError &&
@@ -120,12 +123,10 @@ test("rejects links before replacing either progress file", (t) => {
     try {
         symlinkSync(tasks, link, "file");
     } catch (error) {
-        if (
-            process.platform !== "win32" ||
-            !["EPERM", "EACCES", "UNKNOWN", "ENOTSUP", "ENOSYS"].includes(error.code)
-        )
-            throw error;
-        return t.skip("Windows file symlink unavailable: " + error.code);
+        const unsupported = ["EPERM", "EACCES", "ENOTSUP", "ENOSYS"];
+        if (process.platform === "win32") unsupported.push("UNKNOWN");
+        if (!unsupported.includes(error.code)) throw error;
+        return t.skip("File symlink unavailable on " + process.platform + ": " + error.code);
     }
     const before = readdirSync(dir).sort();
     assert.throws(() => updateProgress(ideas, link, ["DOC-01"]), /regular progress file/);
@@ -135,7 +136,9 @@ test("rejects links before replacing either progress file", (t) => {
 });
 test("rejects a directory in place of a progress file", (t) => {
     const { dir, ideas, first } = fixture(t);
+    const before = readdirSync(dir).sort();
     assert.throws(() => updateProgress(ideas, dir, ["DOC-01"]), /regular progress file/);
+    assert.deepEqual(readdirSync(dir).sort(), before);
     assert.equal(readFileSync(ideas, "utf8"), first);
 });
 test("preserves both originals if a move reports a late failure", (t) => {
@@ -169,7 +172,10 @@ test("diagnoses inconsistent checklists and dependencies without blocking indepe
     assert.throws(() => progress(result.plan, tasks, []), /no pending plan row: DOC-03/);
     assert.throws(() => progress(plan, "- [ ] 1.4 DOC-04", []), /no pending plan row: DOC-04/);
     assert.throws(() => progress(plan, "- [ ] 1.1 DOC-01", []), /no pending plan row: DOC-01/);
-    assert.throws(() => progress(plan.replace("[ ]", "[x]"), "", []), /Completed task DOC-02.*DOC-01/);
+    assert.throws(
+        () => progress(plan.replace("[ ]", "[x]"), "", []),
+        /Completed task DOC-02.*DOC-01 \(excluded\)/
+    );
 });
 
 test("retains both originals after partial replacement and late rollback errors", (t) => {

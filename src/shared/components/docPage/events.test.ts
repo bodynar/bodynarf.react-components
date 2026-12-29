@@ -130,7 +130,7 @@ test("shows omitted arguments and counts key lengths before reading more values"
     const show = (args: unknown[]) => appendEvent([], "Button", "click", args)[0].args;
     expect(show(Array(maxKeys).fill(1))).toBe(JSON.stringify(Array(maxKeys).fill(1)));
     expect(show(Array(maxKeys + 1).fill(1)).endsWith("…")).toBe(true);
-    // Distinct labels alone fill the preview before the final accessor.
+    // Reserve two key slots so labels fill the preview before either the accessor or the key limit.
     const width = Math.ceil(previewLimit / (maxKeys - 2));
     const data = Object.fromEntries(
         Array.from({ length: Math.ceil(previewLimit / width) }, (_, i) => [String(i).padEnd(width, "x"), 1])
@@ -170,7 +170,9 @@ test("clips escaped text and Unicode without reading beyond the preview", () => 
             throw Error("unnecessary access");
         }
     };
-    for (const value of ["\u0000".repeat(previewLimit / 6 + 1), "😁".repeat(previewLimit / 2 + 1)]) {
+    for (const symbol of ["\u0000", "😁"]) {
+        const encodedWidth = JSON.stringify(symbol).length - 2;
+        const value = symbol.repeat(Math.ceil(previewLimit / encodedWidth) + 1);
         const text = appendEvent([], "Text", "change", [value, later])[0].args;
         expect(text.endsWith("…")).toBe(true);
         expect(text.length).toBeLessThanOrEqual(previewLimit);
@@ -180,10 +182,15 @@ test("clips escaped text and Unicode without reading beyond the preview", () => 
 });
 test("does not overwrite a field when two abbreviated labels match", () => {
     const prefix = "x".repeat(150);
-    const data = { [prefix + "a"]: "first", [prefix + "b"]: "second" };
+    const data = {
+        [prefix + "a"]: "first",
+        [prefix + "b"]: "second",
+        ghp_example: "secret",
+        "[redacted]": "literal",
+        ok: true
+    };
     const text = appendEvent([], "Text", "change", [data])[0].args;
-    expect(text).toContain("first");
-    expect(text.endsWith("…")).toBe(true);
+    expect(Object.values(JSON.parse(text)[0])).toEqual(["first", "second", "[redacted]", "literal", true]);
 });
 
 test("stops at the key that fills the budget and keeps redaction markers whole", () => {
@@ -293,4 +300,20 @@ test("enforces the documented 600 character and six level limits", () => {
     expect(show(atLimit)).toContain("visible");
     expect(show([atLimit])).toContain("[truncated]");
     expect(show([atLimit])).not.toContain("visible");
+});
+
+test("masks compound abbreviations, text assignments and URL-safe Basic credentials", () => {
+    const show = (value: unknown) => appendEvent([], "Text", "change", [value])[0].args;
+    for (const key of ["USEROTP", "USERPIN", "JWTSIG", "USERSSN"])
+        expect(show({ [key]: "private" }), key).not.toContain("private");
+    for (const key of ["SPIN", "DESIGN", "ASSIGN", "USERINFO"])
+        expect(show({ [key]: "visible" }), key).toContain("visible");
+    for (const value of [
+        "secret=private",
+        "passwd=private",
+        "pwd=private",
+        "session=private",
+        "Basic YWE_OmI"
+    ])
+        expect(show(value), value).toBe('["[redacted]"]');
 });

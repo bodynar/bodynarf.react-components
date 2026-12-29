@@ -218,3 +218,30 @@ test("reports excessive AST depth before overflowing the visitor", () => {
     check("a" + ".value".repeat(254));
     assert.throws(() => check("a" + ".value".repeat(255)), /nesting limit exceeded: example:1:1/);
 });
+
+test("limits global browser access to the operations used by reviewed examples", () => {
+    for (const source of [
+        "document.cookie",
+        "document.querySelector(selector)",
+        "window.fetch",
+        "self.navigator",
+        "globalThis.history",
+        "document.body.ownerDocument",
+        "document.body.innerHTML = text",
+        "const el = document.createElement('div'); el.insertAdjacentHTML(position, text)",
+        "const el = document.getElementById('sample'); el.setAttribute(key, text)",
+        "const el = document.createElement('span'); el.innerHTML = text"
+    ])
+        assert.throws(() => check(source), /Unexpected dynamic dependency/, source);
+    for (const tag of ["img", "svg", "style", "base", "meta", "source", "form"])
+        assert.throws(
+            () => check("document.createElement(" + JSON.stringify(tag) + ")"),
+            /Unexpected dynamic dependency/,
+            tag
+        );
+    check('import { createPortal } from "react-dom"; createPortal(view, document.body)');
+});
+test("accepts erased declarations and browser type queries", () => {
+    check("type View = typeof window; interface Worker {} type Function = () => void;");
+    assert.throws(() => check("type Worker = unknown; new Worker(url)"), /Unexpected dynamic dependency/);
+});

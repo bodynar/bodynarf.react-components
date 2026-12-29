@@ -13,10 +13,13 @@ import { inside, isValidCatalog, versionPattern } from "./load-catalog.mjs";
 import { readRecord } from "./verify.mjs";
 
 const copyPrefix = "copy-";
+const previousPrefix = "previous-";
+const recoveryPrefix = "recovery-";
+const reservedPrefixes = [copyPrefix, previousPrefix, recoveryPrefix];
 const installedName = "installed";
 const inspect = (path) => lstatSync(path, { throwIfNoEntry: false });
 const remove = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 3 });
-export const backupPath = (work, version) => inside(work, "previous-" + version);
+export const backupPath = (work, version) => inside(work, previousPrefix + version);
 
 function requireDirectory(path) {
     mkdirSync(path, { recursive: true });
@@ -71,7 +74,10 @@ function checkLayout(root, work, source, previous) {
     const saved = plannedPath(previous);
     // Staging may be a sibling of the backup under work. Never use a recovery artifact as input.
     const child = layoutRelative(recovery, staging).split(sep)[0];
-    if (containsOrEquals(recovery, staging) && /^(?:copy|previous|recovery)-/i.test(child))
+    if (
+        containsOrEquals(recovery, staging) &&
+        reservedPrefixes.some((prefix) => child.toLowerCase().startsWith(prefix))
+    )
         throw new Error("Staging overlaps a recovery artifact: " + source);
     if (containsOrEquals(assets, recovery))
         throw new Error("Recovery directory must be outside public: " + work);
@@ -91,11 +97,12 @@ function checkLayout(root, work, source, previous) {
     // A previous run may have stopped between the two renames with an older backup present.
     for (const entry of readdirSync(work, { withFileTypes: true })) {
         if (!entry.isDirectory()) continue;
-        if (/^recovery-/i.test(entry.name))
+        if (entry.name.toLowerCase().startsWith(recoveryPrefix))
             console.warn("Check preserved documentation backup at %s", join(work, entry.name));
         if (!entry.name.toLowerCase().startsWith(copyPrefix)) continue;
         const pending = join(work, entry.name, installedName);
         if (inspect(pending)) throw new Error("Inspect interrupted catalog replacement at " + pending);
+        console.warn("Inspect leftover documentation staging directory at %s", join(work, entry.name));
     }
     for (const [dir, pattern] of [
         [publicDir, /^\.bbr-backup-/],
@@ -119,7 +126,7 @@ function prepareBackup(previous, version, installed, move) {
             throw new Error("Inspect recovery directory before rebuilding: " + previous, { cause: error });
         let quarantine;
         try {
-            quarantine = mkdtempSync(join(dirname(previous), "recovery-"));
+            quarantine = mkdtempSync(join(dirname(previous), recoveryPrefix));
             move(previous, join(quarantine, "catalog"));
         } catch (failure) {
             if (quarantine && !inspect(join(quarantine, "catalog"))) cleanUp(quarantine);

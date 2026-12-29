@@ -45,6 +45,9 @@ function localChecker(ast) {
 function isReference(node) {
     if (!ts.isIdentifier(node)) return false;
     const parent = node.parent;
+    if (parent && (ts.isTypeQueryNode(parent) || ts.isTypeReferenceNode(parent))) return false;
+    if (parent?.name === node && (ts.isInterfaceDeclaration(parent) || ts.isTypeAliasDeclaration(parent)))
+        return false;
     if (parent && ts.isBindingElement(parent) && parent.propertyName === node) return false;
     if (parent?.tagName === node && /^[a-z]/.test(node.text)) return false;
     return !(
@@ -87,6 +90,12 @@ const restrictedProperties = new Set([
     "defaultView",
     "contentWindow",
     "parentWindow",
+    "ownerDocument",
+    "innerHTML",
+    "outerHTML",
+    "insertAdjacentHTML",
+    "setAttribute",
+    "setAttributeNS",
     "getOwnPropertyDescriptor",
     "getOwnPropertyDescriptors",
     "Reflect"
@@ -94,6 +103,7 @@ const restrictedProperties = new Set([
 const browserObjects = new Set(["globalThis", "window", "self", "document"]);
 const globals = new Set([
     ...browserObjects,
+    "fetch",
     "global",
     "module",
     "process",
@@ -149,35 +159,42 @@ function unsafeTimer(node, getChecker) {
     );
 }
 
-// Allow feature tests and direct access to statically known browser properties.
+// These are the only global browser operations needed by the reviewed TSX examples.
+const viewport = new Set(["innerWidth", "innerHeight"]);
+const containers = new Set(["div", "span"]);
 function unsafeGlobal(node, getChecker) {
-    const parent = node.parent;
+    const access = node.parent;
     if (
-        ts.isTypeOfExpression(parent) ||
-        (ts.isIfStatement(parent) && parent.expression === node) ||
-        (ts.isConditionalExpression(parent) && parent.condition === node)
+        ts.isTypeOfExpression(access) ||
+        (ts.isIfStatement(access) && access.expression === node) ||
+        (ts.isConditionalExpression(access) && access.condition === node)
     )
         return false;
     if (!browserObjects.has(node.text)) return true;
-    if (node.text === "document" && ts.isPropertyAccessExpression(parent)) {
-        const method = parent.name.text;
-        if (["write", "writeln", "location"].includes(method)) return true;
-        if (method === "createElement" || method === "createElementNS") {
-            const call = parent.parent;
-            if (!ts.isCallExpression(call) || call.expression !== parent) return true;
-            const tag = staticTag(call.arguments[method === "createElement" ? 0 : 1], getChecker);
-            return !tag || /^(?:.*:)?(?:script|iframe|frame|object|embed|link)$/i.test(tag.trim());
-        }
-    }
     if (
-        ts.isBinaryExpression(parent) &&
-        parent.left === node &&
-        parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+        ts.isBinaryExpression(access) &&
+        access.left === node &&
+        access.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
     )
         return false;
-    return (
-        parent.expression !== node || !ts.isPropertyAccessExpression(parent) || globals.has(parent.name.text)
-    );
+    if (!ts.isPropertyAccessExpression(access) || access.expression !== node) return true;
+    const property = access.name.text;
+    // Timer callbacks are checked independently by unsafeTimer.
+    if (node.text !== "document") return !viewport.has(property) && !timers.has(property);
+    const call = access.parent;
+    if (!ts.isCallExpression(call)) return true;
+    if (property === "body") {
+        return !(
+            call.arguments[1] === access &&
+            ts.isIdentifier(call.expression) &&
+            call.expression.text === "createPortal"
+        );
+    }
+    if (call.expression !== access || call.arguments.length !== 1) return true;
+    if (property === "getElementById") return false;
+    if (property !== "createElement") return true;
+    const tag = staticTag(call.arguments[0], getChecker);
+    return !tag || !containers.has(tag.toLowerCase());
 }
 
 // A boolean require field is used by form examples.
@@ -210,7 +227,7 @@ function loaderAccess(node, getChecker) {
         if (name === undefined) return true;
     } else if (ts.isPropertyAccessExpression(node)) name = node.name.text;
     if (isReference(node) && node.text !== "require" && (loaders.has(node.text) || timers.has(node.text))) {
-        if (ts.isTypeReferenceNode(node.parent) || isLocal(node, getChecker())) return false;
+        if (isLocal(node, getChecker())) return false;
         name = node.text;
     }
     if (timers.has(name)) return unsafeTimer(node, getChecker);

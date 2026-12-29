@@ -117,6 +117,9 @@ SENSITIVE = re.compile(
 
 def has_jwt_header(text: str) -> bool:
     """Scan each dotted word once. Base64 is case sensitive."""
+    # Even a fragment of a common JSON header (alg, typ or kid) may lack its final dot.
+    if re.search(r'eyJ(?:hbGci|0eXAi|raWQi)', text):
+        return True
     for match in re.finditer(r'(?<![\w-])[\w-]+\.', text):
         word = match[0][:-1]
         start = word.find('eyJ')

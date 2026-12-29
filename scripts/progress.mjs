@@ -49,11 +49,15 @@ export function progress(plan, tasks, ids) {
     for (const id of names) visit(id);
     const done = new Set(rows.filter((r) => r.status === "x").map((r) => r.id));
     const excluded = new Set(rows.filter((r) => r.status === "~").map((r) => r.id));
+    const describeMissing = (deps) =>
+        deps.map((dep) => (excluded.has(dep) ? dep + " (excluded)" : dep)).join(", ");
     for (const row of rows) {
         if (!done.has(row.id)) continue;
         const missing = row.deps.filter((dep) => !done.has(dep));
         if (missing.length)
-            throw new Error("Completed task " + row.id + " has unmet dependencies: " + missing.join(", "));
+            throw new Error(
+                "Completed task " + row.id + " has unmet dependencies: " + describeMissing(missing)
+            );
     }
     const pending = rows.filter((r) => r.status === " ").sort((a, b) => a.priority - b.priority);
     const ready = () => pending.filter((r) => !done.has(r.id) && r.deps.every((dep) => done.has(dep)));
@@ -87,8 +91,7 @@ export function progress(plan, tasks, ids) {
             if (blocked.status === "~") throw new Error("Excluded task: " + id);
             const missing = blocked.deps.filter((dep) => !done.has(dep));
             if (missing.length) {
-                const reasons = missing.map((dep) => (excluded.has(dep) ? dep + " (excluded)" : dep));
-                throw new Error("Blocked " + id + " by " + reasons.join(", "));
+                throw new Error("Blocked " + id + " by " + describeMissing(missing));
             }
             throw new Error("Already handled: " + id);
         }
@@ -132,6 +135,7 @@ export function updateProgress(ideas, tasks, ids, replace = renameSync, remove =
         if (error.code === "EEXIST") throw interrupted();
         throw error;
     }
+    // Keep both originals while the outcome of an installation or rollback is uncertain.
     let keep = false;
     const file = (name) => join(temp, name);
     const stage = (name, content, info) => {

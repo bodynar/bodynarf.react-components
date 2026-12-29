@@ -106,7 +106,8 @@ class BenchmarkTests(unittest.TestCase):
         for sentence in ("TheyJustDo.", "Eyja.", "eyjafjallajokull."):
             benchmark.check_docs(sentence)
         benchmark.check_docs("eyJ" * 100_000)
-        for sample in ["eyJheader.", "prefixeyJheader.body.signature", "xeyJhbGciOiJIUzI1NiJ9. "]:
+        for sample in ["eyJheader.", "prefixeyJheader.body.signature", "xeyJhbGciOiJIUzI1NiJ9. ",
+                       "xeyJhbGci.", "truncated eyJhbGciOiJIUzI1NiJ9"]:
             with self.subTest(sample=sample), self.assertRaisesRegex(ValueError, "Possible credential"):
                 benchmark.check_docs(sample)
         for prefix in ("ghp_", "github_pat_", "xoxb-", "glpat-"):

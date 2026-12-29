@@ -10,18 +10,18 @@ const privateField =
 const privateWord =
     /(?:^|[^a-z])(?:pass|[th]?otp|auth|session|sid|jwt|sig|signature|nonce|csrf|xsrf|pin|cvv|ssn)(?:$|[^a-z])/i;
 const credential =
-    /(?:bearer\s+|-----BEGIN|(?:token|password|api[-_]?key)\s*=|eyJ[\w-]+\.|gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|glpat-|xox[baprs]-|AKIA[0-9A-Z]{16})/i;
+    /(?:bearer\s+|-----BEGIN|(?:token|password|passwd|pwd|secret|session(?:[-_]?id)?|api[-_]?key)\s*=|eyJ[\w-]+\.|gh[pousr]_|github_pat_|(?:^|[^a-z0-9])sk-|glpat-|xox[baprs]-|AKIA[0-9A-Z]{16})/i;
 const serviceKey = /(?:[sr]k_(?:test|live)_|AIza|npm_|SG\.|ya29\.|dop_v1_)[\w-]{16,}|\bSK[\da-f]{32}\b/i;
 function containsCredential(text: string) {
     if (text.length > maxScannedLength || credential.test(text) || serviceKey.test(text)) return true;
-    for (const [, token] of text.matchAll(/\bbasic[ \t]+([a-z0-9+/]+=*)/gi)) {
+    for (const [, token] of text.matchAll(/\bbasic[ \t]+([a-z0-9+/_-]+=*)/gi)) {
         // A Basic credential encodes user:password. Ordinary words can also be valid Base64.
         if (token.endsWith("=")) return true;
         // An unpadded Base64 token cannot have just one character in its last group.
         if (token.length % 4 === 1) continue;
         if (typeof atob !== "function") return true;
         try {
-            if (atob(token).includes(":")) return true;
+            if (atob(token.replaceAll("-", "+").replaceAll("_", "/")).includes(":")) return true;
         } catch {
             // A broken decoder must not expose a credential.
             return true;
@@ -32,7 +32,9 @@ function containsCredential(text: string) {
 function sensitive(name: string) {
     // Separate camel-case words before matching short names such as pass and otp.
     const words = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
-    return privateField.test(name) || privateWord.test(words);
+    // All-caps compound labels have no camel-case boundary. Avoid matching words such as SPIN.
+    const compound = /(?:USER|ACCOUNT|CLIENT|ADMIN|LOGIN|JWT)(?:OTP|PIN|SIG|SSN|SID|JWT)(?![a-z])/;
+    return privateField.test(name) || privateWord.test(words) || compound.test(name);
 }
 /** Display text only. Long argument previews end in an ellipsis. */
 export type Invocation = { n: number; name: string; args: string };
@@ -75,7 +77,6 @@ function describeArguments(args: unknown[]) {
                 nextIndex++;
             }
         }
-        let redactions = 0;
         write(array ? "[" : "{");
         for (const key in value) {
             // Bound the walk even on objects with many enumerable prototype properties.
@@ -88,17 +89,10 @@ function describeArguments(args: unknown[]) {
             if (array && (!/^(0|[1-9][0-9]{0,9})$/.test(key) || Number(key) >= value.length)) continue;
             const hidden = containsCredential(key);
             if (!array) {
-                let label = key.slice(0, maxLabel);
-                if (hidden) {
-                    do {
-                        redactions++;
-                        label = redactions === 1 ? "[redacted]" : "[redacted] " + redactions;
-                    } while (labels.has(label));
-                }
-                if (labels.has(label)) {
-                    omitted = true;
-                    break;
-                }
+                const base = hidden ? "[redacted]" : key.slice(0, maxLabel);
+                let label = base;
+                let suffix = 1;
+                while (labels.has(label)) label = base + " " + ++suffix;
                 labels.add(label);
                 write((first ? "" : ",") + JSON.stringify(label) + ":");
             } else {
@@ -127,6 +121,7 @@ function describeArguments(args: unknown[]) {
     if (!omitted) return text;
     // Keep complete Unicode characters and JSON escape sequences in the visible prefix.
     const prefix = text.slice(0, previewLimit - 1).replace(/[\uD800-\uDBFF]$/, "");
+    // Sticky matching stops at an incomplete escape instead of resuming after the backslash.
     const tokens = prefix.match(/\\u[\da-fA-F]{4}|\\[^u]|[^\\]/gy);
     return (tokens?.join("") ?? "") + "…";
 }

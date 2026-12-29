@@ -39,30 +39,29 @@ await check(async (page, base) => {
         await page.goto(base + "#/ai-native/" + key);
         await main.getByRole("heading", { level: 1, name: routes[key], exact: true }).waitFor();
     };
-    const copy = async (button, expected, { activation = "click", feedback = false } = {}) => {
-        assert.ok(["keyboard", "click"].includes(activation), "Unknown copy activation: " + activation);
+    const copy = async (button, expected, { keyboardFrom, feedback = false } = {}) => {
         await page.bringToFront();
-        if (activation === "keyboard") {
+        if (keyboardFrom) {
             await button.waitFor();
-            // Enter the content from its heading without traversing the entire sidebar.
-            const heading = main.getByRole("heading", { name: "Start with the documentation index" });
-            await heading.evaluate((node) => {
-                const initial = node.getAttribute("tabindex");
-                node.tabIndex = -1;
-                node.focus();
-                if (initial === null) node.removeAttribute("tabindex");
-                else node.setAttribute("tabindex", initial);
-            });
-            await page.keyboard.press("Tab");
+            await keyboardFrom.focus();
+            // Start at the app's skip-link target and follow its native tab order.
+            const stops = await main.locator("a[href],button,input,select,textarea,[tabindex]").count();
+            for (let step = 0; step < stops; step++) {
+                await page.keyboard.press("Tab");
+                if (await button.evaluate((node) => node === document.activeElement)) break;
+            }
             const active = await page.evaluate(() => {
                 const node = document.activeElement;
+                if (!node) return "no focused element";
                 return (
-                    node?.tagName +
+                    node.tagName +
                     " " +
-                    (node?.getAttribute("aria-label") || node?.textContent?.trim().slice(0, 60))
+                    (node.getAttribute("aria-label") || node.textContent.trim().slice(0, 60))
                 );
             });
-            await expect(button, "Expected Copy URL after Tab, got " + active).toBeFocused({ timeout });
+            await expect(button, "Expected " + button + " after Tab, got " + active).toBeFocused({
+                timeout
+            });
             await page.keyboard.press("Enter");
         } else {
             await button.click();
@@ -135,8 +134,9 @@ await check(async (page, base) => {
     await page.keyboard.press("Tab");
     assert.ok((await page.locator(":focus").getAttribute("href"))?.endsWith("/ai-native/overview"));
     await page.keyboard.press("Enter");
+    await page.waitForURL(base + "#/ai-native/overview");
     await copy(main.getByRole("button", { name: "Copy URL" }), base + "llms.txt", {
-        activation: "keyboard",
+        keyboardFrom: main,
         feedback: true
     });
     const links = main.locator("a[target=_blank]");

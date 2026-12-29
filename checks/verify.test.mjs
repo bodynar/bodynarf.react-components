@@ -11,7 +11,7 @@ import {
     rmSync
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve, relative } from "node:path";
+import { join, resolve, relative } from "node:path";
 import { validatePatterns } from "../scripts/patterns.mjs";
 import { inside, isValidCatalog, loadCatalog, patternList } from "../scripts/load-catalog.mjs";
 import { test } from "node:test";
@@ -221,9 +221,10 @@ test("blocks accidental inclusion of legacy backups in public", (t) => {
     assert.throws(() => publishVersion(join(work, "unused"), root, "2.0.0", work), /legacy/);
     assert.ok(existsSync(old));
 });
+const catalogVersion = "2.0.0";
 function sampleCatalog(extra = {}) {
     return JSON.stringify({
-        version: "2.0.0",
+        version: catalogVersion,
         schema: 1,
         entries: [{ id: "button", name: "Button", kind: "component" }],
         ...extra
@@ -248,16 +249,23 @@ test("preserves the backup when the installed catalog or the next build is incom
     assert.throws(() => publishVersion(join(work, "missing"), root, version, work), /unrecognised/);
     assert.equal(readFileSync(join(backup, "catalog.json"), "utf8"), saved);
     for (const step of ["save", "install", "after save"]) {
+        const failure = new Error("Simulated failure during " + step);
+        let rollbackPath;
         const failMove = (from, to) => {
-            if (
-                (step === "save" && from === target) ||
-                (step === "install" && to === target && basename(from) === "catalog")
-            )
-                throw new Error("Simulated move failure");
+            if (from === target) {
+                if (step === "save") throw failure;
+                rollbackPath = to;
+            } else if (step === "install" && to === target && from !== rollbackPath) {
+                throw failure;
+            }
             renameSync(from, to);
-            if (step === "after save" && from === target) throw new Error("Simulated move failure");
+            if (step === "after save" && from === target) throw failure;
         };
-        assert.throws(() => publishVersion(source, root, version, work, failMove), /Simulated move failure/);
+        assert.throws(
+            () => publishVersion(source, root, version, work, failMove),
+            (error) => error === failure,
+            step
+        );
         assert.equal(readFileSync(join(backup, "catalog.json"), "utf8"), saved);
         assert.equal(readFileSync(join(target, "catalog.json"), "utf8"), sampleCatalog());
     }
@@ -376,7 +384,7 @@ test("reports the last installed copy left by an interrupted swap before rebuild
 function swapFixture(t) {
     const work = temporaryDirectory(t, "bbr-swap-");
     const root = join(work, "public", "ai");
-    const version = entry.version;
+    const version = catalogVersion;
     const target = join(root, version);
     const previous = backupPath(work, version);
     const source = join(work, "source");
@@ -402,6 +410,7 @@ test("preserves both existing catalogs on late install errors and failed rollbac
         assert.throws(
             () => publishVersion(source, root, version, work, move),
             (error) =>
+                typeof saved === "string" &&
                 error.message.includes(saved) &&
                 (afterInstall
                     ? error.cause?.message === "Simulated failure"
@@ -483,7 +492,7 @@ test("detects interrupted swaps with mixed-case directory prefixes", (t) => {
     const saved = join(work, "Copy-kept", "installed");
     mkdirSync(saved, { recursive: true });
     assert.throws(
-        () => publishVersion(join(work, "source"), join(work, "public", "ai"), entry.version, work),
+        () => publishVersion(join(work, "source"), join(work, "public", "ai"), catalogVersion, work),
         /interrupted catalog replacement.*Copy-kept/
     );
     assert.ok(existsSync(saved));
@@ -507,6 +516,7 @@ test("retains validation and move errors if quarantine reports a late failure", 
             /invalid JSON/.test(error.cause?.message) &&
             error.errors.includes(late)
     );
+    assert.equal(typeof preserved, "string", "Expected a quarantine move");
     assert.equal(readFileSync(join(preserved, "catalog.json"), "utf8"), "{");
     assert.equal(readFileSync(join(target, "catalog.json"), "utf8"), sampleCatalog({ revision: target }));
 });
