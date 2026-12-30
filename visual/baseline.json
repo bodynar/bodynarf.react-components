@@ -21,7 +21,7 @@
     "locale": "en-US",
     "timezoneId": "UTC",
     "colorScheme": "light",
-    "candidateVersion": "2.1.0",
+    "candidateVersion": "2.1.1",
     "mobileMaxWidthPx": 680,
     "variants": ["default", "focus", "menu", "compact", "selected"],
     "fonts": ["400 14px Inter", "600 14px Inter", "700 14px Inter", "14px bootstrap-icons"]

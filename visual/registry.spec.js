@@ -1,6 +1,20 @@
 import { test, expect } from "@playwright/test";
 import { profile } from "./profile.js";
 
+test("Dropdown rejects missing and unsupported Bulma versions before marking the registry ready", async ({ page }) => {
+    const root = page.locator("main");
+    for (const order of ["0", "1"]) {
+        const url = "/?case=dropdown&bulmaLast=" + order;
+        await page.goto(url);
+        await expect(root).toContainText("Expected a supported Bulma version, received missing");
+        expect(await root.getAttribute("data-bulma")).toBeNull();
+
+        await page.goto(url + "&bulma=invalid");
+        await expect(root).toContainText('Expected a supported Bulma version, received "invalid"');
+        expect(await root.getAttribute("data-bulma")).toBeNull();
+    }
+});
+
 for (const width of profile.widths) {
     // At the typography boundary, the full page covers all six text roles.
     const cases = width === profile.mobileMaxWidthPx || width === profile.mobileMaxWidthPx + 1 ? ["default"] : profile.variants;

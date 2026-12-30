@@ -209,7 +209,8 @@
             }
         }
 
-        .bbr-dropdown-item:not(.is-active, :hover, :active) {
+        // Only this enabled dropdown owns these options. Keep selected colors separate.
+        > .dropdown-menu > .dropdown-content > .bbr-dropdown-item:not(.is-active) {
             color: var(--bbr-dropdown-text);
         }
     }
@@ -244,7 +245,6 @@
             transition: none;
 
             &:is(:hover, :active):not(.is-active) {
-                color: var(--bbr-dropdown-text);
                 background-color: var(--bbr-dropdown-bg);
                 background-color: color-mix(in srgb, var(--bbr-dropdown-text) 8%, var(--bbr-dropdown-bg));
             }

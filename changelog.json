@@ -23,7 +23,23 @@
     ],
     "versions": [
         {
+            "version": "2.1.1",
+            "changes": [
+                {
+                    "component": "Dropdown",
+                    "type": "fix",
+                    "description": "Unselected options keep the configured text color on hover and press when a local theme sets only --bbr-dropdown-text."
+                },
+                {
+                    "component": "Search",
+                    "type": "fix",
+                    "description": "Respect reduced motion for the field and its placeholder when a local theme sets only --bbr-input-placeholder."
+                }
+            ]
+        },
+        {
             "version": "2.1.0",
+            "date": "2026-12-28",
             "changes": [
                 {
                     "component": "Button",
